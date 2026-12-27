@@ -6,11 +6,25 @@
 <title>ОГЭ Математика — тренажёр</title>
 <meta name="description" content="Практика по заданиям официального банка ФИПИ и отслеживание прогресса.">
 <link rel="stylesheet" href="style.css">
-<style>.lazy-status{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:1000;width:max-content;max-width:calc(100% - 32px);padding:12px 18px;border-radius:12px;background:#172b4d;color:white;box-shadow:0 6px 24px #0003;font:500 14px/1.5 system-ui,sans-serif;text-align:center}.lazy-status[hidden]{display:none}</style></head>
+<style>.lazy-status{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:1000;width:max-content;max-width:calc(100% - 32px);padding:12px 18px;border-radius:12px;background:#172b4d;color:white;box-shadow:0 6px 24px #0003;font:500 14px/1.5 system-ui,sans-serif;text-align:center}.lazy-status[hidden]{display:none}</style><style>
+#mistakesView[hidden],.review-strip[hidden]{display:none}
+.mistake-panel{background:white;border:1px solid #dfe5ee;border-radius:16px;padding:24px;margin-bottom:28px}
+.mistake-top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-bottom:20px;border-bottom:1px solid #e4e9f1}
+.mistake-count{font-size:38px;line-height:1.2;font-weight:800;color:#1a376c}
+.mistake-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px}
+.mistake-toolbar select{border:1px solid #dce3ed;border-radius:8px;padding:9px 16px;background:#fff;color:#203354;font:inherit}
+.mistake-list{display:grid;gap:8px;margin-top:16px}
+.mistake-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 16px;background:#f6f8fc;border:1px solid #e3e8f0;border-radius:10px}
+.mistake-info{display:grid;gap:5px;min-width:0;overflow-wrap:anywhere}
+.mistake-empty{text-align:center;padding:32px 12px;color:#213b64}
+.review-strip{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 16px;margin-bottom:16px;border:1px solid #d4dfef;border-radius:10px;background:#edf3fd;color:#213b64}
+.review-strip span{flex:1;min-width:130px}
+@media(max-width:600px){.mistake-panel{padding:16px}.mistake-row{padding:12px}.mistake-top .primary{width:100%}.mistake-toolbar label{width:100%}.mistake-toolbar select{flex:1}.review-strip{padding:10px}.review-strip strong{width:100%}#mistakesNav{white-space:normal}}
+</style></head>
 <body>
 <header><div class="shell header">
   <a class="brand" href="./"><span class="logo">∑</span><span>ОГЭ<span class="brand-secondary"> Математика</span></span></a>
-  <nav aria-label="Основная навигация"><button class="nav active" id="practiceNav">Задания</button><button class="nav" id="progressNav">Мой прогресс</button><button class="nav" id="teacherNav" hidden>Для преподавателя</button><button class="nav" id="accountNav">Войти</button></nav>
+  <nav aria-label="Основная навигация"><button class="nav active" id="practiceNav">Задания</button><button class="nav" id="mistakesNav">Работа над ошибками</button><button class="nav" id="progressNav">Мой прогресс</button><button class="nav" id="teacherNav" hidden>Для преподавателя</button><button class="nav" id="accountNav">Войти</button></nav>
   <a class="source" href="https://oge.fipi.ru/bank/index.php?proj=DE0E276E497AB3784C3FC4CC20248DC0" target="_blank" rel="noopener">Банк ФИПИ ↗</a>
 </div></header>
 <main class="shell">
@@ -451,7 +465,16 @@
       <div class="workspace-foot"><button id="prev" class="secondary">Предыдущий номер</button><button id="next" class="primary">Следующий номер</button></div>
     </section>
   </section>
-  <section id="progressView" hidden><button class="cloud-action secondary" id="cloudProgressLink" hidden>Прогресс на сервере</button>
+  <section id="mistakesView" hidden>
+  <div class="section-head"><div><h2>Работа над ошибками</h2><p>Повтори задания, в которых ошибся. После верного ответа они исчезнут из списка.</p></div><span class="part-tag">№1–19</span></div>
+  <div class="mistake-panel">
+    <div class="mistake-top"><div><span class="muted">Нужно повторить</span><div class="mistake-count" id="mistakeCount">0</div></div><button class="primary" id="mistakeStart">Начать повторение</button></div>
+    <div class="mistake-toolbar"><label for="mistakeFilter">Номер задания</label><select id="mistakeFilter"><option value="">Все номера</option></select><button class="secondary" id="mistakeRefresh">Обновить</button></div>
+    <p id="mistakeStatus" class="muted" role="status" aria-live="polite"></p>
+    <div id="mistakeList" class="mistake-list"></div>
+  </div>
+</section>
+<section id="progressView" hidden><button class="cloud-action secondary" id="cloudProgressLink" hidden>Прогресс на сервере</button>
     <div class="section-head"><div><h2>Мой прогресс</h2><p>Результаты сохраняются только в этом браузере.</p></div></div>
     <div class="stats"><div><span>Решено</span><strong id="total">0</strong></div><div><span>Верно</span><strong id="right">0</strong></div><div><span>Точность</span><strong id="accuracy">—</strong></div></div>
     <div class="section-head second"><h3>Результаты по номерам</h3></div><div id="numberStats" class="number-stats"></div>
@@ -471,7 +494,7 @@
 let cachedAccount=null;try{cachedAccount=JSON.parse(sessionStorage.getItem('oge-cloud-user')||'null')}catch{};const accountScope=cachedAccount&&/^(?:teacher|[a-f0-9]{64})$/.test(cachedAccount.id)?cachedAccount.id:null;
 const practiceStorage = {getItem(k){return localStorage.getItem(accountScope?'account:'+accountScope+':'+k:k)},setItem(k,v){localStorage.setItem(accountScope?'account:'+accountScope+':'+k:k,v)},removeItem(k){localStorage.removeItem(accountScope?'account:'+accountScope+':'+k:k)}};
 </script><script src="data6.js"></script><script src="data8.js"></script><script src="app.js"></script><script src="trainer6.js"></script><script src="trainer8.js"></script>
-<script src="cloud-config.js"></script><script src="accounts.js"></script><script src="lazy-sections.js"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div></body></html>
+<script src="cloud-config.js"></script><script src="accounts.js"></script><script src="lazy-sections.js"></script><script src="mistakes.js"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div></body></html>
 
 
 
