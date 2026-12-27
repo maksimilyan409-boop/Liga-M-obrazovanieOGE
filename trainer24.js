@@ -1,0 +1,8 @@
+let sequence24=[],index24=0;
+for(const g of new Set(FIPI24.map(q=>q.group))){let o=node("option","",g+" ("+FIPI24.filter(q=>q.group===g).length+")");o.value=g;$("type24").append(o);}
+function makeSequence24(){const g=$("type24").value;sequence24=FIPI24.filter(q=>!g||q.group===g);if($("mode24").value==="random")shuffled(sequence24);index24=0;renderTask24();}
+function renderTask24(){const q=sequence24[index24];if(!q)return;$("label24").textContent="№24 · Задача "+q.id;$("counter24").textContent=(index24+1)+" из "+sequence24.length;$("problem24").textContent=q.text;$("previous24").disabled=index24===0;$("next24").textContent=index24===sequence24.length-1?"Начать заново":"Следующее задание";}
+function open24(){if($("fipi25Workspace"))$("fipi25Workspace").hidden=true;if($("fipi23Workspace"))$("fipi23Workspace").hidden=true;if($("fipi22Workspace"))$("fipi22Workspace").hidden=true;selected=24;$("workspace").hidden=true;for(let n=1;n<=23;n++)$("fipi"+n+"Workspace").hidden=true;$("fipi24Workspace").hidden=false;renderCards();if(!sequence24.length)makeSequence24();else renderTask24();$("fipi24Workspace").scrollIntoView({behavior:"smooth",block:"start"});}
+function close24(){selected=0;$("fipi24Workspace").hidden=true;renderCards();$("partTwo").scrollIntoView({behavior:"smooth",block:"start"});}
+function nextTask24(){if(index24===sequence24.length-1){makeSequence24();return;}index24++;renderTask24();}
+$("type24").onchange=makeSequence24;$("mode24").onchange=makeSequence24;$("close24").onclick=close24;$("close24Bottom").onclick=close24;$("previous24").onclick=()=>{if(index24>0){index24--;renderTask24()}};$("skip24").onclick=nextTask24;$("next24").onclick=nextTask24;

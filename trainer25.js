@@ -1,0 +1,12 @@
+
+function renderParts25(box,parts){box.replaceChildren();for(const t of parts){if(typeof t==="string"){const span=node("span","",t);box.append(span);}else{const math=renderMath8(t.math);math.setAttribute("display","inline");box.append(math);}}}
+let sequence25=[],index25=0;
+for(const g of new Set(FIPI25.map(q=>q.group))){let o=node("option","",g+" ("+FIPI25.filter(q=>q.group===g).length+")");o.value=g;$("type25").append(o);}
+function makeSequence25(){const g=$("type25").value;sequence25=FIPI25.filter(q=>!g||q.group===g);if($("mode25").value==="random")shuffled(sequence25);index25=0;renderTask25();}
+function renderTask25(){const q=sequence25[index25];if(!q)return;$("label25").textContent="№25 · Задача "+q.id;$("counter25").textContent=(index25+1)+" из "+sequence25.length;renderParts25($("problem25"),q.parts);$("revealAnswer25").replaceChildren();$("revealAnswer25").hidden=true;$("showAnswer25").textContent="Показать ответ";$("showAnswer25").setAttribute("aria-expanded","false");$("previous25").disabled=index25===0;$("next25").textContent=index25===sequence25.length-1?"Начать заново":"Следующее задание";}
+function open25(){if($("fipi24Workspace"))$("fipi24Workspace").hidden=true;if($("fipi22Workspace"))$("fipi22Workspace").hidden=true;selected=25;$("workspace").hidden=true;for(let n=1;n<=24;n++)$("fipi"+n+"Workspace").hidden=true;$("fipi25Workspace").hidden=false;renderCards();if(!sequence25.length)makeSequence25();else renderTask25();$("fipi25Workspace").scrollIntoView({behavior:"smooth",block:"start"});}
+function close25(){selected=0;$("fipi25Workspace").hidden=true;renderCards();$("partTwo").scrollIntoView({behavior:"smooth",block:"start"});}
+function nextTask25(){if(index25===sequence25.length-1){makeSequence25();return;}index25++;renderTask25();}
+$("type25").onchange=makeSequence25;$("mode25").onchange=makeSequence25;$("close25").onclick=close25;$("close25Bottom").onclick=close25;$("previous25").onclick=()=>{if(index25>0){index25--;renderTask25()}};$("skip25").onclick=nextTask25;$("next25").onclick=nextTask25;
+$("showAnswer25").onclick=()=>{const q=sequence25[index25],box=$("revealAnswer25"),btn=$("showAnswer25");if(!box.hidden){box.hidden=true;box.replaceChildren();btn.textContent="Показать ответ";btn.setAttribute("aria-expanded","false");return;}const ans=node("span","answer-value25");renderParts25(ans,q.answer);box.replaceChildren(node("strong","","Ответ:"),ans);box.hidden=false;btn.textContent="Скрыть ответ";btn.setAttribute("aria-expanded","true");};
+

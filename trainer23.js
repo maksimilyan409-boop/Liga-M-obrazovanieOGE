@@ -1,0 +1,12 @@
+
+function renderParts23(box,parts){box.replaceChildren();for(const t of parts){if(typeof t==="string"){const span=node("span","",t);box.append(span);}else{const math=renderMath8(t.math);math.setAttribute("display","inline");box.append(math);}}}
+let sequence23=[],index23=0;
+for(const g of new Set(FIPI23.map(q=>q.group))){let o=node("option","",g+" ("+FIPI23.filter(q=>q.group===g).length+")");o.value=g;$("type23").append(o);}
+function makeSequence23(){const g=$("type23").value;sequence23=FIPI23.filter(q=>!g||q.group===g);if($("mode23").value==="random")shuffled(sequence23);index23=0;renderTask23();}
+function renderTask23(){const q=sequence23[index23];if(!q)return;$("label23").textContent="№23 · Задача "+q.id;$("counter23").textContent=(index23+1)+" из "+sequence23.length;renderParts23($("problem23"),q.parts);$("revealAnswer23").replaceChildren();$("revealAnswer23").hidden=true;$("showAnswer23").textContent="Показать ответ";$("showAnswer23").setAttribute("aria-expanded","false");$("previous23").disabled=index23===0;$("next23").textContent=index23===sequence23.length-1?"Начать заново":"Следующее задание";}
+function open23(){if($("fipi25Workspace"))$("fipi25Workspace").hidden=true;if($("fipi24Workspace"))$("fipi24Workspace").hidden=true;if($("fipi22Workspace"))$("fipi22Workspace").hidden=true;selected=23;$("workspace").hidden=true;for(let n=1;n<=22;n++)$("fipi"+n+"Workspace").hidden=true;$("fipi23Workspace").hidden=false;renderCards();if(!sequence23.length)makeSequence23();else renderTask23();$("fipi23Workspace").scrollIntoView({behavior:"smooth",block:"start"});}
+function close23(){selected=0;$("fipi23Workspace").hidden=true;renderCards();$("partTwo").scrollIntoView({behavior:"smooth",block:"start"});}
+function nextTask23(){if(index23===sequence23.length-1){makeSequence23();return;}index23++;renderTask23();}
+$("type23").onchange=makeSequence23;$("mode23").onchange=makeSequence23;$("close23").onclick=close23;$("close23Bottom").onclick=close23;$("previous23").onclick=()=>{if(index23>0){index23--;renderTask23()}};$("skip23").onclick=nextTask23;$("next23").onclick=nextTask23;
+$("showAnswer23").onclick=()=>{const q=sequence23[index23],box=$("revealAnswer23"),btn=$("showAnswer23");if(!box.hidden){box.hidden=true;box.replaceChildren();btn.textContent="Показать ответ";btn.setAttribute("aria-expanded","false");return;}const ans=node("span","answer-value23");renderParts23(ans,q.answer);box.replaceChildren(node("strong","","Ответ:"),ans);box.hidden=false;btn.textContent="Скрыть ответ";btn.setAttribute("aria-expanded","true");};
+
