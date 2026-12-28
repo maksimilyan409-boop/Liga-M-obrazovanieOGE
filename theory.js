@@ -993,6 +993,7 @@ function renderTheory(container,n,heading){
           figure.innerHTML=makeGeometry(diagram);
           if(n===15&&i===1&&j===0){card.append(figure,element("div","theory-geometry-title theory-geometry-no-formula","Катеты и гипотенуза"));}
           else if(n===15&&i===1&&j===1){const caption=element("div","theory-geometry-title","Теорема Пифагора");card.append(figure,caption,cell);}
+          else if(n===15&&i===2&&j===3){card.append(figure,element("div","theory-geometry-title","Основное тригонометрическое тождество"),cell);}
           else if(n===15&&i===2&&j>=4){card.append(figure,element("div","theory-geometry-title",j===4?"Теорема синусов":"Теорема косинусов"),cell);}
           else card.append(figure,cell);grid.append(card);
           grid.classList.add("theory-geometry-grid");
