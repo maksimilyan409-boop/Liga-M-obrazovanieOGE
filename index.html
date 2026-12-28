@@ -325,6 +325,29 @@ html[data-theme=dark] .theory-square-matrix tbody td:hover{background:#355d93}
 @media(max-width:720px){.theory-square-matrix{min-width:580px}.theory-square-matrix .theory-square-corner-col{width:86px}.theory-square-matrix .theory-square-unit,.theory-square-matrix .theory-square-ten{font-size:11px}.theory-square-matrix td{font-size:16px;padding:10px 3px}.theory-square-matrix th{font-size:17px;padding:10px 3px}}
 
 .theory-probability-inline{margin-top:8px}.theory-probability-inline .theory-formula{width:100%;min-width:0}
+
+.theory-euler-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 20px;margin-top:12px}
+.theory-euler-legend-item{display:flex;align-items:center;gap:7px;min-width:0;font-size:18px;line-height:1.55}
+.theory-euler-symbol{flex:0 0 25px;text-align:center;color:#2456a5}
+.theory-euler-symbol math{font-size:23px}
+.theory-euler-overline{border-top:1.5px solid currentColor;padding-top:2px}
+.theory-euler-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 2px}
+.theory-euler-figure{display:flex;justify-content:center;align-items:center;background:#fff;padding:6px;min-width:0}
+.theory-euler-svg{width:100%;max-width:250px;height:auto;display:block}
+.theory-euler-svg .euler-empty{fill:#fff}
+.theory-euler-svg .euler-highlight{fill:#aec9f6}
+.theory-euler-svg .euler-outline{fill:none;stroke:#254778;stroke-width:2.1}
+.theory-euler-svg .euler-frame{fill:none;stroke:#9db5d7;stroke-width:1.2}
+.theory-euler-svg .euler-label{font:italic 700 16px system-ui,sans-serif;fill:#254778;text-anchor:middle}
+.theory-euler-grid .theory-formula{min-height:54px}
+html[data-theme=dark] .theory-euler-symbol{color:#a7c7ff}
+html[data-theme=dark] .theory-euler-figure,html[data-theme=dark] .theory-euler-svg .euler-empty{background:#1b293e;fill:#1b293e}
+html[data-theme=dark] .theory-euler-svg .euler-highlight{fill:#4c74ae}
+html[data-theme=dark] .theory-euler-svg .euler-outline,html[data-theme=dark] .theory-euler-svg .euler-frame{stroke:#b7cef3}
+html[data-theme=dark] .theory-euler-svg .euler-label{fill:#e2ecff}
+@media(max-width:850px){.theory-euler-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}}
+@media(max-width:580px){.theory-euler-legend{grid-template-columns:1fr;gap:4px}.theory-euler-legend-item{font-size:17px}.theory-euler-figure{padding:3px}.theory-euler-grid .theory-formula{padding:10px 6px}}
+
 </style></head>
 <body>
 <header><div class="shell header">
@@ -946,7 +969,7 @@ window.OGEPageRestorePending=!!savedPagePosition;</script><script src="data6.js"
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory.js?v=20261228-oppositeshort1"></script><script src="page-position.js?v=20261228-theory1"></script></body></html>
+</script><script src="theory.js?v=20261228-euler1"></script><script src="page-position.js?v=20261228-theory1"></script></body></html>
 
 
 

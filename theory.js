@@ -168,6 +168,35 @@ const form=(...v)=>m(...v);
 const spacedOperator=(op,space="0.34em")=>'<mo lspace="'+space+'" rspace="'+space+'" stretchy="false">'+esc(op)+'</mo>';
 const signOperation=(left,op,right,result)=>tag("mrow",spacedOperator(left,"0em"),spacedOperator(op),spacedOperator(right,"0em"),spacedOperator("="),spacedOperator(result,"0em"));
 const centerDivision=(left,right,result)=>tag("mrow",g(left),spacedOperator("∶","0.23em"),g(right),spacedOperator("=","0.26em"),g(result));
+const overline=(...parts)=>'<mrow class="theory-euler-overline">'+m(...parts)+'</mrow>';
+const eulerCases=[
+  {math:m("A"),mask:6,desc:"Событие A"},
+  {math:overline("A"),mask:9,desc:"Противоположное событию A"},
+  {math:m("B"),mask:12,desc:"Событие B"},
+  {math:overline("B"),mask:3,desc:"Противоположное событию B"},
+  {math:m("A∩B"),mask:4,desc:"Пересечение A и B"},
+  {math:overline("A∩B"),mask:11,desc:"Всё, кроме пересечения"},
+  {math:m("A∪B"),mask:14,desc:"Объединение A и B"},
+  {math:overline("A∪B"),mask:1,desc:"Всё вне обоих кругов"},
+  {math:tag("mrow",m("A∩"),overline("B")),mask:2,desc:"Только A, без B"},
+  {math:tag("mrow",overline("A"),m("∪B")),mask:13,desc:"Всё, кроме области только A"},
+  {math:tag("mrow",overline("A"),m("∩B")),mask:8,desc:"Только B, без A"},
+  {math:tag("mrow",m("A∪"),overline("B")),mask:7,desc:"Всё, кроме области только B"}
+];
+function eulerDiagram(mask,desc){
+  const fill=bit=>(mask&bit)?"euler-highlight":"euler-empty";
+  const y1=83-Math.sqrt(45*45-30*30),y2=83+Math.sqrt(45*45-30*30);
+  const lens="M 120 "+y1+" A 45 45 0 0 1 120 "+y2+" A 45 45 0 0 1 120 "+y1+" Z";
+  return '<svg class="theory-euler-svg" viewBox="0 0 240 166" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+esc(desc)+'">'+
+    '<rect x="8" y="8" width="224" height="150" rx="8" class="'+fill(1)+'"/>'+
+    '<circle cx="90" cy="83" r="45" class="'+fill(2)+'"/>'+
+    '<circle cx="150" cy="83" r="45" class="'+fill(8)+'"/>'+
+    '<path d="'+lens+'" class="'+fill(4)+'"/>'+
+    '<circle cx="90" cy="83" r="45" class="euler-outline"/>'+
+    '<circle cx="150" cy="83" r="45" class="euler-outline"/>'+
+    '<rect x="8" y="8" width="224" height="150" rx="8" class="euler-frame"/>'+
+    '<text x="44" y="29" class="euler-label">A</text><text x="196" y="29" class="euler-label">B</text></svg>';
+}
 const formattedTheory={
 6:{title:"Числа и вычисления",rules:[
 ["Обыкновенные дроби","",[
@@ -230,9 +259,7 @@ form("P",par("A"),"=",f("m","n")),form("0≤P",par("A"),"≤1")
 ["Противоположное событие","",[
 form("P",par("Ā"),"=1−P",par("A"))
 ]],
-["Сложение вероятностей","Для несовместных событий (которые не могут случиться одновременно) сложи вероятности. Если возможны оба события, вычти вероятность их пересечения.",[
-form("P",par("A∪B"),"=P",par("A"),"+P",par("B"),"−P",par("A∩B"))
-]],
+["Круги Эйлера","",eulerCases.map(item=>item.math)],
 ["Умножение вероятностей","Для независимых событий перемножай вероятности. При выборе без возвращения учитывай изменение количества исходов.",[
 form("P",par("A∩B"),"=P",par("A"),"·P",par("B")),form(f("3","5"),"·",f("2","4"),"=",f("3","10"))
 ]]],note:"В дереве вероятностей перемножай значения вдоль одной ветви и складывай вероятности подходящих ветвей."},
@@ -629,6 +656,29 @@ function fill(container,n,heading){
       cell.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formulas[0]+'</math>';
       group.append(name,cell);formulaResize?.observe(cell);
       row.append(group);list.append(row);continue;
+    }
+    if(n===10&&i===2){
+      const legend=element("div","theory-euler-legend");
+      for(const [symbol,description] of [
+        [m("A"),"исходы внутри круга A"],[m("B"),"исходы внутри круга B"],
+        [overline("A"),"исходы вне круга A"],[overline("B"),"исходы вне круга B"],
+        [m("∩"),"пересечение событий"],[m("∪"),"объединение событий"]
+      ]){
+        const entry=element("div","theory-euler-legend-item");
+        const mark=element("span","theory-euler-symbol");
+        mark.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML">'+symbol+'</math>';
+        entry.append(mark,element("span","","— "+description));legend.append(entry);
+      }
+      const grid=element("div","theory-euler-grid");
+      for(const item of eulerCases){
+        const card=element("div","theory-geometry-card");
+        const figure=element("div","theory-euler-figure");
+        figure.innerHTML=eulerDiagram(item.mask,item.desc);
+        const formula=element("div","theory-formula");
+        formula.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+item.math+'</math>';
+        card.append(figure,formula);grid.append(card);formulaResize?.observe(formula);
+      }
+      row.append(legend,grid);list.append(row);continue;
     }
     if(text)row.append(element("p",n===6&&i===4?"theory-sign-highlight":"",text));
     if(n===6&&(i===4||i===5)){
