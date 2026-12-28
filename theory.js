@@ -275,6 +275,16 @@ function hyperbolaGraph(k,pointLabel){
     '<text x="'+(x(1)+9)+'" y="'+(y(k)-9)+'" class="hyperbola-point-label">'+esc(pointLabel)+'</text></svg>';
 }
 const formattedTheory={
+5:{title:"Отрицательные числа",rules:[
+["Сложение и вычитание отрицательных чисел","ЗНАК ОПРЕДЕЛЯЕМ ПО БОЛЬШЕМУ ЧИСЛУ",[
+form("4+3=7"),form("−4−3=−7"),form("−8+3=−5"),form("8−3=5")
+]],
+["Умножение и деление","Одинаковые знаки дают плюс, разные знаки дают минус.",[
+signOperation("+","·","+","+"),signOperation("+","∶","+","+"),form("4·3=12"),centerDivision("12","3","4"),
+signOperation("−","·","−","+"),signOperation("−","∶","−","+"),form(par("−4"),"·",par("−3"),"=12"),centerDivision("−12",par("−3"),"4"),
+signOperation("−","·","+","−"),signOperation("−","∶","+","−"),form("−4·3=−12"),centerDivision("−12","3","−4"),
+signOperation("+","·","−","−"),signOperation("+","∶","−","−"),form("4·",par("−3"),"=−12"),centerDivision("12",par("−3"),"−4")
+]]],note:""},
 6:{title:"Числа и вычисления",rules:[
 ["Обыкновенные дроби","",[
 form(f("a","c"),"+",f("b","c"),"=",f("a+b","c")),
@@ -292,15 +302,6 @@ form("2,35·10=23,5"),form("0,47·100=47"),form("4,2·1000=4200")
 ]],
 ["Деление на 10, 100, 1000","Чтобы разделить число на 10, 100 или 1000, перенеси запятую влево на 1, 2 или 3 цифры соответственно. Если цифр не хватает, допиши нули слева.",[
 form(f("56,8","10"),"=5,68"),form(f("37","100"),"=0,37"),form(f("4,5","1000"),"=0,0045")
-]],
-["Сложение и вычитание отрицательных чисел","ЗНАК ОПРЕДЕЛЯЕМ ПО БОЛЬШЕМУ ЧИСЛУ",[
-form("4+3=7"),form("−4−3=−7"),form("−8+3=−5"),form("8−3=5")
-]],
-["Умножение и деление","Одинаковые знаки дают плюс, разные знаки дают минус.",[
-signOperation("+","·","+","+"),signOperation("+","∶","+","+"),form("4·3=12"),centerDivision("12","3","4"),
-signOperation("−","·","−","+"),signOperation("−","∶","−","+"),form(par("−4"),"·",par("−3"),"=12"),centerDivision("−12",par("−3"),"4"),
-signOperation("−","·","+","−"),signOperation("−","∶","+","−"),form("−4·3=−12"),centerDivision("−12","3","−4"),
-signOperation("+","·","−","−"),signOperation("+","∶","−","−"),form("4·",par("−3"),"=−12"),centerDivision("12",par("−3"),"−4")
 ]]],note:""},
 8:{title:"Степени, корни и алгебраические выражения",rules:[
 ["СВОЙСТВО СТЕПЕНЕЙ","",[
@@ -709,7 +710,7 @@ function fill(container,n,heading){
     }
     rule.append(explanation,arrows);memo.append(group,infinity,rule);container.append(memo);return;
   }
-  if(heading)container.append(element("h3","","№"+n+" · "+item.title));
+  if(heading)container.append(element("h3",n===5?"theory-square-heading":"",n===5?item.title:"№"+n+" · "+item.title));
   const list=element("ul","theory-rules");
   for(const [i,[label,text,formulas]] of item.rules.entries()){
     const row=element("li",formulas?.length?"theory-rich-rule":"");row.append(element("strong","",label));
@@ -883,15 +884,15 @@ function fill(container,n,heading){
       const figure=element("div","theory-linear-figure");figure.innerHTML=rootGraph();card.append(figure);
       row.append(grid,card);list.append(row);continue;
     }
-    if(text)row.append(element("p",n===6&&i===4?"theory-sign-highlight":"",text));
-    if(n===6&&(i===4||i===5)){
+    if(text)row.append(element("p",n===5&&i===0?"theory-sign-highlight":"",text));
+    if(n===5&&(i===0||i===1)){
       const stack=element("div","theory-sign-stack");
       const makeCell=formula=>{
         const cell=element("div","theory-formula");
         cell.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formula+'</math>';
         formulaResize?.observe(cell);return cell;
       };
-      if(i===4){
+      if(i===0){
         const signPairs=["+ +","− −","− +","+ −"];
         for(const [k,pair] of signPairs.entries()){
           const group=element("div","theory-sign-add-row");
@@ -936,14 +937,14 @@ function fill(container,n,heading){
 }
 const numbers=$t("theoryNumbers");
 for(let n=1;n<=25;n++){
-  const b=element("button",n===7||n===9||n===12?"theory-number theory-square-tab":"theory-number",n===7?"Таблица квадратов":n===9?"Квадратные уравнения":n===12?"Памятка для неравенств":"№"+n);b.type="button";b.setAttribute("aria-label",n===7?"Таблица квадратов":n===9?"Квадратные уравнения":n===12?"Памятка для неравенств":"Теория задания №"+n);b.onclick=()=>setNumber(n);numbers.append(b);
+  const b=element("button",n===5||n===7||n===9||n===12?"theory-number theory-square-tab":"theory-number",n===7?"Таблица квадратов":n===9?"Квадратные уравнения":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":"№"+n);b.type="button";b.setAttribute("aria-label",n===7?"Таблица квадратов":n===9?"Квадратные уравнения":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":"Теория задания №"+n);b.onclick=()=>setNumber(n);numbers.append(b);
   const workspace=$t("fipi"+n+"Workspace"),head=workspace?.querySelector(".workspace-head");
-  if(head){const details=element("details","practice-theory"),summary=element("summary","",n===7?"Таблица квадратов":n===12?"Памятка для неравенств":"Краткая теория №"+n),content=element("div","practice-theory-content");fill(content,n,false);details.append(summary,content);head.after(details);}
+  if(head){const details=element("details","practice-theory"),summary=element("summary","",n===7?"Таблица квадратов":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":"Краткая теория №"+n),content=element("div","practice-theory-content");fill(content,n,false);details.append(summary,content);head.after(details);}
 }
 function setNumber(n){
   current=Math.max(1,Math.min(25,Number.isInteger(n)?n:1));
   [...numbers.children].forEach((b,i)=>{const selected=i+1===current;b.classList.toggle("active",selected);b.setAttribute("aria-pressed",String(selected));});
-  fill($t("theoryCard"),current,true);$t("theoryPractice").textContent="Решать №"+current;$t("theoryPractice").hidden=current===7||current===12;$t("theoryPrev").disabled=current===1;$t("theoryNext").disabled=current===25;
+  fill($t("theoryCard"),current,true);$t("theoryPractice").textContent="Решать №"+current;$t("theoryPractice").hidden=current===5||current===7||current===12;$t("theoryPrev").disabled=current===1;$t("theoryNext").disabled=current===25;
 }
 function closeTheory(){$t("theoryView").hidden=true;$t("theoryNav").classList.remove("active");}
 function openTheory(n=current){
