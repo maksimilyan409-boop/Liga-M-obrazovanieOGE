@@ -171,12 +171,13 @@ const par=(...v)=>g("(",...v,")");
 const form=(...v)=>m(...v);
 const formattedTheory={
 6:{title:"Числа и вычисления",rules:[
-["Обыкновенные дроби","Складывай и вычитай дроби с одинаковыми знаменателями. Если знаменатели различны, сначала приведи их к общему. При делении переверни только вторую дробь.",[
+["Обыкновенные дроби","",[
 form(f("a","c"),"+",f("b","c"),"=",f("a+b","c")),
-form(f("a","b"),"−",f("c","d"),"=",f("ad−bc","bd")),
+form(f("a","c"),"−",f("b","c"),"=",f("a−b","c")),
 form(f("a","b"),"·",f("c","d"),"=",f("ac","bd")),
 form(f("a","b"),":",f("c","d"),"=",f("ad","bc")),
-form(f("a","b"),"+",f("c","d"),"=",f("ad+bc","bd"))
+form(f("a","b"),"+",f("c","d"),"=",f("ad+bc","bd")),
+form(f("a","b"),"−",f("c","d"),"=",f("ad−bc","bd"))
 ]],
 ["Сокращение и смешанные числа","Числитель и знаменатель можно одновременно делить на один ненулевой множитель. Чтобы превратить смешанное число в неправильную дробь, умножь целую часть на знаменатель и прибавь числитель.",[
 form(f("12","18"),"=",f("2","3")),form("2",f("3","5"),"=",f("2·5+3","5"),"=",f("13","5"))
@@ -574,7 +575,29 @@ function fill(container,n,heading){
   if(heading)container.append(element("h3","","№"+n+" · "+item.title));
   const list=element("ul","theory-rules");
   for(const [i,[label,text,formulas]] of item.rules.entries()){
-    const row=element("li",formulas?.length?"theory-rich-rule":"");row.append(element("strong","",label),element("p","",text));
+    const row=element("li",formulas?.length?"theory-rich-rule":"");row.append(element("strong","",label));
+    if(n===6&&i===0){
+      const groups=[
+        ["Одинаковый знаменатель","Сложение и вычитание"],
+        ["Разные знаменатели","Умножение и деление"],
+        ["Разные знаменатели","Сложение и вычитание"]
+      ];
+      const stack=element("div","theory-fraction-groups");
+      for(const [k,[title,action]] of groups.entries()){
+        const group=element("div","theory-fraction-group");
+        const name=element("div","theory-fraction-name");
+        name.append(element("strong","",title+":"),element("span","",action));
+        const grid=element("div","theory-fraction-formulas");
+        for(const formula of formulas.slice(k*2,k*2+2)){
+          const cell=element("div","theory-formula");
+          cell.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formula+'</math>';
+          grid.append(cell);formulaResize?.observe(cell);
+        }
+        group.append(name,grid);stack.append(group);
+      }
+      row.append(stack);list.append(row);continue;
+    }
+    row.append(element("p","",text));
     if(formulas?.length){
       const grid=element("div","theory-math-grid");
       for(const [j,formula] of formulas.entries()){

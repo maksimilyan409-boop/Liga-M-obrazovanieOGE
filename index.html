@@ -243,6 +243,19 @@ html[data-theme=dark] .theory-geometry-svg .accentLabel{fill:#a8cdff}
 html[data-theme=dark] .theory-geometry-card .theory-formula{border-top-color:#435571}
 @media(max-width:720px){.theory-rules:has(.theory-rich-rule) .theory-geometry-grid{grid-template-columns:1fr;gap:12px}.theory-geometry-figure{padding:8px 6px 0}}
 
+
+.theory-fraction-groups{display:grid;gap:12px;margin:15px 0 2px}
+.theory-fraction-group{display:grid;grid-template-columns:minmax(210px, .75fr) minmax(0,2fr);gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid #e1e8f4}
+.theory-fraction-group:last-child{border-bottom:0}
+.theory-fraction-name{display:grid;gap:4px;line-height:1.45}
+.theory-fraction-name strong{font-size:19px;margin:0;font-weight:750}
+.theory-fraction-name span{font-size:18px;font-weight:500;line-height:1.45}
+.theory-fraction-formulas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-width:0}
+.theory-fraction-formulas .theory-formula{width:100%;min-width:0;min-height:77px}
+html[data-theme=dark] .theory-fraction-group{border-color:#435571}
+@media(max-width:850px){.theory-fraction-group{grid-template-columns:1fr;gap:9px;padding:8px 0 12px}.theory-fraction-name strong{font-size:20px}.theory-fraction-name span{font-size:18px}}
+@media(max-width:480px){.theory-fraction-formulas{grid-template-columns:1fr;gap:7px}.theory-fraction-formulas .theory-formula{min-height:66px}.theory-fraction-groups{gap:9px}}
+
 </style></head>
 <body>
 <header><div class="shell header">
@@ -864,7 +877,7 @@ window.OGEPageRestorePending=!!savedPagePosition;</script><script src="data6.js"
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory.js?v=20261228-geometry1"></script><script src="page-position.js?v=20261228-theory1"></script></body></html>
+</script><script src="theory.js?v=20261228-fractions1"></script><script src="page-position.js?v=20261228-theory1"></script></body></html>
 
 
 
