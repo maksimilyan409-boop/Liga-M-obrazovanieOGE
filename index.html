@@ -429,6 +429,16 @@ html[data-theme=dark] .theory-parabola-vertex{background:#1b293e;border-color:#4
 html[data-theme=dark] .theory-linear-slope-card{background:#152032;border-color:#435571}
 @media(max-width:600px){.theory-linear-formulas{grid-template-columns:1fr}}
 
+
+.theory-linear-svg .hyperbola-guide{stroke:#7899c9;stroke-width:1.5;stroke-dasharray:4 4}
+.theory-linear-svg .hyperbola-point-label{font:650 13px system-ui,sans-serif;fill:#245ecc;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.theory-rules:has(.theory-rich-rule) .theory-hyperbola-comparison{font-size:18px;font-weight:650;line-height:1.5;background:#edf3ff;color:#27497e;padding:12px 15px;border-radius:8px;margin-top:12px}
+html[data-theme=dark] .theory-linear-svg .hyperbola-point-label{fill:#a8cdff;stroke:#1b293e}
+html[data-theme=dark] .theory-linear-svg .hyperbola-guide{stroke:#7899c9}
+html[data-theme=dark] .theory-hyperbola-comparison{background:#263e62;color:#c2d7ff}
+
+
+.theory-rules .theory-parabola-coeff{display:block;font-size:19px;line-height:1.4;margin:16px 0 8px}
 </style></head>
 <body>
 <header><div class="shell header">
@@ -1050,7 +1060,7 @@ window.OGEPageRestorePending=!!savedPagePosition;</script><script src="data6.js"
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory.js?v=20261228-lineartangent1"></script><script src="page-position.js?v=20261228-theory1"></script></body></html>
+</script><script src="theory.js?v=20261228-parabolacoeff1"></script><script src="page-position.js?v=20261228-theory1"></script></body></html>
 
 
 

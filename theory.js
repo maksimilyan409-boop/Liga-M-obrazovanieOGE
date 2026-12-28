@@ -233,6 +233,31 @@ function parabolaGraph(a,b,c,mark){
     (mark?line(ox,oy,ox,y(c),"linear-intercept")+'<circle cx="'+ox+'" cy="'+y(c)+'" r="4.8" class="linear-dot"/><text x="152" y="'+(y(c)+5)+'" class="linear-b-label">c</text>':"")+
     '</svg>';
 }
+function hyperbolaGraph(k,pointLabel){
+  const ox=140,oy=102,scale=26,x=v=>ox+scale*v,y=v=>oy-scale*v;
+  const line=(x1,y1,x2,y2,cls)=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" class="'+cls+'"/>';
+  let grid="";
+  for(let i=-4;i<=4;i++)grid+=line(x(i),y(-3),x(i),y(3),"linear-grid");
+  for(let i=-3;i<=3;i++)grid+=line(x(-4),y(i),x(4),y(i),"linear-grid");
+  let curves="";
+  for(const sign of [-1,1]){
+    const min=k/3,max=4;
+    const points=[];
+    for(let i=0;i<=120;i++){
+      const xv=sign*min*Math.pow(max/min,i/120);
+      points.push((i===0?"M ":"L ")+x(xv).toFixed(2)+" "+y(k/xv).toFixed(2));
+    }
+    curves+='<path d="'+points.join(" ")+'" class="linear-plot" fill="none"/>';
+  }
+  return '<svg class="theory-linear-svg theory-hyperbola-svg" viewBox="0 0 280 204" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+grid+
+    line(22,oy,258,oy,"linear-axis")+line(ox,190,ox,12,"linear-axis")+
+    '<path d="M 250 98 L 258 102 L 250 106 M 136 20 L 140 12 L 144 20" class="linear-axis"/>'+
+    '<text x="266" y="106" class="linear-axis-label">x</text><text x="148" y="14" class="linear-axis-label">y</text>'+
+    '<text x="128" y="118" class="linear-zero">0</text>'+
+    line(x(1),y(0),x(1),y(k),"hyperbola-guide")+line(x(0),y(k),x(1),y(k),"hyperbola-guide")+
+    curves+'<circle cx="'+x(1)+'" cy="'+y(k)+'" r="4.3" class="linear-dot"/>'+
+    '<text x="'+(x(1)+9)+'" y="'+(y(k)-9)+'" class="hyperbola-point-label">'+esc(pointLabel)+'</text></svg>';
+}
 const formattedTheory={
 6:{title:"Числа и вычисления",rules:[
 ["Обыкновенные дроби","",[
@@ -305,10 +330,10 @@ form("y=kx+b"),form("k=tgα")
 ]],
 ["Квадратичная функция","",[
 form("y=a",p("x","2"),"+bx+c"),
-form(s("x","0"),"=",f("−b","2a")),form(s("y","0"),"=f",par(s("x","0")))
+form(s("x","0"),"=",f("−b","2a"))
 ]],
-["Обратная пропорциональность","График — гипербола. При положительном k ветви находятся в I и III четвертях, при отрицательном — во II и IV.",[
-form("y=",f("k","x"),", x≠0, k≠0")
+["Обратная пропорциональность","",[
+form("y=",f("k","x"),", k≠0"),form("x≠0"),form("y=",f("2","x")),form("y=",f("1","2x"))
 ]],
 ["Квадратный корень","График начинается в начале координат, определён только при неотрицательных x.",[
 form("y=",r("x"),", x≥0")
@@ -800,15 +825,31 @@ function fill(container,n,heading){
       const vertex=element("div","theory-parabola-vertex");
       vertex.append(element("strong","","b — влияет на положение вершины параболы"));
       const vertexFormulas=element("div","theory-math-grid");
-      vertexFormulas.append(makeCell(formulas[1]),makeCell(formulas[2]));vertex.append(vertexFormulas);
-      row.append(top,makeGraphs([
+      vertexFormulas.append(makeCell(formulas[1]));vertex.append(vertexFormulas);
+      row.append(top,element("strong","theory-parabola-coeff","a — определяет направление ветвей и ширину параболы"),makeGraphs([
         ["a > 0","Ветви параболы направлены вверх",.25,0,-.8,false],
         ["a < 0","Ветви параболы направлены вниз",-.25,0,.8,false]
-      ]),vertex,makeGraphs([
+       ]),vertex,element("strong","theory-parabola-coeff","c — определяет точку пересечения параболы с осью Oy (0; c)"),makeGraphs([
         ["c > 0","Парабола пересекает Oy выше 0",.22,-.35,1.4,true],
         ["c < 0","Парабола пересекает Oy ниже 0",.22,-.35,-1.4,true]
       ]));
       list.append(row);continue;
+    }
+    if(n===11&&i===2){
+      const top=element("div","theory-linear-formulas");
+      const general=element("div","theory-formula");general.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formulas[0]+'</math>';
+      const domain=element("div","theory-formula theory-hyperbola-domain");domain.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mtext>ОДЗ: </mtext><mspace width="0.35em"/>'+formulas[1]+'</math>';
+      top.append(general,domain);formulaResize?.observe(general);formulaResize?.observe(domain);
+      const graphs=element("div","theory-linear-grid theory-quadratic-grid");
+      for(const [j,k,point] of [[2,2,"(1; 2)"],[3,.5,"(1; 0,5)"]]){
+        const card=element("div","theory-linear-card");
+        const heading=element("div","theory-linear-condition");
+        heading.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formulas[j]+'</math>';
+        const graphic=element("div","theory-linear-figure");graphic.innerHTML=hyperbolaGraph(k,point);
+        card.append(heading,graphic);graphs.append(card);
+      }
+      const note=element("p","theory-hyperbola-comparison","При одинаковом x ≠ 0 значение |y| у первого графика в 4 раза больше: его ветви дальше от осей, у второго — ближе.");
+      row.append(top,graphs,note);list.append(row);continue;
     }
     if(text)row.append(element("p",n===6&&i===4?"theory-sign-highlight":"",text));
     if(n===6&&(i===4||i===5)){
