@@ -233,6 +233,22 @@ function parabolaGraph(a,b,c,mark){
     (mark?line(ox,oy,ox,y(c),"linear-intercept")+'<circle cx="'+ox+'" cy="'+y(c)+'" r="4.8" class="linear-dot"/><text x="152" y="'+(y(c)+5)+'" class="linear-b-label">c</text>':"")+
     '</svg>';
 }
+function rootGraph(){
+  const ox=48,oy=136,scale=26,x=v=>ox+scale*v,y=v=>oy-scale*v;
+  const line=(x1,y1,x2,y2,cls)=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" class="'+cls+'"/>';
+  let grid="";
+  for(let i=-1;i<=9;i++)grid+=line(x(i),y(-1),x(i),y(4),"linear-grid");
+  for(let i=-1;i<=4;i++)grid+=line(x(-1),y(i),x(9),y(i),"linear-grid");
+  let labels='<text x="37" y="152" class="linear-zero">0</text>';
+  for(const i of [1,4,9])labels+='<text x="'+x(i)+'" y="154" class="linear-zero">'+i+'</text>';
+  for(const i of [1,2,3])labels+='<text x="34" y="'+(y(i)+5)+'" class="linear-zero">'+i+'</text>';
+  const points=[0,1,2,3].map(t=>'<circle cx="'+x(t*t)+'" cy="'+y(t)+'" r="3.8" class="linear-dot"/>').join("");
+  return '<svg class="theory-linear-svg theory-root-svg" viewBox="0 0 310 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="График y = квадратный корень из x">'+grid+
+    line(12,oy,294,oy,"linear-axis")+line(ox,168,ox,20,"linear-axis")+
+    '<path d="M 286 132 L 294 136 L 286 140 M 44 28 L 48 20 L 52 28" class="linear-axis"/>'+
+    '<text x="301" y="128" class="linear-axis-label">x</text><text x="58" y="15" class="linear-axis-label">y</text>'+labels+
+    '<path d="M '+x(0)+' '+y(0)+' Q '+x(0)+' '+y(1.5)+' '+x(9)+' '+y(3)+'" class="linear-plot" fill="none"/>'+points+'</svg>';
+}
 function hyperbolaGraph(k,pointLabel){
   const ox=140,oy=102,scale=26,x=v=>ox+scale*v,y=v=>oy-scale*v;
   const line=(x1,y1,x2,y2,cls)=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" class="'+cls+'"/>';
@@ -335,12 +351,9 @@ form(s("x","0"),"=",f("−b","2a"))
 ["Обратная пропорциональность","",[
 form("y=",f("k","x"),", k≠0"),form("x≠0"),form("y=",f("2","x")),form("y=",f("1","2x"))
 ]],
-["Квадратный корень","График начинается в начале координат, определён только при неотрицательных x.",[
+["Квадратный корень","",[
 form("y=",r("x"),", x≥0")
-]],
-["Как сопоставить формулу и график","Определи вид графика, затем знаки коэффициентов. Подставь координаты читаемой точки и проверь равенство.",[
-form("y=2x−1"),form("x=2","⇒","y=3")
-]]],note:"Значения на осях проверяй по масштабу, а не только по количеству клеток."},
+]]],note:""},
 12:{title:"Вычисления по формулам",rules:[
 ["Подстановка","Найди требуемую величину, перепиши формулу, подставь данные и выполни вычисления. Следи за скобками.",[
 form("s=vt"),form("v=",f("s","t")),form("t=",f("s","v"))
@@ -850,6 +863,14 @@ function fill(container,n,heading){
       }
       const note=element("p","theory-hyperbola-comparison","При одинаковом x ≠ 0 значение |y| у первого графика в 4 раза больше: его ветви дальше от осей, у второго — ближе.");
       row.append(top,graphs,note);list.append(row);continue;
+    }
+    if(n===11&&i===3){
+      const grid=element("div","theory-math-grid");
+      const cell=element("div","theory-formula");cell.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formulas[0]+'</math>';
+      grid.append(cell);formulaResize?.observe(cell);
+      const card=element("div","theory-linear-card theory-root-card");
+      const figure=element("div","theory-linear-figure");figure.innerHTML=rootGraph();card.append(figure);
+      row.append(grid,card);list.append(row);continue;
     }
     if(text)row.append(element("p",n===6&&i===4?"theory-sign-highlight":"",text));
     if(n===6&&(i===4||i===5)){
