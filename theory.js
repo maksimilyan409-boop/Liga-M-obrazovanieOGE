@@ -227,7 +227,7 @@ form(s("x","1"),"+",s("x","2"),"=",f("−b","a")),form(s("x","1"),"·",s("x","2"
 ["Классическая вероятность","m — количество благоприятных исходов (подходящих по условию).\nn — количество всех возможных исходов.",[
 form("P",par("A"),"=",f("m","n")),form("0≤P",par("A"),"≤1")
 ]],
-["Противоположное событие","Вероятность того, что событие не произойдёт, равна единице минус вероятность самого события.",[
+["Противоположное событие","",[
 form("P",par("Ā"),"=1−P",par("A"))
 ]],
 ["Сложение вероятностей","Для несовместных событий (которые не могут случиться одновременно) сложи вероятности. Если возможны оба события, вычти вероятность их пересечения.",[
@@ -621,6 +621,14 @@ function fill(container,n,heading){
         group.append(name,grid);stack.append(group);
       }
       row.append(stack);list.append(row);continue;
+    }
+    if(n===10&&i===1){
+      const group=element("div","theory-fraction-group theory-probability-inline");
+      const name=element("div","theory-fraction-name");name.append(element("strong","","В №10: событие Плохо/хорошо"));
+      const cell=element("div","theory-formula");
+      cell.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formulas[0]+'</math>';
+      group.append(name,cell);formulaResize?.observe(cell);
+      row.append(group);list.append(row);continue;
     }
     if(text)row.append(element("p",n===6&&i===4?"theory-sign-highlight":"",text));
     if(n===6&&(i===4||i===5)){
