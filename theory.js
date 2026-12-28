@@ -260,9 +260,9 @@ form("P",par("A"),"=",f("m","n")),form("0≤P",par("A"),"≤1")
 form("P",par("Ā"),"=1−P",par("A"))
 ]],
 ["Круги Эйлера","",eulerCases.map(item=>item.math)],
-["Умножение вероятностей","Для независимых событий перемножай вероятности. При выборе без возвращения учитывай изменение количества исходов.",[
-form("P",par("A∩B"),"=P",par("A"),"·P",par("B")),form(f("3","5"),"·",f("2","4"),"=",f("3","10"))
-]]],note:"В дереве вероятностей перемножай значения вдоль одной ветви и складывай вероятности подходящих ветвей."},
+["Дерево вероятностей","",[
+form("a·c"),form("b·e"),form("P=a·c+b·e")
+]]],note:""},
 11:{title:"Графики функций",rules:[
 ["Линейная функция","График — прямая. Коэффициент k задаёт наклон (k > 0 — возрастает, k < 0 — убывает). b — ордината пересечения с осью Oy.",[
 form("y=kx+b"),form("k=",f(g(s("y","2"),"−",s("y","1")),g(s("x","2"),"−",s("x","1")))),form("x=",f("−b","k"),", k≠0")
@@ -679,6 +679,42 @@ function fill(container,n,heading){
         card.append(figure,formula);grid.append(card);formulaResize?.observe(formula);
       }
       row.append(legend,grid);list.append(row);continue;
+    }
+    if(n===10&&i===3){
+      const layout=element("div","theory-tree-layout");
+      const diagram=element("div","theory-tree-diagram");
+      diagram.innerHTML='<svg class="theory-tree-svg" viewBox="0 0 480 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Дерево вероятностей. Два подходящих пути имеют вероятности a умножить на c и b умножить на e.">'+
+        '<g class="tree-branch tree-active"><path d="M206 66 L120 116"/><path d="M274 66 L360 116"/><path d="M104 162 L62 235"/><path d="M344 162 L302 235"/></g>'+
+        '<g class="tree-branch tree-inactive"><path d="M136 162 L180 235"/><path d="M376 162 L420 235"/></g>'+
+        '<g class="tree-letter tree-active-label"><text x="155" y="85">a</text><text x="325" y="85">b</text><text x="67" y="200">c</text><text x="307" y="200">e</text></g>'+
+        '<g class="tree-letter tree-muted"><text x="162" y="200">d</text><text x="402" y="200">f</text></g>'+
+        '<rect x="177" y="18" width="126" height="48" rx="11" class="tree-node"/><text x="240" y="48" class="tree-node-label">СТАРТ</text>'+
+        '<rect x="68" y="116" width="104" height="46" rx="10" class="tree-node"/><text x="120" y="146" class="tree-node-label">Да</text>'+
+        '<rect x="308" y="116" width="104" height="46" rx="10" class="tree-node"/><text x="360" y="146" class="tree-node-label">Нет</text>'+
+        '<circle cx="60" cy="254" r="20" class="tree-target"/><text x="60" y="262" class="tree-check">✓</text>'+
+        '<circle cx="180" cy="254" r="20" class="tree-other"/><text x="180" y="262" class="tree-cross">×</text>'+
+        '<circle cx="300" cy="254" r="20" class="tree-target"/><text x="300" y="262" class="tree-check">✓</text>'+
+        '<circle cx="420" cy="254" r="20" class="tree-other"/><text x="420" y="262" class="tree-cross">×</text>'+
+        '<text x="60" y="298" class="tree-path-label">Путь 1</text><text x="300" y="298" class="tree-path-label">Путь 2</text>'+
+        '</svg>';
+      const steps=element("div","theory-tree-steps");
+      const first=element("div","theory-tree-step");
+      first.append(element("strong","","1. Перемножь вероятности вдоль каждого подходящего пути."));
+      const paths=element("div","theory-tree-paths");
+      for(let k=0;k<2;k++){
+        const path=element("div","theory-tree-path");
+        path.append(element("span","","Путь "+(k+1)));
+        const formula=element("div","theory-formula");formula.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formulas[k]+'</math>';
+        path.append(formula);paths.append(path);formulaResize?.observe(formula);
+      }
+      first.append(paths);
+      const second=element("div","theory-tree-step");
+      second.append(element("strong","","2. Сложи вероятности подходящих путей."));
+      const result=element("div","theory-formula theory-tree-result");
+      result.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formulas[2]+'</math>';
+      second.append(result);formulaResize?.observe(result);
+      steps.append(first,second);layout.append(diagram,steps);
+      row.append(layout);list.append(row);continue;
     }
     if(text)row.append(element("p",n===6&&i===4?"theory-sign-highlight":"",text));
     if(n===6&&(i===4||i===5)){

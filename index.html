@@ -348,6 +348,44 @@ html[data-theme=dark] .theory-euler-svg .euler-label{fill:#e2ecff}
 @media(max-width:850px){.theory-euler-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}}
 @media(max-width:580px){.theory-euler-legend{grid-template-columns:1fr;gap:4px}.theory-euler-legend-item{font-size:17px}.theory-euler-figure{padding:3px}.theory-euler-grid .theory-formula{padding:10px 6px}}
 
+
+.theory-tree-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:15px;margin-top:16px;align-items:stretch}
+.theory-tree-diagram,.theory-tree-step{border:1px solid #dfe7f3;background:#fff;border-radius:12px;padding:12px}
+.theory-tree-diagram{display:flex;align-items:center;justify-content:center;min-width:0}
+.theory-tree-svg{display:block;width:100%;height:auto;max-width:480px}
+.theory-tree-svg .tree-branch{stroke-width:3;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.theory-tree-svg .tree-active{stroke:#2866cd}
+.theory-tree-svg .tree-inactive{stroke:#9bacc3}
+.theory-tree-svg .tree-letter{font:italic 700 23px system-ui,sans-serif;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}
+.theory-tree-svg .tree-active-label{fill:#245ecc}
+.theory-tree-svg .tree-muted{fill:#667d9a}
+.theory-tree-svg .tree-node{fill:#eaf1ff;stroke:#7298d3;stroke-width:1.9}
+.theory-tree-svg .tree-node-label{font:750 20px system-ui,sans-serif;fill:#254778;text-anchor:middle}
+.theory-tree-svg .tree-target{fill:#d7e8ff;stroke:#2866cd;stroke-width:2.5}
+.theory-tree-svg .tree-other{fill:#f4f7fc;stroke:#9bacc3;stroke-width:2}
+.theory-tree-svg .tree-check,.theory-tree-svg .tree-cross{font:750 25px system-ui,sans-serif;text-anchor:middle}
+.theory-tree-svg .tree-check,.theory-tree-svg .tree-path-label{fill:#245ecc}
+.theory-tree-svg .tree-cross{fill:#8598b1}
+.theory-tree-svg .tree-path-label{font:700 19px system-ui,sans-serif;text-anchor:middle}
+.theory-tree-steps{display:grid;gap:12px;min-width:0}
+.theory-tree-step>strong{font-size:19px;line-height:1.4;margin-bottom:12px}
+.theory-tree-paths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.theory-tree-path>span{display:block;font-size:16px;font-weight:650;margin-bottom:5px}
+.theory-tree-step .theory-formula{width:100%;min-width:0;min-height:58px}
+.theory-tree-step .theory-tree-result{background:#e8f0ff;border-color:#aec6f0;min-height:73px}
+html[data-theme=dark] .theory-tree-diagram,html[data-theme=dark] .theory-tree-step{background:#1b293e;border-color:#435571}
+html[data-theme=dark] .theory-tree-svg .tree-active{stroke:#8ab9ff}
+html[data-theme=dark] .theory-tree-svg .tree-inactive{stroke:#667d9a}
+html[data-theme=dark] .theory-tree-svg .tree-letter{stroke:#1b293e}
+html[data-theme=dark] .theory-tree-svg .tree-active-label,html[data-theme=dark] .theory-tree-svg .tree-check,html[data-theme=dark] .theory-tree-svg .tree-path-label{fill:#a8cdff}
+html[data-theme=dark] .theory-tree-svg .tree-muted,html[data-theme=dark] .theory-tree-svg .tree-cross{fill:#9eb0ca}
+html[data-theme=dark] .theory-tree-svg .tree-node{fill:#263e62;stroke:#6383b3}
+html[data-theme=dark] .theory-tree-svg .tree-node-label{fill:#d8e8ff}
+html[data-theme=dark] .theory-tree-svg .tree-target{fill:#314f76;stroke:#8ab9ff}
+html[data-theme=dark] .theory-tree-svg .tree-other{fill:#202d41;stroke:#667d9a}
+html[data-theme=dark] .theory-tree-step .theory-tree-result{background:#263e62;border-color:#6383b3}
+@media(max-width:850px){.theory-tree-layout{grid-template-columns:1fr;gap:12px}}
+
 </style></head>
 <body>
 <header><div class="shell header">
@@ -969,7 +1007,7 @@ window.OGEPageRestorePending=!!savedPagePosition;</script><script src="data6.js"
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory.js?v=20261228-euler1"></script><script src="page-position.js?v=20261228-theory1"></script></body></html>
+</script><script src="theory.js?v=20261228-tree1"></script><script src="page-position.js?v=20261228-theory1"></script></body></html>
 
 
 
