@@ -117,7 +117,7 @@ const theory=[
 ],note:"В развёрнутом решении запиши ОДЗ, преобразования, проверку и ответ."},
 {title:"Текстовые задачи",rules:[
 ["Движение",""],
-["Работа","A = p·t, где p — производительность. Если вся работа принята за 1, производительность равна 1/t. При совместной работе производительности складываются."],
+["Работа",""],
 ["Проценты и смеси",""],
 ["Уравнение","Обозначь неизвестное, вырази остальные величины, составь уравнение и проверь, подходит ли ответ по смыслу."]
 ],note:"Поясни, что обозначил за x, и запиши ограничения x, если они нужны."},
@@ -1131,6 +1131,14 @@ function renderTheory(container,n,heading){
         }
       }
       row.append(stack);list.append(row);continue;
+    }
+    if(n===21&&label==="Работа"){
+      row.append(element("strong","movement-memo-title","Памятка по решению задач на совместную работу"));
+      const steps=element("ol","movement-memo-steps");for(const text of ["В решении оцениваются математическая модель и решение уравнения.","Обозначь через x величину, которую требуется найти.","Составь таблицу с тремя столбцами: A, p, t. Это математическая модель задачи."]){steps.append(element("li","",text));}row.append(steps);
+      const table=element("table","movement-memo-table");table.setAttribute("aria-label","Таблица для решения задач на совместную работу");const header=element("tr");
+      for(const title of ["A — работа, дет.","p — производительность, дет./ч","t — время, ч"]){const th=element("th","",title);th.scope="col";header.append(th);}
+      const head=element("thead");head.append(header);table.append(head);const body=element("tbody");for(let i=0;i<3;i++){const tr=element("tr");for(let j=0;j<3;j++)tr.append(element("td","",""));body.append(tr);}table.append(body);row.append(table);
+      const rest=element("ol","movement-memo-steps");rest.start=4;for(const text of ["Заполни два столбца по условию, третий вычисли по формуле. Согласуй единицы измерения.","Составь уравнение, используя вычисленные выражения в таблице.","Если неизвестная находится в знаменателе, запиши ОДЗ перед решением уравнения. Не забудь проверить ограничения."]){rest.append(element("li","",text));}row.append(rest);list.append(row);continue;
     }
     if(n===21&&label==="Движение"){
       const grid=element("div","theory-math-grid");
