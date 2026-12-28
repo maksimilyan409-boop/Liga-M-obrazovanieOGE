@@ -22,8 +22,8 @@ function open(){
   for(const id of ["practiceNav","progressNav","teacherNav","accountNav","mistakesNav","examNav"])$(id).classList.remove("active");
   $("homeworkView").hidden=false;$("homeworkNav").classList.add("active");$("hwGuest").hidden=teacher()||student();$("hwTeacher").hidden=!teacher();$("hwStudentView").hidden=!student();$("hwWork").hidden=true;$("hwList").hidden=false;work=null;listReady=false;status("");$("hwList").replaceChildren();
   $("hwSubtitle").textContent=teacher()?"Назначение работ отдельным ученикам":student()?"Твои персональные домашние работы":"Персональные работы";
-  if(teacher())loadPupils();else if(student())loadList();
-  window.scrollTo({top:0,behavior:"smooth"});
+  const pending=teacher()?loadPupils():student()?loadList():Promise.resolve();
+  window.scrollTo({top:0,behavior:"smooth"});return pending;
 }
 async function loadPupils(){
   const t=++epoch;status("Загружаем учеников…");
@@ -102,11 +102,11 @@ async function assign(){
 }
 function draftKey(h){return "oge-homework-draft-"+h.id;}
 function saveDraft(){if(!work||!student()||work.status==="submitted")return;try{practiceStorage.setItem(draftKey(work),JSON.stringify(draft));}catch{status("Не удалось сохранить черновик в браузере.");}}
-function openWork(h){
-  work=h;current=0;scoreDraft={};$("hwList").hidden=true;$("hwTeacher").hidden=true;$("hwStudentView").hidden=true;$("hwWork").hidden=false;
+function openWork(h,start=0){
+  work=h;current=Math.max(0,Math.min(h.tasks.length-1,Number.isInteger(start)?start:0));scoreDraft={};$("hwList").hidden=true;$("hwTeacher").hidden=true;$("hwStudentView").hidden=true;$("hwWork").hidden=false;
   draft=h.tasks.map((t,i)=>h.results?.[i]?.answer||"");
   if(student()&&h.status!=="submitted")try{const d=JSON.parse(practiceStorage.getItem(draftKey(h))||"null");if(Array.isArray(d)&&d.length===h.tasks.length)draft=d.map((x,i)=>String(x??"").slice(0,h.tasks[i].exam<=19?80:500));}catch{}
-  $("hwWorkTitle").textContent=h.title;status("");renderWork();showTask(0);
+  $("hwWorkTitle").textContent=h.title;status("");renderWork();return showTask(current);
 }
 function renderWork(){
   if(!work)return;const submitted=work.status==="submitted",canSend=student()&&!submitted,canGrade=teacher()&&submitted&&work.tasks.some(t=>t.exam>19);
@@ -174,5 +174,15 @@ $("hwAnswer").oninput=()=>setAnswer($("hwAnswer").value);
 $("hwLong").oninput=()=>setAnswer($("hwLong").value);
 $("hwSubmit").onclick=send;
 for(const id of ["practiceNav","progressNav","teacherNav","accountNav","mistakesNav","examNav","cloudProgressLink"])$(id).addEventListener("click",leave);
+window.OGEHomeworkNavigation={
+  snapshot:()=>({studentId:teacher()?studentId:"",homeworkId:work?.id||"",current:work?current:0}),
+  restore:async saved=>{
+    if(teacher()&&typeof saved?.studentId==="string"&&/^[a-f0-9]{64}$/.test(saved.studentId))studentId=saved.studentId;
+    await open();
+    if(!active||!listReady)return;
+    const h=works.find(x=>x.id===saved?.homeworkId);
+    if(h)await openWork(h,saved.current);
+  }
+};
 addPlan();
 })();

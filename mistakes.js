@@ -125,6 +125,16 @@
       if(!$("mistakesView").hidden)render();
     }
   };
+  window.OGEMistakesNavigation={
+    snapshot:()=>({filter:$("mistakeFilter").value,items:review?[review.item,...queue].map(r=>({exam:r.exam,task:r.task})):[]}),
+    restore:async saved=>{
+      showList(false);
+      if([...$("mistakeFilter").options].some(o=>o.value===saved?.filter))$("mistakeFilter").value=saved.filter;
+      render();await sync();
+      if($("mistakesView").hidden||!$("mistakesNav").classList.contains("active"))return;
+      if(Array.isArray(saved?.items)&&saved.items.length)await begin(saved.items.filter(r=>Number.isInteger(r.exam)&&r.exam>=1&&r.exam<=19&&r.task!=null));
+    }
+  };
   $("mistakesNav").onclick=()=>showList();
   $("mistakeRefresh").onclick=()=>{render();sync(true);};
   $("mistakeFilter").onchange=render;

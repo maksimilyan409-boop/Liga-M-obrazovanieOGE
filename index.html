@@ -721,8 +721,16 @@ try{
 
 let cachedAccount=null;try{cachedAccount=JSON.parse(sessionStorage.getItem('oge-cloud-user')||'null')}catch{};const accountScope=cachedAccount&&/^(?:teacher|[a-f0-9]{64})$/.test(cachedAccount.id)?cachedAccount.id:null;
 const practiceStorage = {getItem(k){return localStorage.getItem(accountScope?'account:'+accountScope+':'+k:k)},setItem(k,v){localStorage.setItem(accountScope?'account:'+accountScope+':'+k:k,v)},removeItem(k){localStorage.removeItem(accountScope?'account:'+accountScope+':'+k:k)}};
-</script><script src="data6.js"></script><script src="data8.js"></script><script src="app.js"></script><script src="trainer6.js"></script><script src="trainer8.js"></script>
-<script src="cloud-config.js"></script><script src="accounts.js?v=20261228-session1"></script><script src="lazy-sections.js?v=20261228-practicefast1"></script><script src="mistakes.js"></script><script src="exam.js?v=20261228-fast2"></script><script src="homework.js?v=20261228-hwdelete1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
+const pagePositionKey="oge-page-position-v1";
+let savedPagePosition=null;
+try{
+  const nav=performance.getEntriesByType("navigation")[0];
+  const reload=nav?.type==="reload"||nav?.type==="back_forward"||(!nav&&performance.navigation?.type===1);
+  const old=JSON.parse(sessionStorage.getItem(pagePositionKey)||"null");
+  if(reload&&old?.scope===accountScope&&["practice","account","homework","exam","mistakes"].includes(old.view))savedPagePosition=old;
+}catch{}
+window.OGEPageRestorePending=!!savedPagePosition;</script><script src="data6.js"></script><script src="data8.js"></script><script src="app.js"></script><script src="trainer6.js"></script><script src="trainer8.js"></script>
+<script src="cloud-config.js"></script><script src="accounts.js?v=20261228-resume1"></script><script src="lazy-sections.js?v=20261228-practicefast1"></script><script src="mistakes.js?v=20261228-resume1"></script><script src="exam.js?v=20261228-fast2"></script><script src="homework.js?v=20261228-resume1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
 (function(){
   const menu=document.getElementById('trainerMenu');
   const trigger=document.getElementById('trainerTrigger');
@@ -760,7 +768,7 @@ const practiceStorage = {getItem(k){return localStorage.getItem(accountScope?'ac
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script></body></html>
+</script><script src="page-position.js?v=20261228-resume1"></script></body></html>
 
 
 
