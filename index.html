@@ -473,6 +473,32 @@ html[data-theme=dark] .theory-memo-arrow{background:#263e62;border-color:#435571
 
 .theory-interval-mark-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}.theory-interval-mark{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;padding:12px;border:1px solid #dfe7f3;border-radius:9px;background:#f4f7fc}.theory-interval-warning{color:#ad3636;font-weight:650}.theory-interval-card{padding:10px 0;margin-top:12px}.theory-interval-svg{max-width:680px}.theory-interval-svg .interval-sign{font:650 23px system-ui,sans-serif;fill:#253d60;text-anchor:middle}.theory-interval-svg .interval-point{stroke:#2866cd;stroke-width:2}.theory-interval-svg .interval-filled{fill:#2866cd}.theory-interval-svg .interval-empty{fill:#fff}.theory-interval-svg .interval-hatch{stroke:#2866cd;stroke-width:2}.theory-rules .theory-interval-parity{font-size:18px;background:#edf3ff;color:#27497e;padding:12px 15px;border-radius:8px;font-weight:650;margin-top:12px}html[data-theme=dark] .theory-interval-mark{background:#263e62;border-color:#435571}html[data-theme=dark] .theory-interval-warning{color:#ffb4a9}html[data-theme=dark] .theory-interval-svg .interval-point,html[data-theme=dark] .theory-interval-svg .interval-hatch{stroke:#8ab9ff}html[data-theme=dark] .theory-interval-svg .interval-filled{fill:#8ab9ff}html[data-theme=dark] .theory-interval-svg .interval-empty{fill:#1b293e}html[data-theme=dark] .theory-interval-svg .interval-sign{fill:#e2ecff}html[data-theme=dark] .theory-interval-parity{background:#263e62;color:#c2d7ff}@media(max-width:600px){.theory-interval-mark-legend{grid-template-columns:1fr}}
 
+
+/* Topic list and accessible modal, with original theory contents retained. */
+.theory-topic-menu{display:grid;gap:12px;margin:12px 0 0}
+.theory-topic-card{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:17px 19px;border:1px solid #dfe7f3;border-radius:12px;background:#fff;min-width:0}
+.theory-topic-title{font-size:19px;font-weight:700;color:#254778;overflow-wrap:anywhere;line-height:1.35;min-width:0}
+.theory-topic-open{flex:none;border:1px solid #c8d8f2;background:#edf3ff;color:#204eaa;border-radius:9px;padding:10px 16px;font-size:15px;font-weight:700;line-height:1.35;cursor:pointer}
+.theory-topic-open:hover{background:#dce9ff;border-color:#94b4eb}
+.theory-popup-storage[hidden]{display:none!important}
+.theory-popup{width:min(1100px,calc(100% - 48px));max-width:none;max-height:calc(100dvh - 48px);padding:0;border:1px solid #dfe7f3;border-radius:17px;background:#fff;color:var(--ink);box-shadow:0 20px 70px #11284d44;overflow:hidden}
+.theory-popup[open]{display:flex;flex-direction:column}.theory-popup::backdrop{background:#15243e90}
+.theory-popup-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:19px 24px;border-bottom:1px solid #dfe7f3;flex:none}
+.theory-popup-title{margin:0;font-size:23px;line-height:1.35;color:#254778;overflow-wrap:anywhere;min-width:0}
+.theory-popup-close{display:grid;place-items:center;flex:none;width:42px;height:42px;font-size:30px;line-height:1;border:1px solid #dce5f1;border-radius:10px;background:#f4f7fc;color:#213b64;cursor:pointer}
+.theory-popup-close:hover{background:#e2ebfb}
+.theory-popup-body{padding:22px 24px;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain}
+.theory-popup-body>.theory-rules>li{border-left:0;padding:0;min-width:0}
+.theory-popup-body>.theory-rules>li>strong:first-child{display:none}
+.theory-popup-body>.theory-note{margin:0;font-size:18px;line-height:1.6}
+html:has(.theory-popup[open]){overflow:hidden}
+html[data-theme=dark] .theory-topic-card,html[data-theme=dark] .theory-popup{background:#1b293e;border-color:#435571}
+html[data-theme=dark] .theory-topic-title,html[data-theme=dark] .theory-popup-title{color:#c2d7ff}
+html[data-theme=dark] .theory-topic-open,html[data-theme=dark] .theory-popup-close{background:#263e62;color:#c2d7ff;border-color:#435571}
+html[data-theme=dark] .theory-topic-open:hover,html[data-theme=dark] .theory-popup-close:hover{background:#34517d}
+html[data-theme=dark] .theory-popup-header{border-color:#435571}
+@media(max-width:600px){.theory-topic-card{align-items:flex-start;flex-direction:column;gap:10px;padding:14px}.theory-topic-title{font-size:17px}.theory-topic-open{width:100%;padding:11px 12px}.theory-popup{width:calc(100% - 16px);max-height:calc(100dvh - 16px);border-radius:12px}.theory-popup-header{padding:12px 14px;gap:10px}.theory-popup-title{font-size:19px}.theory-popup-body{padding:14px}.theory-popup-close{width:38px;height:38px}}
+
 </style></head>
 <body>
 <header><div class="shell header">
@@ -1094,7 +1120,7 @@ window.OGEPageRestorePending=!!savedPagePosition;</script><script src="data6.js"
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory.js?v=20261228-intervalmethod20"></script><script src="page-position.js?v=20261228-theory1"></script></body></html>
+</script><script src="theory.js?v=20261228-popups1"></script><script src="page-position.js?v=20261228-theory1"></script></body></html>
 
 
 

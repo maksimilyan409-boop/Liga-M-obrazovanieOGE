@@ -674,7 +674,7 @@ const formulaResize=typeof ResizeObserver==="function"?new ResizeObserver(entrie
     if(natural>available)math.style.fontSize=Math.max(14,Math.floor(base*available/natural*10)/10)+"px";
   }
 }):null;
-function fill(container,n,heading){
+function renderTheory(container,n,heading){
   const item=formattedTheory[n]||theory[n-1];for(const cell of container.querySelectorAll(".theory-formula"))formulaResize?.unobserve(cell);container.replaceChildren();
   if(n===7){
     if(heading)container.append(element("h3","theory-square-heading","Таблица квадратов"));
@@ -1000,6 +1000,62 @@ function fill(container,n,heading){
     list.append(row);
   }
   container.append(list);if(item.note)container.append(element("p","theory-note",item.note));
+}
+// A single accessible dialog, shared by every theory topic (including practice).
+const theoryDialog=element("dialog","theory-popup");
+theoryDialog.id="theoryPopup";theoryDialog.setAttribute("aria-labelledby","theoryPopupTitle");
+const popupHeader=element("div","theory-popup-header");
+const popupTitle=element("h2","theory-popup-title");popupTitle.id="theoryPopupTitle";
+const popupClose=element("button","theory-popup-close","×");popupClose.type="button";popupClose.setAttribute("aria-label","Закрыть теорию");popupClose.autofocus=true;
+const popupBody=element("div","theory-popup-body");
+popupHeader.append(popupTitle,popupClose);theoryDialog.append(popupHeader,popupBody);document.body.append(theoryDialog);
+let activeTopic=null;
+function restoreTopic(){
+  if(!activeTopic)return;
+  const {storage,content,button}=activeTopic;activeTopic=null;
+  storage.append(content);button.setAttribute("aria-expanded","false");
+  if(!storage.isConnected)for(const cell of content.querySelectorAll(".theory-formula"))formulaResize?.unobserve(cell);
+  if(button.isConnected)button.focus({preventScroll:true});
+}
+function showTopic(title,storage,content,button){
+  if(theoryDialog.open)theoryDialog.close();
+  restoreTopic();popupTitle.textContent=title;popupBody.replaceChildren(content);
+  activeTopic={storage,content,button};button.setAttribute("aria-expanded","true");
+  theoryDialog.showModal();popupBody.scrollTop=0;popupClose.focus({preventScroll:true});
+}
+popupClose.addEventListener("click",()=>theoryDialog.close());
+theoryDialog.addEventListener("close",()=>{if(!theoryDialog.open)restoreTopic();});
+theoryDialog.addEventListener("click",event=>{
+  if(event.target!==theoryDialog)return;
+  const r=theoryDialog.getBoundingClientRect();
+  if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)theoryDialog.close();
+});
+function fill(container,n,heading){
+  if(activeTopic&&container.contains(activeTopic.storage)){if(theoryDialog.open)theoryDialog.close();restoreTopic();}
+  renderTheory(container,n,heading);
+  const item=formattedTheory[n]||theory[n-1];
+  const menu=element("div","theory-topic-menu");
+  function addTopic(title,content){
+    const card=element("div","theory-topic-card");
+    const label=element("div","theory-topic-title",title);
+    const button=element("button","theory-topic-open","Открыть теорию");button.type="button";
+    button.setAttribute("aria-label","Открыть теорию: "+title);button.setAttribute("aria-haspopup","dialog");button.setAttribute("aria-controls","theoryPopup");button.setAttribute("aria-expanded","false");
+    const storage=element("div","theory-popup-storage");storage.hidden=true;storage.append(content);
+    button.addEventListener("click",()=>showTopic(title,storage,content,button));
+    card.append(label,button,storage);menu.append(card);
+  }
+  const original=container.querySelector(":scope > .theory-rules");
+  if(original){
+    [...original.children].forEach((row,i)=>{
+      const single=element("ul","theory-rules");single.append(row);addTopic(item.rules[i][0],single);
+    });
+    original.remove();
+    const note=container.querySelector(":scope > .theory-note");if(note)addTopic("Подсказка",note);
+  }else{
+    const special=container.querySelector(":scope > .theory-square-scroll, :scope > .theory-inequality-memo");
+    if(special)addTopic(item.title,special);
+  }
+  container.append(menu);
 }
 const numbers=$t("theoryNumbers");
 for(let n=1;n<=25;n++){
