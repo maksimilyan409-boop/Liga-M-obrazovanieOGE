@@ -55,7 +55,7 @@
 .hw-send{margin-top:16px}.hw-assignment{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}.hw-assignment h3{margin:0 0 6px}.hw-assignment p{margin:5px 0}.hw-pill{display:inline-block;padding:4px 9px;border-radius:20px;background:#e8effb;color:#234679;font-size:13px}.hw-pill.sent{background:#e5f4e9;color:#18643a}
 #hwAnswerArea,#hwLongArea{margin-top:20px;max-width:640px}#hwAnswer{max-width:330px;width:100%}#hwLong{width:100%;resize:vertical}.hw-results{display:grid;gap:8px;margin-top:12px}.hw-result{padding:10px;background:#f4f7fb;border-radius:8px;overflow-wrap:anywhere;white-space:pre-wrap}.hw-result label{margin-top:8px;max-width:170px}.hw-result strong{display:block}.hw-result p{margin:5px 0}
 @media(max-width:720px){.header nav{flex-wrap:wrap}.nav{flex:1 0 auto}.hw-form{grid-template-columns:1fr}.hw-plan-row{grid-template-columns:1fr 85px 38px}.hw-plan-row label:nth-child(2){grid-column:1/-1;grid-row:2}.hw-plan-row button{grid-column:3;grid-row:1}}
-</style></head>
+</style><style>.cloud-form .remember-login{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:14px}.cloud-form .remember-login input{width:18px;height:18px;min-width:18px;margin:0;accent-color:#2454a2}.remember-hint{margin:0;color:#536987;font-size:12px;line-height:1.5}</style></head>
 <body>
 <header><div class="shell header">
   <a class="brand" href="./"><span class="logo">∑</span><span>ОГЭ<span class="brand-secondary"> Математика</span></span></a>
@@ -572,11 +572,30 @@
 <button class="secondary reset" id="teacherClear">Очистить загруженные отчёты</button>
 </section>
 
-<section id="cloudView" hidden><div class="cloud-panel"><div class="cloud-top"><h2 id="accountTitle">Личный кабинет</h2><button id="logoutBtn" class="cloud-action secondary" hidden>Выйти</button></div><p id="accountNote">Войдите по коду, полученному от преподавателя. Решать задания можно и без регистрации.</p><p id="accountStatus" class="cloud-status" role="status"></p><p id="accountMessage" role="status" class="muted"></p><div id="loginPanel"><form id="loginForm" class="cloud-form"><label>Код доступа<input id="accessCode" type="password" autocomplete="current-password" required maxlength="100"></label><button class="cloud-action" type="submit">Войти</button></form></div><div id="studentPanel" hidden><button id="refreshProgress" class="cloud-action secondary">Обновить прогресс</button><div id="cloudProgress"></div></div><div id="teacherPanel" hidden><form id="studentForm" class="cloud-form"><label>Номер ученика (U001, U002…)<input id="studentAlias" required maxlength="40" placeholder="U001" pattern="(?:U|Ученик )[0-9]{1,5}"></label><button class="cloud-action" type="submit">Создать код</button></form><p class="muted">Не указывайте ФИО, телефон или другие личные данные. Передайте код ученику лично.</p><div id="issuedCode" class="cloud-code" hidden><strong>Код ученика: <span id="issuedAlias"></span></strong><code id="issuedValue"></code><button id="copyCode" class="cloud-action secondary">Копировать код</button><p>Код показывается один раз. Сохраните его в безопасном месте.</p></div><div class="cloud-top"><h3>Ученики</h3><button id="refreshStudents" class="cloud-action secondary">Обновить</button></div><div id="studentList"></div><h3 id="studentTitle"></h3><div id="studentDetails"></div></div></div></section><footer><span>ЛИГА М — независимая образовательная платформа.</span><a href="https://fipi.ru/oge/demoversii-specifikacii-kodifikatory" target="_blank" rel="noopener">Демоверсии и спецификации ФИПИ ↗</a></footer></main><script>"use strict";
+<section id="cloudView" hidden><div class="cloud-panel"><div class="cloud-top"><h2 id="accountTitle">Личный кабинет</h2><button id="logoutBtn" class="cloud-action secondary" hidden>Выйти</button></div><p id="accountNote">Войдите по коду, полученному от преподавателя. Решать задания можно и без регистрации.</p><p id="accountStatus" class="cloud-status" role="status"></p><p id="accountMessage" role="status" class="muted"></p><div id="loginPanel"><form id="loginForm" class="cloud-form"><label>Код доступа<input id="accessCode" type="password" autocomplete="current-password" required maxlength="100"></label><label class="remember-login"><input type="checkbox" id="rememberLogin"> <span>Запомнить меня на этом устройстве</span></label><p class="remember-hint">Только на личном устройстве. Вход сохраняется до истечения срока сессии.</p><button class="cloud-action" type="submit">Войти</button></form></div><div id="studentPanel" hidden><button id="refreshProgress" class="cloud-action secondary">Обновить прогресс</button><div id="cloudProgress"></div></div><div id="teacherPanel" hidden><form id="studentForm" class="cloud-form"><label>Номер ученика (U001, U002…)<input id="studentAlias" required maxlength="40" placeholder="U001" pattern="(?:U|Ученик )[0-9]{1,5}"></label><button class="cloud-action" type="submit">Создать код</button></form><p class="muted">Не указывайте ФИО, телефон или другие личные данные. Передайте код ученику лично.</p><div id="issuedCode" class="cloud-code" hidden><strong>Код ученика: <span id="issuedAlias"></span></strong><code id="issuedValue"></code><button id="copyCode" class="cloud-action secondary">Копировать код</button><p>Код показывается один раз. Сохраните его в безопасном месте.</p></div><div class="cloud-top"><h3>Ученики</h3><button id="refreshStudents" class="cloud-action secondary">Обновить</button></div><div id="studentList"></div><h3 id="studentTitle"></h3><div id="studentDetails"></div></div></div></section><footer><span>ЛИГА М — независимая образовательная платформа.</span><a href="https://fipi.ru/oge/demoversii-specifikacii-kodifikatory" target="_blank" rel="noopener">Демоверсии и спецификации ФИПИ ↗</a></footer></main><script>"use strict";
+const rememberedLoginKey="oge-cloud-remember-v1";
+function readRememberedLogin(){
+  try{
+    const raw=localStorage.getItem(rememberedLoginKey);
+    if(!raw)return null;
+    const r=JSON.parse(raw);
+    const validUser=r?.user&&typeof r.user.id==="string"&&/^(?:teacher|[a-f0-9]{64})$/.test(r.user.id)&&((r.user.id==="teacher"&&r.user.role==="teacher")||(r.user.id!=="teacher"&&r.user.role==="student"))&&typeof r.user.alias==="string";
+    if(!validUser||typeof r.token!=="string"||!/^[a-zA-Z0-9_-]{43}$/.test(r.token)||!Number.isFinite(r.expires)||r.expires<=Date.now()){localStorage.removeItem(rememberedLoginKey);return null;}
+    return r;
+  }catch{try{localStorage.removeItem(rememberedLoginKey);}catch{}return null;}
+}
+try{
+  const saved=readRememberedLogin();
+  if(saved&&!sessionStorage.getItem("oge-cloud-session")&&!sessionStorage.getItem("oge-cloud-user")){
+    sessionStorage.setItem("oge-cloud-session",saved.token);
+    sessionStorage.setItem("oge-cloud-user",JSON.stringify(saved.user));
+  }
+}catch{}
+
 let cachedAccount=null;try{cachedAccount=JSON.parse(sessionStorage.getItem('oge-cloud-user')||'null')}catch{};const accountScope=cachedAccount&&/^(?:teacher|[a-f0-9]{64})$/.test(cachedAccount.id)?cachedAccount.id:null;
 const practiceStorage = {getItem(k){return localStorage.getItem(accountScope?'account:'+accountScope+':'+k:k)},setItem(k,v){localStorage.setItem(accountScope?'account:'+accountScope+':'+k:k,v)},removeItem(k){localStorage.removeItem(accountScope?'account:'+accountScope+':'+k:k)}};
 </script><script src="data6.js"></script><script src="data8.js"></script><script src="app.js"></script><script src="trainer6.js"></script><script src="trainer8.js"></script>
-<script src="cloud-config.js"></script><script src="accounts.js"></script><script src="lazy-sections.js"></script><script src="mistakes.js"></script><script src="exam.js?v=20261228-fast1"></script><script src="homework.js?v=20261228-hw1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div></body></html>
+<script src="cloud-config.js"></script><script src="accounts.js?v=20261228-session1"></script><script src="lazy-sections.js"></script><script src="mistakes.js"></script><script src="exam.js?v=20261228-fast1"></script><script src="homework.js?v=20261228-hw1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div></body></html>
 
 
 
