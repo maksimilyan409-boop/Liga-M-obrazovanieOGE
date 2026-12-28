@@ -1159,7 +1159,7 @@ function renderTheory(container,n,heading){
     if(n===21&&label==="Движение"){
       row.classList.add("movement-memo-large");
       const grid=element("div","theory-math-grid movement-formula-grid");
-      for(const [caption,desc,formula] of [["Скорость","Путь разделить на время",form("v=",f("S","t"))],["Время","Путь разделить на скорость",form("t=",f("S","v"))]]){const box=element("div","theory-geometry-card");box.append(element("div","theory-geometry-title",caption),element("div","movement-formula-description",desc));const cell=element("div","theory-formula");cell.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formula+'</math>';box.append(cell);grid.append(box);formulaResize?.observe(cell);}
+      for(const [caption,desc,formula] of [["Путь","Скорость, умноженная на время",form("S=v·t")],["Скорость","Путь разделить на время",form("v=",f("S","t"))],["Время","Путь разделить на скорость",form("t=",f("S","v"))]]){const box=element("div","theory-geometry-card");box.append(element("div","theory-geometry-title",caption),element("div","movement-formula-description",desc));const cell=element("div","theory-formula");cell.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formula+'</math>';box.append(cell);grid.append(box);formulaResize?.observe(cell);}
       row.append(grid,element("strong","movement-memo-title","Памятка по решению задач на движение"));
       const steps=element("ol","movement-memo-steps");for(const text of ["В решении оцениваются математическая модель и решение уравнения.","Обозначь через x величину, которую требуется найти.","Составь таблицу с тремя столбцами: S, v, t. Это математическая модель задачи."]){steps.append(element("li","",text));}
       row.append(steps);
