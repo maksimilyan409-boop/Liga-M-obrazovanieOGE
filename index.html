@@ -543,6 +543,8 @@ html[data-theme=dark] .theory-topic-open:hover{background:#34517d}
 .theory-rules .parabola-build-steps{font-size:20px!important;padding-left:28px;line-height:1.55;list-style:decimal;margin:10px 0 18px}.theory-rules .parabola-build-steps li{font-size:inherit!important;display:list-item;list-style:decimal;margin:9px 0;padding:0;border:0;background:none;line-height:inherit!important}.parabola-build-grid{display:grid;grid-template-columns:1fr;max-width:480px;margin:12px auto}.parabola-build-grid .theory-geometry-title{font-size:19px!important;padding:12px}.parabola-build-grid .theory-formula{min-height:84px}.parabola-build-grid .theory-formula math{font-size:30px}@media(max-width:600px){.theory-rules .parabola-build-steps{font-size:18px!important}}
 
 .theory-rules .piecewise-description{font-size:20px!important;line-height:1.55;margin:10px 0 18px}.piecewise-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:14px}.piecewise-figure{display:flex;justify-content:center;align-items:center;padding:10px;min-width:0}.piecewise-svg{width:100%;max-width:480px;height:auto;display:block;color:var(--ink)}.piecewise-layout .theory-geometry-title{font-size:20px!important;padding:12px}.piecewise-layout .theory-formula{min-height:145px}.piecewise-layout .theory-formula math{font-size:26px}@media(max-width:700px){.piecewise-layout{grid-template-columns:1fr}.theory-rules .piecewise-description{font-size:18px!important}}
+ 
+#theorySheetsView[hidden],#theoryTrainerView[hidden]{display:none!important}.theory-menu .trainer-dropdown{min-width:220px}.theory-quiz-card{max-width:860px;margin:0 auto}.theory-quiz-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:15px;color:var(--muted)}.theory-quiz-question{font-size:23px;font-weight:700;line-height:1.45;margin:22px 0}.theory-quiz-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.theory-quiz-option{min-height:60px;text-align:left;padding:12px 16px;border:1px solid var(--line,#d5e0f2);background:var(--card,#fff);color:var(--ink,#14263e);border-radius:10px;font-size:18px;font-weight:600;cursor:pointer}.theory-quiz-option:hover:not(:disabled){border-color:#3979ba;background:#edf4ff}.theory-quiz-option.correct{background:#e8f7ed;color:#216c39;border-color:#79b98c}.theory-quiz-option.incorrect{background:#fff0ee;color:#aa3937;border-color:#e4a4a0}.theory-quiz-feedback{font-size:17px;margin:16px 0;line-height:1.5}.theory-quiz-actions{display:flex;justify-content:space-between;gap:12px;margin-top:18px}.theory-quiz-summary{font-size:28px;font-weight:750;margin:20px 0}html[data-theme=dark] .theory-quiz-option{background:#1b293e;color:#e2ecff}html[data-theme=dark] .theory-quiz-option.correct{background:#204d35;color:#c5f3d0}html[data-theme=dark] .theory-quiz-option.incorrect{background:#523238;color:#ffc8c4}@media(max-width:720px){.header nav{flex-wrap:wrap;justify-content:flex-end;gap:4px 6px}.header .trainer-trigger{padding:0 7px}.theory-menu .trainer-dropdown{left:0;max-width:calc(100vw - 24px)}.theory-quiz-options{grid-template-columns:1fr}.theory-quiz-question{font-size:21px}}@media(max-width:420px){.header nav{justify-content:center}.theory-menu .trainer-dropdown{left:auto;right:0}}
 </style></head>
 <body>
 <header><div class="shell header">
@@ -552,9 +554,15 @@ html[data-theme=dark] .theory-topic-open:hover{background:#34517d}
       <button type="button" class="trainer-trigger" id="trainerTrigger" aria-expanded="false" aria-controls="trainerDropdown">Банк заданий <span class="trainer-chevron" aria-hidden="true"></span></button>
       <div class="trainer-dropdown" id="trainerDropdown" hidden>
         <button type="button" class="nav active" id="practiceNav">Задания №1–25</button>
-        <button type="button" class="nav" id="theoryNav">Краткая теория</button>
         <button type="button" class="nav" id="examNav">Пробный ОГЭ</button>
         <button type="button" class="nav" id="mistakesNav">Работа над ошибками</button>
+      </div>
+    </div>
+    <div class="trainer-menu theory-menu" id="theoryMenu">
+      <button type="button" class="trainer-trigger" id="theoryTrigger" aria-expanded="false" aria-controls="theoryDropdown">Теория ОГЭ <span class="trainer-chevron" aria-hidden="true"></span></button>
+      <div class="trainer-dropdown" id="theoryDropdown" hidden>
+        <button type="button" class="nav" id="theoryNav">Шпаргалки ОГЭ</button>
+        <button type="button" class="nav" id="theoryTrainerNav">Тренажёр по теории</button>
       </div>
     </div>
     <button class="nav" id="homeworkNav">Домашние задания</button>
@@ -582,10 +590,11 @@ html[data-theme=dark] .theory-topic-open:hover{background:#34517d}
 <main class="shell">
   <section class="hero"><div><div class="eyebrow">ЛИГА М</div><h1>ОГЭ | Математика<br><span>Тренажёр №1–25</span></h1><p>3848 заданий для подготовки к экзамену.</p></div><div class="hero-progress"><div class="progress-label">Освоено номеров</div><div class="big"><span id="mastered">0</span><small> / 25</small></div><div class="bar"><span id="heroBar"></span></div><span class="muted" id="heroPercent">0% выполнено</span></div></section>
   <section id="theoryView" hidden>
-  <div class="section-head"><div><h2>Краткая теория</h2><p>Выбери номер, чтобы повторить основные правила и формулы.</p></div><span class="part-tag">№1–22</span></div>
+  <div id="theorySheetsView"><div class="section-head"><div><h2>Шпаргалки ОГЭ</h2><p>Выбери номер, чтобы повторить основные правила и формулы.</p></div><span class="part-tag">№1–22</span></div>
   <div class="theory-number-grid" id="theoryNumbers" aria-label="Номер задания"></div>
   <article class="theory-card" id="theoryCard"></article>
-  <div class="theory-controls"><button class="secondary" id="theoryPrev">Предыдущая страница</button><button class="primary" id="theoryPractice">Решать №1</button><button class="secondary" id="theoryNext">Следующая страница</button></div>
+  <div class="theory-controls"><button class="secondary" id="theoryPrev">Предыдущая страница</button><button class="primary" id="theoryPractice">Решать №1</button><button class="secondary" id="theoryNext">Следующая страница</button></div></div>
+  <div id="theoryTrainerView" hidden><div class="section-head"><div><h2>Тренажёр по теории</h2><p>Проверь, насколько хорошо ты помнишь правила и формулы.</p></div></div><article class="theory-card theory-quiz-card" id="theoryQuizCard"></article></div>
 </section>
 <section id="practiceView">
     <div class="section-head"><div><h2>Часть 1</h2><p>19 заданий с кратким ответом</p></div><span class="part-tag">№1–19</span></div>
@@ -1164,7 +1173,7 @@ window.OGEPageRestorePending=!!savedPagePosition;</script><script src="data6.js"
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory.js?v=20261228-remove2325"></script><script src="page-position.js?v=20261228-theory1"></script></body></html>
+</script><script src="theory.js?v=20261228-theorymenu1"></script><script src="page-position.js?v=20261228-theory1"></script></body></html>
 
 
 

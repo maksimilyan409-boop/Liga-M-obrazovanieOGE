@@ -1335,18 +1335,50 @@ function setNumber(n){
   [...numbers.children].forEach((b,i)=>{const selected=theoryOrder[i]===current;b.classList.toggle("active",selected);b.setAttribute("aria-pressed",String(selected));});
   fill($t("theoryCard"),current,true);$t("theoryPractice").textContent="Решать №"+current;$t("theoryPractice").hidden=current===1||current===2||current===3||current===26||current===4||current===27||current===5||current===7||current===12||current===19;$t("theoryPrev").disabled=current===1;$t("theoryNext").disabled=current===22;
 }
-function closeTheory(){$t("theoryView").hidden=true;$t("theoryNav").classList.remove("active");}
+let theoryMode="sheets";
+const quizQuestions=[
+["Как вычислить площадь прямоугольника?",["a+b","a·b","2(a+b)","a:b"],1,"Площадь равна произведению длины и ширины."],
+["Чему равна сумма углов треугольника?",["90°","270°","360°","180°"],3,"Сумма внутренних углов треугольника равна 180°."],
+["Как найти высоту боковины шины (B — ширина, p — процент)?",["H = B·p/100","H = B+p","H = 100/B","H = B−p"],0,"Высота составляет p процентов от ширины."],
+["Какая формула выражает теорему Пифагора?",["a+b=c","a²−b²=c²","a²+b²=c²","a·b=c²"],2,"Сумма квадратов катетов равна квадрату гипотенузы."],
+["Чему равен sin 30°?",["√3/2","1/2","1","0"],1,"Синус 30° равен одной второй."],
+["Как вычислить среднюю скорость маршрута?",["Сложить скорости","Разделить время на путь","Всегда взять среднее арифметическое скоростей","Весь путь разделить на всё время"],3,"Средняя скорость — отношение полного пути к полному времени."],
+["Как перевести км/ч в м/с?",["Разделить на 3,6","Умножить на 3,6","Разделить на 60","Умножить на 100"],0,"1 м/с = 3,6 км/ч."],
+["Как вычислить производительность p?",["p = A·t","p = t/A","p = A/t","p = A+t"],2,"Работу A делят на время t."],
+["Какое ограничение у квадратного корня √g(x)?",["g(x) < 0","g(x) ≥ 0","g(x) ≠ 0","g(x) > 1"],1,"Подкоренное выражение должно быть неотрицательным."],
+["Как найти x вершины параболы y = ax² + bx + c?",["x = b/2a","x = −a/b","x = c/a","x = −b/(2a)"],3,"Абсцисса вершины равна −b/(2a)."],
+["Что означает y = kx?",["Прямая через начало координат","Окружность","Гипербола","Парабола"],0,"При x = 0 значение y также равно нулю."],
+["Как найти a% от числа B?",["B + a","B / a","B·a/100","B−100"],2,"Процент — одна сотая часть числа."]
+];
+let quizState={index:0,correct:0,selected:null};
+function renderTheoryQuiz(){
+ const panel=$t("theoryQuizCard");panel.replaceChildren();
+ const top=element("div","theory-quiz-top");top.append(element("span","","Вопрос "+Math.min(quizState.index+1,quizQuestions.length)+" из "+quizQuestions.length),element("span","","Верно: "+quizState.correct));panel.append(top);
+ if(quizState.index>=quizQuestions.length){panel.append(element("div","theory-quiz-summary","Результат: "+quizState.correct+" из "+quizQuestions.length));const again=element("button","primary","Начать заново");again.onclick=()=>{quizState={index:0,correct:0,selected:null};renderTheoryQuiz();};panel.append(again);return;}
+ const [question,options,right,explain]=quizQuestions[quizState.index];panel.append(element("div","theory-quiz-question",question));const grid=element("div","theory-quiz-options");
+ for(const [i,answer] of options.entries()){const button=element("button","theory-quiz-option",answer);button.type="button";if(quizState.selected!==null){button.disabled=true;if(i===right)button.classList.add("correct");else if(i===quizState.selected)button.classList.add("incorrect");}button.onclick=()=>{if(quizState.selected!==null)return;quizState.selected=i;if(i===right)quizState.correct++;renderTheoryQuiz();};grid.append(button);}panel.append(grid);
+ if(quizState.selected!==null){const feedback=element("p","theory-quiz-feedback",(quizState.selected===right?"Верно! ":"Неверно. ")+explain);feedback.setAttribute("role","status");panel.append(feedback);}
+ const actions=element("div","theory-quiz-actions"),reset=element("button","secondary","Начать заново"),next=element("button","primary",quizState.index===quizQuestions.length-1?"Результат":"Следующий вопрос");reset.onclick=()=>{quizState={index:0,correct:0,selected:null};renderTheoryQuiz();};next.disabled=quizState.selected===null;next.onclick=()=>{if(quizState.selected===null)return;quizState.index++;quizState.selected=null;renderTheoryQuiz();};actions.append(reset,next);panel.append(actions);
+}
+function closeTheory(){$t("theoryView").hidden=true;$t("theoryNav").classList.remove("active");$t("theoryTrainerNav").classList.remove("active");}
 function openTheory(n=current){
   $t("practiceNav").click();
   $t("practiceView").hidden=true;
   document.querySelectorAll(".nav").forEach(el=>el.classList.toggle("active",el.id==="theoryNav"));
-  $t("theoryView").hidden=false;setNumber(n);window.scrollTo({top:0,behavior:"smooth"});
+  theoryMode="sheets";$t("theorySheetsView").hidden=false;$t("theoryTrainerView").hidden=true;$t("theoryView").hidden=false;setNumber(n);window.scrollTo({top:0,behavior:"smooth"});
 }
 for(const id of ["practiceNav","homeworkNav","examNav","mistakesNav","accountNav","teacherNav","progressNav","cloudProgressLink"])$t(id)?.addEventListener("click",closeTheory);
 $t("theoryNav").onclick=()=>openTheory();
+function openTheoryTrainer(){
+  $t("practiceNav").click();$t("practiceView").hidden=true;
+  document.querySelectorAll(".nav").forEach(el=>el.classList.toggle("active",el.id==="theoryTrainerNav"));
+  theoryMode="trainer";$t("theorySheetsView").hidden=true;$t("theoryTrainerView").hidden=false;$t("theoryView").hidden=false;renderTheoryQuiz();window.scrollTo({top:0,behavior:"smooth"});
+}
+$t("theoryTrainerNav").onclick=openTheoryTrainer;
+(function(){const menu=$t("theoryMenu"),trigger=$t("theoryTrigger"),dropdown=$t("theoryDropdown");function setOpen(open,focus=false){dropdown.hidden=!open;trigger.setAttribute("aria-expanded",String(open));if(focus)trigger.focus();}trigger.addEventListener("click",()=>setOpen(dropdown.hidden));dropdown.addEventListener("click",event=>{if(event.target.closest("button"))setOpen(false,true);});document.addEventListener("click",event=>{if(!menu.contains(event.target)&&!dropdown.hidden)setOpen(false);});document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});})();
 $t("theoryPrev").onclick=()=>setNumber(theoryOrder[theoryOrder.indexOf(current)-1]??current);
 $t("theoryNext").onclick=()=>setNumber(theoryOrder[theoryOrder.indexOf(current)+1]??current);
 $t("theoryPractice").onclick=()=>{const n=current;if(n===26||n===27)return;$t("practiceNav").click();selectTask(n);};
-window.OGETheoryNavigation={snapshot:()=>current,restore:n=>openTheory(n)};
+window.OGETheoryNavigation={snapshot:()=>theoryMode==="trainer"?{mode:"trainer",quiz:{...quizState}}:current,restore:n=>{if(n?.mode==="trainer"){const q=n.quiz;if(q&&Number.isInteger(q.index)&&q.index>=0&&q.index<=quizQuestions.length&&Number.isInteger(q.correct)&&q.correct>=0&&q.correct<=quizQuestions.length&&(q.selected===null||Number.isInteger(q.selected)&&q.selected>=0&&q.selected<4))quizState={index:q.index,correct:q.correct,selected:q.selected};openTheoryTrainer();}else openTheory(n);}};
 setNumber(1);
 })();
