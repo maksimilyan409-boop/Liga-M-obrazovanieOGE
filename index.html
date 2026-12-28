@@ -14,7 +14,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem('oge-ui-theme-v1
   try{
     var nav=performance.getEntriesByType("navigation")[0];
     var old=JSON.parse(sessionStorage.getItem("oge-page-position-v1")||"null");
-    if((nav&&(nav.type==="reload"||nav.type==="back_forward")||(!nav&&performance.navigation&&performance.navigation.type===1))&&old&&["practice","account","homework","exam","mistakes","theory"].includes(old.view)){
+    if((nav&&(nav.type==="reload"||nav.type==="back_forward")||(!nav&&performance.navigation&&performance.navigation.type===1))&&old&&["practice","account","homework","exam","mistakes","theory","challenge"].includes(old.view)){
       root.setAttribute("data-oge-restoring","true");
       if("scrollRestoration" in history)history.scrollRestoration="manual";
       // Fail open if a script fails to load; never leave the site permanently obscured.
@@ -34,6 +34,50 @@ html[data-theme=dark][data-oge-restoring] #ogeRestoreCover{background:#121c2c;co
 @keyframes oge-restore-spin{to{transform:rotate(360deg)}}
 @keyframes oge-restore-in{to{opacity:1}}
 @media(prefers-reduced-motion:reduce){#ogeRestoreCover .oge-restore-indicator{animation:none}#ogeRestoreCover .oge-restore-content{animation:none;opacity:1}}
+
+#challengeView[hidden]{display:none!important}
+#challengeView{padding-top:18px}#challengeView .challenge-heading{margin-top:0}
+main:has(#challengeView:not([hidden]))>.hero{display:none}
+.challenge-heading{margin-top:22px}
+.challenge-heading h2{font-size:clamp(23px,3vw,32px);line-height:1.2}
+.challenge-summary,.challenge-sheet{background:var(--white,#fff);border:1px solid var(--line,#e1e6ef);border-radius:16px;padding:24px;margin:16px 0;color:var(--ink,#17243b)}
+.challenge-summary-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.challenge-summary-label{display:block;color:var(--muted,#65748c);font-weight:600;font-size:15px}
+#challengePercent{display:block;font-size:clamp(36px,5vw,52px);line-height:1.12;letter-spacing:-.04em;color:var(--green,#16774c);margin-top:5px}
+.challenge-summary-total{font-size:16px;color:var(--muted,#65748c)}.challenge-summary-total b{color:var(--ink,#17243b)}
+.challenge-progress{height:13px;border-radius:20px;background:#e4e9f1;overflow:hidden;margin:17px 0 14px}
+#challengeProgressFill{height:100%;width:0;background:#249b59;border-radius:inherit;transition:width .25s ease}
+.challenge-stats,.challenge-legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted,#65748c);font-size:14px;align-items:center}
+.challenge-stats span,.challenge-legend span{display:inline-flex;align-items:center;gap:6px}
+.challenge-dot{display:inline-block;background:#a0aec0;width:10px;height:10px;border-radius:50%}.challenge-dot.failed{background:#d54c4c}
+.challenge-sheet-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}.challenge-sheet-top h3{margin:0;font-size:19px}
+.challenge-legend-yes,.challenge-legend-no{font-size:20px;font-weight:700;line-height:1;color:#16774c}.challenge-legend-no{color:#c63d42}
+.challenge-table{border:1px solid var(--line,#e1e6ef);border-radius:12px;overflow:hidden}
+.challenge-table-head,.challenge-day{display:grid;grid-template-columns:minmax(90px,0.44fr) minmax(0,1fr) minmax(0,1fr);align-items:stretch}
+.challenge-table-head{color:var(--ink,#17243b);background:#edf2fc;font-size:14px;font-weight:650}
+.challenge-table-head>div{padding:14px 12px;text-align:center;align-content:center}
+.challenge-table-head>div:first-child{text-align:left;padding-left:18px}
+.challenge-day{min-height:60px;border-top:1px solid var(--line,#e1e6ef)}
+.challenge-day-name{display:flex;align-items:center;padding:12px 18px;font-weight:650;color:var(--ink,#17243b)}
+.challenge-day[data-day-state=done] .challenge-day-name{color:#16774c}.challenge-day[data-day-state=failed] .challenge-day-name{color:#b43e43}
+.challenge-cell{display:flex;align-items:center;justify-content:center;min-width:0;padding:7px 10px;border-left:1px solid var(--line,#e1e6ef);transition:background .16s ease}
+.challenge-cell[data-state=done]{background:#e8f7ee}.challenge-cell[data-state=failed]{background:#fdeced}
+.challenge-controls{display:flex;gap:7px;justify-content:center;flex-shrink:0}
+.challenge-mark{display:grid;place-items:center;width:40px;height:38px;border:1px solid #d5deeb;background:var(--white,#fff);color:#8290a4;border-radius:9px;cursor:pointer;font:700 23px/1 system-ui,sans-serif;transition:background .15s,color .15s,border-color .15s;box-shadow:none;padding:0}
+.challenge-mark:hover{border-color:#aab8cc;color:var(--ink,#17243b)}.challenge-mark:focus-visible{outline:2px solid #2456d7;outline-offset:2px}
+.challenge-yes[aria-pressed=true]{background:#249b59;color:#fff;border-color:#249b59}.challenge-no[aria-pressed=true]{background:#d54c4c;color:#fff;border-color:#d54c4c}
+.challenge-mobile-label{display:none}
+.challenge-sheet-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:16px;flex-wrap:wrap}.challenge-sheet-footer p,#challengeSaveStatus{margin:0;font-size:13px;color:var(--muted,#65748c);line-height:1.5}.challenge-sheet-footer button{font-size:13px}.challenge-sheet-footer button:disabled{opacity:.5;cursor:default}
+html[data-theme=dark] .challenge-summary,html[data-theme=dark] .challenge-sheet{background:#223047}html[data-theme=dark] .challenge-table-head{background:#2b3b55}html[data-theme=dark] .challenge-progress{background:#3a4b64}html[data-theme=dark] .challenge-cell[data-state=done]{background:#1b3b31}html[data-theme=dark] .challenge-cell[data-state=failed]{background:#492b36}html[data-theme=dark] .challenge-mark{background:#27384f;border-color:#44546b;color:#a6b0bd}html[data-theme=dark] .challenge-yes[aria-pressed=true]{background:#249b59;border-color:#249b59;color:white}html[data-theme=dark] .challenge-no[aria-pressed=true]{background:#c84950;border-color:#c84950;color:white}html[data-theme=dark] #challengePercent,html[data-theme=dark] .challenge-day[data-day-state=done] .challenge-day-name,html[data-theme=dark] .challenge-legend-yes{color:#73d39a}html[data-theme=dark] .challenge-day[data-day-state=failed] .challenge-day-name,html[data-theme=dark] .challenge-legend-no{color:#ffa0a5}
+@media(max-width:600px){
+ .challenge-summary,.challenge-sheet{padding:15px;border-radius:12px}.challenge-stats,.challenge-legend{gap:10px;font-size:13px}
+ .challenge-table-head{display:none}.challenge-table{border:0;overflow:visible}.challenge-day{grid-template-columns:1fr;border:1px solid var(--line,#e1e6ef);border-radius:10px;overflow:hidden;margin:0 0 9px;min-height:0}
+ .challenge-day-name{padding:10px 12px;background:#edf2fc;font-size:14px}.challenge-cell{justify-content:space-between;gap:10px;border-left:0;border-top:1px solid var(--line,#e1e6ef);padding:8px 10px}
+ .challenge-mobile-label{display:block;font-size:14px;font-weight:500;line-height:1.35}.challenge-mark{width:44px;height:44px;font-size:21px}
+ .challenge-sheet-footer{gap:10px}html[data-theme=dark] .challenge-day-name{background:#2b3b55}
+}
+@media(prefers-reduced-motion:reduce){#challengeProgressFill,.challenge-cell,.challenge-mark{transition:none}}
+
 </style>
 <link rel="stylesheet" href="style.css">
 <style>.lazy-status{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:1000;width:max-content;max-width:calc(100% - 32px);padding:12px 18px;border-radius:12px;background:#172b4d;color:white;box-shadow:0 6px 24px #0003;font:500 14px/1.5 system-ui,sans-serif;text-align:center}.lazy-status[hidden]{display:none}
@@ -618,6 +662,7 @@ html[data-theme=dark] .theory-topic-open:hover{background:#34517d}
       </div>
     </div>
     <button class="nav" id="homeworkNav">Домашние задания</button>
+    <button class="nav" id="challengeNav">Вызов</button>
     <button class="nav" id="progressNav" hidden>Мой прогресс</button>
     <button class="nav" id="teacherNav" hidden>Для преподавателя</button>
     <button class="nav" id="accountNav" title="Войти">Войти</button>
@@ -1085,7 +1130,23 @@ html[data-theme=dark] .theory-topic-open:hover{background:#34517d}
       <div class="workspace-foot"><button id="prev" class="secondary">Предыдущий номер</button><button id="next" class="primary">Следующий номер</button></div>
     </section>
   </section>
-  <section id="homeworkView" hidden>
+  
+<section id="challengeView" hidden>
+  <div class="section-head challenge-heading"><div><h2>Вызов: Привычка побеждать</h2><p>21 день · 2 привычки каждый день</p></div></div>
+  <article class="challenge-summary" aria-label="Прогресс вызова">
+    <div class="challenge-summary-top"><div><span class="challenge-summary-label">Общий прогресс</span><strong id="challengePercent">0%</strong></div><div class="challenge-summary-total"><b id="challengeDone">0</b> из 42 действий выполнено</div></div>
+    <div id="challengeProgress" class="challenge-progress" role="progressbar" aria-label="Прогресс вызова" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="challengeProgressFill"></div></div>
+    <div class="challenge-stats" aria-live="polite"><span><i class="challenge-dot failed"></i> Не выполнено: <b id="challengeSkipped">0</b></span><span><i class="challenge-dot"></i> Осталось: <b id="challengeRemaining">42</b></span></div>
+  </article>
+  <article class="challenge-sheet">
+    <div class="challenge-sheet-top"><h3>Чек-лист на 21 день</h3><div class="challenge-legend"><span><b class="challenge-legend-yes">✓</b> Выполнено</span><span><b class="challenge-legend-no">×</b> Не выполнено</span></div></div>
+    <div role="table" aria-label="Чек-лист привычек" class="challenge-table"><div class="challenge-table-head" role="row"><div role="columnheader">День</div><div role="columnheader">Встал в запланированное время</div><div role="columnheader">Выполнил утреннюю рутину</div></div><div id="challengeRows" role="rowgroup"></div></div>
+    <div class="challenge-sheet-footer"><p>Отметки сохраняются в твоём браузере. Нажми повторно, чтобы снять отметку.</p><button id="challengeReset" type="button" class="secondary" disabled>Сбросить отметки</button></div>
+    <p id="challengeSaveStatus" role="status"></p>
+  </article>
+</section>
+
+<section id="homeworkView" hidden>
 <div class="section-head"><div><h2>Домашние задания</h2><p id="hwSubtitle">Персональные работы</p></div></div>
 <div class="exam-card" id="hwGuest" hidden><p>Войдите по своему коду, чтобы получать и назначать домашние задания.</p><button class="primary" id="hwLogin">Войти в кабинет</button></div>
 <div id="hwTeacher" hidden>
@@ -1185,7 +1246,7 @@ try{
   const nav=performance.getEntriesByType("navigation")[0];
   const reload=nav?.type==="reload"||nav?.type==="back_forward"||(!nav&&performance.navigation?.type===1);
   const old=JSON.parse(sessionStorage.getItem(pagePositionKey)||"null");
-  if(reload&&old?.scope===accountScope&&["practice","account","homework","exam","mistakes","theory"].includes(old.view))savedPagePosition=old;
+  if(reload&&old?.scope===accountScope&&["practice","account","homework","exam","mistakes","theory","challenge"].includes(old.view))savedPagePosition=old;
 }catch{}
 window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OGEFinishPageRestore?.();</script><script src="data6.js"></script><script src="data8.js"></script><script src="app.js"></script><script src="trainer6.js"></script><script src="trainer8.js"></script>
 <script src="cloud-config.js"></script><script src="accounts-smooth.js?v=20261228-smooth1"></script><script src="lazy-sections.js?v=20261228-practicefast1"></script><script src="mistakes.js?v=20261228-resume1"></script><script src="exam.js?v=20261228-fast2"></script><script src="homework-student-names.js?v=20261228-names1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
@@ -1226,7 +1287,7 @@ window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OG
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory-flashcards.js?v=20261228-flashcards2"></script><script src="page-position-smooth.js?v=20261228-smooth1"></script></body></html>
+</script><script src="theory-flashcards.js?v=20261228-flashcards2"></script><script src="challenge.js?v=20261228-challenge1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script></body></html>
 
 
 
