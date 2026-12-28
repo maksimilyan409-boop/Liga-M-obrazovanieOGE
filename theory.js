@@ -116,7 +116,7 @@ const theory=[
 ["Неравенства","Приведи выражение к произведению или дроби, найди критические точки, определи знаки на интервалах и учти ОДЗ."]
 ],note:"В развёрнутом решении запиши ОДЗ, преобразования, проверку и ответ."},
 {title:"Текстовые задачи",rules:[
-["Движение","s = v·t. При движении по течению v = vсобств + vтеч; против течения v = vсобств − vтеч. Средняя скорость = весь путь/всё время."],
+["Движение",""],
 ["Работа","A = p·t, где p — производительность. Если вся работа принята за 1, производительность равна 1/t. При совместной работе производительности складываются."],
 ["Проценты и смеси",""],
 ["Уравнение","Обозначь неизвестное, вырази остальные величины, составь уравнение и проверь, подходит ли ответ по смыслу."]
@@ -1131,6 +1131,17 @@ function renderTheory(container,n,heading){
         }
       }
       row.append(stack);list.append(row);continue;
+    }
+    if(n===21&&label==="Движение"){
+      const grid=element("div","theory-math-grid");
+      for(const [caption,desc,formula] of [["Скорость","Путь разделить на время",form("v=",f("S","t"))],["Время","Путь разделить на скорость",form("t=",f("S","v"))]]){const box=element("div","theory-geometry-card");box.append(element("div","theory-geometry-title",caption),element("div","movement-formula-description",desc));const cell=element("div","theory-formula");cell.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formula+'</math>';box.append(cell);grid.append(box);formulaResize?.observe(cell);}
+      row.append(grid,element("strong","movement-memo-title","Памятка по решению задач на движение"));
+      const steps=element("ol","movement-memo-steps");for(const text of ["В решении оцениваются математическая модель и решение уравнения.","Обозначь через x величину, которую требуется найти.","Составь таблицу с тремя столбцами: S, v, t. Это математическая модель задачи."]){steps.append(element("li","",text));}
+      row.append(steps);
+      const table=element("table","movement-memo-table");table.setAttribute("aria-label","Таблица для решения задач на движение");const header=element("tr");
+      for(const title of ["S — путь, км","v — скорость, км/ч","t — время, ч"]){const th=element("th","",title);th.scope="col";header.append(th);}
+      const head=element("thead");head.append(header);table.append(head);const body=element("tbody");for(let i=0;i<2;i++){const tr=element("tr");for(let j=0;j<3;j++)tr.append(element("td","",""));body.append(tr);}table.append(body);row.append(table);
+      const rest=element("ol","movement-memo-steps");rest.start=4;for(const text of ["Заполни два столбца по условию, третий вычисли по формуле. Согласуй единицы измерения.","Составь уравнение, используя вычисленные выражения в таблице.","Если неизвестная находится в знаменателе, запиши ОДЗ перед решением уравнения. Не забудь проверить ограничения."]){rest.append(element("li","",text));}row.append(rest);list.append(row);continue;
     }
     if(label==="Проценты и смеси"){
       const idea=element("p","theory-mixtures-text");idea.append(element("strong","","Общая идея задач на смеси и сплавы: "),document.createTextNode("работаем с количеством вещества, которое не меняется."));
