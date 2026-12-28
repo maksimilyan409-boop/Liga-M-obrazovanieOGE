@@ -33,7 +33,8 @@
   const active=id=>$(id)?.classList.contains("active");
   function snapshot(){
     const state={scope:accountScope,view:"practice",scroll:Math.max(0,window.scrollY||0)};
-    if(visible("homeworkView")){state.view="homework";state.homework=window.OGEHomeworkNavigation?.snapshot();}
+    if(visible("theoryView")){state.view="theory";state.theory=window.OGETheoryNavigation?.snapshot();}
+    else if(visible("homeworkView")){state.view="homework";state.homework=window.OGEHomeworkNavigation?.snapshot();}
     else if(visible("examView"))state.view="exam";
     else if(visible("cloudView")){state.view="account";if(signedIn?.role==="teacher")state.studentId=selectedStudentId;}
     else if(visible("mistakesView")||active("mistakesNav")){state.view="mistakes";state.mistakes=window.OGEMistakesNavigation?.snapshot();}
@@ -59,7 +60,7 @@
   window.addEventListener("pagehide",save);
   document.addEventListener("visibilitychange",()=>{if(document.hidden)save();});
   const watcher=new MutationObserver(later);
-  for(const id of ["practiceView","homeworkView","examView","cloudView","mistakesView","hwWork",...Array.from({length:25},(_,i)=>"fipi"+(i+1)+"Workspace")]){
+  for(const id of ["practiceView","homeworkView","examView","cloudView","mistakesView","theoryView","hwWork",...Array.from({length:25},(_,i)=>"fipi"+(i+1)+"Workspace")]){
     const el=$(id);if(el)watcher.observe(el,{attributes:true,attributeFilter:["hidden"]});
   }
   function restoreScroll(value){
@@ -72,7 +73,7 @@
     try{
       if(accountScope&&["account","homework","mistakes"].includes(s.view))await window.OGEAccountReady;
       if(cancelled)return;
-      if(s.view==="account"){
+      if(s.view==="theory"){window.OGETheoryNavigation?.restore(s.theory);}else if(s.view==="account"){
         if(signedIn?.role==="teacher"&&typeof s.studentId==="string"&&/^[a-f0-9]{64}$/.test(s.studentId))selectedStudentId=s.studentId;
         $("accountNav").click();
       }else if(s.view==="homework"){

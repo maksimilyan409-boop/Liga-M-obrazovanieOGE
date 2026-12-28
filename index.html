@@ -154,6 +154,34 @@ html[data-theme=dark] img[data-oge-failed]{background:#492b35}
 html[data-theme=dark] .hw-delete{background:#392732!important;color:#ffb6bf!important;border-color:#87515d!important}
 html[data-theme=dark] .hw-delete:hover:not(:disabled){background:#532e3b!important}
 @media(max-width:600px){.hw-card-actions{width:100%}.hw-card-actions>.primary{flex:1}.hw-list-tools{gap:8px}}
+</style><style>
+#theoryView[hidden]{display:none!important}
+.theory-number-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:7px;margin:0 0 18px}
+.theory-number{width:100%;min-height:44px;background:white;border:1px solid var(--line);border-radius:8px;font-size:15px;font-weight:700;color:#31558d;cursor:pointer}
+.theory-number.active{border-color:#3567d0;background:#e8efff;color:#2456d7;box-shadow:inset 0 0 0 1px #3567d0}
+.theory-card{background:white;border:1px solid var(--line);border-radius:16px;padding:24px;margin:0 0 16px}
+.theory-card h3{margin:0 0 14px;font-size:23px;line-height:1.3}
+.theory-rules{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.theory-rules li{padding:10px 0 10px 15px;border-left:3px solid #d6e3fc;line-height:1.55}
+.theory-rules strong{display:block;color:#264c8c;font-size:14px;margin-bottom:3px}
+.theory-rules p{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+.theory-note{margin:16px 0 0;background:#edf3ff;color:#27497e;padding:12px 14px;border-radius:8px;line-height:1.5}
+.theory-controls{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.practice-theory{border-bottom:1px solid var(--line);background:#f9fbff;padding:0 28px}
+.practice-theory summary{cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px;color:#2456d7;font-weight:700;font-size:14px;list-style:none}
+.practice-theory summary::-webkit-details-marker{display:none}
+.practice-theory summary::after{content:"＋";font-size:18px;font-weight:500}
+.practice-theory[open] summary::after{content:"−"}
+.practice-theory-content{padding:0 0 18px}
+.practice-theory .theory-rules{gap:7px}
+.practice-theory .theory-rules li{padding:6px 0 6px 12px}
+html[data-theme=dark] .theory-card,html[data-theme=dark] .theory-number{background:#1a2537;color:var(--ink);border-color:var(--line)}
+html[data-theme=dark] .theory-number.active{background:#263e62;color:#b1ccff;border-color:#6383b3}
+html[data-theme=dark] .practice-theory{background:#202d41}
+html[data-theme=dark] .practice-theory summary,html[data-theme=dark] .theory-rules strong{color:#a7c7ff}
+html[data-theme=dark] .theory-rules li{border-color:#48638a}
+html[data-theme=dark] .theory-note{background:#263e62;color:#c2d7ff}
+@media(max-width:720px){.theory-number-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.theory-card{padding:17px}.practice-theory{padding:0 16px}.theory-controls>.primary{order:-1;width:100%}.theory-controls>.secondary{flex:1;font-size:13px}}
 </style></head>
 <body>
 <header><div class="shell header">
@@ -163,6 +191,7 @@ html[data-theme=dark] .hw-delete:hover:not(:disabled){background:#532e3b!importa
       <button type="button" class="trainer-trigger" id="trainerTrigger" aria-expanded="false" aria-controls="trainerDropdown">Тренажёр <span class="trainer-chevron" aria-hidden="true"></span></button>
       <div class="trainer-dropdown" id="trainerDropdown" hidden>
         <button type="button" class="nav active" id="practiceNav">Задания №1–25</button>
+        <button type="button" class="nav" id="theoryNav">Краткая теория</button>
         <button type="button" class="nav" id="examNav">Пробный ОГЭ</button>
         <button type="button" class="nav" id="mistakesNav">Работа над ошибками</button>
       </div>
@@ -191,7 +220,13 @@ html[data-theme=dark] .hw-delete:hover:not(:disabled){background:#532e3b!importa
 </div></header>
 <main class="shell">
   <section class="hero"><div><div class="eyebrow">ЛИГА М</div><h1>ОГЭ | Математика<br><span>Тренажёр №1–25</span></h1><p>3848 заданий для подготовки к экзамену.</p></div><div class="hero-progress"><div class="progress-label">Освоено номеров</div><div class="big"><span id="mastered">0</span><small> / 25</small></div><div class="bar"><span id="heroBar"></span></div><span class="muted" id="heroPercent">0% выполнено</span></div></section>
-  <section id="practiceView">
+  <section id="theoryView" hidden>
+  <div class="section-head"><div><h2>Краткая теория</h2><p>Выбери номер, чтобы повторить основные правила и формулы.</p></div><span class="part-tag">№1–25</span></div>
+  <div class="theory-number-grid" id="theoryNumbers" aria-label="Номер задания"></div>
+  <article class="theory-card" id="theoryCard"></article>
+  <div class="theory-controls"><button class="secondary" id="theoryPrev">Предыдущий номер</button><button class="primary" id="theoryPractice">Решать №1</button><button class="secondary" id="theoryNext">Следующий номер</button></div>
+</section>
+<section id="practiceView">
     <div class="section-head"><div><h2>Часть 1</h2><p>19 заданий с кратким ответом</p></div><span class="part-tag">№1–19</span></div>
     <div class="task-grid" id="partOne"></div>
     <div class="section-head second"><div><h2>Часть 2</h2><p>6 заданий с развёрнутым решением</p></div><span class="part-tag">№20–25</span></div>
@@ -727,7 +762,7 @@ try{
   const nav=performance.getEntriesByType("navigation")[0];
   const reload=nav?.type==="reload"||nav?.type==="back_forward"||(!nav&&performance.navigation?.type===1);
   const old=JSON.parse(sessionStorage.getItem(pagePositionKey)||"null");
-  if(reload&&old?.scope===accountScope&&["practice","account","homework","exam","mistakes"].includes(old.view))savedPagePosition=old;
+  if(reload&&old?.scope===accountScope&&["practice","account","homework","exam","mistakes","theory"].includes(old.view))savedPagePosition=old;
 }catch{}
 window.OGEPageRestorePending=!!savedPagePosition;</script><script src="data6.js"></script><script src="data8.js"></script><script src="app.js"></script><script src="trainer6.js"></script><script src="trainer8.js"></script>
 <script src="cloud-config.js"></script><script src="accounts.js?v=20261228-resume1"></script><script src="lazy-sections.js?v=20261228-practicefast1"></script><script src="mistakes.js?v=20261228-resume1"></script><script src="exam.js?v=20261228-fast2"></script><script src="homework.js?v=20261228-resume1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
@@ -768,7 +803,7 @@ window.OGEPageRestorePending=!!savedPagePosition;</script><script src="data6.js"
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="page-position.js?v=20261228-resume1"></script></body></html>
+</script><script src="theory.js?v=20261228-theory1"></script><script src="page-position.js?v=20261228-theory1"></script></body></html>
 
 
 
