@@ -301,7 +301,7 @@ form("a·c"),form("b·e"),form("P=a·c+b·e")
 ]]],note:""},
 11:{title:"Графики функций",rules:[
 ["Линейная функция","",[
-form("y=kx+b"),form("k=",f(g(s("y","2"),"−",s("y","1")),g(s("x","2"),"−",s("x","1")))),form("x=",f("−b","k"),", k≠0")
+form("y=kx+b"),form("k=tgα")
 ]],
 ["Квадратичная функция","",[
 form("y=a",p("x","2"),"+bx+c"),
@@ -753,11 +753,16 @@ function fill(container,n,heading){
       row.append(layout);list.append(row);continue;
     }
     if(n===11&&i===0){
-      const formulasGrid=element("div","theory-math-grid");
-      for(const formula of formulas){
+      const formulasGrid=element("div","theory-linear-formulas");
+      for(const [j,formula] of formulas.entries()){
         const cell=element("div","theory-formula");
         cell.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formula+'</math>';
-        formulasGrid.append(cell);formulaResize?.observe(cell);
+        if(j===1){
+          const group=element("div","theory-linear-slope-card");
+          group.append(cell,element("p","theory-linear-slope-caption","α — угол между положительным направлением оси Ox и прямой."));
+          formulasGrid.append(group);
+        }else formulasGrid.append(cell);
+        formulaResize?.observe(cell);
       }
       const graphs=element("div","theory-linear-grid");
       for(const [condition,caption,k,b,mark] of [

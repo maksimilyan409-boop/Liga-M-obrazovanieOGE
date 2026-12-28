@@ -420,6 +420,15 @@ html[data-theme=dark] .theory-linear-caption{background:#152032;border-color:#43
 html[data-theme=dark] .theory-parabola-vertex{background:#1b293e;border-color:#435571}
 @media(max-width:500px){.theory-quadratic-grid{grid-template-columns:1fr}.theory-parabola-vertex>strong{font-size:19px}}
 
+
+.theory-linear-formulas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:15px}
+.theory-linear-formulas>.theory-formula,.theory-linear-slope-card .theory-formula{width:100%;min-width:0}
+.theory-linear-slope-card{min-width:0;background:#f6f8fc;border:1px solid #e1e8f4;border-radius:10px;overflow:hidden}
+.theory-linear-slope-card .theory-formula{border:0;border-radius:0;padding:13px 15px 3px;min-height:55px}
+.theory-rules:has(.theory-rich-rule) .theory-linear-slope-caption{text-align:center;font-size:17px;line-height:1.45;padding:5px 12px 12px}
+html[data-theme=dark] .theory-linear-slope-card{background:#152032;border-color:#435571}
+@media(max-width:600px){.theory-linear-formulas{grid-template-columns:1fr}}
+
 </style></head>
 <body>
 <header><div class="shell header">
@@ -1041,7 +1050,7 @@ window.OGEPageRestorePending=!!savedPagePosition;</script><script src="data6.js"
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory.js?v=20261228-parabolagraphs1"></script><script src="page-position.js?v=20261228-theory1"></script></body></html>
+</script><script src="theory.js?v=20261228-lineartangent1"></script><script src="page-position.js?v=20261228-theory1"></script></body></html>
 
 
 
