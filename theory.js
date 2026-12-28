@@ -36,12 +36,7 @@ const theory=[
 ["Порядок действий","Скобки → степени и корни → умножение и деление слева направо → сложение и вычитание слева направо."],
 ["Десятичные дроби","При сложении и вычитании совмести запятые. При делении можно одновременно домножить делимое и делитель на 10, 100 и т. д., чтобы делитель стал целым."]
 ],note:"Сокращай только общие множители, а не слагаемые."},
-{title:"Координатная прямая",rules:[
-["Порядок чисел","Чем правее расположено число, тем оно больше. Любое положительное число больше любого отрицательного."],
-["Дроби","Для сравнения дробей с положительными знаменателями можно привести их к общему знаменателю или перемножить крест-накрест."],
-["Корни","Если k² ≤ a < (k + 1)² и k ≥ 0, то k ≤ √a < k + 1."],
-["Расстояние","Расстояние между точками a и b равно |a − b|. Если a > b, разность a − b положительна."]
-],note:"При сравнении отрицательных чисел больше то, у которого меньше модуль."},
+{title:"Таблица квадратов",rules:[],note:""},
 {title:"Алгебраические выражения",rules:[
 ["Свойства степеней","aᵐ·aⁿ = aᵐ⁺ⁿ; aᵐ/aⁿ = aᵐ⁻ⁿ; (aᵐ)ⁿ = aᵐⁿ. a⁰ = 1 и a⁻ⁿ = 1/aⁿ при a ≠ 0."],
 ["Квадратный корень","√(a·b) = √a·√b при a,b ≥ 0. √(a²) = |a|. Под корнем чётной степени не может быть отрицательного числа."],
@@ -581,6 +576,27 @@ const formulaResize=typeof ResizeObserver==="function"?new ResizeObserver(entrie
 }):null;
 function fill(container,n,heading){
   const item=formattedTheory[n]||theory[n-1];for(const cell of container.querySelectorAll(".theory-formula"))formulaResize?.unobserve(cell);container.replaceChildren();
+  if(n===7){
+    if(heading)container.append(element("h3","theory-square-heading","Таблица квадратов"));
+    const tableGrid=element("div","theory-square-grid");
+    for(let start=1;start<=99;start+=20){
+      const end=Math.min(start+19,99);
+      const table=element("table","theory-square-table");
+      table.setAttribute("aria-label","Квадраты чисел от "+start+" до "+end);
+      const head=element("thead"),header=element("tr");
+      for(const label of ["Число","Квадрат"]){const th=element("th","",label);th.scope="col";header.append(th);}
+      head.append(header);table.append(head);
+      const body=element("tbody");
+      for(let x=start;x<=end;x++){
+        const row=element("tr");
+        const num=element("th","theory-square-number",x+"²");num.scope="row";
+        const val=element("td","theory-square-value",String(x*x));
+        row.append(num,val);body.append(row);
+      }
+      table.append(body);tableGrid.append(table);
+    }
+    container.append(tableGrid);return;
+  }
   if(heading)container.append(element("h3","","№"+n+" · "+item.title));
   const list=element("ul","theory-rules");
   for(const [i,[label,text,formulas]] of item.rules.entries()){
@@ -659,14 +675,14 @@ function fill(container,n,heading){
 }
 const numbers=$t("theoryNumbers");
 for(let n=1;n<=25;n++){
-  const b=element("button","theory-number","№"+n);b.type="button";b.setAttribute("aria-label","Теория задания №"+n);b.onclick=()=>setNumber(n);numbers.append(b);
+  const b=element("button",n===7?"theory-number theory-square-tab":"theory-number",n===7?"Таблица квадратов":"№"+n);b.type="button";b.setAttribute("aria-label",n===7?"Таблица квадратов":"Теория задания №"+n);b.onclick=()=>setNumber(n);numbers.append(b);
   const workspace=$t("fipi"+n+"Workspace"),head=workspace?.querySelector(".workspace-head");
-  if(head){const details=element("details","practice-theory"),summary=element("summary","","Краткая теория №"+n),content=element("div","practice-theory-content");fill(content,n,false);details.append(summary,content);head.after(details);}
+  if(head){const details=element("details","practice-theory"),summary=element("summary","",n===7?"Таблица квадратов":"Краткая теория №"+n),content=element("div","practice-theory-content");fill(content,n,false);details.append(summary,content);head.after(details);}
 }
 function setNumber(n){
   current=Math.max(1,Math.min(25,Number.isInteger(n)?n:1));
   [...numbers.children].forEach((b,i)=>{const selected=i+1===current;b.classList.toggle("active",selected);b.setAttribute("aria-pressed",String(selected));});
-  fill($t("theoryCard"),current,true);$t("theoryPractice").textContent="Решать №"+current;$t("theoryPrev").disabled=current===1;$t("theoryNext").disabled=current===25;
+  fill($t("theoryCard"),current,true);$t("theoryPractice").textContent="Решать №"+current;$t("theoryPractice").hidden=current===7;$t("theoryPrev").disabled=current===1;$t("theoryNext").disabled=current===25;
 }
 function closeTheory(){$t("theoryView").hidden=true;$t("theoryNav").classList.remove("active");}
 function openTheory(n=current){
