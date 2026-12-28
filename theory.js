@@ -125,6 +125,7 @@ const theory=[
 ["Проценты и смеси",""]
 ],note:""},
 {title:"Построение графиков",rules:[
+["ОДЗ (важный пункт)",""],
 ["Раскрытие модуля",""],
 ["Основные графики","y = kx + b — прямая; y = ax² + bx + c — парабола; y = k/x — гипербола. Вершина параболы имеет x₀ = −b/(2a), y₀ = f(x₀)."],
 ["Модуль","График y = |f(x)| получаем отражением отрицательной части y = f(x) вверх относительно Ox. Кусочную функцию строй отдельно на каждом промежутке."],
@@ -1144,6 +1145,12 @@ function renderTheory(container,n,heading){
       row.append(grid);
       if(isAverage){const wrong=element("div","movement-speed-warning");const crossed=element("div","movement-speed-crossed");crossed.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+form(s("v",mathText("ср")),"=",f(g(s("v","1"),"+",s("v","2")),"2"))+'</math>';wrong.append(crossed,element("p","","Не усредняй скорости арифметически, если время движения на участках различается. Эта формула верна только при равных промежутках времени."));row.append(wrong);}
       list.append(row);continue;
+    }
+    if(n===22&&label==="ОДЗ (важный пункт)"){
+      row.append(element("strong","odz-function-title","Ограничения функций"));
+      const grid=element("div","theory-math-grid odz-function-grid");
+      for(const [caption,formula] of [["Подкоренное выражение неотрицательно",form("y=",r("g(x)"),"⇒g(x)≥0")],["Знаменатель не равен нулю",form("y=",f("1","g(x)"),"⇒g(x)≠0")]]){const box=element("div","theory-geometry-card");box.append(element("div","theory-geometry-title",caption));const cell=element("div","theory-formula");cell.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formula+'</math>';box.append(cell);grid.append(box);formulaResize?.observe(cell);}
+      row.append(grid);list.append(row);continue;
     }
     if(n===22&&label==="Раскрытие модуля"){
       const grid=element("div","theory-math-grid module-disclosure-grid"),cell=element("div","theory-formula");const piecewise=systemForm(g("f(x);",mathText(" если "),"f(x)≥0"),g("−f(x);",mathText(" если "),"f(x)<0"));cell.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+form("y=|f(x)|⇔y=")+piecewise+'</math>';grid.append(cell);formulaResize?.observe(cell);row.append(grid);list.append(row);continue;
