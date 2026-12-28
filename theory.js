@@ -128,6 +128,7 @@ const theory=[
 ["ОДЗ (важный пункт)",""],
 ["Раскрытие модуля",""],
 ["Семейства прямых",""],
+["Как строить параболу",""],
 ["Основные графики","y = kx + b — прямая; y = ax² + bx + c — парабола; y = k/x — гипербола. Вершина параболы имеет x₀ = −b/(2a), y₀ = f(x₀)."],
 ["Модуль","График y = |f(x)| получаем отражением отрицательной части y = f(x) вверх относительно Ox. Кусочную функцию строй отдельно на каждом промежутке."],
 ["Пересечения","Общие точки графиков удовлетворяют f(x) = g(x). Для параметра k или m рассматривай, сколько допустимых решений имеет это уравнение."]
@@ -1146,6 +1147,11 @@ function renderTheory(container,n,heading){
       row.append(grid);
       if(isAverage){const wrong=element("div","movement-speed-warning");const crossed=element("div","movement-speed-crossed");crossed.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+form(s("v",mathText("ср")),"=",f(g(s("v","1"),"+",s("v","2")),"2"))+'</math>';wrong.append(crossed,element("p","","Не усредняй скорости арифметически, если время движения на участках различается. Эта формула верна только при равных промежутках времени."));row.append(wrong);}
       list.append(row);continue;
+    }
+    if(n===22&&label==="Как строить параболу"){
+      const steps=element("ol","parabola-build-steps");
+      for(const text of ["Найди координату x вершины параболы. Подставь её в функцию, чтобы получить координату y.","Для таблицы значений возьми вершину и несколько точек слева и справа от неё. Отметь точки на координатной плоскости и соедини плавной линией."]){steps.append(element("li","",text));}
+      const grid=element("div","theory-math-grid parabola-build-grid"),box=element("div","theory-geometry-card");box.append(element("div","theory-geometry-title","Координата x вершины параболы"));const cell=element("div","theory-formula");cell.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+form(s("x",mathText("в")),"=",f("−b","2a"))+'</math>';box.append(cell);grid.append(box);formulaResize?.observe(cell);row.append(steps,grid);list.append(row);continue;
     }
     if(n===22&&label==="Семейства прямых"){
       const grid=element("div","theory-math-grid line-family-grid");
