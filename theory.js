@@ -1336,30 +1336,211 @@ function setNumber(n){
   fill($t("theoryCard"),current,true);$t("theoryPractice").textContent="Решать №"+current;$t("theoryPractice").hidden=current===1||current===2||current===3||current===26||current===4||current===27||current===5||current===7||current===12||current===19;$t("theoryPrev").disabled=current===1;$t("theoryNext").disabled=current===22;
 }
 let theoryMode="sheets";
-const quizQuestions=[
-["Как вычислить площадь прямоугольника?",["a+b","a·b","2(a+b)","a:b"],1,"Площадь равна произведению длины и ширины."],
-["Чему равна сумма углов треугольника?",["90°","270°","360°","180°"],3,"Сумма внутренних углов треугольника равна 180°."],
-["Как найти высоту боковины шины (B — ширина, p — процент)?",["H = B·p/100","H = B+p","H = 100/B","H = B−p"],0,"Высота составляет p процентов от ширины."],
-["Какая формула выражает теорему Пифагора?",["a+b=c","a²−b²=c²","a²+b²=c²","a·b=c²"],2,"Сумма квадратов катетов равна квадрату гипотенузы."],
-["Чему равен sin 30°?",["√3/2","1/2","1","0"],1,"Синус 30° равен одной второй."],
-["Как вычислить среднюю скорость маршрута?",["Сложить скорости","Разделить время на путь","Всегда взять среднее арифметическое скоростей","Весь путь разделить на всё время"],3,"Средняя скорость — отношение полного пути к полному времени."],
-["Как перевести км/ч в м/с?",["Разделить на 3,6","Умножить на 3,6","Разделить на 60","Умножить на 100"],0,"1 м/с = 3,6 км/ч."],
-["Как вычислить производительность p?",["p = A·t","p = t/A","p = A/t","p = A+t"],2,"Работу A делят на время t."],
-["Какое ограничение у квадратного корня √g(x)?",["g(x) < 0","g(x) ≥ 0","g(x) ≠ 0","g(x) > 1"],1,"Подкоренное выражение должно быть неотрицательным."],
-["Как найти x вершины параболы y = ax² + bx + c?",["x = b/2a","x = −a/b","x = c/a","x = −b/(2a)"],3,"Абсцисса вершины равна −b/(2a)."],
-["Что означает y = kx?",["Прямая через начало координат","Окружность","Гипербола","Парабола"],0,"При x = 0 значение y также равно нулю."],
-["Как найти a% от числа B?",["B + a","B / a","B·a/100","B−100"],2,"Процент — одна сотая часть числа."]
-];
-let quizState={index:0,correct:0,selected:null};
+const quizBank=[];
+const groups={
+1:["Квартиры","Практические задачи"],
+2:["Тарифы","Практические задачи"],
+3:["Листы бумаги","Практические задачи"],
+26:["Деревни","Практические задачи"],
+4:["Шины","Практические задачи"],
+27:["Печи","Практические задачи"],
+5:["Отрицательные числа","Алгебра"],
+6:["№6 · Числа и вычисления","Алгебра"],
+7:["Таблица квадратов","Алгебра"],
+8:["№8 · Алгебраические выражения","Алгебра"],
+9:["Квадратные уравнения","Алгебра"],
+10:["№10 · Вероятность","Вероятность"],
+11:["№11 · Графики функций","Алгебра"],
+12:["Памятка для неравенств","Алгебра"],
+13:["№13 · Неравенства","Алгебра"],
+14:["№14 · Прогрессии","Алгебра"],
+15:["№15 · Треугольники","Геометрия"],
+16:["№16 · Окружности","Геометрия"],
+17:["№17 · Четырёхугольники","Геометрия"],
+18:["№18 · Геометрия на клетках","Геометрия"],
+19:["Таблица углов 0°–180°","Геометрия"],
+20:["Метод интервалов (№20)","Алгебра"],
+21:["№21 · Текстовые задачи","Текстовые задачи"],
+22:["№22 · Построение графиков","Алгебра"]
+};
+function qadd(n,question,answer,wrong,explain,diagram="",typed=false){const id=n+"-"+(quizBank.filter(q=>q.n===n).length+1);quizBank.push({id,n,question,answer:String(answer).trim(),options:[String(answer).trim(),...wrong.map(x=>String(x).trim())],explain,diagram,typed});}
+function fact(n,raw){for(const line of raw.trim().split("\n")){const [question,answer,...wrong]=line.split("|");qadd(n,question,answer,wrong,"Правильный ответ: "+answer+".");}}
+function num(n,question,answer,explain){const a=Number(answer);const alternatives=(a>=0&&a<1?[a+.1,a+.2,(a+.5)%1,0,1]:[a+1,a-1,a*2,a+2,a-2,0]).map(x=>Number(x.toFixed(5))).filter(x=>x!==a&&x>=0);const wrong=[...new Set(alternatives)].slice(0,3);qadd(n,question,String(a).replace(".",","),wrong.map(x=>String(x).replace(".",",")),explain,"",true);}
+fact(1,`Как найти площадь прямоугольной комнаты?|длина · ширина|длина + ширина|2 · (длина + ширина)|длина : ширина
+Как найти реальную длину по клеткам?|число клеток · сторона клетки|число клеток : сторона клетки|сторона клетки²|число клеток²
+Как узнать число плиток без учёта запаса?|площадь пола / площадь плитки|периметр / площадь плитки|площадь пола · площадь плитки|площадь плитки / площадь пола
+При сравнении A с B за 100% принимают…|B|A|A+B|A−B`);
+for(let k=2;k<8;k++)num(1,"Комната занимает "+k+" × 4 клетки. Сторона клетки — 0,5 м. Найди площадь (м²).",k,"S = "+k+" · 4 · 0,5² = "+k+".");
+fact(2,`Что учитывают при расчёте стоимости тарифа?|абонплату и дополнительные услуги|только абонплату|только минуты|только интернет
+Как найти стоимость превышения лимита?|объём превышения · цена единицы|весь объём · абонплата|лимит · цена тарифа|цена единицы / объём
+Как найти, на сколько процентов A больше B?|разность / B · 100%|разность / A · 100%|A+B|B/A · 100%
+За 100% при сравнении с январём берут…|значение января|значение февраля|сумму значений|разность значений`);
+for(let k=1;k<=6;k++)num(2,"Абонплата 300 руб. Сверх пакета потрачено "+k+" ГБ по 50 руб. Найди стоимость (руб.).",300+50*k,"300 + "+k+" · 50.");
+fact(3,`Как меняется площадь при переходе от A4 к A5?|уменьшается в 2 раза|увеличивается в 2 раза|уменьшается в 4 раза|не меняется
+Чему равна площадь листа A0?|1 м²|10 м²|0,1 м²|100 м²
+Отношение большей стороны листа A к меньшей равно…|√2|2|1/2|√3
+Как получить меньший формат из соседнего большего?|разрезать пополам вдоль короткой стороны|разрезать на 4 части|согнуть по диагонали|увеличить обе стороны`);
+for(let k=1;k<=6;k++)num(3,"Сколько листов A"+(k+1)+" получится из одного листа A1?",2**k,"Количество равно 2 в степени "+k+".");
+fact(26,`По какой теореме находят прямую дорогу между концами перпендикулярных дорог?|Пифагора|Виета|синусов|о вписанном угле
+Как найти расход топлива на участке?|расход на 100 км · путь / 100|расход · 100 / путь|путь / расход|расход + путь
+Как найти время в часах?|путь / скорость|скорость / путь|путь · скорость|путь + скорость
+Как перевести часы в минуты?|умножить на 60|разделить на 60|умножить на 100|разделить на 100`);
+for(let k=1;k<=6;k++)num(26,"По шоссе проехали "+(k*20)+" км со скоростью 60 км/ч. Сколько это минут?",k*20,"t = S/v · 60.");
+fact(4,`Что означает 205 в маркировке 205/55 R14?|ширина шины в мм|диаметр диска в дюймах|процент высоты боковины|радиус колеса
+Что означает 55 в маркировке 205/55 R14?|высота боковины составляет 55% ширины|ширина 55 мм|диаметр 55 см|радиус 55 мм
+Сколько миллиметров в дюйме?|25,4|2,54|254|10
+Как найти наружный диаметр колеса?|D = 2H + d|D = H+d|D = H/2+d|D = 2d+H`);
+for(const p of [40,45,50,55,60,65])num(4,"Найди H (мм) для маркировки 200/"+p+" R14.",2*p,"H = 200 · "+p+"/100.");
+fact(27,`Как найти объём парного отделения?|V = abc|V = ab|V = 2(a+b)c|V = a+b+c
+Как найти площадь пола?|S = ab|S = abc|S = 2c(a+b)|S = a+b
+Как найти площадь четырёх стен?|S = 2c(a+b)|S = abc|S = ab|S = c(a+b)
+Как учесть дверной проём?|вычесть площадь двери из площади стен|прибавить площадь двери|вычесть периметр двери|разделить площадь стен на площадь двери`);
+for(let k=2;k<8;k++)num(27,"Парная: длина "+k+" м, ширина 3 м, высота 2 м. Найди объём (м³).",6*k,"V = "+k+" · 3 · 2.");
+fact(5,`Какой знак у произведения двух отрицательных чисел?|плюс|минус|ноль|зависит от величины
+Какой знак у частного отрицательного и положительного числа?|минус|плюс|ноль|зависит от порядка
+Что означает вычитание отрицательного числа?|прибавление противоположного числа|вычитание его модуля|умножение на −1|деление на −1
+Как сложить числа с разными знаками?|вычесть меньший модуль из большего и взять знак большего модуля|сложить модули|всегда поставить минус|всегда поставить плюс`);
+for(let k=2;k<8;k++)num(5,"Вычисли: −"+k+" · (−3).",3*k,"При умножении двух отрицательных чисел получается положительное.");
+fact(6,`Как сложить дроби с одинаковыми знаменателями?|сложить числители, знаменатель оставить|сложить знаменатели|перемножить числители|перемножить знаменатели
+Как разделить на обыкновенную дробь?|умножить на обратную дробь|умножить на ту же дробь|поменять местами только числители|сложить числители
+Как умножить десятичную дробь на 100?|перенести запятую на 2 знака вправо|на 2 знака влево|на 1 знак вправо|убрать запятую всегда
+Что выполняют первым при наличии скобок?|действия в скобках|сложение|вычитание|последнее действие`);
+for(let k=2;k<8;k++)num(6,"Вычисли "+k+"/10 + 3/10.",(k+3)/10,"При одинаковых знаменателях складываем числители.");
+fact(7,`Что означает число в квадрате?|произведение числа на само себя|число, умноженное на 2|удвоенный модуль|число, делённое на 2
+Чему равен квадрат отрицательного числа?|положительному числу|отрицательному числу|нулю|всегда единице
+Чему равно 0²?|0|1|2|−1
+Чему равно 1²?|1|2|0|−1`);
+for(const k of [12,13,14,18,21,25])num(7,"Чему равно "+k+"²?",k*k,k+" · "+k+" = "+k*k+".");
+fact(8,`Раскрой (a+b)².|a²+2ab+b²|a²+b²|a²−2ab+b²|a²−b²
+Раскрой (a−b)².|a²−2ab+b²|a²−b²|a²+2ab+b²|a²+b²
+Чему равно (a+b)(a−b)?|a²−b²|a²+b²|a²−2ab+b²|2ab
+Как умножить степени с одинаковым основанием?|сложить показатели|перемножить показатели|вычесть показатели|сложить основания`);
+for(let k=2;k<8;k++)num(8,"Упрости (x+"+k+")². Чему равен коэффициент при x?",2*k,"По формуле квадрата суммы коэффициент при x равен 2 · "+k+".");
+fact(9,`Формула дискриминанта?|D = b²−4ac|D = b²+4ac|D = a²−4bc|D = b−4ac
+При D > 0 квадратное уравнение имеет…|два различных действительных корня|один корень|ноль корней|три корня
+При D = 0 квадратное уравнение имеет…|один действительный корень|два различных корня|нет корней|бесконечно много корней
+Сумма корней по теореме Виета равна…|−b/a|b/a|c/a|−c/a`);
+for(let k=2;k<8;k++)num(9,"Найди положительный корень x² = "+k*k+".",k,"Положительный корень — арифметический квадратный корень.");
+fact(10,`Как вычислить вероятность при равновозможных исходах?|благоприятные исходы / все исходы|все исходы / благоприятные|сумма исходов|разность исходов
+Вероятность достоверного события равна…|1|0|−1|2
+Вероятность невозможного события равна…|0|1|0,5|−1
+Вероятность противоположного события?|1−P|P−1|P+1|1/P`);
+for(let k=1;k<=6;k++)num(10,"Из 10 равновозможных исходов благоприятны "+k+". Найди вероятность.",k/10,"P = "+k+"/10.");
+fact(11,`Как выглядит график y = kx+b?|прямая|парабола|гипербола|окружность
+Как выглядит график y = ax²+bx+c при a≠0?|парабола|прямая|гипербола|луч
+При k > 0 прямая y=kx+b…|возрастает|убывает|горизонтальна|вертикальна
+Координата пересечения y=kx+b с Oy?| (0; b)|(k; 0)|(b; k)|(0; k)`);
+for(let k=2;k<8;k++)num(11,"График y = "+k+"x + 1. Чему равно y при x = 2?",2*k+1,"Подставляем x = 2.");
+fact(12,`При строгом неравенстве x > a точка a…|выколота|закрашена|всегда отсутствует на оси|обозначается звездой
+При x ≥ a точка a…|закрашена|выколота|не отмечается|всегда равна нулю
+Какая скобка ставится возле бесконечности?|круглая|квадратная|фигурная|никакая
+При умножении неравенства на отрицательное число знак…|меняется на противоположный|не меняется|заменяется на равно|убирается`);
+for(let k=2;k<8;k++)num(12,"Найди границу решения x + "+k+" > "+(k*2)+".",k,"Вычитаем "+k+" из обеих частей, граница x="+k+".");
+fact(13,`Что означает решение системы неравенств?|пересечение решений|объединение всех чисел|сумма решений|разность решений
+При делении неравенства на положительное число знак…|сохраняется|меняется|исчезает|становится равно
+Как решать линейное неравенство?|изолировать переменную с учётом знака множителя|всегда извлечь корень|возвести в квадрат|умножить на ноль
+Что означает запись x < 5?|все числа меньше 5|только число 5|все числа больше 5|все числа кроме 5`);
+for(let k=2;k<8;k++)num(13,"Реши "+k+"x < "+(k*(k+1))+". Введи число, ограничивающее решение.",k+1,"Делим обе части на "+k+", знак сохраняется.");
+fact(14,`Как найти следующий член арифметической прогрессии?|прибавить разность d|умножить на d|разделить на d|возвести в квадрат
+Как найти следующий член геометрической прогрессии?|умножить на знаменатель q|прибавить q|вычесть q|разделить на номер
+Формула n-го члена арифметической прогрессии?|aₙ = a₁+(n−1)d|aₙ = a₁·dⁿ|aₙ = a₁+n²|aₙ = a₁−d
+Формула n-го члена геометрической прогрессии?|bₙ = b₁·qⁿ⁻¹|bₙ = b₁+(n−1)q|bₙ = b₁+nq|bₙ = b₁/q`);
+for(let k=2;k<8;k++)num(14,"Первый член арифметической прогрессии 3, разность "+k+". Найди четвёртый член.",3+3*k,"a₄ = a₁ + 3d.");
+fact(15,`Сумма внутренних углов треугольника?|180°|90°|270°|360°
+Теорема Пифагора для катетов a, b и гипотенузы c?|a²+b²=c²|a+b=c|a²−b²=c²|a·b=c²
+Площадь треугольника через сторону a и высоту h?|ah/2|ah|2ah|a+h
+Средняя линия треугольника равна…|половине параллельной стороны|всей стороне|двум сторонам|площади треугольника`);
+for(const [kind,answer,wrong] of [["medianSingle","Медиана",["Высота","Биссектриса","Средняя линия"]],["bisectorSimple","Биссектриса",["Медиана","Высота","Средняя линия"]],["triAltitude","Высота",["Медиана","Биссектриса","Средняя линия"]],["midline","Средняя линия",["Медиана","Высота","Биссектриса"]]])qadd(15,"Как называется выделенный отрезок?",answer,wrong,"Это "+answer.toLowerCase()+".",kind);
+num(15,"Катеты равны 3 и 4. Найди гипотенузу.",5,"√(9+16)=5.");num(15,"Основание 10, высота 6. Найди площадь.",30,"S=10·6/2.");
+fact(16,`Как найти диаметр по радиусу?|d = 2R|d = R/2|d = R²|d = πR
+Формула длины окружности?|L = 2πR|L = πR²|L = R²|L = 2R
+Формула площади круга?|S = πR²|S = 2πR|S = R²/2|S = πR
+Чему равна сумма противоположных углов вписанного четырёхугольника?|180°|90°|360°|270°`);
+qadd(16,"Как называется выделенный угол?","Центральный",["Вписанный","Смежный","Вертикальный"],"Вершина центрального угла находится в центре окружности.","centralOnly");
+qadd(16,"Как называется выделенный угол?","Вписанный",["Центральный","Смежный","Вертикальный"],"Вершина вписанного угла лежит на окружности.","inscribedOnly");
+for(const k of [3,5,7,9])num(16,"Радиус равен "+k+". Найди диаметр.",2*k,"d = 2R.");
+fact(17,`Площадь параллелограмма через основание и высоту?|ah|ah/2|2(a+h)|a/h
+Площадь ромба через диагонали?|d₁·d₂/2|d₁+d₂|d₁·d₂|2(d₁+d₂)
+Средняя линия трапеции?| (a+b)/2|a+b|a−b|ab/2
+Как найти площадь трапеции?| (a+b)h/2|ab|ah/2|2(a+b)h`);
+for(let k=2;k<8;k++)num(17,"Квадрат со стороной "+k+". Найди площадь.",k*k,"S = a².");
+fact(18,`Как найти длину наклонного отрезка на клетках?|по теореме Пифагора|сложить горизонтальное и вертикальное смещения|перемножить смещения|посчитать только горизонтальные клетки
+Как найти площадь прямоугольника на сетке?|длина · ширина · площадь клетки|число сторон|периметр · площадь клетки|только длина
+Если сторону клетки увеличили в 2 раза, площадь клетки…|увеличилась в 4 раза|увеличилась в 2 раза|не изменилась|уменьшилась
+Как найти площадь треугольника на сетке?|половина произведения основания на высоту|произведение трёх сторон|сумма сторон|периметр пополам`);
+for(let k=2;k<8;k++)num(18,"Прямоугольник "+k+"×3 клетки, сторона клетки 1. Найди площадь.",3*k,"S = "+k+"·3.");
+fact(19,`Чему равен sin 30°?|1/2|√3/2|1|0
+Чему равен cos 60°?|1/2|√2/2|√3/2|0
+Чему равен tg 45°?|1|0|√3|1/2
+Чему равен ctg 90°?|0|1|−1|не определён
+Чему равен sin 90°?|1|0|−1|1/2
+Чему равен cos 180°?|−1|1|0|1/2
+Чему равен tg 90°?|не определён|0|1|−1
+Чему равен sin 150°?|1/2|−1/2|√3/2|0
+Чему равен cos 120°?|−1/2|1/2|√3/2|0
+Чему равен ctg 45°?|1|0|√3|−1`);
+fact(20,`Что отмечают на числовой прямой в методе интервалов?|нули числителя и знаменателя|только нули числителя|только положительные корни|только целые числа
+Как обозначают ноль знаменателя?|выколотая точка|закрашенная точка|любая точка|точка включается при ≥
+Как проверить знак на интервале?|подставить любое число из интервала|подставить только границу|всегда поставить плюс|посчитать длину интервала
+Что делают после определения знаков?|выбирают интервалы по условию неравенства|всегда берут все интервалы|берут только самый длинный|убирают все границы`);
+for(let k=2;k<8;k++)num(20,"Найди ноль множителя (x−"+k+").",k,"x−"+k+"=0, значит x="+k+".");
+fact(21,`Как найти среднюю скорость?|весь путь / всё время|всегда (v₁+v₂)/2|всё время / весь путь|сумма скоростей
+Скорость по течению?|собственная скорость + скорость течения|собственная скорость − скорость течения|скорость течения|произведение скоростей
+Как найти производительность?|p = A/t|p = A·t|p = t/A|p = A+t
+Что означает концентрация?|процентное содержание вещества в смеси|масса всей смеси|объём сосуда|разница масс`);
+for(let k=2;k<8;k++)num(21,"Скорость "+(k*10)+" км/ч, время 2 ч. Найди путь (км).",20*k,"S=v·t.");
+fact(22,`Каково ОДЗ корня √g(x)?|g(x) ≥ 0|g(x) < 0|g(x) ≠ 0|g(x) > 1
+Каково ограничение 1/g(x)?|g(x) ≠ 0|g(x) = 0|g(x) ≥ 0|g(x) < 0
+Какие прямые задаёт y=kx?|проходящие через начало координат|параллельные Oy|все горизонтальные|не пересекающие оси
+Как найти абсциссу вершины параболы?|−b/(2a)|b/(2a)|−a/b|c/a`);
+for(let k=2;k<8;k++)num(22,"Найди значение функции y = |x−"+k+"| при x = 1.",k-1,"Модуль отрицательного числа равен его противоположному.");
+
+
+const groupOrder=[1,2,3,26,4,27,...Array.from({length:18},(_,i)=>i+5)];
+const bankMap=new Map(quizBank.map(q=>[q.id,q]));
+const topics=[...new Set(groupOrder.map(n=>groups[n][1]))];
+const statsKey="oge-theory-quiz-stats-v2";
+let quizStats={};try{const saved=JSON.parse(localStorage.getItem(statsKey)||"{}");if(saved&&typeof saved==="object"&&!Array.isArray(saved)){for(const [id,v] of Object.entries(saved)){if(bankMap.has(id)&&v&&Number.isInteger(v.correct)&&Number.isInteger(v.wrong))quizStats[id]={correct:v.correct,wrong:v.wrong,last:v.last===true};}}}catch{}
+function saveQuizStats(){try{localStorage.setItem(statsKey,JSON.stringify(quizStats));}catch{}}
+let quizConfig={mode:"number",group:"1",topic:topics[0],format:"mixed",count:"10"};
+let quizState={phase:"setup",queue:[],index:0,correct:0,selected:null,results:[],repeated:[],seed:0,exam:false,format:"mixed"};
+function shuffleQuiz(list){const result=[...list];for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]];}return result;}
+function optionsFor(q){let a=[...q.options],h=quizState.seed;for(const c of q.id)h=(Math.imul(h,31)+c.charCodeAt(0))>>>0;for(let i=a.length-1;i>0;i--){h=(Math.imul(1664525,h)+1013904223)>>>0;const j=h%(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
+function normalizeQuiz(v){return String(v).trim().toLowerCase().replace(/\s+/g,"").replace(/−/g,"-").replace(/,/g,".");}
+function isCorrect(q,v){return normalizeQuiz(q.answer)===normalizeQuiz(v)||(q.typed&&normalizeQuiz(v)!==""&&Number.isFinite(Number(normalizeQuiz(v)))&&Number(normalizeQuiz(v))===Number(normalizeQuiz(q.answer)));}
+function filteredQuestions(){let a=quizBank;if(quizConfig.mode==="number")a=a.filter(q=>q.n===Number(quizConfig.group));else if(quizConfig.mode==="topic")a=a.filter(q=>groups[q.n][1]===quizConfig.topic);else if(quizConfig.mode==="errors")a=a.filter(q=>quizStats[q.id]?.last===false);if(quizConfig.format==="input")a=a.filter(q=>q.typed);return a;}
+function startQuiz(){const a=filteredQuestions();if(!a.length)return;const count=quizConfig.count==="all"?a.length:Math.min(Number(quizConfig.count),a.length);quizState={phase:"question",queue:shuffleQuiz(a).slice(0,count).map(q=>q.id),index:0,correct:0,selected:null,results:[],repeated:[],seed:Math.floor(Math.random()*2147483647),exam:quizConfig.mode==="exam",format:quizConfig.format};renderTheoryQuiz();}
+function recordQuiz(q,v){if(quizState.selected!==null)return;const ok=isCorrect(q,v);quizState.selected=String(v);quizState.results.push({id:q.id,value:String(v),ok});if(ok)quizState.correct++;const prev=quizStats[q.id]||{correct:0,wrong:0,last:false};quizStats[q.id]={correct:prev.correct+(ok?1:0),wrong:prev.wrong+(ok?0:1),last:ok};saveQuizStats();if(!ok&&!quizState.exam&&!quizState.repeated.includes(q.id)){quizState.repeated.push(q.id);const at=Math.min(quizState.index+4,quizState.queue.length);quizState.queue.splice(at,0,q.id);}renderTheoryQuiz();}
+function navButton(label,cls,fn){const b=element("button",cls,label);b.type="button";b.onclick=fn;return b;}
+function quizSelect(parent,label,options,value,change){const field=element("label","theory-quiz-field");field.append(element("span","",label));const select=element("select","theory-quiz-select");for(const [key,name] of options){const opt=element("option","",name);opt.value=key;select.append(opt);}select.value=value;select.onchange=()=>{change(select.value);renderTheoryQuiz();};field.append(select);parent.append(field);}
+function renderQuizSetup(panel){
+ panel.append(element("h3","theory-quiz-heading","Настройка тренировки"));
+ const modes=element("div","theory-quiz-modes");for(const [id,title,subtitle] of [["number","По номерам","Отдельный раздел шпаргалок"],["topic","По темам","Алгебра, геометрия и другие"],["random","Случайные вопросы","Все разделы ОГЭ"],["errors","Работа над ошибками","Повтори то, где ошибался"],["exam","Зачёт по теории","Без подсказок до результата"]]){const b=navButton("","theory-quiz-mode"+(quizConfig.mode===id?" active":""),()=>{quizConfig.mode=id;renderTheoryQuiz();});b.setAttribute("aria-pressed",String(quizConfig.mode===id));b.append(element("strong","",title),element("small","",subtitle));modes.append(b);}panel.append(modes);
+ const fields=element("div","theory-quiz-fields");if(quizConfig.mode==="number")quizSelect(fields,"Раздел",groupOrder.map(n=>[String(n),groups[n][0]]),quizConfig.group,v=>quizConfig.group=v);if(quizConfig.mode==="topic")quizSelect(fields,"Тема",topics.map(t=>[t,t]),quizConfig.topic,v=>quizConfig.topic=v);
+ quizSelect(fields,"Тип вопросов",[["mixed","Смешанный режим"],["choice","Выбор ответа"],["input","Ввод числового ответа"]],quizConfig.format,v=>quizConfig.format=v);
+ quizSelect(fields,"Количество",[["10","10 вопросов"],["20","20 вопросов"],["all","Все доступные"]],quizConfig.count,v=>quizConfig.count=v);panel.append(fields);
+ const available=filteredQuestions().length;const actual=quizConfig.count==="all"?available:Math.min(Number(quizConfig.count),available);
+ const action=element("div","theory-quiz-actions");const start=navButton("Начать тренировку","primary",startQuiz);start.disabled=!available;action.append(element("span","theory-quiz-muted",available?"В тренировке: "+actual+" из "+available:"Нет вопросов для выбранных настроек."),start);panel.append(action);
+ const stats=element("section","theory-quiz-progress");stats.append(element("h3","theory-quiz-heading","Прогресс по разделам"));const list=element("div","theory-quiz-progress-list");for(const n of groupOrder){const a=quizBank.filter(q=>q.n===n),known=a.filter(q=>quizStats[q.id]?.last===true).length;const item=element("div","theory-quiz-progress-item"),title=element("div","theory-quiz-progress-label");title.append(element("span","",groups[n][0]),element("strong","",known+" / "+a.length));const track=element("div","theory-quiz-progress-track"),bar=element("span","");bar.style.width=(100*known/a.length)+"%";track.append(bar);item.append(title,track);list.append(item);}stats.append(list);panel.append(stats);
+}
 function renderTheoryQuiz(){
  const panel=$t("theoryQuizCard");panel.replaceChildren();
- const top=element("div","theory-quiz-top");top.append(element("span","","Вопрос "+Math.min(quizState.index+1,quizQuestions.length)+" из "+quizQuestions.length),element("span","","Верно: "+quizState.correct));panel.append(top);
- if(quizState.index>=quizQuestions.length){panel.append(element("div","theory-quiz-summary","Результат: "+quizState.correct+" из "+quizQuestions.length));const again=element("button","primary","Начать заново");again.onclick=()=>{quizState={index:0,correct:0,selected:null};renderTheoryQuiz();};panel.append(again);return;}
- const [question,options,right,explain]=quizQuestions[quizState.index];panel.append(element("div","theory-quiz-question",question));const grid=element("div","theory-quiz-options");
- for(const [i,answer] of options.entries()){const button=element("button","theory-quiz-option",answer);button.type="button";if(quizState.selected!==null){button.disabled=true;if(i===right)button.classList.add("correct");else if(i===quizState.selected)button.classList.add("incorrect");}button.onclick=()=>{if(quizState.selected!==null)return;quizState.selected=i;if(i===right)quizState.correct++;renderTheoryQuiz();};grid.append(button);}panel.append(grid);
- if(quizState.selected!==null){const feedback=element("p","theory-quiz-feedback",(quizState.selected===right?"Верно! ":"Неверно. ")+explain);feedback.setAttribute("role","status");panel.append(feedback);}
- const actions=element("div","theory-quiz-actions"),reset=element("button","secondary","Начать заново"),next=element("button","primary",quizState.index===quizQuestions.length-1?"Результат":"Следующий вопрос");reset.onclick=()=>{quizState={index:0,correct:0,selected:null};renderTheoryQuiz();};next.disabled=quizState.selected===null;next.onclick=()=>{if(quizState.selected===null)return;quizState.index++;quizState.selected=null;renderTheoryQuiz();};actions.append(reset,next);panel.append(actions);
+ if(quizState.phase==="setup"){renderQuizSetup(panel);return;}
+ const top=element("div","theory-quiz-top");top.append(element("span","",quizState.phase==="done"?"Тренировка завершена":"Вопрос "+(quizState.index+1)+" из "+quizState.queue.length));if(!quizState.exam||quizState.phase==="done")top.append(element("span","","Верно: "+quizState.correct));panel.append(top);
+ if(quizState.phase==="done"||quizState.index>=quizState.queue.length){quizState.phase="done";panel.append(element("div","theory-quiz-summary","Результат: "+quizState.correct+" из "+quizState.results.length));const errors=quizState.results.filter(v=>!v.ok);if(errors.length){panel.append(element("h3","theory-quiz-heading","Ошибки"));const list=element("div","theory-quiz-review");for(const item of errors){const q=bankMap.get(item.id);const card=element("div","theory-quiz-review-item");card.append(element("strong","",q.question),element("p","","Твой ответ: "+item.value),element("p","","Правильный ответ: "+q.answer),navButton("Открыть шпаргалку","secondary",()=>openTheory(q.n)));list.append(card);}panel.append(list);}
+ const actions=element("div","theory-quiz-actions");actions.append(navButton("К выбору режима","secondary",()=>{quizState.phase="setup";renderTheoryQuiz();}),navButton("Новая тренировка","primary",startQuiz));panel.append(actions);return;}
+ const q=bankMap.get(quizState.queue[quizState.index]);if(!q){quizState.phase="setup";renderTheoryQuiz();return;}
+ panel.append(element("div","theory-quiz-muted",groups[q.n][0]),element("div","theory-quiz-question",q.question));
+ if(q.diagram){const fig=element("div","theory-quiz-diagram");fig.innerHTML=makeGeometry(q.diagram);panel.append(fig);}
+ const useInput=q.typed&&(quizState.format==="input"||quizState.format==="mixed"&&quizState.index%2===1);
+ const answered=quizState.selected!==null,showFeedback=answered&&!quizState.exam;
+ if(useInput){const formEl=element("form","theory-quiz-input-row"),input=element("input","theory-quiz-input");input.type="text";input.inputMode="decimal";input.placeholder="Введи числовой ответ";input.setAttribute("aria-label","Ответ");if(answered){input.value=quizState.selected;input.disabled=true;}const submit=element("button","primary","Проверить");submit.type="submit";submit.disabled=answered;formEl.onsubmit=e=>{e.preventDefault();if(input.value.trim())recordQuiz(q,input.value);};formEl.append(input,submit);panel.append(formEl);}
+ else{const grid=element("div","theory-quiz-options");for(const answer of optionsFor(q)){const button=navButton(answer,"theory-quiz-option",()=>recordQuiz(q,answer));if(answered){button.disabled=true;if(showFeedback&&answer===q.answer)button.classList.add("correct");else if(showFeedback&&answer===quizState.selected)button.classList.add("incorrect");else if(answer===quizState.selected)button.classList.add("selected");}grid.append(button);}panel.append(grid);}
+ if(showFeedback){const ok=isCorrect(q,quizState.selected),feedback=element("div","theory-quiz-feedback "+(ok?"is-correct":"is-incorrect"));feedback.setAttribute("role","status");feedback.append(element("strong","",""+(ok?"Верно!":"Неверно. Правильный ответ: "+q.answer)),element("p","",q.explain));if(!ok)feedback.append(navButton("Открыть шпаргалку","secondary",()=>openTheory(q.n)));panel.append(feedback);}
+ const actions=element("div","theory-quiz-actions");const back=navButton("К выбору режима","secondary",()=>{quizState.phase="setup";renderTheoryQuiz();}),next=navButton(quizState.index===quizState.queue.length-1?"Результат":"Следующий вопрос","primary",()=>{if(quizState.selected===null)return;quizState.index++;quizState.selected=null;if(quizState.index>=quizState.queue.length)quizState.phase="done";renderTheoryQuiz();});next.disabled=!answered;actions.append(back,next);panel.append(actions);
 }
+function restoreQuizSnapshot(q){if(!q||!["setup","question","done"].includes(q.phase)||!Array.isArray(q.queue)||q.queue.length>480||q.queue.some(id=>!bankMap.has(id)))return; if(!Number.isInteger(q.index)||q.index<0||q.index>q.queue.length||!Array.isArray(q.results)||!Array.isArray(q.repeated))return;quizState={...q};}
+
 function closeTheory(){$t("theoryView").hidden=true;$t("theoryNav").classList.remove("active");$t("theoryTrainerNav").classList.remove("active");}
 function openTheory(n=current){
   $t("practiceNav").click();
@@ -1379,6 +1560,6 @@ $t("theoryTrainerNav").onclick=openTheoryTrainer;
 $t("theoryPrev").onclick=()=>setNumber(theoryOrder[theoryOrder.indexOf(current)-1]??current);
 $t("theoryNext").onclick=()=>setNumber(theoryOrder[theoryOrder.indexOf(current)+1]??current);
 $t("theoryPractice").onclick=()=>{const n=current;if(n===26||n===27)return;$t("practiceNav").click();selectTask(n);};
-window.OGETheoryNavigation={snapshot:()=>theoryMode==="trainer"?{mode:"trainer",quiz:{...quizState}}:current,restore:n=>{if(n?.mode==="trainer"){const q=n.quiz;if(q&&Number.isInteger(q.index)&&q.index>=0&&q.index<=quizQuestions.length&&Number.isInteger(q.correct)&&q.correct>=0&&q.correct<=quizQuestions.length&&(q.selected===null||Number.isInteger(q.selected)&&q.selected>=0&&q.selected<4))quizState={index:q.index,correct:q.correct,selected:q.selected};openTheoryTrainer();}else openTheory(n);}};
+window.OGETheoryNavigation={snapshot:()=>theoryMode==="trainer"?{mode:"trainer",quiz:{...quizState},config:{...quizConfig}}:current,restore:n=>{if(n?.mode==="trainer"){if(n.config&&["number","topic","random","errors","exam"].includes(n.config.mode)){quizConfig={...quizConfig,...n.config};}restoreQuizSnapshot(n.quiz);openTheoryTrainer();}else openTheory(n);}};
 setNumber(1);
 })();
