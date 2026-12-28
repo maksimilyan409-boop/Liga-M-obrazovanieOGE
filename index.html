@@ -872,6 +872,63 @@ html[data-theme=dark] #practiceView .feedback6.bad{background:#492b36;color:#ffa
  #practiceView .practice-settings .fipi-toolbar{grid-template-columns:1fr}
  #practiceView .practice-settings .fipi-toolbar>div:first-child{grid-column:auto}
 }
+</style><style>
+#theorySheetsView .section-head h2{font-size:clamp(23px,3vw,30px)}
+.theory-sheets-layout{display:grid;grid-template-columns:280px minmax(0,1fr);align-items:start;gap:20px;max-width:1260px;margin:0 auto}
+.sheet-sidebar{position:sticky;top:88px;max-height:calc(100vh - 105px);overflow-y:auto;min-width:0;background:var(--white);border:1px solid var(--line);border-radius:14px;padding:17px 14px;scrollbar-width:thin}
+.sheet-sidebar h3{margin:0 6px 13px;font-size:18px;color:var(--ink)}
+#theoryNumbers{display:grid;grid-template-columns:1fr;gap:6px;margin:0}
+.sheet-category{min-width:0;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.sheet-category-title{display:flex;justify-content:space-between;align-items:center;gap:8px;list-style:none;padding:12px 10px;cursor:pointer;font-size:14px;font-weight:650;line-height:1.35;color:var(--ink)}
+.sheet-category-title::-webkit-details-marker{display:none}
+.sheet-category-title:hover{background:#f0f4fc}
+.sheet-sidebar-chevron,.sheet-topic-chevron{width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 2px 4px;flex-shrink:0;color:var(--muted)}
+.sheet-category[open] .sheet-sidebar-chevron,.theory-topic-card.is-open .sheet-topic-chevron{transform:rotate(225deg);margin-bottom:0}
+.sheet-category-items{display:grid;gap:3px;padding:0 5px 6px}
+#theoryNumbers .theory-number{width:100%;min-height:36px;border:0;border-radius:6px;background:transparent;color:var(--muted);font:500 13px/1.35 system-ui,sans-serif;text-align:left;padding:9px 10px;white-space:normal;overflow-wrap:anywhere;box-shadow:none;grid-column:auto}
+#theoryNumbers .theory-number:hover{background:#f1f5fc;color:var(--ink)}
+#theoryNumbers .theory-number.active{background:#e8efff;color:#2456d7;font-weight:700;box-shadow:inset 3px 0 #2456d7}
+.sheet-mobile-select{display:none}
+.sheet-content{min-width:0}
+#theorySheetsView .theory-controls{margin:0 0 12px;gap:8px;align-items:center}
+#theorySheetsView .theory-controls>button{min-height:40px;padding:9px 13px;font-size:13px;width:auto;order:0}
+#theorySheetsView .theory-controls>button[hidden]{display:none!important}
+#theorySheetsView .theory-controls>.primary{margin-left:auto}
+#theorySheetsView #theoryNext{margin-left:auto}
+#theorySheetsView #theoryPractice:not([hidden])+#theoryNext{margin-left:0}
+#theoryCard{border-radius:14px;padding:24px;margin:0;min-width:0}
+#theoryCard>h3{margin:0 0 19px;font-size:clamp(24px,3vw,30px);letter-spacing:-.02em;color:var(--ink)}
+#theoryCard .theory-topic-menu{gap:9px;margin:0}
+#theoryCard .theory-topic-card{display:block;padding:0;border-radius:10px;overflow:hidden;background:var(--white);border-color:var(--line)}
+#theoryCard .theory-topic-card.is-open{border-color:#9bb8e8}
+#theoryCard .sheet-topic-toggle{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:63px;text-align:left;padding:15px 17px;border:0;border-radius:0;background:transparent;color:var(--ink);font:inherit}
+#theoryCard .sheet-topic-toggle:hover,#theoryCard .theory-topic-card.is-open>.sheet-topic-toggle{background:#edf3fc}
+#theoryCard .sheet-topic-toggle .theory-topic-title{font-size:17px;color:var(--ink);font-weight:650;line-height:1.4}
+#theoryCard .sheet-topic-chevron{height:10px;width:10px;flex-shrink:0}
+#theoryCard .theory-topic-panel{padding:18px 17px 14px;border-color:var(--line)}
+#theoryCard .theory-topic-footer{margin:12px 0 0}
+#theoryCard .theory-topic-close-bottom{width:auto;border:0;background:transparent;color:var(--muted);font-size:13px;font-weight:600;padding:7px 4px}
+#theoryCard .theory-topic-close-bottom:hover{color:var(--blue)}
+html[data-theme=dark] .sheet-sidebar,html[data-theme=dark] #theoryCard .theory-topic-card{background:#223047}
+html[data-theme=dark] .sheet-category-title:hover,html[data-theme=dark] #theoryNumbers .theory-number:hover,html[data-theme=dark] #theoryCard .sheet-topic-toggle:hover,html[data-theme=dark] #theoryCard .theory-topic-card.is-open>.sheet-topic-toggle{background:#2b3b55}
+html[data-theme=dark] #theoryNumbers .theory-number.active{background:#314b73;color:#d0e1ff;box-shadow:inset 3px 0 #8eb4ff}
+@media(max-width:850px){
+ .theory-sheets-layout{display:grid;grid-template-columns:1fr;gap:12px}
+ .sheet-sidebar{display:none}
+ .sheet-mobile-select{display:grid;gap:6px;background:var(--white);border:1px solid var(--line);border-radius:10px;padding:12px 13px}
+ .sheet-mobile-select label{margin:0;font-size:13px;color:var(--muted)}
+ .sheet-mobile-select select{width:100%;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:600 15px/1.3 system-ui,sans-serif;color:var(--ink);background:var(--white)}
+ #theoryCard{padding:16px}
+ #theoryCard>h3{margin-bottom:15px}
+ #theoryCard .sheet-topic-toggle{min-height:56px;padding:13px}
+ #theoryCard .sheet-topic-toggle .theory-topic-title{font-size:16px}
+ #theoryCard .theory-topic-panel{padding:14px 12px 12px}
+ #theorySheetsView .theory-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #theorySheetsView .theory-controls>button{width:100%;margin:0!important;min-height:40px}
+ #theorySheetsView #theoryPractice{grid-column:1/-1;grid-row:2}
+ #theorySheetsView #theoryPrev{grid-column:1;grid-row:1}
+ #theorySheetsView #theoryNext{grid-column:2;grid-row:1}
+}
 </style></head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -920,10 +977,15 @@ html[data-theme=dark] #practiceView .feedback6.bad{background:#492b36;color:#ffa
 <main class="shell">
   <section class="hero"><div><div class="eyebrow">ЛИГА М</div><h1>ОГЭ | Математика<br><span>Тренажёр №1–25</span></h1><p>3848 заданий для подготовки к экзамену.</p></div><div class="hero-progress"><div class="progress-label">Освоено номеров</div><div class="big"><span id="mastered">0</span><small> / 25</small></div><div class="bar"><span id="heroBar"></span></div><span class="muted" id="heroPercent">0% выполнено</span></div></section>
   <section id="theoryView" hidden>
-  <div id="theorySheetsView"><div class="section-head"><div><h2>Шпаргалки ОГЭ</h2><p>Выбери номер, чтобы повторить основные правила и формулы.</p></div><span class="part-tag">№1–22</span></div>
-  <div class="theory-number-grid" id="theoryNumbers" aria-label="Номер задания"></div>
-  <article class="theory-card" id="theoryCard"></article>
-  <div class="theory-controls"><button class="secondary" id="theoryPrev">Предыдущая страница</button><button class="primary" id="theoryPractice">Решать №1</button><button class="secondary" id="theoryNext">Следующая страница</button></div></div>
+  <div id="theorySheetsView"><div class="section-head"><div><h2>Шпаргалки ОГЭ</h2><p>Выбери номер, чтобы повторить основные правила и формулы.</p></div></div>
+  <div class="theory-sheets-layout">
+    <aside class="sheet-sidebar"><h3>Разделы</h3><div class="theory-number-grid" id="theoryNumbers" aria-label="Разделы шпаргалок"></div></aside>
+    <div class="sheet-mobile-select"><label for="theorySectionSelect">Раздел шпаргалок</label><select id="theorySectionSelect"></select></div>
+    <div class="sheet-content">
+      <div class="theory-controls"><button class="secondary" id="theoryPrev">‹ Предыдущая</button><button class="primary" id="theoryPractice">Решать №1</button><button class="secondary" id="theoryNext">Следующая ›</button></div>
+      <article class="theory-card" id="theoryCard"></article>
+    </div>
+  </div></div>
   <div id="theoryTrainerView" hidden><div class="section-head"><div><h2>Тренажёр по теории</h2><p>Проверь, насколько хорошо ты помнишь правила и формулы.</p></div></div><article class="theory-card theory-quiz-card" id="theoryQuizCard"></article></div>
   <div id="theoryFlashcardsView" hidden><div class="section-head"><div><h2>Карточки формул</h2><p>Вспоминай правила и формулы самостоятельно.</p></div></div><article class="theory-card theory-quiz-card" id="theoryFlashcardsCard"></article></div>
 </section>
@@ -1520,7 +1582,7 @@ window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OG
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory-trainer-layout.js?v=20261228-design1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script></body></html>
+</script><script src="theory-sheets-layout.js?v=20261228-sheets1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script></body></html>
 
 
 
