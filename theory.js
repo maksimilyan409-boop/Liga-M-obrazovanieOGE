@@ -164,6 +164,10 @@ const r=(...a)=>tag("msqrt",m(...a));
 const a=(...v)=>g("|",...v,"|");
 const par=(...v)=>g("(",...v,")");
 const form=(...v)=>m(...v);
+// Explicit operator spacing keeps the division colon and multiplication dot centered.
+const spacedOperator=(op,space="0.34em")=>'<mo lspace="'+space+'" rspace="'+space+'" stretchy="false">'+esc(op)+'</mo>';
+const signOperation=(left,op,right,result)=>tag("mrow",spacedOperator(left,"0em"),spacedOperator(op),spacedOperator(right,"0em"),spacedOperator("="),spacedOperator(result,"0em"));
+const centerDivision=(left,right,result)=>tag("mrow",g(left),spacedOperator("∶","0.23em"),g(right),spacedOperator("=","0.26em"),g(result));
 const formattedTheory={
 6:{title:"Числа и вычисления",rules:[
 ["Обыкновенные дроби","",[
@@ -181,16 +185,16 @@ form("2·5=10"),form("4·25=100"),form("5·2=10"),form("8·125=1000"),form("20·
 form("2,35·10=23,5"),form("0,47·100=47"),form("4,2·1000=4200")
 ]],
 ["Деление на 10, 100, 1000","Чтобы разделить число на 10, 100 или 1000, перенеси запятую влево на 1, 2 или 3 цифры соответственно. Если цифр не хватает, допиши нули слева.",[
-form("56,8:10=5,68"),form("37:100=0,37"),form("4,5:1000=0,0045")
+form(f("56,8","10"),"=5,68"),form(f("37","100"),"=0,37"),form(f("4,5","1000"),"=0,0045")
 ]],
 ["Сложение и вычитание отрицательных чисел","ЗНАК ОПРЕДЕЛЯЕМ ПО БОЛЬШЕМУ ЧИСЛУ",[
 form("4+3=7"),form("−4−3=−7"),form("−8+3=−5"),form("8−3=5")
 ]],
 ["Умножение и деление","Одинаковые знаки дают плюс, разные знаки дают минус.",[
-form("+·+=+"),form("+ : +=+"),form("4·3=12"),form("12:3=4"),
-form("−·−=+"),form("− : −=+"),form(par("−4"),"·",par("−3"),"=12"),form("−12:",par("−3"),"=4"),
-form("−·+=−"),form("− : +=−"),form("−4·3=−12"),form("−12:3=−4"),
-form("+·−=−"),form("+ : −=−"),form("4·",par("−3"),"=−12"),form("12:",par("−3"),"=−4")
+signOperation("+","·","+","+"),signOperation("+","∶","+","+"),form("4·3=12"),centerDivision("12","3","4"),
+signOperation("−","·","−","+"),signOperation("−","∶","−","+"),form(par("−4"),"·",par("−3"),"=12"),centerDivision("−12",par("−3"),"4"),
+signOperation("−","·","+","−"),signOperation("−","∶","+","−"),form("−4·3=−12"),centerDivision("−12","3","−4"),
+signOperation("+","·","−","−"),signOperation("+","∶","−","−"),form("4·",par("−3"),"=−12"),centerDivision("12",par("−3"),"−4")
 ]]],note:""},
 8:{title:"Степени, корни и алгебраические выражения",rules:[
 ["Свойства степеней","При умножении степеней с одинаковым основанием показатели складываются, при делении — вычитаются. Для деления, нулевой и отрицательной степени основание не равно нулю.",[
