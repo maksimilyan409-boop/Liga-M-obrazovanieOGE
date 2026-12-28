@@ -144,6 +144,16 @@ html[data-theme=dark] .diagram7{background:#202e43;border-color:var(--line)}
 html[data-theme=dark] .diagram7 img,html[data-theme=dark] .option13 .choice13 img{background:#fff;border-radius:4px}
 html[data-theme=dark] img[data-oge-loading]{background:#29394f}
 html[data-theme=dark] img[data-oge-failed]{background:#492b35}
+</style><style>
+.hw-list-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 12px;flex-wrap:wrap}
+.hw-list-tools strong{color:var(--ink);font-size:15px}
+.hw-card-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hw-delete{color:#ae3a3a!important;border-color:#e8c1c1!important;background:#fff!important}
+.hw-delete:hover:not(:disabled){background:#fff1f1!important;border-color:#c96a6a!important}
+.hw-delete:disabled{opacity:.5;cursor:default}
+html[data-theme=dark] .hw-delete{background:#392732!important;color:#ffb6bf!important;border-color:#87515d!important}
+html[data-theme=dark] .hw-delete:hover:not(:disabled){background:#532e3b!important}
+@media(max-width:600px){.hw-card-actions{width:100%}.hw-card-actions>.primary{flex:1}.hw-list-tools{gap:8px}}
 </style></head>
 <body>
 <header><div class="shell header">
@@ -712,7 +722,7 @@ try{
 let cachedAccount=null;try{cachedAccount=JSON.parse(sessionStorage.getItem('oge-cloud-user')||'null')}catch{};const accountScope=cachedAccount&&/^(?:teacher|[a-f0-9]{64})$/.test(cachedAccount.id)?cachedAccount.id:null;
 const practiceStorage = {getItem(k){return localStorage.getItem(accountScope?'account:'+accountScope+':'+k:k)},setItem(k,v){localStorage.setItem(accountScope?'account:'+accountScope+':'+k:k,v)},removeItem(k){localStorage.removeItem(accountScope?'account:'+accountScope+':'+k:k)}};
 </script><script src="data6.js"></script><script src="data8.js"></script><script src="app.js"></script><script src="trainer6.js"></script><script src="trainer8.js"></script>
-<script src="cloud-config.js"></script><script src="accounts.js?v=20261228-session1"></script><script src="lazy-sections.js?v=20261228-practicefast1"></script><script src="mistakes.js"></script><script src="exam.js?v=20261228-fast2"></script><script src="homework.js?v=20261228-hw1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
+<script src="cloud-config.js"></script><script src="accounts.js?v=20261228-session1"></script><script src="lazy-sections.js?v=20261228-practicefast1"></script><script src="mistakes.js"></script><script src="exam.js?v=20261228-fast2"></script><script src="homework.js?v=20261228-hwdelete1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
 (function(){
   const menu=document.getElementById('trainerMenu');
   const trigger=document.getElementById('trainerTrigger');

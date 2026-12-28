@@ -8,7 +8,7 @@ const status=t=>{$("hwStatus").textContent=t;};
 const teacher=()=>signedIn?.role==="teacher";
 const student=()=>signedIn?.role==="student";
 let active=false,epoch=0,taskEpoch=0,studentId="",works=[],work=null,draft=[],current=0,busy=false,scoreDraft={};
-let pupilRows=[];
+let pupilRows=[],listReady=false;
 const totalOf=h=>h.tasks.reduce((s,t)=>s+(t.exam<=19?1:2),0);
 const points=h=>h.results?.reduce((s,r)=>s+(r.score??0),0)||0;
 const waiting=h=>h.results?.some(r=>r.score===null);
@@ -20,7 +20,7 @@ function open(){
   active=true;epoch++;sectionRequest++;lazyStatus("");show(false);
   for(const id of ["practiceView","progressView","teacherView","cloudView","mistakesView","examView"])$(id).hidden=true;
   for(const id of ["practiceNav","progressNav","teacherNav","accountNav","mistakesNav","examNav"])$(id).classList.remove("active");
-  $("homeworkView").hidden=false;$("homeworkNav").classList.add("active");$("hwGuest").hidden=teacher()||student();$("hwTeacher").hidden=!teacher();$("hwStudentView").hidden=!student();$("hwWork").hidden=true;$("hwList").hidden=false;work=null;status("");$("hwList").replaceChildren();
+  $("homeworkView").hidden=false;$("homeworkNav").classList.add("active");$("hwGuest").hidden=teacher()||student();$("hwTeacher").hidden=!teacher();$("hwStudentView").hidden=!student();$("hwWork").hidden=true;$("hwList").hidden=false;work=null;listReady=false;status("");$("hwList").replaceChildren();
   $("hwSubtitle").textContent=teacher()?"Назначение работ отдельным ученикам":student()?"Твои персональные домашние работы":"Персональные работы";
   if(teacher())loadPupils();else if(student())loadList();
   window.scrollTo({top:0,behavior:"smooth"});
@@ -38,26 +38,45 @@ async function loadPupils(){
   }catch(err){if(active&&t===epoch)status(err.message);}
 }
 async function loadList(){
-  const t=++epoch,who=studentId;status("Загружаем домашние работы…");
+  const t=++epoch,who=studentId;listReady=false;renderList();status("Загружаем домашние работы…");
   if(teacher()&&!who){works=[];renderList();status("");return;}
-  try{const d=await api("homework"+(teacher()?"?id="+encodeURIComponent(who):""));if(t!==epoch||!active)return;works=d.homeworks||[];renderList();status("");}
-  catch(err){if(t===epoch&&active){works=[];renderList();status(err.message);}}
+  try{const d=await api("homework"+(teacher()?"?id="+encodeURIComponent(who):""));if(t!==epoch||!active)return;works=d.homeworks||[];listReady=true;renderList();status("");}
+  catch(err){if(t===epoch&&active){works=[];listReady=false;renderList();status(err.message);}}
 }
 function renderList(){
-  const list=$("hwList");list.replaceChildren();
-  if(!works.length){if(student()||studentId)list.append(e("div","exam-card muted",teacher()?"У этого ученика пока нет домашних работ.":"Новых домашних работ пока нет."));return;}
+  const list=$("hwList");list.replaceChildren();if(teacher())planTotal();
+  if(teacher()&&studentId&&listReady){
+    const header=e("div","hw-list-tools"),count=e("strong","","Домашние работы: "+works.length+" / 40");
+    const clear=btn("secondary hw-delete","Удалить все ДЗ",()=>deleteWorks(works.slice(),true));clear.disabled=busy||!works.length;
+    header.append(count,clear);list.append(header);
+  }
+  if(!works.length){if((student()||studentId)&&listReady)list.append(e("div","exam-card muted",teacher()?"У этого ученика пока нет домашних работ.":"Новых домашних работ пока нет."));return;}
   for(const h of works){
     const card=e("div","exam-card hw-assignment"),info=e("div"),submitted=h.status==="submitted";
     info.append(e("h3","",h.title),e("span","hw-pill"+(submitted?" sent":""),submitted?(waiting(h)?"Сдано · ожидает проверки":"Проверено"):"Назначено"));
     info.append(e("p","muted",h.tasks.length+" заданий · назначено "+date(h.created)+" · срок: "+dueText(h.due)));
     if(submitted)info.append(e("p","",points(h)+" / "+totalOf(h)+" баллов"+(waiting(h)?" (предварительно)":"")));
     const b=btn("primary",teacher()?(submitted?"Проверить работу":"Просмотреть задания"):(submitted?"Посмотреть результат":"Открыть ДЗ"),()=>openWork(h));
-    card.append(info,b);list.append(card);
+    const actions=e("div","hw-card-actions");b.disabled=busy;actions.append(b);
+    if(teacher()&&listReady){const del=btn("secondary hw-delete","Удалить",()=>deleteWorks([h],false));del.disabled=busy;actions.append(del);}
+    card.append(info,actions);list.append(card);
   }
+}
+async function deleteWorks(items,all){
+  if(!teacher()||!studentId||busy||!listReady||!items.length)return;
+  const who=studentId,alias=pupilRows.find(p=>p.id===who)?.alias||"выбранного ученика";
+  const ids=items.map(h=>h.id);
+  if(!confirm((all?"Удалить все "+ids.length+" ДЗ ученика "+alias+"?":"Удалить ДЗ «"+items[0].title+"» у ученика "+alias+"?")+"\n\nРаботы, ответы и оценки по ним будут удалены без восстановления. Обычный прогресс тренажёра сохранится."))return;
+  busy=true;epoch++;renderList();planTotal();$("hwStudent").disabled=true;$("hwRefreshTeacher").disabled=true;status("Удаляем домашние работы…");
+  try{
+    const d=await api("homework-delete",{studentId:who,ids});
+    if(active&&teacher()&&studentId===who){works=d.homeworks||[];listReady=true;status(d.deleted?"Удалено работ: "+d.deleted+". Свободно мест: "+(40-works.length)+".":"Эти работы уже удалены.");}
+  }catch(err){if(active&&studentId===who)status(err.message);}
+  finally{busy=false;$("hwStudent").disabled=false;$("hwRefreshTeacher").disabled=false;if(active&&teacher()){renderList();planTotal();}}
 }
 function planTotal(){
   const sum=[...$("hwPlan").children].reduce((s,r)=>s+Math.max(0,Number(r.children[2].children[0].value)||0),0);
-  $("hwTotal").textContent=sum+" / 30 заданий";$("hwAssign").disabled=busy||sum<1||sum>30;
+  $("hwTotal").textContent=sum+" / 30 заданий";$("hwAssign").disabled=busy||sum<1||sum>30||(teacher()&&(!studentId||!listReady||works.length>=40));
   return sum;
 }
 function addPlan(n=6){
@@ -78,8 +97,8 @@ async function assign(){
   const who=studentId,pupil=pupilRows.find(p=>p.id===who)?.alias||"ученику";
   if(!confirm("Назначить «"+title+"» только ученику "+pupil+"?"))return;
   busy=true;$("hwAssign").disabled=true;status("Назначаем работу…");
-  try{const d=await api("homework-create",{studentId:who,title,due,plan});if(active&&studentId===who){works.unshift(d.homework);renderList();status("Работа назначена: "+pupil+".");$("hwTitle").value="";}}
-  catch(err){if(active)status(err.message);}finally{busy=false;planTotal();}
+  try{const d=await api("homework-create",{studentId:who,title,due,plan});if(active&&studentId===who){works.unshift(d.homework);listReady=true;renderList();status("Работа назначена: "+pupil+".");$("hwTitle").value="";}}
+  catch(err){if(active)status(err.message);}finally{busy=false;planTotal();if(active&&teacher())renderList();}
 }
 function draftKey(h){return "oge-homework-draft-"+h.id;}
 function saveDraft(){if(!work||!student()||work.status==="submitted")return;try{practiceStorage.setItem(draftKey(work),JSON.stringify(draft));}catch{status("Не удалось сохранить черновик в браузере.");}}
@@ -146,7 +165,7 @@ async function send(){
 }
 $("homeworkNav").onclick=open;
 $("hwLogin").onclick=()=>{$("accountNav").click();};
-$("hwStudent").onchange=()=>{studentId=$("hwStudent").value;$("hwBuilder").hidden=!studentId;works=[];renderList();loadList();};
+$("hwStudent").onchange=()=>{studentId=$("hwStudent").value;$("hwBuilder").hidden=!studentId;works=[];listReady=false;renderList();loadList();};
 $("hwRefreshTeacher").onclick=loadPupils;$("hwRefresh").onclick=loadList;
 $("hwAdd").onclick=()=>addPlan();$("hwAssign").onclick=assign;
 $("hwBack").onclick=()=>{hideWork();renderList();status("");};
