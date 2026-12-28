@@ -431,15 +431,12 @@ form(f("AB","DE"),"=",f("BC","EF"),"=",f("AC","DF"),"=k"),form(f(s("S","1"),s("S
 form("d=2R"),form("L=2πR"),form("S=π",p("R","2")),form(s("L","дуги"),"=",f("α","360°"),"·2πR"),form(s("S","сектора"),"=",f("α","360°"),"·π",p("R","2"))
 ]],
 ["Центральный и вписанный углы","",[
-form("∠AOB=",tag("mover",g("AB"),tag("mo","⌢"))),form("∠ACB=",f(g(mathText("дуга "),"AB"),"2"))
+form("∠AOB=",tag("mover",g("AB"),tag("mo","⌢"))),form("∠ACB=",f(tag("mover",g("AB"),tag("mo","⌢")),"2"))
 ]],
 ["Свойство касательных","",[
 form("OT⊥PT"),form("PA=PB")
 ]],
-["Вписанная и описанная окружности","У прямоугольного треугольника радиус описанной окружности равен половине гипотенузы. У равностороннего R = 2r; для вписанной окружности площадь треугольника равна произведению полупериметра на радиус.",[
-form("R=",f("c","2")),form("R=2r"),form("S=pr"),form("a=2R·sinA")
-]],
-["Четырёхугольники","У вписанного в окружность четырёхугольника сумма противоположных углов равна 180°. Если окружность вписана в четырёхугольник, суммы длин противоположных сторон равны.",[
+["Вписанный и описанный четырёхугольники","",[
 form("∠A+∠C=180°"),form("AB+CD=BC+AD")
 ]]],note:"Различай окружность (граница) и круг (фигура внутри), а также вписанную и описанную окружности."},
 17:{title:"Четырёхугольники",rules:[
@@ -491,7 +488,7 @@ form("OT⊥PT"),form("∠ACB=",f("∠AOB","2"))
 // Original schematic figures, matching the symbols in each formula.
 const geoMaps={
   15:[["triAngles","triExterior","triSides"],["rightLabels","right","right30Half"],["trig","trig","trig","trig","lawSines","lawCosines"],["triHeight","triSin","rightArea","triSides"],["medianSingle","bisectorSimple","triAltitude"],["midline"],["similar","similarArea"]],
-  16:[["diameter","circLength","circArea","arc","sector"],["centralOnly","inscribedOnly"],["tangent","twoTangents"],["circRight","equilateral","incArea","sineCircle"],["cyclicQuad","tangentQuad"]],
+  16:[["diameter","circLength","circArea","arc","sector"],["centralOnly","inscribedOnly"],["tangent","twoTangents"],["cyclicQuad","tangentQuad"]],
   17:[["paraSides","paraHeight","paraSin","paraAngles"],["rectArea","rectSides","rectDiagonal"],["rhombSides","rhombHeight","rhombDiagonal"],["squareSides","squareArea","squareDiagonal","squareDiagonal"],["trapMid","trapHeight","trapMidHeight"]],
   18:[["gridDistance","grid345"],["gridRect","gridTriangle","gridTrap"],["gridTrig","gridTrig","gridTrig"],["gridScaleLength","gridScaleArea"]],
   19:[["adjacentAngles"],["triAngles","similarArea"],["quadAngles"],["tangent","inscribed"],[]]
@@ -1024,6 +1021,7 @@ function renderTheory(container,n,heading){
             if(j===3){const second=element("div","theory-formula");second.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formulas[4]+'</math>';card.append(second);formulaResize?.observe(second);}
           }
           else if(n===15&&i===4){card.append(figure,element("div","theory-geometry-title",["Медиана","Биссектриса","Высота"][j]),cell);}
+          else if(n===16&&i===3){card.append(figure,element("div","theory-geometry-title",j===0?"Вписанный четырёхугольник":"Описанный четырёхугольник"),cell);}
           else if(n===16&&i===2){card.append(figure,element("div","theory-geometry-title",j===0?"Радиус, проведённый в точку касания, перпендикулярен касательной":"Отрезки касательных, проведённых из одной точки, равны"),cell);}
           else if(n===16&&i===1){card.append(figure,element("div","theory-geometry-title",j===0?"Центральный угол":"Вписанный угол"),cell);}
           else if(n===16&&i===0){card.append(figure,element("div","theory-geometry-title",["Диаметр","Длина окружности","Площадь круга","Длина дуги окружности","Площадь сектора"][j]),cell);}
@@ -1038,29 +1036,34 @@ function renderTheory(container,n,heading){
   }
   container.append(list);if(item.note)container.append(element("p","theory-note",item.note));
 }
-// Independent topic panels; remember each open topic while moving between theory pages.
-const openedTheoryTopics=new WeakMap();let theoryTopicId=0;
+// Save expanded topics on this device so a reload does not collapse them.
+const theoryOpenStateKey="oge-theory-open-topics-v1";
+const openedTheoryTopics=new Set();let theoryTopicId=0;
+try{const saved=JSON.parse(localStorage.getItem(theoryOpenStateKey)||"[]");if(Array.isArray(saved))for(const key of saved.slice(0,1000))if(typeof key==="string"&&key.length<300)openedTheoryTopics.add(key);}catch{}
+function rememberTheoryOpen(key,open){
+  if(open)openedTheoryTopics.add(key);else openedTheoryTopics.delete(key);
+  try{localStorage.setItem(theoryOpenStateKey,JSON.stringify([...openedTheoryTopics]));}catch{}
+}
 function fill(container,n,heading){
   renderTheory(container,n,heading);
   const item=formattedTheory[n]||theory[n-1];
   const menu=element("div","theory-topic-menu");
-  let expanded=openedTheoryTopics.get(container);if(!expanded){expanded=new Set();openedTheoryTopics.set(container,expanded);}
-  let topicIndex=0;
+  const scope=heading?"theory":"practice";
   function addTopic(title,content){
-    const key=n+":"+(topicIndex++),id="theoryTopic"+(++theoryTopicId);
+    const key=scope+":"+n+":"+title,id="theoryTopic"+(++theoryTopicId);
     const card=element("section","theory-topic-card");
     const label=element("div","theory-topic-title",title);label.id=id+"Label";
     const button=element("button","theory-topic-open");button.type="button";
     button.setAttribute("aria-controls",id);
     const panel=element("div","theory-topic-panel");panel.id=id;panel.setAttribute("role","region");panel.setAttribute("aria-labelledby",label.id);
     const footer=element("div","theory-topic-footer");const close=element("button","theory-topic-open theory-topic-close-bottom","Закрыть теорию");close.type="button";close.setAttribute("aria-label","Закрыть теорию: "+title);footer.append(close);panel.append(content,footer);
-    function setOpen(open){
+    function setOpen(open,save=true){
       panel.hidden=!open;card.classList.toggle("is-open",open);button.setAttribute("aria-expanded",String(open));button.textContent=open?"Закрыть теорию":"Открыть теорию";button.setAttribute("aria-label",button.textContent+": "+title);
-      if(open)expanded.add(key);else expanded.delete(key);
+      if(save)rememberTheoryOpen(key,open);
     }
     button.addEventListener("click",()=>setOpen(panel.hidden));
     close.addEventListener("click",()=>{setOpen(false);button.focus();});
-    setOpen(expanded.has(key));card.append(label,button,panel);menu.append(card);
+    setOpen(openedTheoryTopics.has(key),false);card.append(label,button,panel);menu.append(card);
   }
   const original=container.querySelector(":scope > .theory-rules");
   if(original){
@@ -1075,7 +1078,7 @@ const numbers=$t("theoryNumbers");
 for(let n=1;n<=25;n++){
   const b=element("button",n===5||n===7||n===9||n===12||n===20?"theory-number theory-square-tab":"theory-number",n===7?"Таблица квадратов":n===9?"Квадратные уравнения":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":n===20?"Метод интервалов (№20)":"№"+n);b.type="button";b.setAttribute("aria-label",n===7?"Таблица квадратов":n===9?"Квадратные уравнения":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":n===20?"Метод интервалов (№20)":"Теория задания №"+n);b.onclick=()=>setNumber(n);numbers.append(b);
   const workspace=$t("fipi"+n+"Workspace"),head=workspace?.querySelector(".workspace-head");
-  if(head){const details=element("details","practice-theory"),summary=element("summary","",n===7?"Таблица квадратов":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":n===20?"Метод интервалов (№20)":"Краткая теория №"+n),content=element("div","practice-theory-content");fill(content,n,false);details.append(summary,content);head.after(details);}
+  if(head){const details=element("details","practice-theory"),summary=element("summary","",n===7?"Таблица квадратов":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":n===20?"Метод интервалов (№20)":"Краткая теория №"+n),content=element("div","practice-theory-content");fill(content,n,false);details.append(summary,content);const detailsKey="practice-details:"+n;details.open=openedTheoryTopics.has(detailsKey);details.addEventListener("toggle",()=>{if(details.open!==openedTheoryTopics.has(detailsKey))rememberTheoryOpen(detailsKey,details.open);});head.after(details);}
 }
 function setNumber(n){
   current=Math.max(1,Math.min(25,Number.isInteger(n)?n:1));
