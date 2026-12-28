@@ -298,6 +298,17 @@ function hyperbolaGraph(k,pointLabel){
     '<text x="'+(x(1)+9)+'" y="'+(y(k)-9)+'" class="hyperbola-point-label">'+esc(pointLabel)+'</text></svg>';
 }
 const formattedTheory={
+1:{title:"Квартиры",rules:[
+["№2. Площадь","Длину и ширину считай в клетках. Длину стороны клетки бери в метрах.",[
+form("S=",mathText("длина"),"·",mathText("ширина"),"·",p(par(mathText("сторона клетки")),"2"))
+]],
+["№3. На сколько процентов отличается число?","На сколько процентов A отличается от B? За 100% берём B — число, с которым сравниваем.",[
+form(f("B","A"),"=",f("100%","x%")),form(a("x%−100%")),
+form(mathText("Разница"),"=",a("A−B")),form(f(mathText("Разница"),"B"),"·100%")
+]],
+["№4. Количество плиток (досок)","",[
+form("N=",f(s("S","пола"),s("S","плитки"))),form(s("S","пола"),"=",mathText("длина (кл.)"),"·",mathText("ширина (кл.)"),"·",p(par(mathText("сторона клетки (м)")),"2")),form(s("S","плитки"),"=",f(mathText("длина (см)"),"100"),"·",f(mathText("ширина (см)"),"100"))
+]]],note:""},
 5:{title:"Отрицательные числа",rules:[
 ["Сложение и вычитание отрицательных чисел","ЗНАК ОПРЕДЕЛЯЕМ ПО БОЛЬШЕМУ ЧИСЛУ",[
 form("4+3=7"),form("−4−3=−7"),form("−8+3=−5"),form("8−3=5")
@@ -751,10 +762,20 @@ function renderTheory(container,n,heading){
     }
     rule.append(explanation,arrows);memo.append(group,infinity,rule);container.append(memo);return;
   }
-  if(heading)container.append(element("h3",n===5||n===20?"theory-square-heading":"",n===5||n===20?item.title:"№"+n+" · "+item.title));
+  if(heading)container.append(element("h3",n===1||n===5||n===20?"theory-square-heading":"",n===1||n===5||n===20?item.title:"№"+n+" · "+item.title));
   const list=element("ul","theory-rules");
   for(const [i,[label,text,formulas]] of item.rules.entries()){
     const row=element("li",formulas?.length?"theory-rich-rule":"");if(n!==20||!heading)row.append(element("strong","",label));
+    if(n===1&&i===1){
+      row.append(element("p","theory-system-intro",text));
+      const methods=element("div","theory-apartment-methods");
+      for(const [index,title,descriptions] of [[0,"1 способ",["Составь пропорцию и найди x%.","Вычти меньший процент из большего."]],[2,"2 способ",["Найди разницу: большее число минус меньшее.","Разницу раздели на B и умножь на 100%."]]]){
+        const box=element("div","theory-apartment-method");box.append(element("strong","theory-apartment-method-title",title));
+        for(let k=0;k<2;k++){const cell=element("div","theory-formula");cell.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formulas[index+k]+'</math>';box.append(element("p","",(k+1)+") "+descriptions[k]),cell);formulaResize?.observe(cell);}
+        methods.append(box);
+      }
+      row.append(methods);list.append(row);continue;
+    }
     if(n===13&&i===0){
       row.classList.add("theory-rich-rule");
       const examples=element("div","theory-math-grid");
@@ -1083,9 +1104,9 @@ function fill(container,n,heading){
 }
 const numbers=$t("theoryNumbers");
 for(let n=1;n<=25;n++){
-  const b=element("button",n===5||n===7||n===9||n===12||n===20?"theory-number theory-square-tab":"theory-number",n===7?"Таблица квадратов":n===9?"Квадратные уравнения":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":n===20?"Метод интервалов (№20)":"№"+n);b.type="button";b.setAttribute("aria-label",n===7?"Таблица квадратов":n===9?"Квадратные уравнения":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":n===20?"Метод интервалов (№20)":"Теория задания №"+n);b.onclick=()=>setNumber(n);numbers.append(b);
+  const b=element("button",n===1||n===5||n===7||n===9||n===12||n===20?"theory-number theory-square-tab":"theory-number",n===7?"Таблица квадратов":n===9?"Квадратные уравнения":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":n===20?"Метод интервалов (№20)":n===1?"Квартиры":"№"+n);b.type="button";b.setAttribute("aria-label",n===7?"Таблица квадратов":n===9?"Квадратные уравнения":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":n===20?"Метод интервалов (№20)":n===1?"Квартиры":"Теория задания №"+n);b.onclick=()=>setNumber(n);numbers.append(b);
   const workspace=$t("fipi"+n+"Workspace"),head=workspace?.querySelector(".workspace-head");
-  if(head){const details=element("details","practice-theory"),summary=element("summary","",n===7?"Таблица квадратов":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":n===20?"Метод интервалов (№20)":"Краткая теория №"+n),content=element("div","practice-theory-content");fill(content,n,false);details.append(summary,content);const detailsKey="practice-details:"+n;details.open=openedTheoryTopics.has(detailsKey);details.addEventListener("toggle",()=>{if(details.open!==openedTheoryTopics.has(detailsKey))rememberTheoryOpen(detailsKey,details.open);});head.after(details);}
+  if(head){const details=element("details","practice-theory"),summary=element("summary","",n===7?"Таблица квадратов":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":n===20?"Метод интервалов (№20)":n===1?"Квартиры":"Краткая теория №"+n),content=element("div","practice-theory-content");fill(content,n,false);details.append(summary,content);const detailsKey="practice-details:"+n;details.open=openedTheoryTopics.has(detailsKey);details.addEventListener("toggle",()=>{if(details.open!==openedTheoryTopics.has(detailsKey))rememberTheoryOpen(detailsKey,details.open);});head.after(details);}
 }
 function setNumber(n){
   current=Math.max(1,Math.min(25,Number.isInteger(n)?n:1));
