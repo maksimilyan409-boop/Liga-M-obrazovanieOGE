@@ -7,7 +7,35 @@
 <meta name="description" content="Практика по заданиям официального банка ФИПИ и отслеживание прогресса.">
 <script>
 try{document.documentElement.dataset.theme=localStorage.getItem('oge-ui-theme-v1')==='dark'?'dark':'light';}catch{document.documentElement.dataset.theme='light';}
-</script><link rel="stylesheet" href="style.css">
+</script><script>
+(function(){
+  var root=document.documentElement, timer=0;
+  window.OGEFinishPageRestore=function(){clearTimeout(timer);root.removeAttribute("data-oge-restoring");};
+  try{
+    var nav=performance.getEntriesByType("navigation")[0];
+    var old=JSON.parse(sessionStorage.getItem("oge-page-position-v1")||"null");
+    if((nav&&(nav.type==="reload"||nav.type==="back_forward")||(!nav&&performance.navigation&&performance.navigation.type===1))&&old&&["practice","account","homework","exam","mistakes","theory"].includes(old.view)){
+      root.setAttribute("data-oge-restoring","true");
+      if("scrollRestoration" in history)history.scrollRestoration="manual";
+      // Fail open if a script fails to load; never leave the site permanently obscured.
+      timer=setTimeout(window.OGEFinishPageRestore,15000);
+    }
+  }catch(e){window.OGEFinishPageRestore();}
+})();
+</script>
+<style>
+#ogeRestoreCover{display:none}
+html[data-oge-restoring] header,html[data-oge-restoring] main,html[data-oge-restoring] #lazyStatus{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+html[data-oge-restoring],html[data-oge-restoring] body{scroll-behavior:auto!important}
+html[data-oge-restoring] #ogeRestoreCover{display:flex;position:fixed;inset:0;z-index:10000;align-items:center;justify-content:center;gap:12px;background:#f3f5f9;color:#64748b;font:500 14px/1.5 system-ui,sans-serif}
+html[data-theme=dark][data-oge-restoring] #ogeRestoreCover{background:#121c2c;color:#c5d0e0}
+#ogeRestoreCover .oge-restore-indicator{width:18px;height:18px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:oge-restore-spin .8s linear infinite}
+#ogeRestoreCover .oge-restore-content{display:flex;align-items:center;gap:12px;opacity:0;animation:oge-restore-in .15s ease 180ms forwards}
+@keyframes oge-restore-spin{to{transform:rotate(360deg)}}
+@keyframes oge-restore-in{to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#ogeRestoreCover .oge-restore-indicator{animation:none}#ogeRestoreCover .oge-restore-content{animation:none;opacity:1}}
+</style>
+<link rel="stylesheet" href="style.css">
 <style>.lazy-status{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:1000;width:max-content;max-width:calc(100% - 32px);padding:12px 18px;border-radius:12px;background:#172b4d;color:white;box-shadow:0 6px 24px #0003;font:500 14px/1.5 system-ui,sans-serif;text-align:center}.lazy-status[hidden]{display:none}
 .theory-rich-rule{min-width:0}
 .theory-math-grid{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 2px;min-width:0}
@@ -569,6 +597,7 @@ html[data-theme=dark] .theory-topic-open:hover{background:#34517d}
 .theory-quiz-card{max-width:1080px}.theory-quiz-heading{font-size:21px;margin:6px 0 15px}.theory-quiz-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:20px}.theory-quiz-mode{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:7px;min-height:84px;border:1px solid var(--line,#d5e0f2);background:var(--card,#fff);color:var(--ink,#14263e);border-radius:10px;padding:13px;cursor:pointer}.theory-quiz-mode strong{font-size:16px}.theory-quiz-mode small{color:var(--muted);font-size:13px;line-height:1.35}.theory-quiz-mode.active{background:#edf4ff;border:2px solid #3979ba;padding:12px}.theory-quiz-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.theory-quiz-field{display:flex;flex-direction:column;gap:6px;font-weight:650;font-size:15px}.theory-quiz-select,.theory-quiz-input{width:100%;min-width:0;padding:12px;border:1px solid var(--line,#d5e0f2);border-radius:8px;color:var(--ink);background:var(--card,#fff);font:inherit}.theory-quiz-muted{font-size:14px;color:var(--muted)}.theory-quiz-progress{margin-top:30px;border-top:1px solid var(--line,#d5e0f2);padding-top:18px}.theory-quiz-progress-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 24px}.theory-quiz-progress-label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;margin-bottom:6px}.theory-quiz-progress-label strong{white-space:nowrap}.theory-quiz-progress-track{height:7px;border-radius:6px;background:#dce7f3;overflow:hidden}.theory-quiz-progress-track span{height:100%;display:block;background:#2c9b73;border-radius:6px}.theory-quiz-input-row{display:flex;align-items:center;gap:12px}.theory-quiz-input{max-width:380px}.theory-quiz-diagram{max-width:420px;margin:16px auto;text-align:center}.theory-quiz-diagram svg{width:100%;height:auto}.theory-quiz-feedback{padding:14px;border:1px solid var(--line,#d5e0f2);border-radius:10px}.theory-quiz-feedback p,.theory-quiz-review-item p{margin:8px 0}.theory-quiz-feedback.is-correct{border-color:#7bb99a;background:#eaf8ef;color:#216c39}.theory-quiz-feedback.is-incorrect{border-color:#e4a4a0;background:#fff0ee;color:#aa3937}.theory-quiz-option.selected{border:2px solid #3979ba}.theory-quiz-review{display:grid;gap:10px}.theory-quiz-review-item{padding:12px;border:1px solid var(--line,#d5e0f2);border-radius:9px}.theory-quiz-actions{align-items:center;flex-wrap:wrap}html[data-theme=dark] .theory-quiz-mode,html[data-theme=dark] .theory-quiz-select,html[data-theme=dark] .theory-quiz-input{background:#1b293e;color:#e2ecff}html[data-theme=dark] .theory-quiz-mode.active{background:#253e62}html[data-theme=dark] .theory-quiz-progress-track{background:#344760}html[data-theme=dark] .theory-quiz-feedback.is-correct{background:#204d35;color:#c5f3d0}html[data-theme=dark] .theory-quiz-feedback.is-incorrect{background:#523238;color:#ffc8c4}@media(max-width:600px){.theory-quiz-modes{grid-template-columns:1fr 1fr}.theory-quiz-fields,.theory-quiz-progress-list{grid-template-columns:1fr}.theory-quiz-mode{min-width:0}.theory-quiz-input-row{flex-direction:column;align-items:stretch}.theory-quiz-input{max-width:none}}
 </style></head>
 <body>
+<div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
 <header><div class="shell header">
   <a class="brand" href="./"><span class="logo">М</span><span>ЛИГА М</span></a>
   <nav aria-label="Основная навигация">
@@ -1158,8 +1187,8 @@ try{
   const old=JSON.parse(sessionStorage.getItem(pagePositionKey)||"null");
   if(reload&&old?.scope===accountScope&&["practice","account","homework","exam","mistakes","theory"].includes(old.view))savedPagePosition=old;
 }catch{}
-window.OGEPageRestorePending=!!savedPagePosition;</script><script src="data6.js"></script><script src="data8.js"></script><script src="app.js"></script><script src="trainer6.js"></script><script src="trainer8.js"></script>
-<script src="cloud-config.js"></script><script src="accounts-student-names.js?v=20261228-names1"></script><script src="lazy-sections.js?v=20261228-practicefast1"></script><script src="mistakes.js?v=20261228-resume1"></script><script src="exam.js?v=20261228-fast2"></script><script src="homework-student-names.js?v=20261228-names1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
+window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OGEFinishPageRestore?.();</script><script src="data6.js"></script><script src="data8.js"></script><script src="app.js"></script><script src="trainer6.js"></script><script src="trainer8.js"></script>
+<script src="cloud-config.js"></script><script src="accounts-smooth.js?v=20261228-smooth1"></script><script src="lazy-sections.js?v=20261228-practicefast1"></script><script src="mistakes.js?v=20261228-resume1"></script><script src="exam.js?v=20261228-fast2"></script><script src="homework-student-names.js?v=20261228-names1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
 (function(){
   const menu=document.getElementById('trainerMenu');
   const trigger=document.getElementById('trainerTrigger');
@@ -1197,7 +1226,7 @@ window.OGEPageRestorePending=!!savedPagePosition;</script><script src="data6.js"
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory-flashcards.js?v=20261228-flashcards2"></script><script src="page-position.js?v=20261228-theory1"></script></body></html>
+</script><script src="theory-flashcards.js?v=20261228-flashcards2"></script><script src="page-position-smooth.js?v=20261228-smooth1"></script></body></html>
 
 
 
