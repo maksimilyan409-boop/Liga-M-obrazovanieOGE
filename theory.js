@@ -546,7 +546,7 @@ const makeGeometry=(kind)=>{
     angle(D0,A,B,25,"γ",42);
   }else if(kind==="rightLabels"){
     const P=[35,147],Q=[213,147],R=[213,43];poly([P,Q,R]);right(Q,P,R);
-    mid(P,Q,"катет b",[0,18],"accentLabel");txt([222,99],"катет a","accentLabel","start");mid(P,R,"гипотенуза c",[-6,-15],"accentLabel");
+    mid(P,Q,"катет b",[0,18],"accentLabel");txt([222,99],"катет a","accentLabel","start");mid(P,R,"гипотенуза c",[-8,-47],"accentLabel");
   }else if(["right","trig","right30","right45"].includes(kind)){
     const P=[kind==="right45"?75:48,147],Q=[kind==="right45"?200:252,147],R=[Q[0],kind==="right45"?22:kind==="right30"?29:43];
     poly([P,Q,R]);right(Q,P,R);
