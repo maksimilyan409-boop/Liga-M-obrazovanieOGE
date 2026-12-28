@@ -414,8 +414,8 @@ form("α+β+γ=180°"),form(s("α","внеш"),"=β+γ"),form("a+b>c")
 form("sinα=",f("a","c")),form("cosα=",f("b","c")),form("tgα=",f("a","b")),form(p("sin","2"),"α+",p("cos","2"),"α=1"),
 form(f("a","sinα"),"=",f("b","sinβ"),"=",f("c","sinγ")),form(p("c","2"),"=",p("a","2"),"+",p("b","2"),"−2ab cosγ")
 ]],
-["Площадь треугольника","h — высота к стороне a, α — угол между сторонами a и b, p — полупериметр.",[
-form("S=",f("ah","2")),form("S=",f("ab sinα","2")),form("p=",f("a+b+c","2")),form("S=",r("p",par("p−a"),par("p−b"),par("p−c")))
+["Площадь треугольника","",[
+form("S=",f("ah","2")),form("S=",f("ab sinα","2")),form("S=",f("ab","2")),form("p=",f("a+b+c","2")),form("S=",r("p",par("p−a"),par("p−b"),par("p−c")))
 ]],
 ["Медиана, биссектриса, средняя линия","В треугольнике ABC: MN — средняя линия, параллельная BC; AD — биссектриса, D лежит на BC; AM — медиана (в последней формуле), G — точка пересечения медиан. Высота перпендикулярна стороне.",[
 form("MN=",f("BC","2")),form(f("BD","DC"),"=",f("AB","AC")),form("AG:GM=2:1")
@@ -487,7 +487,7 @@ form("OT⊥PT"),form("∠ACB=",f("∠AOB","2"))
 
 // Original schematic figures, matching the symbols in each formula.
 const geoMaps={
-  15:[["triAngles","triExterior","triSides"],["rightLabels","right","right30Half"],["trig","trig","trig","trig","lawSines","lawCosines"],["triHeight","triSin","triSides","triSides"],["midline","bisector","median"],["similar","similarArea"]],
+  15:[["triAngles","triExterior","triSides"],["rightLabels","right","right30Half"],["trig","trig","trig","trig","lawSines","lawCosines"],["triHeight","triSin","rightArea","triSides"],["midline","bisector","median"],["similar","similarArea"]],
   16:[["diameter","circLength","circArea","arc","sector"],["inscribed","diameterAngle"],["tangent","twoTangents","chord"],["circRight","equilateral","incArea","sineCircle"],["cyclicQuad","tangentQuad"]],
   17:[["paraSides","paraHeight","paraSin","paraAngles"],["rectArea","rectSides","rectDiagonal"],["rhombSides","rhombHeight","rhombDiagonal"],["squareSides","squareArea","squareDiagonal","squareDiagonal"],["trapMid","trapHeight","trapMidHeight"]],
   18:[["gridDistance","grid345"],["gridRect","gridTriangle","gridTrap"],["gridTrig","gridTrig","gridTrig"],["gridScaleLength","gridScaleArea"]],
@@ -544,6 +544,8 @@ const makeGeometry=(kind)=>{
     poly(tri);triSideLabels();
     if(kind==="lawSines"){angle(A,B,D0,22,"α",37);angle(B,A,D0,24,"β",42);}
     angle(D0,A,B,25,"γ",42);
+  }else if(kind==="rightArea"){
+    const P=[48,147],Q=[252,147],R=[252,43];shade([P,Q,R]);poly([P,Q,R]);right(Q,P,R);mid(P,Q,"b",[0,17]);mid(Q,R,"a",[13,4]);
   }else if(kind==="right30Half"){
     const P=[48,147],Q=[252,147],R=[252,147-204/Math.sqrt(3)];poly([P,Q,R]);right(Q,P,R);angle(P,Q,R,29,"30°",52);
     line(P,R,"accent");line(Q,R,"accent");mid(P,R,"10",[-8,-12],"accentLabel");mid(Q,R,"5",[15,5],"accentLabel");
@@ -987,6 +989,7 @@ function renderTheory(container,n,heading){
     if(formulas?.length){
       const grid=element("div","theory-math-grid");
       for(const [j,formula] of formulas.entries()){
+        if(n===15&&i===3&&j===4)continue;
         const cell=element("div","theory-formula");
         cell.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formula+'</math>';
         const diagram=geoMaps[n]?.[i]?.[j];
@@ -999,6 +1002,11 @@ function renderTheory(container,n,heading){
           else if(n===15&&i===1&&j===2){card.append(figure,element("div","theory-geometry-title theory-geometry-no-formula","Катет напротив угла 30° равен половине гипотенузы"));}
           else if(n===15&&i===2&&j===3){card.append(figure,element("div","theory-geometry-title","Основное тригонометрическое тождество"),cell);}
           else if(n===15&&i===2&&j>=4){card.append(figure,element("div","theory-geometry-title",j===4?"Теорема синусов":"Теорема косинусов"),cell);}
+          else if(n===15&&i===3){
+            const titles=["Площадь через высоту","Площадь через синус","Площадь прямоугольного треугольника","Площадь Герона"];
+            card.append(figure,element("div","theory-geometry-title",titles[j]),cell);
+            if(j===3){const second=element("div","theory-formula");second.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formulas[4]+'</math>';card.append(second);formulaResize?.observe(second);}
+          }
           else card.append(figure,cell);grid.append(card);
           grid.classList.add("theory-geometry-grid");
         }else grid.append(cell);
