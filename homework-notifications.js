@@ -5,13 +5,24 @@
  const el=(tag,cls,txt)=>{const a=document.createElement(tag);if(cls)a.className=cls;if(txt!==undefined)a.textContent=txt;return a;};
  const button=(cls,txt,fn)=>{const a=el("button",cls,txt);a.type="button";a.onclick=fn;return a;};
  function icon(kind,boxed=kind==="check"){const span=el("span",boxed?"hw-notify-icon":"");span.setAttribute("aria-hidden","true");span.innerHTML=kind==="check"?'<svg viewBox="0 0 24 24"><path d="m5 12 4 4 10-10" stroke-linecap="round" stroke-linejoin="round"/></svg>':'<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0" stroke-linecap="round" stroke-linejoin="round"/></svg>';return span;}
- const launcher=button("hw-notify-launcher","",()=>{setSideOpen(true);render();poll();}),badge=el("span","hw-notify-badge","0");
- launcher.append(icon("bell"),el("span","","ДЗ"),badge);launcher.setAttribute("aria-label","Уведомления о сданных домашних работах");launcher.setAttribute("aria-expanded","false");launcher.hidden=true;badge.hidden=true;
+ const launcher=button("hw-notify-launcher","",()=>{setSideOpen(true);render();poll();if(mobile.matches)window.scrollTo({top:0,behavior:"smooth"});}),badge=el("span","hw-notify-badge","0");
+ launcher.append(icon("bell"),el("span","hw-notify-launcher-label","ДЗ"),badge);launcher.setAttribute("aria-label","Уведомления о сданных домашних работах");launcher.setAttribute("aria-expanded","false");launcher.hidden=true;badge.hidden=true;
  const toasts=el("aside","hw-notify-toasts");toasts.hidden=true;toasts.setAttribute("aria-label","Новые сданные домашние работы");toasts.setAttribute("aria-live","polite");
  const side=el("aside","hw-notify-side");side.hidden=true;side.setAttribute("aria-label","Сданные домашние работы");
  const head=el("div","hw-notify-head"),title=el("h3","","Сданные ДЗ"),close=button("hw-notify-close","×",()=>setSideOpen(false));close.setAttribute("aria-label","Закрыть уведомления");head.append(title,close);
  const actions=el("div","hw-notify-actions"),refresh=button("","Обновить",()=>poll()),mark=button("","Отметить прочитанными",()=>{for(const r of rows)state.read.add(idOf(r));save();render();});actions.append(refresh,mark);
  const list=el("div","hw-notify-list"),status=el("p","hw-notify-status");status.setAttribute("role","status");side.append(head,actions,list,status);document.body.append(launcher,toasts,side);
+ const mobile=window.matchMedia("(max-width: 720px)"),header=document.querySelector("header"),headerInner=header?.querySelector(".header"),mobileArea=el("div","hw-notify-mobile-area");
+ if(header)header.after(mobileArea);
+ function positionNotices(){
+  if(mobile.matches&&headerInner){
+   headerInner.append(launcher);mobileArea.append(toasts,side);mobileArea.hidden=false;
+  }else{
+   document.body.append(launcher,toasts,side);mobileArea.hidden=true;
+  }
+ }
+ positionNotices();
+ if(mobile.addEventListener)mobile.addEventListener("change",positionNotices);else mobile.addListener(positionNotices);
  let rows=[],state=null,scope="",timer=0,inflight=null,optimized=null,enabled=true;
  const idOf=r=>r.studentId+":"+r.homeworkId;
  const scopeOf=()=>teacher()?String(signedIn.id||"teacher"):student()?"student:"+signedIn.id:"";

@@ -1389,6 +1389,23 @@ html[data-theme=dark] .hw-notify-icon{background:#213e33;color:#8ce4ad}
 .hw-notify-empty,.hw-notify-status{color:var(--muted);font-size:13px;line-height:1.45;padding:14px 16px;margin:0}
 .hw-notify-status:empty{display:none}
 @media(max-width:600px){.hw-notify-launcher{right:12px;bottom:16px;padding:11px;gap:5px;font-size:13px}.hw-notify-toasts{right:12px;top:120px;width:calc(100% - 24px)}.hw-notify-side{right:12px;bottom:73px;width:calc(100% - 24px);max-height:70dvh}}
+/* Mobile notices belong to the header and document, not a floating control. */
+.hw-notify-mobile-area[hidden],.hw-notify-mobile-area:not(:has(.hw-notify-toast)):not(:has(.hw-notify-side:not([hidden]))){display:none!important}
+@media(max-width:720px){
+ .header:has(.hw-notify-launcher:not([hidden])) .brand{max-width:calc(100% - 154px)}
+ .header .hw-notify-launcher{position:absolute;top:7px;right:112px;bottom:auto;left:auto;width:44px;height:44px;min-height:44px;padding:0;gap:0;display:grid;place-items:center;box-shadow:none;border:1px solid var(--line);border-radius:50%;background:var(--white);color:var(--ink);z-index:6}
+ .header .hw-notify-launcher>span:first-child{display:grid;place-items:center}
+ .header .hw-notify-launcher svg{width:21px;height:21px}
+ .header .hw-notify-launcher-label{display:none}
+ .header .hw-notify-badge{position:absolute;right:-3px;top:-3px;min-width:19px;height:19px;font-size:10px;padding:0 4px;box-shadow:0 0 0 2px var(--white)}
+ .header .hw-notify-launcher[aria-expanded=true]{background:var(--bg);color:var(--blue)}
+ .hw-notify-mobile-area{display:grid;gap:9px;padding:10px 14px 0;max-width:720px;margin:0 auto}
+ .hw-notify-mobile-area .hw-notify-toasts,.hw-notify-mobile-area .hw-notify-toasts:has(+.hw-notify-side:not([hidden])){position:static;width:auto;max-height:280px;right:auto;top:auto;bottom:auto;overflow:auto;z-index:auto;display:grid;gap:8px;box-shadow:none}
+ .hw-notify-mobile-area .hw-notify-side{position:static;right:auto;bottom:auto;width:100%;max-height:50dvh!important;z-index:auto;box-shadow:none}
+ .hw-notify-mobile-area .hw-notify-toast{box-shadow:0 2px 6px #142c5610}
+ .hw-notify-mobile-area .hw-notify-toast-main{padding:10px 0 10px 10px}
+}
+
 </style></head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -2052,7 +2069,7 @@ window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OG
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory-prototypes.js?v=20261228-carddesign1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261228-bankreadable1"></script><script src="practice-type-picker.js?v=20261228-examples1"></script><script src="homework-notifications.js?v=20261229-student-notices1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script></body></html>
+</script><script src="theory-prototypes.js?v=20261228-carddesign1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261228-bankreadable1"></script><script src="practice-type-picker.js?v=20261228-examples1"></script><script src="homework-notifications.js?v=20261229-mobile-top1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script></body></html>
 
 
 
