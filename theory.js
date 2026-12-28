@@ -354,19 +354,7 @@ form("y=",f("k","x"),", k≠0"),form("x≠0"),form("y=",f("2","x")),form("y=",f(
 ["Квадратный корень","",[
 form("y=",r("x"),", x≥0")
 ]]],note:""},
-12:{title:"Вычисления по формулам",rules:[
-["Подстановка","Найди требуемую величину, перепиши формулу, подставь данные и выполни вычисления. Следи за скобками.",[
-form("s=vt"),form("v=",f("s","t")),form("t=",f("s","v"))
-]],
-["Выражение неизвестного","Если неизвестное входит в формулу, преобразуй равенство, выполнив одинаковое действие над обеими частями.",[
-form("A=kx+b","⇒","x=",f("A−b","k")),form("P=2",par("a+b"),"⇒","a=",f("P","2"),"−b")
-]],
-["Формулы с квадратами и дробями","При вычислении сначала возведи число в степень, затем выполни остальные действия. Если требуется извлечь корень, учитывай смысл величины.",[
-form("E=",f(g("m",p("v","2")),"2")),form("S=",p("a","2"),"⇒","a=",r("S"))
-]],
-["Единицы измерения","Переведи значения в единицы, которые указаны в условии формулы. Пользуйся именно той формулой, которая дана в задании.",[
-form("1",mathText(" км = "),"1000",mathText(" м")),form("1",mathText(" ч = "),"60",mathText(" мин"))
-]]],note:"В конце проверь, какую величину нужно найти и в каких единицах записать ответ."},
+12:{title:"Памятка для неравенств",rules:[],note:""},
 13:{title:"Неравенства и системы",rules:[
 ["Линейное неравенство","Перенос и сложение выполняются как в уравнениях. При умножении или делении обеих частей на отрицательное число знак меняется на противоположный.",[
 form("2x−6>0","⇒","x>3"),form("−2x>6","⇒","x<−3")
@@ -698,6 +686,29 @@ function fill(container,n,heading){
     table.append(body);scroll.append(table);
     container.append(scroll);return;
   }
+  if(n===12){
+    if(heading)container.append(element("h3","theory-square-heading","Памятка для неравенств"));
+    const memo=element("div","theory-inequality-memo");
+    const group=element("div","theory-memo-duo");
+    for(const [signs,point,brackets,filled] of [["> или <","Пустая точка","Круглая скобка: ( или )",false],["≥ или ≤","Закрашенная точка","Квадратная скобка: [ или ]",true]]){
+      const card=element("section","theory-memo-panel");
+      card.append(element("strong","theory-memo-heading","Знаки: "+signs));
+      const pointRow=element("div","theory-memo-point-row");
+      const dot=element("span","theory-memo-dot"+(filled?" is-filled":""));dot.setAttribute("aria-hidden","true");
+      pointRow.append(dot,element("span","",point));
+      card.append(pointRow,element("div","theory-memo-brackets",brackets));group.append(card);
+    }
+    const infinity=element("div","theory-memo-important","Важно: около −∞ и +∞ всегда круглая скобка!");
+    const rule=element("section","theory-memo-panel theory-memo-rule");
+    rule.append(element("strong","theory-memo-heading","Не перепутай знаки!"));
+    const explanation=element("p","theory-memo-explanation");
+    explanation.append(document.createTextNode("При умножении или делении обеих частей неравенства "),element("strong","theory-memo-emphasis","на отрицательное число"),document.createTextNode(" знак меняется на противоположный."));
+    const arrows=element("div","theory-memo-arrows");
+    for(const [a,b] of [[">","<"],["<",">"],["≥","≤"],["≤","≥"]]){
+      const cell=element("div","theory-memo-arrow");cell.append(element("span","",a),element("span","theory-memo-arrow-icon","→"),element("span","",b));arrows.append(cell);
+    }
+    rule.append(explanation,arrows);memo.append(group,infinity,rule);container.append(memo);return;
+  }
   if(heading)container.append(element("h3","","№"+n+" · "+item.title));
   const list=element("ul","theory-rules");
   for(const [i,[label,text,formulas]] of item.rules.entries()){
@@ -925,14 +936,14 @@ function fill(container,n,heading){
 }
 const numbers=$t("theoryNumbers");
 for(let n=1;n<=25;n++){
-  const b=element("button",n===7||n===9?"theory-number theory-square-tab":"theory-number",n===7?"Таблица квадратов":n===9?"Квадратные уравнения":"№"+n);b.type="button";b.setAttribute("aria-label",n===7?"Таблица квадратов":n===9?"Квадратные уравнения":"Теория задания №"+n);b.onclick=()=>setNumber(n);numbers.append(b);
+  const b=element("button",n===7||n===9||n===12?"theory-number theory-square-tab":"theory-number",n===7?"Таблица квадратов":n===9?"Квадратные уравнения":n===12?"Памятка для неравенств":"№"+n);b.type="button";b.setAttribute("aria-label",n===7?"Таблица квадратов":n===9?"Квадратные уравнения":n===12?"Памятка для неравенств":"Теория задания №"+n);b.onclick=()=>setNumber(n);numbers.append(b);
   const workspace=$t("fipi"+n+"Workspace"),head=workspace?.querySelector(".workspace-head");
-  if(head){const details=element("details","practice-theory"),summary=element("summary","",n===7?"Таблица квадратов":"Краткая теория №"+n),content=element("div","practice-theory-content");fill(content,n,false);details.append(summary,content);head.after(details);}
+  if(head){const details=element("details","practice-theory"),summary=element("summary","",n===7?"Таблица квадратов":n===12?"Памятка для неравенств":"Краткая теория №"+n),content=element("div","practice-theory-content");fill(content,n,false);details.append(summary,content);head.after(details);}
 }
 function setNumber(n){
   current=Math.max(1,Math.min(25,Number.isInteger(n)?n:1));
   [...numbers.children].forEach((b,i)=>{const selected=i+1===current;b.classList.toggle("active",selected);b.setAttribute("aria-pressed",String(selected));});
-  fill($t("theoryCard"),current,true);$t("theoryPractice").textContent="Решать №"+current;$t("theoryPractice").hidden=current===7;$t("theoryPrev").disabled=current===1;$t("theoryNext").disabled=current===25;
+  fill($t("theoryCard"),current,true);$t("theoryPractice").textContent="Решать №"+current;$t("theoryPractice").hidden=current===7||current===12;$t("theoryPrev").disabled=current===1;$t("theoryNext").disabled=current===25;
 }
 function closeTheory(){$t("theoryView").hidden=true;$t("theoryNav").classList.remove("active");}
 function openTheory(n=current){
