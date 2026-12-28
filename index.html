@@ -744,6 +744,52 @@ html[data-theme=dark] .theory-topic-open:hover{background:#34517d}
 @media(min-width:601px) and (max-width:849px){
  .challenge-table{margin-top:16px}
 }
+</style><style>
+#theoryQuizCard.quiz-setup-layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start;gap:18px;background:transparent!important;border:0!important;padding:0!important;box-shadow:none;max-width:1120px}
+.quiz-setup-controls,.quiz-setup-progress{min-width:0;background:var(--white,#fff);border:1px solid var(--line,#e1e6ef);border-radius:16px;padding:24px;color:var(--ink,#17243b)}
+.quiz-setup-layout .theory-quiz-heading{font-size:23px;margin:0 0 20px;line-height:1.3;letter-spacing:-.02em}
+.quiz-setup-controls .theory-quiz-modes{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:22px}
+.quiz-setup-controls .theory-quiz-mode{min-height:84px;gap:6px;justify-content:center;padding:13px 15px;border-radius:11px;transition:background .15s,border-color .15s}
+.quiz-setup-controls .theory-quiz-mode strong{font-size:16px;line-height:1.3}
+.quiz-setup-controls .theory-quiz-mode small{font-size:13px;line-height:1.4}
+.quiz-setup-controls .theory-quiz-mode.active{border:2px solid #4774d3;background:#edf3ff;padding:12px 14px}
+.quiz-setup-controls .theory-quiz-mode:last-child{grid-column:1/-1;min-height:65px}
+.quiz-setup-controls .theory-quiz-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.quiz-setup-controls .theory-quiz-fields:has(>.theory-quiz-field:nth-child(3))>.theory-quiz-field:first-child{grid-column:1/-1}
+.quiz-setup-controls .theory-quiz-field{font-size:14px;min-width:0;gap:7px;margin:0}
+.quiz-setup-controls select{height:46px;padding:8px 11px;font-size:14px;background:var(--white,#fff)}
+.quiz-setup-controls .theory-quiz-actions{align-items:center;margin-top:22px;gap:12px;flex-wrap:wrap}
+.quiz-setup-controls .theory-quiz-actions .primary{min-height:44px;width:auto;flex:0 1 auto;padding:10px 20px}
+.quiz-setup-controls .theory-quiz-muted{font-size:14px}
+.quiz-progress-overall{background:#edf3fc;border:1px solid #dce5f3;border-radius:12px;padding:16px;margin-bottom:16px}
+.quiz-progress-overall-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;font-weight:650}
+.quiz-progress-percent{font-size:30px;letter-spacing:-.04em;line-height:1;color:#16774c}
+.quiz-progress-overall .theory-quiz-progress-track{height:10px;margin:12px 0 10px;background:#d3dfee}
+.quiz-progress-overall-numbers{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;color:var(--muted,#65748c);font-size:12px;line-height:1.4}
+.quiz-topic-list{display:grid;gap:8px}
+.quiz-topic-progress{min-width:0;border:1px solid var(--line,#e1e6ef);border-radius:11px;overflow:hidden}
+.quiz-topic-summary{list-style:none;padding:13px 14px;cursor:pointer;min-width:0}
+.quiz-topic-summary::-webkit-details-marker{display:none}
+.quiz-topic-summary:hover{background:#f4f7fc}
+.quiz-topic-title{display:grid;grid-template-columns:minmax(0,1fr) max-content 13px;align-items:center;gap:10px;font-size:14px;margin-bottom:9px}
+.quiz-topic-title strong{overflow-wrap:anywhere;line-height:1.35}
+.quiz-topic-count{font-size:13px;color:var(--muted,#65748c);font-variant-numeric:tabular-nums}
+.quiz-topic-chevron{width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 2px 4px;color:var(--muted)}
+.quiz-topic-progress[open] .quiz-topic-chevron{transform:rotate(225deg);margin-bottom:0}
+.quiz-topic-progress[open] .quiz-topic-summary{border-bottom:1px solid var(--line)}
+.quiz-topic-progress .theory-quiz-progress-list{display:grid;grid-template-columns:1fr;padding:12px 14px 14px;gap:12px;background:#f8fafc}
+.quiz-topic-progress .theory-quiz-progress-label{font-size:12px;gap:10px;align-items:baseline}
+.quiz-topic-progress .theory-quiz-progress-label>span{overflow-wrap:anywhere;min-width:0}
+.quiz-topic-progress .theory-quiz-progress-track{height:6px}
+html[data-theme=dark] .quiz-setup-controls,html[data-theme=dark] .quiz-setup-progress{background:#223047}
+html[data-theme=dark] .quiz-setup-controls .theory-quiz-mode.active{background:#314b73;border-color:#78a4f5}
+html[data-theme=dark] .quiz-setup-controls select{background:#1b293e}
+html[data-theme=dark] .quiz-progress-overall{background:#293b52;border-color:#40536d}
+html[data-theme=dark] .quiz-progress-percent{color:#73d39a}
+html[data-theme=dark] .quiz-progress-overall .theory-quiz-progress-track{background:#40536d}
+html[data-theme=dark] .quiz-topic-summary:hover,html[data-theme=dark] .quiz-topic-progress .theory-quiz-progress-list{background:#1b293e}
+@media(max-width:850px){#theoryQuizCard.quiz-setup-layout{grid-template-columns:1fr;gap:12px}.quiz-setup-controls,.quiz-setup-progress{padding:18px}}
+@media(max-width:420px){.quiz-setup-controls,.quiz-setup-progress{padding:14px;border-radius:12px}.quiz-setup-layout .theory-quiz-heading{font-size:19px;margin-bottom:14px}.quiz-setup-controls .theory-quiz-modes{gap:7px;margin-bottom:16px}.quiz-setup-controls .theory-quiz-mode{min-height:80px;padding:10px}.quiz-setup-controls .theory-quiz-mode.active{padding:9px}.quiz-setup-controls .theory-quiz-mode strong{font-size:14px}.quiz-setup-controls .theory-quiz-mode small{font-size:12px}.quiz-setup-controls .theory-quiz-fields{grid-template-columns:1fr;gap:10px}.quiz-setup-controls .theory-quiz-actions{margin-top:16px}.quiz-setup-controls .theory-quiz-actions .primary{width:100%;flex:1 1 100%}}
 </style></head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -1392,7 +1438,7 @@ window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OG
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory-flashcards.js?v=20261228-flashcards2"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script></body></html>
+</script><script src="theory-trainer-layout.js?v=20261228-design1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script></body></html>
 
 
 
