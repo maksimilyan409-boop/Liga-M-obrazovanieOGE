@@ -129,10 +129,8 @@ const theory=[
 ["Раскрытие модуля",""],
 ["Семейства прямых",""],
 ["Как строить параболу",""],
-["Основные графики","y = kx + b — прямая; y = ax² + bx + c — парабола; y = k/x — гипербола. Вершина параболы имеет x₀ = −b/(2a), y₀ = f(x₀)."],
-["Модуль","График y = |f(x)| получаем отражением отрицательной части y = f(x) вверх относительно Ox. Кусочную функцию строй отдельно на каждом промежутке."],
-["Пересечения","Общие точки графиков удовлетворяют f(x) = g(x). Для параметра k или m рассматривай, сколько допустимых решений имеет это уравнение."]
-],note:"Не забудь обозначить оси, единичные отрезки, особые точки и выколотые точки."},
+["Кусочно-заданная функция",""]
+],note:""},
 {title:"Геометрическая задача с вычислениями",rules:[
 ["Подобные треугольники","Составляй пропорции только между соответствующими сторонами; отношения площадей подобных треугольников равны квадрату коэффициента подобия."],
 ["Прямоугольный треугольник","Если p и q — проекции катетов на гипотенузу c, то h² = p·q, a² = c·p, b² = c·q."],
@@ -1147,6 +1145,17 @@ function renderTheory(container,n,heading){
       row.append(grid);
       if(isAverage){const wrong=element("div","movement-speed-warning");const crossed=element("div","movement-speed-crossed");crossed.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+form(s("v",mathText("ср")),"=",f(g(s("v","1"),"+",s("v","2")),"2"))+'</math>';wrong.append(crossed,element("p","","Не усредняй скорости арифметически, если время движения на участках различается. Эта формула верна только при равных промежутках времени."));row.append(wrong);}
       list.append(row);continue;
+    }
+    if(n===22&&label==="Кусочно-заданная функция"){
+      row.append(element("p","piecewise-description","Кусочно-заданная функция — функция, которая задаётся разными формулами на разных промежутках."));
+      const grid=element("div","piecewise-layout"),fig=element("div","theory-linear-card piecewise-figure");
+      const ox=118,oy=224,u=30,X=x=>ox+u*x,Y=y=>oy-u*y;let lines="",ticks="";
+      for(let x=-3;x<=8;x++){lines+='<path d="M'+X(x)+' '+Y(7)+'V'+Y(-2)+'"/>';if(x!==0)ticks+='<path d="M'+X(x)+' '+(oy-3)+'V'+(oy+3)+'"/><text x="'+X(x)+'" y="'+(oy+17)+'" class="family-tick" text-anchor="middle">'+x+'</text>';}
+      for(let y=-2;y<=7;y++){lines+='<path d="M'+X(-3)+' '+Y(y)+'H'+X(8)+'"/>';if(y!==0)ticks+='<path d="M'+(ox-3)+' '+Y(y)+'H'+(ox+3)+'"/><text x="'+(ox-7)+'" y="'+(Y(y)+4)+'" class="family-tick" text-anchor="end">'+y+'</text>';}
+      const startX=-Math.sqrt(7),path='M'+X(startX)+' '+Y(7)+' Q'+X(startX/2)+' '+Y(0)+' '+X(0)+' '+Y(0);
+      fig.innerHTML='<svg class="piecewise-svg" viewBox="0 0 400 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="График кусочной функции: парабола y равно x в квадрате при x меньше нуля, прямая y равно x до 4, горизонтальная прямая y равно 4 при x от 4"><g class="family-grid">'+lines+'</g><g class="family-axis"><path d="M'+(X(-3)-10)+' '+oy+'H'+(X(8)+15)+' M'+(X(8)+9)+' '+(oy-4)+'L'+(X(8)+15)+' '+oy+'L'+(X(8)+9)+' '+(oy+4)+'"/><path d="M'+ox+' '+(Y(-2)+9)+'V'+(Y(7)-10)+' M'+(ox-4)+' '+(Y(7)-4)+'L'+ox+' '+(Y(7)-10)+'L'+(ox+4)+' '+(Y(7)-4)+'"/></g><g class="family-ticks">'+ticks+'</g><path d="M'+X(4)+' '+Y(7)+'V'+Y(-2)+'" stroke="#71839a" stroke-dasharray="6 5" stroke-width="1.5"/><g fill="none" stroke-width="3" stroke-linecap="round"><path d="'+path+'" stroke="#2b8a68"/><path d="M'+X(0)+' '+Y(0)+'L'+X(4)+' '+Y(4)+'" stroke="#c64d58"/><path d="M'+X(4)+' '+Y(4)+'H'+X(8)+'" stroke="#8056b9"/></g><circle cx="'+X(0)+'" cy="'+Y(0)+'" r="4" fill="#c64d58"/><circle cx="'+X(4)+'" cy="'+Y(4)+'" r="4" fill="#8056b9"/><g font-size="15" font-weight="650"><text x="50" y="74" fill="#2b8a68">y = x²</text><text x="164" y="151" fill="#c64d58" transform="rotate(-45 164 151)">y = x</text><text x="280" y="'+(Y(4)-12)+'" fill="#8056b9">y = 4</text></g><g fill="currentColor" font-size="14" font-weight="650"><text x="'+(X(8)+15)+'" y="'+(oy+17)+'">x</text><text x="'+(ox+7)+'" y="'+(Y(7)-10)+'">y</text><text x="'+(ox-8)+'" y="'+(oy+16)+'" text-anchor="end">0</text><text x="67" y="308" text-anchor="middle">x &lt; 0</text><text x="176" y="308" text-anchor="middle">0 ≤ x &lt; 4</text><text x="300" y="308" text-anchor="middle">x ≥ 4</text></g></svg>';
+      const formulaBox=element("div","theory-geometry-card");formulaBox.append(element("div","theory-geometry-title","Пример"));
+      const cell=element("div","theory-formula");const piece=tag("mrow",'<mo stretchy="true">{</mo>', '<mtable columnalign="left" rowspacing="0.5em">'+[[p("x","2"),"x<0"],[m("x"),"0≤x<4"],[m("4"),"x≥4"]].map(([value,test])=>tag("mtr",tag("mtd",value,m(",")),tag("mtd",mathText("при"),'<mspace width="0.3em"/>',m(test)))).join("")+'</mtable>');cell.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+form("y=")+piece+'</math>';formulaBox.append(cell);formulaResize?.observe(cell);grid.append(fig,formulaBox);row.append(grid);list.append(row);continue;
     }
     if(n===22&&label==="Как строить параболу"){
       const steps=element("ol","parabola-build-steps");
