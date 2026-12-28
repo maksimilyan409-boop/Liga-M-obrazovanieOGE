@@ -701,6 +701,49 @@ html[data-theme=dark] .theory-topic-open:hover{background:#34517d}
   html[data-theme=dark] .challenge-calendar-day[aria-pressed=true]{background:#375784;border-color:#8eb4ff;color:#f0f5ff}
   html[data-theme=dark] .challenge-calendar-day[data-complete=true]{background:#1b3b31;color:#73d39a}
 }
+</style><style>
+@media(min-width:601px){
+ .challenge-calendar-mobile{display:block;min-width:0}
+ .challenge-calendar-label{font-size:14px;color:var(--muted);font-weight:600;margin:0 0 10px}
+ #challengeCalendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+ .challenge-calendar-day{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-width:0;height:60px;padding:5px 3px;background:var(--white);border:1px solid var(--line);border-radius:11px;font:650 17px/1.1 system-ui,sans-serif;color:var(--ink);cursor:pointer}
+ .challenge-calendar-day:hover{border-color:var(--blue)}
+ .challenge-calendar-day[data-complete=true]{background:#e8f7ee;color:#16774c}
+ .challenge-calendar-day[aria-pressed=true]{border:2px solid #2456d7;background:#edf2ff;color:#234679;padding:4px 2px}
+ .challenge-calendar-dots{display:flex;gap:4px}
+ .challenge-calendar-dot{display:block;width:13px;height:5px;background:#a0aec0;border-radius:4px}
+ .challenge-calendar-dot[data-state=done]{background:#249b59}
+ .challenge-calendar-dot[data-state=failed]{background:#d54c4c}
+ .challenge-day-switch{display:flex;justify-content:space-between;align-items:center;margin:14px 0 0;gap:12px}
+ .challenge-day-switch strong{font-size:16px}
+ .challenge-day-switch button{width:44px;height:40px;min-height:0;padding:0;font:650 27px/1 system-ui,sans-serif;border-radius:9px}
+ .challenge-day-switch button:disabled{opacity:.42}
+ .challenge-table-head{display:none}
+ #challengeRows .challenge-day:not([data-selected=true]){display:none}
+ #challengeRows .challenge-day[data-selected=true]{display:grid;grid-template-columns:1fr;margin:0;min-height:0;border-top:0}
+ #challengeRows .challenge-day-name{padding:15px 18px;font-size:17px;background:#edf2fc}
+ #challengeRows .challenge-cell{justify-content:space-between;gap:18px;border-left:0;border-top:1px solid var(--line);padding:16px 18px;min-height:93px}
+ #challengeRows .challenge-mobile-label{display:block;font-size:17px;font-weight:550;line-height:1.35}
+ #challengeRows .challenge-mark{width:48px;height:46px;font-size:25px}
+ .challenge-sheet-footer{margin-top:16px}
+ .challenge-table{align-self:start}
+ #challengeSaveStatus:empty{display:none}
+ html[data-theme=dark] .challenge-calendar-day{background:#26364b;border-color:#43556e}
+ html[data-theme=dark] .challenge-calendar-day[data-complete=true]{background:#1b3b31;color:#73d39a}
+ html[data-theme=dark] .challenge-calendar-day[aria-pressed=true]{background:#375784;border-color:#8eb4ff;color:#f0f5ff}
+ html[data-theme=dark] #challengeRows .challenge-day-name{background:#2b3b55}
+}
+@media(min-width:850px){
+ #challengeView{max-width:1120px;margin-left:auto;margin-right:auto}
+ .challenge-sheet{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px;row-gap:16px;align-items:start}
+ .challenge-sheet-top,.challenge-sheet-footer,#challengeSaveStatus{grid-column:1/-1}
+ .challenge-sheet-top,.challenge-sheet-footer{margin:0}
+ .challenge-calendar-mobile{grid-column:1}
+ .challenge-table{grid-column:2;margin-top:27px}
+}
+@media(min-width:601px) and (max-width:849px){
+ .challenge-table{margin-top:16px}
+}
 </style></head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
