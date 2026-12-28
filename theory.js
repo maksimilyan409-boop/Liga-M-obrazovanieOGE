@@ -431,7 +431,7 @@ form(f("AB","DE"),"=",f("BC","EF"),"=",f("AC","DF"),"=k"),form(f(s("S","1"),s("S
 form("d=2R"),form("L=2πR"),form("S=π",p("R","2")),form(s("L","дуги"),"=",f("α","360°"),"·2πR"),form(s("S","сектора"),"=",f("α","360°"),"·π",p("R","2"))
 ]],
 ["Центральный и вписанный углы","",[
-form("∠AOB=",tag("mover",g("AB"),tag("mo","⌢"))),form("∠ACB=",f("∠AOB","2"))
+form("∠AOB=",tag("mover",g("AB"),tag("mo","⌢"))),form("∠ACB=",f(g(mathText("дуга "),"AB"),"2"))
 ]],
 ["Свойство касательных","",[
 form("OT⊥PT"),form("PA=PB")
