@@ -536,21 +536,7 @@ form("tgα=",f("a","b")),form("sinα=",f("a","c")),form("cosα=",f("b","c"))
 ["Масштаб","Если сторона клетки равна k, длины умножаются на k, а площади — на k².",[
 form("L=k·",s("L","кл")),form("S=",p("k","2"),"·",s("S","кл"))
 ]]],note:"Диагональная длина не равна сумме количества клеток по горизонтали и вертикали."},
-19:{title:"Геометрические утверждения",rules:[
-["Углы и параллельные прямые","Вертикальные углы равны. Смежные в сумме дают 180°. При параллельных прямых накрест лежащие и соответственные углы равны, односторонние в сумме дают 180°.",[
-form("α+β=180°")
-]],
-["Равенство и подобие треугольников","Признаки равенства: две стороны и угол между ними; сторона и два прилежащих угла; три стороны. Признаки подобия: два угла; две пропорциональные стороны и равный угол между ними; три пропорциональные стороны.",[
-form("α+β+γ=180°"),form(f(s("S","1"),s("S","2")),"=",p("k","2"))
-]],
-["Свойства четырёхугольников","Любой квадрат является ромбом и прямоугольником. Не каждый ромб — квадрат. У параллелограмма диагонали делятся пополам, но не обязательно равны и не обязательно перпендикулярны.",[
-form("∠A+∠B+∠C+∠D=360°")
-]],
-["Свойства окружности","Все радиусы одной окружности равны. Касательная перпендикулярна радиусу в точке касания. Вписанные углы, опирающиеся на одну дугу, равны.",[
-form("OT⊥PT"),form("∠ACB=",f("∠AOB","2"))
-]],
-["Проверка утверждений","Если сказано «любой», «всегда» или «все», достаточно одного контрпримера для опровержения. Не путай свойство и обратное к нему утверждение.",[]]
-],note:"Перед выбором попробуй представить рисунок, на котором утверждение могло бы оказаться ложным."}
+19:{title:"Таблица углов 0°–180°",rules:[],note:""}
 };
 
 // Original schematic figures, matching the symbols in each formula.
@@ -764,6 +750,23 @@ const formulaResize=typeof ResizeObserver==="function"?new ResizeObserver(entrie
 let tireDiagramId=0;
 function renderTheory(container,n,heading){
   const item=formattedTheory[n]||theory[n-1];for(const cell of container.querySelectorAll(".theory-formula"))formulaResize?.unobserve(cell);container.replaceChildren();
+  if(n===19){
+    if(heading)container.append(element("h3","theory-square-heading","Таблица углов 0°–180°"));
+    const scroll=element("div","theory-square-scroll theory-trig-scroll"),table=element("table","theory-trig-table");table.setAttribute("aria-label","Таблица значений синуса, косинуса, тангенса и котангенса от 0 до 180 градусов");
+    const head=element("thead"),header=element("tr");const corner=element("th","","α");corner.scope="col";header.append(corner);
+    for(const angle of [0,30,45,60,90,120,135,150,180]){const th=element("th","",angle+"°");th.scope="col";header.append(th);}head.append(header);table.append(head);
+    const half=f("1","2"),root2=f(r("2"),"2"),root3=f(r("3"),"2"),root3third=f(r("3"),"3"),neg=v=>g("−",v);
+    const values=[
+      ["sin α",["0",half,root2,root3,"1",root3,root2,half,"0"]],
+      ["cos α",["1",root3,root2,half,"0",neg(half),neg(root2),neg(root3),"−1"]],
+      ["tg α",["0",root3third,"1",r("3"),null,neg(r("3")),"−1",neg(root3third),"0"]],
+      ["ctg α",[null,r("3"),"1",root3third,"0",neg(root3third),"−1",neg(r("3")),null]]
+    ];
+    const body=element("tbody");
+    for(const [name,vals] of values){const row=element("tr"),th=element("th","theory-trig-name",name);th.scope="row";row.append(th);
+      for(const value of vals){const cell=element("td",value===null?"theory-trig-undefined":"");if(value===null){cell.textContent="—";cell.setAttribute("aria-label","Не определено");}else{cell.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML">'+form(value)+'</math>';}row.append(cell);}body.append(row);}
+    table.append(body);scroll.append(table);container.append(scroll);return;
+  }
   if(n===7){
     if(heading)container.append(element("h3","theory-square-heading","Таблица квадратов"));
     const scroll=element("div","theory-square-scroll");
@@ -1208,14 +1211,14 @@ function fill(container,n,heading){
 const numbers=$t("theoryNumbers");
 const theoryOrder=[1,2,3,26,4,27,...Array.from({length:21},(_,i)=>i+5)];
 for(const n of theoryOrder){
-  const b=element("button",n===1||n===2||n===3||n===26||n===4||n===27||n===5||n===7||n===9||n===12||n===20?"theory-number theory-square-tab":"theory-number",n===7?"Таблица квадратов":n===9?"Квадратные уравнения":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":n===20?"Метод интервалов (№20)":n===1?"Квартиры":n===2?"Тарифы":n===3?"Листы бумаги":n===26?"Деревни":n===4?"Шины":n===27?"Печи":"№"+n);b.type="button";b.setAttribute("aria-label",n===7?"Таблица квадратов":n===9?"Квадратные уравнения":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":n===20?"Метод интервалов (№20)":n===1?"Квартиры":n===2?"Тарифы":n===3?"Листы бумаги":n===26?"Деревни":n===4?"Шины":n===27?"Печи":"Теория задания №"+n);b.onclick=()=>setNumber(n);numbers.append(b);
+  const b=element("button",n===1||n===2||n===3||n===26||n===4||n===27||n===5||n===7||n===9||n===12||n===19||n===20?"theory-number theory-square-tab":"theory-number",n===19?"Таблица углов 0°–180°":n===7?"Таблица квадратов":n===9?"Квадратные уравнения":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":n===20?"Метод интервалов (№20)":n===1?"Квартиры":n===2?"Тарифы":n===3?"Листы бумаги":n===26?"Деревни":n===4?"Шины":n===27?"Печи":"№"+n);b.type="button";b.setAttribute("aria-label",n===19?"Таблица углов 0°–180°":n===7?"Таблица квадратов":n===9?"Квадратные уравнения":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":n===20?"Метод интервалов (№20)":n===1?"Квартиры":n===2?"Тарифы":n===3?"Листы бумаги":n===26?"Деревни":n===4?"Шины":n===27?"Печи":"Теория задания №"+n);b.onclick=()=>setNumber(n);numbers.append(b);
   const workspace=$t("fipi"+n+"Workspace"),head=workspace?.querySelector(".workspace-head");
-  if(head){const details=element("details","practice-theory"),summary=element("summary","",n===7?"Таблица квадратов":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":n===20?"Метод интервалов (№20)":n===1?"Квартиры":n===2?"Тарифы":n===3?"Листы бумаги":n===26?"Деревни":n===4?"Шины":n===27?"Печи":"Краткая теория №"+n),content=element("div","practice-theory-content");fill(content,n,false);details.append(summary,content);const detailsKey="practice-details:"+n;details.open=openedTheoryTopics.has(detailsKey);details.addEventListener("toggle",()=>{if(details.open!==openedTheoryTopics.has(detailsKey))rememberTheoryOpen(detailsKey,details.open);});head.after(details);}
+  if(head){const details=element("details","practice-theory"),summary=element("summary","",n===19?"Таблица углов 0°–180°":n===7?"Таблица квадратов":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":n===20?"Метод интервалов (№20)":n===1?"Квартиры":n===2?"Тарифы":n===3?"Листы бумаги":n===26?"Деревни":n===4?"Шины":n===27?"Печи":"Краткая теория №"+n),content=element("div","practice-theory-content");fill(content,n,false);details.append(summary,content);const detailsKey="practice-details:"+n;details.open=openedTheoryTopics.has(detailsKey);details.addEventListener("toggle",()=>{if(details.open!==openedTheoryTopics.has(detailsKey))rememberTheoryOpen(detailsKey,details.open);});head.after(details);}
 }
 function setNumber(n){
   current=theoryOrder.includes(n)?n:1;
   [...numbers.children].forEach((b,i)=>{const selected=theoryOrder[i]===current;b.classList.toggle("active",selected);b.setAttribute("aria-pressed",String(selected));});
-  fill($t("theoryCard"),current,true);$t("theoryPractice").textContent="Решать №"+current;$t("theoryPractice").hidden=current===1||current===2||current===3||current===26||current===4||current===27||current===5||current===7||current===12;$t("theoryPrev").disabled=current===1;$t("theoryNext").disabled=current===25;
+  fill($t("theoryCard"),current,true);$t("theoryPractice").textContent="Решать №"+current;$t("theoryPractice").hidden=current===1||current===2||current===3||current===26||current===4||current===27||current===5||current===7||current===12||current===19;$t("theoryPrev").disabled=current===1;$t("theoryNext").disabled=current===25;
 }
 function closeTheory(){$t("theoryView").hidden=true;$t("theoryNav").classList.remove("active");}
 function openTheory(n=current){
