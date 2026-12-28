@@ -357,9 +357,7 @@ form("y=",r("x"),", x≥0")
 ]]],note:""},
 12:{title:"Памятка для неравенств",rules:[],note:""},
 13:{title:"Неравенства и системы",rules:[
-["Линейное неравенство","Перенос и сложение выполняются как в уравнениях. При умножении или делении обеих частей на отрицательное число знак меняется на противоположный.",[
-form("2x−6>0","⇒","x>3"),form("−2x>6","⇒","x<−3")
-]],
+["Система неравенств","",[]],
 ["Числовые промежутки","Строгий знак — пустая точка и круглая скобка; нестрогий — закрашенная точка и квадратная скобка. Бесконечность всегда записывается с круглой скобкой.",[
 form("x>2","⇒","(2; +∞)"),form("x≤2","⇒","(−∞; 2]"),form("−1≤x<3","⇒","[−1; 3)")
 ]],
@@ -714,6 +712,13 @@ function fill(container,n,heading){
   const list=element("ul","theory-rules");
   for(const [i,[label,text,formulas]] of item.rules.entries()){
     const row=element("li",formulas?.length?"theory-rich-rule":"");row.append(element("strong","",label));
+    if(n===13&&i===0){
+      row.classList.add("theory-rich-rule");
+      row.append(element("p","theory-system-intro","Способ решения системы неравенств:"));
+      const steps=element("ol","theory-system-steps");
+      steps.append(element("li","","Решить каждое неравенство отдельно"),element("li","","Найти пересечение ответов"));
+      row.append(steps);list.append(row);continue;
+    }
     if(n===6&&i===0){
       const groups=[
         ["Одинаковый знаменатель","Сложение и вычитание"],
