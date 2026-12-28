@@ -118,14 +118,14 @@ const theory=[
 {title:"Текстовые задачи",rules:[
 ["Движение по прямой",""],
 ["Движение по воде",""],
+["Относительное движение",""],
 ["Нахождение средней скорости",""],
 ["Перевод км/ч в м/с и обратно",""],
 ["Работа",""],
-["Проценты и смеси",""],
-["Уравнение","Обозначь неизвестное, вырази остальные величины, составь уравнение и проверь, подходит ли ответ по смыслу."]
-],note:"Поясни, что обозначил за x, и запиши ограничения x, если они нужны."},
+["Проценты и смеси",""]
+],note:""},
 {title:"Построение графиков",rules:[
-["ОДЗ","Найди ограничения до упрощения выражения. Исключённую точку на графике отмечай незакрашенным кружком."],
+["Раскрытие модуля",""],
 ["Основные графики","y = kx + b — прямая; y = ax² + bx + c — парабола; y = k/x — гипербола. Вершина параболы имеет x₀ = −b/(2a), y₀ = f(x₀)."],
 ["Модуль","График y = |f(x)| получаем отражением отрицательной части y = f(x) вверх относительно Ox. Кусочную функцию строй отдельно на каждом промежутке."],
 ["Пересечения","Общие точки графиков удовлетворяют f(x) = g(x). Для параметра k или m рассматривай, сколько допустимых решений имеет это уравнение."]
@@ -1144,6 +1144,22 @@ function renderTheory(container,n,heading){
       row.append(grid);
       if(isAverage){const wrong=element("div","movement-speed-warning");const crossed=element("div","movement-speed-crossed");crossed.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+form(s("v",mathText("ср")),"=",f(g(s("v","1"),"+",s("v","2")),"2"))+'</math>';wrong.append(crossed,element("p","","Не усредняй скорости арифметически, если время движения на участках различается. Эта формула верна только при равных промежутках времени."));row.append(wrong);}
       list.append(row);continue;
+    }
+    if(n===22&&label==="Раскрытие модуля"){
+      const grid=element("div","theory-math-grid module-disclosure-grid"),cell=element("div","theory-formula");const piecewise=systemForm(g("f(x);",mathText(" если "),"f(x)≥0"),g("−f(x);",mathText(" если "),"f(x)<0"));cell.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+form("y=|f(x)|⇔y=")+piecewise+'</math>';grid.append(cell);formulaResize?.observe(cell);row.append(grid);list.append(row);continue;
+    }
+    if(n===21&&label==="Относительное движение"){
+      const grid=element("div","theory-math-grid relative-motion-grid");
+      const entries=[
+        ["Навстречу друг другу","Скорость сближения",form(s("v",mathText("сбл")),"=",s("v","1"),"+",s("v","2")),1,-1,1,2,""],
+        ["В разные стороны","Скорость удаления",form(s("v",mathText("уд")),"=",s("v","1"),"+",s("v","2")),-1,1,1,2,""],
+        ["Догоняет","Скорость сближения",form(s("v",mathText("сбл")),"=",s("v","2"),"−",s("v","1")),1,1,2,1,"v₂ > v₁"],
+        ["Отстаёт","Скорость удаления",form(s("v",mathText("уд")),"=",s("v","2"),"−",s("v","1")),1,1,1,2,"v₁ < v₂"]
+      ];
+      function car(x,dir,num){const color=num===1?"#3979ba":"#b45d43";return '<g transform="translate('+x+' 78) scale('+dir+' 1)"><path d="M-39 9V-3L-30 -8 -20 -24H15L29 -8 39 -5V9Z" fill="'+color+'" stroke="#2d4055" stroke-width="1.7" stroke-linejoin="round"/><path d="M-21 -10L-15 -20H-2V-10Z M3 -20H12L22 -10H3Z" fill="#dcecff" stroke="#2d4055" stroke-width="1"/><circle cx="-24" cy="10" r="8" fill="#29343e"/><circle cx="24" cy="10" r="8" fill="#29343e"/><circle cx="-24" cy="10" r="3" fill="#c4cbd3"/><circle cx="24" cy="10" r="3" fill="#c4cbd3"/></g>';}
+      function arrow(x,dir,num){const x1=x-30*dir,x2=x+30*dir;return '<g stroke="#3979ba" stroke-width="2.5" stroke-linecap="round" fill="none"><path d="M'+x1+' 40H'+x2+' M'+(x2-8*dir)+' 34L'+x2+' 40L'+(x2-8*dir)+' 46"/></g><text x="'+x+'" y="28" fill="currentColor" text-anchor="middle" font-size="16" font-weight="650">v<tspan baseline-shift="sub" font-size="11">'+num+'</tspan></text>';}
+      for(const [caption,desc,formula,dir1,dir2,num1,num2,condition] of entries){const box=element("div","theory-geometry-card");const fig=element("div","relative-motion-figure");fig.innerHTML='<svg class="relative-motion-svg" viewBox="0 0 310 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+caption+'"><path d="M15 99H295" stroke="currentColor" opacity=".45" stroke-width="2"/><path d="M16 111H294" stroke="currentColor" opacity=".23" stroke-width="1.5" stroke-dasharray="10 8"/>'+car(70,dir1,num1)+car(240,dir2,num2)+arrow(70,dir1,num1)+arrow(240,dir2,num2)+'</svg>';box.append(fig,element("div","theory-geometry-title",caption),element("div","relative-motion-desc",desc));const cell=element("div","theory-formula");cell.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formula+'</math>';box.append(cell);formulaResize?.observe(cell);if(condition)box.append(element("div","relative-motion-condition",condition));grid.append(box);}
+      row.append(grid);list.append(row);continue;
     }
     if(n===21&&label==="Движение по воде"){
       const grid=element("div","theory-math-grid water-motion-grid");
