@@ -216,11 +216,11 @@ form(p("a","2"),"−",p("b","2"),"=",par("a−b"),par("a+b")),
 form(p("a","3"),"+",p("b","3"),"=",par("a+b"),par(p("a","2"),"−ab+",p("b","2"))),
 form(p("a","3"),"−",p("b","3"),"=",par("a−b"),par(p("a","2"),"+ab+",p("b","2")))
 ]]],note:""},
-9:{title:"Уравнения",rules:[
-["Квадратное уравнение","При D > 0 существуют два корня, при D = 0 — один, при D < 0 действительных корней нет. Старший коэффициент не равен нулю.",[
+9:{title:"Квадратные уравнения",rules:[
+["Квадратное уравнение","",[
 form("a",p("x","2"),"+bx+c=0"),form("D=",p("b","2"),"−4ac"),form(s("x","1,2"),"=",f(g("−b±",r("D")),"2a"))
 ]],
-["Теорема Виета","Для квадратного уравнения с действительными корнями сумма равна −b/a, произведение — c/a.",[
+["Теорема Виета","",[
 form(s("x","1"),"+",s("x","2"),"=",f("−b","a")),form(s("x","1"),"·",s("x","2"),"=",f("c","a"))
 ]],
 ["Неполные уравнения и произведение","Разложи на множители. Произведение равно нулю тогда и только тогда, когда хотя бы один множитель равен нулю.",[
@@ -681,7 +681,7 @@ function fill(container,n,heading){
 }
 const numbers=$t("theoryNumbers");
 for(let n=1;n<=25;n++){
-  const b=element("button",n===7?"theory-number theory-square-tab":"theory-number",n===7?"Таблица квадратов":"№"+n);b.type="button";b.setAttribute("aria-label",n===7?"Таблица квадратов":"Теория задания №"+n);b.onclick=()=>setNumber(n);numbers.append(b);
+  const b=element("button",n===7||n===9?"theory-number theory-square-tab":"theory-number",n===7?"Таблица квадратов":n===9?"Квадратные уравнения":"№"+n);b.type="button";b.setAttribute("aria-label",n===7?"Таблица квадратов":n===9?"Квадратные уравнения":"Теория задания №"+n);b.onclick=()=>setNumber(n);numbers.append(b);
   const workspace=$t("fipi"+n+"Workspace"),head=workspace?.querySelector(".workspace-head");
   if(head){const details=element("details","practice-theory"),summary=element("summary","",n===7?"Таблица квадратов":"Краткая теория №"+n),content=element("div","practice-theory-content");fill(content,n,false);details.append(summary,content);head.after(details);}
 }
