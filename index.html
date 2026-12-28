@@ -1206,6 +1206,65 @@ html[data-theme=dark] .flash-complete-icon{background:#233e34;color:#a6e4bb}
  #theoryFlashcardsCard .flash-rating .btn{font-size:15px}
  #theoryFlashcardsCard .flash-formula{padding:13px 6px}
 }
+</style><style>
+/* Visible type and order controls. The original form still drives the trainer. */
+#practiceView>section[id^="fipi"][id$="Workspace"]:not([hidden]){scroll-margin-top:88px}
+#practiceView .practice-type-controls{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:end;gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--white)}
+.practice-control-label{display:block;color:var(--muted);font-size:12px;font-weight:650;margin-bottom:6px;line-height:1.3}
+.practice-type-choice{display:flex;align-items:center;text-align:left;gap:12px;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:10px 12px;min-height:48px;width:100%;font:inherit;cursor:pointer}
+.practice-type-choice:hover{border-color:var(--blue)}
+.practice-type-choice-copy{flex:1;min-width:0;display:grid;gap:3px;overflow-wrap:anywhere}
+.practice-type-choice-name{font-size:14px;font-weight:700;line-height:1.35}
+.practice-type-choice-count{font-size:12px;color:var(--muted);line-height:1.3}
+.practice-type-choice-action{flex:none;color:var(--blue);font-size:13px;font-weight:700;white-space:nowrap}
+.practice-mode-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;background:var(--bg);border:1px solid var(--line);border-radius:9px;min-height:48px}
+.practice-mode-button{border:1px solid transparent;border-radius:7px;background:transparent;color:var(--muted);font:inherit;font-weight:600;font-size:13px;min-height:36px;padding:5px 9px;cursor:pointer;line-height:1.3}
+.practice-mode-button[aria-pressed=true]{background:#e8efff;border-color:#abc1ed;color:#244b9e;box-shadow:0 1px 3px #12274d10}
+html[data-theme=dark] .practice-mode-button[aria-pressed=true]{background:#263e62;color:#c5d8ff;border-color:#5776a6}
+#practiceView .practice-settings.practice-legacy-code{grid-column:1/-1;padding:0 12px;justify-self:start;max-width:100%;margin:0}
+#practiceView .practice-legacy-code .fipi-toolbar{display:grid;grid-template-columns:minmax(0,1fr);min-width:0}
+#practiceView .practice-legacy-code .fipi-toolbar>div[hidden]{display:none!important}
+#practiceView .practice-legacy-code[hidden]{display:none!important}
+#practiceView .practice-theory{grid-column:1/-1}
+#practiceView .mistake-review-workspace .practice-type-controls{display:none!important}
+.practice-type-dialog{width:min(720px,calc(100% - 32px));max-width:720px;max-height:min(80vh,740px);padding:0;border:1px solid var(--line);border-radius:17px;background:var(--white);color:var(--ink);box-shadow:0 20px 70px #11244445;overflow:hidden}
+.practice-type-dialog::backdrop{background:#09162d85}
+.practice-type-dialog-inner{display:flex;flex-direction:column;max-height:min(80vh,740px);min-height:0}
+.practice-dialog-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:20px 22px 14px}
+.practice-dialog-head h3{margin:0 0 5px;font-size:21px;color:var(--ink);letter-spacing:-.02em}
+.practice-dialog-head p{margin:0;color:var(--muted);font-size:14px;line-height:1.45}
+.practice-dialog-close{border:1px solid var(--line);background:var(--bg);border-radius:8px;color:var(--ink);font:inherit;font-size:21px;line-height:1;min-width:38px;min-height:38px;cursor:pointer}
+.practice-dialog-search-wrap{padding:0 22px 12px}
+.practice-dialog-search-wrap[hidden]{display:none}
+.practice-dialog-search{width:100%;height:44px;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:10px 12px;font:inherit;font-size:14px}
+.practice-dialog-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow:auto;overscroll-behavior:contain;padding:2px 22px 22px;min-height:0}
+.practice-dialog-option{background:var(--white);color:var(--ink);border:1px solid var(--line);border-radius:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;align-items:center;gap:5px 8px;min-height:72px;padding:12px;text-align:left;font:inherit;cursor:pointer}
+.practice-dialog-option.all{grid-column:1/-1;min-height:60px}
+.practice-dialog-option:hover{background:var(--bg);border-color:var(--blue)}
+.practice-dialog-option[aria-pressed=true]{background:#e8efff;border-color:#789ce6;color:#244b9e}
+html[data-theme=dark] .practice-dialog-option[aria-pressed=true]{background:#263e62;color:#c5d8ff;border-color:#5776a6}
+.practice-dialog-option strong{font-weight:650;font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.practice-dialog-option-count{font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
+.practice-dialog-option[aria-pressed=true] .practice-dialog-option-count{color:inherit}
+.practice-dialog-empty{grid-column:1/-1;color:var(--muted);text-align:center;padding:24px}
+@media(max-width:600px){
+ #practiceView>section[id^="fipi"][id$="Workspace"]:not([hidden]){scroll-margin-top:125px}
+ #practiceView .practice-type-controls{grid-template-columns:minmax(0,1fr);gap:10px;padding:12px}
+ .practice-control-label{font-size:12px;margin-bottom:5px}
+ .practice-type-choice{padding:9px 10px;gap:9px}
+ .practice-type-choice-name{font-size:13px}
+ .practice-type-choice-action{font-size:12px}
+ .practice-mode-buttons{min-height:43px;gap:3px}
+ .practice-mode-button{min-height:34px}
+ .practice-type-dialog{width:calc(100% - 20px);max-height:85dvh;border-radius:14px}
+ .practice-type-dialog-inner{max-height:85dvh}
+ .practice-dialog-head{padding:16px 14px 11px}
+ .practice-dialog-head h3{font-size:19px}
+ .practice-dialog-head p{font-size:13px}
+ .practice-dialog-search-wrap{padding:0 14px 10px}
+ .practice-dialog-list{grid-template-columns:minmax(0,1fr);padding:2px 14px 14px;gap:6px}
+ .practice-dialog-option{min-height:57px;padding:11px}
+}
 </style></head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -1869,7 +1928,7 @@ window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OG
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory-prototypes.js?v=20261228-carddesign1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261228-numbergroups1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script></body></html>
+</script><script src="theory-prototypes.js?v=20261228-carddesign1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261228-numbergroups1"></script><script src="practice-type-picker.js?v=20261228-typepicker1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script></body></html>
 
 
 
