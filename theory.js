@@ -1132,6 +1132,11 @@ function renderTheory(container,n,heading){
       }
       row.append(stack);list.append(row);continue;
     }
+    if(n===4&&i===1){
+      const grid=element("div","theory-math-grid");
+      for(const [j,formula] of formulas.entries()){const cell=element("div","theory-formula tire-height-example");if(j===1)cell.append(element("div","tire-height-caption","Пример: 205/55 R13 — найти H"));const math=element("div","");math.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formula+'</math>';cell.append(math);grid.append(cell);formulaResize?.observe(cell);}
+      row.append(grid);list.append(row);continue;
+    }
     if(formulas?.length){
       const grid=element("div","theory-math-grid");
       for(const [j,formula] of formulas.entries()){
