@@ -1152,11 +1152,12 @@ function renderTheory(container,n,heading){
       const rest=element("ol","movement-memo-steps");rest.start=4;for(const text of ["Заполни два столбца по условию, третий вычисли по формуле. Согласуй единицы измерения.","Составь уравнение, используя вычисленные выражения в таблице.","Если неизвестная находится в знаменателе, запиши ОДЗ перед решением уравнения. Не забудь проверить ограничения."]){rest.append(element("li","",text));}row.append(rest);list.append(row);continue;
     }
     if(label==="Проценты и смеси"){
+      row.classList.add("theory-mixtures-large");
       const idea=element("p","theory-mixtures-text");idea.append(element("strong","","Общая идея задач на смеси и сплавы: "),document.createTextNode("работаем с количеством вещества, которое не меняется."));
       const concentration=element("p","theory-mixtures-text");concentration.append(element("strong","","Концентрация"),document.createTextNode(" — процентное содержание вещества в растворе или сплаве."));
       row.append(idea,concentration,element("strong","theory-mixtures-subtitle","Процент"));
       const grid=element("div","theory-math-grid");
-      for(const [caption,formula] of [["1% от числа B",form(mathText("1% от "), "B", "=", "B","·",f("1","100"))],["a% от числа B",form(mathText("a% от "),"B","=", "B","·",f("a","100"))]]){const box=element("div","theory-geometry-card");box.append(element("div","theory-geometry-title",caption));const cell=element("div","theory-formula");cell.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formula+'</math>';box.append(cell);grid.append(box);formulaResize?.observe(cell);}
+      for(const [caption,formula] of [["1% от числа B",form("1","%")+'<mspace width="0.36em"/>'+mathText("от")+'<mspace width="0.36em"/>'+form("B","=","B","·",f("1","100"))],["a% от числа B",form("a","%")+'<mspace width="0.36em"/>'+mathText("от")+'<mspace width="0.36em"/>'+form("B","=","B","·",f("a","100"))]]){const box=element("div","theory-geometry-card");box.append(element("div","theory-geometry-title",caption));const cell=element("div","theory-formula");cell.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formula+'</math>';box.append(cell);grid.append(box);formulaResize?.observe(cell);}
       row.append(grid);list.append(row);continue;
     }
     if(n===4&&i===1){
