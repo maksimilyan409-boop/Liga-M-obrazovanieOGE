@@ -118,7 +118,7 @@ const theory=[
 {title:"Текстовые задачи",rules:[
 ["Движение","s = v·t. При движении по течению v = vсобств + vтеч; против течения v = vсобств − vтеч. Средняя скорость = весь путь/всё время."],
 ["Работа","A = p·t, где p — производительность. Если вся работа принята за 1, производительность равна 1/t. При совместной работе производительности складываются."],
-["Смеси и проценты","Масса вещества = масса смеси · массовая доля. При смешивании суммируй массу вещества, а не проценты."],
+["Проценты и смеси",""],
 ["Уравнение","Обозначь неизвестное, вырази остальные величины, составь уравнение и проверь, подходит ли ответ по смыслу."]
 ],note:"Поясни, что обозначил за x, и запиши ограничения x, если они нужны."},
 {title:"Построение графиков",rules:[
@@ -1131,6 +1131,14 @@ function renderTheory(container,n,heading){
         }
       }
       row.append(stack);list.append(row);continue;
+    }
+    if(label==="Проценты и смеси"){
+      const idea=element("p","theory-mixtures-text");idea.append(element("strong","","Общая идея задач на смеси и сплавы: "),document.createTextNode("работаем с количеством вещества, которое не меняется."));
+      const concentration=element("p","theory-mixtures-text");concentration.append(element("strong","","Концентрация"),document.createTextNode(" — процентное содержание вещества в растворе или сплаве."));
+      row.append(idea,concentration,element("strong","theory-mixtures-subtitle","Процент"));
+      const grid=element("div","theory-math-grid");
+      for(const [caption,formula] of [["1% от числа B",form(mathText("1% от "), "B", "=", "B","·",f("1","100"))],["a% от числа B",form(mathText("a% от "),"B","=", "B","·",f("a","100"))]]){const box=element("div","theory-geometry-card");box.append(element("div","theory-geometry-title",caption));const cell=element("div","theory-formula");cell.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formula+'</math>';box.append(cell);grid.append(box);formulaResize?.observe(cell);}
+      row.append(grid);list.append(row);continue;
     }
     if(n===4&&i===1){
       const grid=element("div","theory-math-grid");
