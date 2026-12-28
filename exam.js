@@ -113,26 +113,27 @@ function renderPractical(box,q,n){
   }
   for(const b of q.blocks)appendPracticalBlock(box,q,b,commonNodes);
 }
-function choiceBox(box,q,n){
+function choiceBox(box,q,n,ctx=null){
+  const chosen=()=>ctx?String(ctx.value??""):String(state.answers[n]??"");const enabled=()=>ctx?!!ctx.editable:state.status==="running";
   const options=el("div","options7"+(n===13?" options13"+(q.options.some(o=>o.image)?" pictorial13":""):""));
   for(let i=1;i<=4;i++){
-    const b=button("option7"+(n===13?" option13":""),"",()=>{if(state.status!=="running"||current!==n)return;$("examAnswer").value=String(i);updateAnswer(String(i));for(const [j,c] of [...options.children].entries()){c.classList.toggle("selected",j+1===i);c.setAttribute("aria-pressed",String(j+1===i));}});
+    const b=button("option7"+(n===13?" option13":""),"",()=>{if(!enabled()||(!ctx&&current!==n))return;if(ctx)ctx.onChoose(String(i));else{$("examAnswer").value=String(i);updateAnswer(String(i));}for(const [j,c] of [...options.children].entries()){c.classList.toggle("selected",j+1===i);c.setAttribute("aria-pressed",String(j+1===i));}});
     const label=el("span","choice-label",i),v=el("span","choice-value"+(n===13?" choice13":""));
     if(n===7)v.append(mathRow7(q.options[i]));
     else {const c=q.options[i-1];if(c.image){const img=el("img");img.src=IMG13[c.image];img.alt="Вариант "+i;v.append(img);}else if(c.tokens.length===1&&typeof c.tokens[0]==="string"&&/нет/i.test(c.tokens[0]))v.append(el("span","",c.tokens[0]));else v.append(renderMath13(c.tokens));}
-    b.append(label,v);b.setAttribute("aria-pressed",String(state.answers[n]===String(i)));b.classList.toggle("selected",state.answers[n]===String(i));b.disabled=state.status!=="running";options.append(b);
+    b.append(label,v);b.setAttribute("aria-pressed",String(chosen()===String(i)));b.classList.toggle("selected",chosen()===String(i));b.disabled=!enabled();options.append(b);
   }box.append(options);
 }
-function drawQuestion(box,q,n){
+function drawQuestion(box,q,n,ctx=null){
   if(n<=5){const p=el("div","problem1");renderPractical(p,q,n);box.append(p);return;}
   if(n===6){box.append(el("h3","",q.targetDen?"Приведите результат к дроби со знаменателем "+q.targetDen+". Укажите числитель.":"Вычислите значение выражения."));mathStage(box,mathRow(q.tokens),"formula6");}
-  if(n===7){box.append(el("h3","",q.prompt));if(q.question.length){const v=el("div","question7"+(q.g===14?" long":""));v.append(mathRow7(q.question));box.append(v);}if(q.images.length)addDiagram(box,IMG7[q.images[0]],"Координатная прямая");choiceBox(box,q,n);}
+  if(n===7){box.append(el("h3","",q.prompt));if(q.question.length){const v=el("div","question7"+(q.g===14?" long":""));v.append(mathRow7(q.question));box.append(v);}if(q.images.length)addDiagram(box,IMG7[q.images[0]],"Координатная прямая");choiceBox(box,q,n,ctx);}
   if(n===8){box.append(el("h3","","Найдите значение выражения."));const {expr,cond}=split8(q.tokens);mathStage(box,renderMath8(expr));if(cond.length){const c=el("div","condition8"),v=el("div","formula8");v.append(renderMath8(cond));c.append(el("span","","При"),v);box.append(c);}}
   if(n===9){box.append(el("h3","","Решите уравнение."+(q.direction==="min"?" Укажите меньший корень.":q.direction==="max"?" Укажите больший корень.":"")));mathStage(box,renderMath8(q.tokens));}
   if(n===10){const p=el("div","problem10");p.append(el("span","",q.text+(q.event?" ":"")));if(q.event)p.append(renderEvent10(q.event),el("span","","."));box.append(p);if(q.image)addDiagram(box,IMG10[q.image],q.group,"diagram7 diagram10");}
   if(n===11){box.append(el("div","problem11",q.text));const d=el("div","diagram7 diagram11"),full=el("div","diagram-scroll full11"),mobile=el("div","mobile11"),scroll=el("div","graph-scroll11"),size=q.id<=26?"s3040":q.id<=49||q.id>=77?"s3160":"s3330",g=el("div","graph-crop11 "+size),c=el("div","choice-crop11 "+size);for(const [a,alt] of [[full,"Графики и варианты"],[g,"Графики А, Б, В"],[c,"Варианты 1–3"]]){const img=el("img");img.src=IMG11[q.image];img.alt=alt;a.append(img);}scroll.append(g);mobile.append(el("p","muted6","Прокручивайте графики вправо. Варианты 1–3 находятся ниже."),scroll,c);const z=button("secondary diagram-zoom","Увеличить графики",()=>{d.classList.toggle("zoomed");z.textContent=d.classList.contains("zoomed")?"Уменьшить графики":"Увеличить графики";});d.append(full,mobile,z);box.append(d);}
   if(n===12){box.append(el("div","problem12",q.intro));mathStage(box,renderMath8(q.formula),"formula8 formula12");box.append(el("div","problem12",q.question));if(q.condition){const d=el("div","condition12"),v=el("div","formula8 formula12");v.append(renderMath8(q.condition));d.append(v);box.append(d);}}
-  if(n===13){box.append(el("h3","",q.prompt));if(q.tokens.length){const v=el("div","question7 question13");v.append(renderMath13(q.tokens));box.append(v);}if(q.image)addDiagram(box,IMG13[q.image],"Координатная прямая","diagram7 diagram13");choiceBox(box,q,n);}
+  if(n===13){box.append(el("h3","",q.prompt));if(q.tokens.length){const v=el("div","question7 question13");v.append(renderMath13(q.tokens));box.append(v);}if(q.image)addDiagram(box,IMG13[q.image],"Координатная прямая","diagram7 diagram13");choiceBox(box,q,n,ctx);}
   if(n===14)box.append(el("div","problem14",q.text));
   if(n>=15&&n<=18){const p=el("div","problem"+n);for(const part of q.parts){if(typeof part==="string")p.append(el("span","",part));else{const math=renderMath8(part.math);math.setAttribute("display","inline");p.append(math);}}box.append(p);const images={15:()=>IMG15,16:()=>IMG16,17:()=>IMG17,18:()=>IMG18};addDiagram(box,images[n]()[q.image],q.group,"diagram7 diagram"+n);}
   if(n===19){const p=el("div","problem19"),list=el("ol","statements19");p.append(el("p","question19",q.id<=88?"Какое утверждение верно? Запишите его номер.":"Какие утверждения верны? Запишите их номера подряд, без пробелов и запятых."));q.options.forEach(s=>list.append(el("li","",s)));p.append(list);box.append(p);}
@@ -205,7 +206,8 @@ $("examNext").onclick=()=>showQuestion(Math.min(25,current+1));
 $("examAnswer").oninput=()=>updateAnswer($("examAnswer").value);
 $("examAnswer").onkeydown=e=>{if(e.key==="Enter"&&current<25){e.preventDefault();showQuestion(current+1);}};
 $("examPaper").onchange=()=>{if(state?.status!=="running")return;if(Date.now()>=state.deadline){finish(false);return;}state.paper[current]=$("examPaper").checked;saveExam();updateUI();};
-for(const id of ["practiceNav","progressNav","teacherNav","accountNav","mistakesNav","cloudProgressLink"])$(id).addEventListener("click",leaveExam);
+for(const id of ["practiceNav","progressNav","teacherNav","accountNav","mistakesNav","cloudProgressLink","homeworkNav"])$(id).addEventListener("click",leaveExam);
 $("examNav").addEventListener("click",()=>{$("mistakesNav").classList.remove("active");});
+window.OGEQuestionUI={load:async(n,id)=>{await loadSection(n);const q=getBank[n]().find(x=>String(x.id)===String(id));if(!q)throw Error("Задание не найдено");return q;},draw:drawQuestion,answer:(box,q,n)=>{const a=el("div");if(n===23||n===25)(n===23?renderParts23:renderParts25)(a,q.answer);else a.textContent=String(q.answer??"");box.append(a);}};
 setInterval(tick,1000);
 })();

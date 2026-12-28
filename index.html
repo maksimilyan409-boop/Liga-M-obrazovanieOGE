@@ -47,11 +47,19 @@
 .exam-result-table{width:100%;border-collapse:collapse;font-size:14px}.exam-result-table td,.exam-result-table th{text-align:left;padding:7px;border-bottom:1px solid #e4e9f1;overflow-wrap:anywhere}
 .exam-result-table button{background:none;color:#2859a4;border:0;text-decoration:underline;cursor:pointer;font:inherit}
 @media(max-width:600px){.header nav{flex-wrap:wrap}.nav{flex:1 0 auto}.exam-card{padding:14px}.exam-top>button{width:100%}.exam-metrics>div{min-width:85px;padding:10px}.exam-metrics strong{font-size:19px}.exam-number{min-width:34px;height:36px}.exam-result-table{font-size:12px}}
+</style><style>
+#homeworkView[hidden],#homeworkView [hidden]{display:none!important}.hw-line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.hw-section{margin-bottom:14px}.hw-form{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-bottom:16px}
+#homeworkView input,#homeworkView textarea,#homeworkView select{font:inherit;border:1px solid #cbd6e5;background:white;border-radius:8px;padding:10px;color:#213b64;max-width:100%;box-sizing:border-box}
+#homeworkView label{display:grid;gap:5px;font-weight:600}#hwStudent{min-width:220px;flex:1}
+.hw-plan-row{display:grid;grid-template-columns:100px minmax(0,1fr) 92px 40px;gap:8px;align-items:end;background:#f6f8fc;border-radius:10px;padding:10px;margin-bottom:10px}.hw-plan-row label{font-size:13px}.hw-plan-row select{width:100%}.hw-plan-row input{width:100%}.hw-plan-row button{height:42px}
+.hw-send{margin-top:16px}.hw-assignment{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}.hw-assignment h3{margin:0 0 6px}.hw-assignment p{margin:5px 0}.hw-pill{display:inline-block;padding:4px 9px;border-radius:20px;background:#e8effb;color:#234679;font-size:13px}.hw-pill.sent{background:#e5f4e9;color:#18643a}
+#hwAnswerArea,#hwLongArea{margin-top:20px;max-width:640px}#hwAnswer{max-width:330px;width:100%}#hwLong{width:100%;resize:vertical}.hw-results{display:grid;gap:8px;margin-top:12px}.hw-result{padding:10px;background:#f4f7fb;border-radius:8px;overflow-wrap:anywhere;white-space:pre-wrap}.hw-result label{margin-top:8px;max-width:170px}.hw-result strong{display:block}.hw-result p{margin:5px 0}
+@media(max-width:720px){.header nav{flex-wrap:wrap}.nav{flex:1 0 auto}.hw-form{grid-template-columns:1fr}.hw-plan-row{grid-template-columns:1fr 85px 38px}.hw-plan-row label:nth-child(2){grid-column:1/-1;grid-row:2}.hw-plan-row button{grid-column:3;grid-row:1}}
 </style></head>
 <body>
 <header><div class="shell header">
   <a class="brand" href="./"><span class="logo">∑</span><span>ОГЭ<span class="brand-secondary"> Математика</span></span></a>
-  <nav aria-label="Основная навигация"><button class="nav active" id="practiceNav">Задания</button><button class="nav" id="examNav">Пробный ОГЭ</button><button class="nav" id="mistakesNav">Работа над ошибками</button><button class="nav" id="progressNav">Мой прогресс</button><button class="nav" id="teacherNav" hidden>Для преподавателя</button><button class="nav" id="accountNav">Войти</button></nav>
+  <nav aria-label="Основная навигация"><button class="nav active" id="practiceNav">Задания</button><button class="nav" id="homeworkNav">Домашние задания</button><button class="nav" id="examNav">Пробный ОГЭ</button><button class="nav" id="mistakesNav">Работа над ошибками</button><button class="nav" id="progressNav">Мой прогресс</button><button class="nav" id="teacherNav" hidden>Для преподавателя</button><button class="nav" id="accountNav">Войти</button></nav>
   <a class="source" href="https://oge.fipi.ru/bank/index.php?proj=DE0E276E497AB3784C3FC4CC20248DC0" target="_blank" rel="noopener">Банк ФИПИ ↗</a>
 </div></header>
 <main class="shell">
@@ -492,7 +500,25 @@
       <div class="workspace-foot"><button id="prev" class="secondary">Предыдущий номер</button><button id="next" class="primary">Следующий номер</button></div>
     </section>
   </section>
-  <section id="examView" hidden>
+  <section id="homeworkView" hidden>
+<div class="section-head"><div><h2>Домашние задания</h2><p id="hwSubtitle">Персональные работы</p></div></div>
+<div class="exam-card" id="hwGuest" hidden><p>Войдите по своему коду, чтобы получать и назначать домашние задания.</p><button class="primary" id="hwLogin">Войти в кабинет</button></div>
+<div id="hwTeacher" hidden>
+  <div class="exam-card"><label for="hwStudent">Ученик</label><div class="hw-line"><select id="hwStudent"><option value="">Выберите ученика</option></select><button id="hwRefreshTeacher" class="secondary">Обновить</button></div></div>
+  <div id="hwBuilder" class="exam-card" hidden><h3>Назначить домашнюю работу</h3><div class="hw-form"><label>Название<input id="hwTitle" maxlength="100" placeholder="Например, уравнения и дроби"></label><label>Срок сдачи (необязательно)<input type="date" id="hwDue"></label></div>
+    <div id="hwPlan"></div><div class="hw-line"><button class="secondary" id="hwAdd">+ Добавить номер</button><strong id="hwTotal">0 / 30 заданий</strong></div><button class="primary hw-send" id="hwAssign">Назначить выбранному ученику</button>
+  </div>
+</div>
+<div id="hwStudentView" hidden><div class="hw-line hw-section"><button class="secondary" id="hwRefresh">Обновить задания</button></div></div>
+<p class="muted" id="hwStatus" role="status" aria-live="polite"></p>
+<div id="hwList"></div>
+<div id="hwWork" hidden>
+ <div class="exam-card hw-line"><button class="secondary" id="hwBack">К списку ДЗ</button><strong id="hwWorkTitle"></strong><span id="hwWorkCount"></span></div>
+ <div class="exam-card"><div class="exam-grid" id="hwNumbers"></div></div>
+ <div class="exam-card exam-task"><h3 id="hwTaskTitle"></h3><p class="muted" id="hwTaskStatus"></p><div id="hwQuestion"></div><div id="hwAnswerArea"><label for="hwAnswer">Ответ</label><input id="hwAnswer" maxlength="80" autocomplete="off" inputmode="decimal" placeholder="Введите ответ"></div><div id="hwLongArea" hidden><label for="hwLong">Ответ и краткое оформление для преподавателя</label><textarea id="hwLong" maxlength="500" rows="5" placeholder="Запишите решение или ответ (до 500 символов)"></textarea></div><div id="hwFeedback" class="exam-review-answer" hidden></div><div class="exam-controls"><button class="secondary" id="hwPrev">Назад</button><button class="primary" id="hwNext">Следующее задание</button></div></div>
+ <div class="exam-card" id="hwSubmitCard"><p class="muted" id="hwSubmitNote">Ответы сохраняются в браузере до отправки. После отправки изменять их нельзя.</p><button class="primary" id="hwSubmit">Отправить преподавателю</button></div>
+</div></section>
+<section id="examView" hidden>
   <div class="section-head"><div><h2>Пробный ОГЭ</h2><p>Математика · экзаменационный режим</p></div><span class="part-tag">№1–25</span></div>
   <div class="exam-card" id="examIntro">
     <h3>Готов проверить свои знания?</h3>
@@ -550,7 +576,7 @@
 let cachedAccount=null;try{cachedAccount=JSON.parse(sessionStorage.getItem('oge-cloud-user')||'null')}catch{};const accountScope=cachedAccount&&/^(?:teacher|[a-f0-9]{64})$/.test(cachedAccount.id)?cachedAccount.id:null;
 const practiceStorage = {getItem(k){return localStorage.getItem(accountScope?'account:'+accountScope+':'+k:k)},setItem(k,v){localStorage.setItem(accountScope?'account:'+accountScope+':'+k:k,v)},removeItem(k){localStorage.removeItem(accountScope?'account:'+accountScope+':'+k:k)}};
 </script><script src="data6.js"></script><script src="data8.js"></script><script src="app.js"></script><script src="trainer6.js"></script><script src="trainer8.js"></script>
-<script src="cloud-config.js"></script><script src="accounts.js"></script><script src="lazy-sections.js"></script><script src="mistakes.js"></script><script src="exam.js"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div></body></html>
+<script src="cloud-config.js"></script><script src="accounts.js"></script><script src="lazy-sections.js"></script><script src="mistakes.js"></script><script src="exam.js"></script><script src="homework.js"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div></body></html>
 
 
 
