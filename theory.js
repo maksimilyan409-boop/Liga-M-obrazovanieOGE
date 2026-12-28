@@ -1113,7 +1113,7 @@ for(let n=1;n<=25;n++){
 function setNumber(n){
   current=Math.max(1,Math.min(25,Number.isInteger(n)?n:1));
   [...numbers.children].forEach((b,i)=>{const selected=i+1===current;b.classList.toggle("active",selected);b.setAttribute("aria-pressed",String(selected));});
-  fill($t("theoryCard"),current,true);$t("theoryPractice").textContent="Решать №"+current;$t("theoryPractice").hidden=current===5||current===7||current===12;$t("theoryPrev").disabled=current===1;$t("theoryNext").disabled=current===25;
+  fill($t("theoryCard"),current,true);$t("theoryPractice").textContent="Решать №"+current;$t("theoryPractice").hidden=current===1||current===5||current===7||current===12;$t("theoryPrev").disabled=current===1;$t("theoryNext").disabled=current===25;
 }
 function closeTheory(){$t("theoryView").hidden=true;$t("theoryNav").classList.remove("active");}
 function openTheory(n=current){
