@@ -1149,11 +1149,11 @@ function renderTheory(container,n,heading){
     if(n===22&&label==="ОДЗ (важный пункт)"){
       row.append(element("strong","odz-function-title","Ограничения функций"));
       const grid=element("div","theory-math-grid odz-function-grid");
-      for(const [caption,formula] of [["Подкоренное выражение неотрицательно",form("y=",r("g(x)"),"⇒g(x)≥0")],["Знаменатель не равен нулю",form("y=",f("1","g(x)"),"⇒g(x)≠0")]]){const box=element("div","theory-geometry-card");box.append(element("div","theory-geometry-title",caption));const cell=element("div","theory-formula");cell.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formula+'</math>';box.append(cell);grid.append(box);formulaResize?.observe(cell);}
+      const gx=tag("mrow",m("g"),'<mo stretchy="false">(</mo>',m("x"),'<mo stretchy="false">)</mo>');for(const [caption,formula] of [["Подкоренное выражение неотрицательно",form("y=",r(gx),"⇒",gx,"≥0")],["Знаменатель не равен нулю",form("y=",f("1",gx),"⇒",gx,"≠0")]]){const box=element("div","theory-geometry-card");box.append(element("div","theory-geometry-title",caption));const cell=element("div","theory-formula");cell.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formula+'</math>';box.append(cell);grid.append(box);formulaResize?.observe(cell);}
       row.append(grid);list.append(row);continue;
     }
     if(n===22&&label==="Раскрытие модуля"){
-      const grid=element("div","theory-math-grid module-disclosure-grid"),cell=element("div","theory-formula");const piecewise=systemForm(g("f(x);",mathText(" если "),"f(x)≥0"),g("−f(x);",mathText(" если "),"f(x)<0"));cell.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+form("y=|f(x)|⇔y=")+piecewise+'</math>';grid.append(cell);formulaResize?.observe(cell);row.append(grid);list.append(row);continue;
+      const grid=element("div","theory-math-grid module-disclosure-grid"),cell=element("div","theory-formula");const fx=tag("mrow",m("f"),'<mo stretchy="false">(</mo>',m("x"),'<mo stretchy="false">)</mo>');const gap='<mspace width="0.28em"/>';const abs=tag("mrow",'<mo stretchy="false">|</mo>',fx,'<mo stretchy="false">|</mo>');const cond=(sign,test)=>tag("mrow",m(sign),fx,m(";"),gap,mathText("если"),gap,fx,m(test));const piecewise=systemForm(cond("","≥0"),cond("−","<0"));cell.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+form("y=",abs,"⇔y=")+piecewise+'</math>';grid.append(cell);formulaResize?.observe(cell);row.append(grid);list.append(row);continue;
     }
     if(n===21&&label==="Относительное движение"){
       const grid=element("div","theory-math-grid relative-motion-grid");
