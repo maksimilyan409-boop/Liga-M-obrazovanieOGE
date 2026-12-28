@@ -302,9 +302,8 @@ const formattedTheory={
 ["№2. Площадь","Длину и ширину считай в клетках. Длину стороны клетки бери в метрах.",[
 form("S=",mathText("длина"),"·",mathText("ширина"),"·",p(par(mathText("сторона клетки")),"2"))
 ]],
-["№3. На сколько процентов отличается число?","На сколько процентов A отличается от B? За 100% берём B — число, с которым сравниваем.",[
-form(f("B","A"),"=",f("100%","x%")),form(a("x%−100%")),
-form(mathText("Разница"),"=",a("A−B")),form(f(mathText("Разница"),"B"),"·100%")
+["№3. На сколько процентов отличается число?","",[
+form(s("S",mathText("кухни")),mathText(" — "),"x%"),form(s("S",mathText("санузла")),mathText(" — "),"100%")
 ]],
 ["№4. Количество плиток (досок)","",[
 form("N=",f(s("S","пола"),s("S","плитки"))),form(s("S","пола"),"=",mathText("длина (кл.)"),"·",mathText("ширина (кл.)"),"·",p(par(mathText("сторона клетки (м)")),"2")),form(s("S","плитки"),"=",f(mathText("длина (см)"),"100"),"·",f(mathText("ширина (см)"),"100"))
@@ -767,14 +766,17 @@ function renderTheory(container,n,heading){
   for(const [i,[label,text,formulas]] of item.rules.entries()){
     const row=element("li",formulas?.length?"theory-rich-rule":"");if(n!==20||!heading)row.append(element("strong","",label));
     if(n===1&&i===1){
-      row.append(element("p","theory-system-intro",text));
-      const methods=element("div","theory-apartment-methods");
-      for(const [index,title,descriptions] of [[0,"1 способ",["Составь пропорцию и найди x%.","Вычти меньший процент из большего."]],[2,"2 способ",["Найди разницу: большее число минус меньшее.","Разницу раздели на B и умножь на 100%."]]]){
-        const box=element("div","theory-apartment-method");box.append(element("strong","theory-apartment-method-title",title));
-        for(let k=0;k<2;k++){const cell=element("div","theory-formula");cell.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formulas[index+k]+'</math>';box.append(element("p","",(k+1)+") "+descriptions[k]),cell);formulaResize?.observe(cell);}
-        methods.append(box);
-      }
-      row.append(methods);list.append(row);continue;
+      const memo=element("div","theory-percent-memo");
+      const first=element("div","theory-percent-box");
+      const chip=(value,which)=>element("span","theory-percent-chip "+which,value);
+      const question=element("div","theory-percent-question");question.append(document.createTextNode("На сколько процентов "),chip("A","first"),document.createTextNode(" меньше / больше "),chip("B","second"),document.createTextNode("?"));
+      const r1=element("p","theory-percent-row");r1.append(document.createTextNode("Первое "),chip("A","first"),document.createTextNode(" берёшь за "),element("strong","theory-percent-first","x%"));
+      const r2=element("p","theory-percent-row");r2.append(document.createTextNode("Второе "),chip("B","second"),document.createTextNode(" берёшь за "),element("strong","theory-percent-second","100%"));
+      first.append(question,r1,r2);
+      const important=element("div","theory-percent-important");important.append(document.createTextNode("Обязательно из "),element("strong","theory-percent-first","БОЛЬШЕГО"),document.createTextNode(" — "),element("strong","theory-percent-second","МЕНЬШЕЕ"));
+      const example=element("div","theory-percent-box");example.append(element("strong","theory-percent-example-title","На сколько процентов площадь кухни больше площади санузла?"));
+      for(const [i,formula] of formulas.entries()){const cell=element("div","theory-percent-example-math "+(i===0?"theory-percent-first":"theory-percent-second"));cell.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formula+'</math>';example.append(cell);}
+      memo.append(first,important,example);row.append(memo);list.append(row);continue;
     }
     if(n===13&&i===0){
       row.classList.add("theory-rich-rule");
