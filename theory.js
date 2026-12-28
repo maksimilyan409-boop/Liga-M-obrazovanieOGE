@@ -127,6 +127,7 @@ const theory=[
 {title:"Построение графиков",rules:[
 ["ОДЗ (важный пункт)",""],
 ["Раскрытие модуля",""],
+["Семейства прямых",""],
 ["Основные графики","y = kx + b — прямая; y = ax² + bx + c — парабола; y = k/x — гипербола. Вершина параболы имеет x₀ = −b/(2a), y₀ = f(x₀)."],
 ["Модуль","График y = |f(x)| получаем отражением отрицательной части y = f(x) вверх относительно Ox. Кусочную функцию строй отдельно на каждом промежутке."],
 ["Пересечения","Общие точки графиков удовлетворяют f(x) = g(x). Для параметра k или m рассматривай, сколько допустимых решений имеет это уравнение."]
@@ -1145,6 +1146,21 @@ function renderTheory(container,n,heading){
       row.append(grid);
       if(isAverage){const wrong=element("div","movement-speed-warning");const crossed=element("div","movement-speed-crossed");crossed.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+form(s("v",mathText("ср")),"=",f(g(s("v","1"),"+",s("v","2")),"2"))+'</math>';wrong.append(crossed,element("p","","Не усредняй скорости арифметически, если время движения на участках различается. Эта формула верна только при равных промежутках времени."));row.append(wrong);}
       list.append(row);continue;
+    }
+    if(n===22&&label==="Семейства прямых"){
+      const grid=element("div","theory-math-grid line-family-grid");
+      function diagram(horizontal){
+        const ox=175,oy=138,u=28,xmin=-3,xmax=3,ymin=-4,ymax=4;
+        const X=x=>ox+x*u,Y=y=>oy-y*u;
+        let lines="",ticks="",plots="";
+        for(let x=xmin;x<=xmax;x++){lines+='<path d="M'+X(x)+' '+Y(ymax)+'V'+Y(ymin)+'"/>';if(x!==0)ticks+='<path d="M'+X(x)+' '+(oy-3)+'V'+(oy+3)+'"/><text x="'+X(x)+'" y="'+(oy+13)+'" text-anchor="middle" class="family-tick">'+x+'</text>';}
+        for(let y=ymin;y<=ymax;y++){lines+='<path d="M'+X(xmin)+' '+Y(y)+'H'+X(xmax)+'"/>';if(y!==0)ticks+='<path d="M'+(ox-3)+' '+Y(y)+'H'+(ox+3)+'"/><text x="'+(ox-8)+'" y="'+(Y(y)+4)+'" text-anchor="end" class="family-tick">'+y+'</text>';}
+        if(horizontal){for(const [v,color] of [[2,"#2f6cc5"],[1,"#4489ba"],[0,"#8957bb"]]){plots+='<path d="M'+X(xmin)+' '+Y(v)+'H'+X(xmax)+'" stroke="'+color+'" stroke-width="2.8"'+(v===0?' stroke-dasharray="7 4"':'')+'/><text x="'+(X(xmax)+9)+'" y="'+(Y(v)+(v===0?-8:5))+'" fill="'+color+'" class="family-equation">y = '+v+'</text>';}}
+        else{const entries=[[2,"#2866b5","2x"],[1,"#427fb9","x"],[.5,"#5b9ab2","0,5x"],[-.5,"#a06da4","−0,5x"],[-1,"#8756b3","−x"],[-2,"#643d9d","−2x"]];for(const [k,color,name] of entries){const lim=Math.min(xmax,ymax/Math.abs(k));const ex=X(lim),ey=Y(k*lim);plots+='<path d="M'+X(-lim)+' '+Y(-k*lim)+'L'+ex+' '+ey+'" stroke="'+color+'" stroke-width="2.5"/><text x="'+(ex+9)+'" y="'+(ey+(Math.abs(k)===2?(k>0?-4:10):4))+'" fill="'+color+'" class="family-equation">y = '+name+'</text>';}}
+        return '<svg class="line-family-svg" viewBox="0 0 400 278" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+(horizontal?'Горизонтальные прямые y равно 0, 1, 2':'Прямые y равно kx с шестью коэффициентами, проходящие через начало координат')+'"><g class="family-grid">'+lines+'</g><g class="family-axis"><path d="M'+(X(xmin)-22)+' '+oy+'H'+(X(xmax)+18)+' M'+(X(xmax)+12)+' '+(oy-4)+'L'+(X(xmax)+18)+' '+oy+'L'+(X(xmax)+12)+' '+(oy+4)+'"/><path d="M'+ox+' '+(Y(ymin)+10)+'V'+(Y(ymax)-12)+' M'+(ox-4)+' '+(Y(ymax)-6)+'L'+ox+' '+(Y(ymax)-12)+'L'+(ox+4)+' '+(Y(ymax)-6)+'"/></g><g class="family-ticks">'+ticks+'</g><g fill="currentColor" font-size="15" font-weight="650"><text x="'+(X(xmax)+22)+'" y="'+(oy+15)+'">x</text><text x="'+(ox+7)+'" y="'+(Y(ymax)-11)+'">y</text><text x="'+(ox-8)+'" y="'+(oy+13)+'" text-anchor="end">0</text></g><g fill="none" stroke-linecap="round">'+plots+'</g></svg>';
+      }
+      for(const [horizontal,caption,description] of [[false,"y = kx","Прямые проходят через начало координат — точку (0; 0)."],[true,"y = m","Прямые параллельны оси Ox, а при m = 0 совпадают с ней."]]){const box=element("div","theory-geometry-card");box.append(element("div","theory-geometry-title",caption),element("p","line-family-description",description));const fig=element("div","line-family-figure");fig.innerHTML=diagram(horizontal);box.append(fig);grid.append(box);}
+      row.append(grid);list.append(row);continue;
     }
     if(n===22&&label==="ОДЗ (важный пункт)"){
       row.append(element("strong","odz-function-title","Ограничения функций"));
