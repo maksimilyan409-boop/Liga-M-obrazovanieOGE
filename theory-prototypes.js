@@ -1724,45 +1724,56 @@ fc(22,"Раскрытие модуля функции",F("y=|f(x)|⇔y=")+system
 const flashMap=new Map(formulaCards.map(c=>[c.id,c]));
 const flashKey="oge-formula-cards-v1";
 function readFlashProgress(){try{const data=JSON.parse(practiceStorage.getItem(flashKey)||"{}");return Object.fromEntries(Object.entries(data).filter(([id,v])=>flashMap.has(id)&&["known","repeat"].includes(v)));}catch{return {};}}
-let flashConfig={group:"all",mode:"all",shuffle:true};
+let flashConfig={group:"all",mode:"all",shuffle:true,limit:"all"};
 let flashState={phase:"setup",queue:[],index:0,revealed:false,repeated:[],known:0,repeat:0};
 function flashAvailable(progress){return formulaCards.filter(c=>(flashConfig.group==="all"||String(c.n)===flashConfig.group)&&(flashConfig.mode==="all"||flashConfig.mode==="repeat"&&progress[c.id]==="repeat"||flashConfig.mode==="new"&&!progress[c.id]));}
-function beginFlash(){const ids=flashAvailable(readFlashProgress()).map(c=>c.id);if(!ids.length)return;flashState={phase:"card",queue:flashConfig.shuffle?shuffleQuiz(ids):ids,index:0,revealed:false,repeated:[],known:0,repeat:0};renderFlashcards();}
+function beginFlash(){let ids=flashAvailable(readFlashProgress()).map(c=>c.id);if(!ids.length)return;if(flashConfig.shuffle)ids=shuffleQuiz(ids);if(flashConfig.limit!=="all")ids=ids.slice(0,Number(flashConfig.limit));flashState={phase:"card",queue:ids,index:0,revealed:false,repeated:[],known:0,repeat:0};renderFlashcards();}
 function rateFlash(status){if(flashState.phase!=="card"||!flashState.revealed)return;const id=flashState.queue[flashState.index],progress=readFlashProgress();progress[id]=status;try{practiceStorage.setItem(flashKey,JSON.stringify(progress));}catch{}if(status==="known")flashState.known++;else{flashState.repeat++;if(!flashState.repeated.includes(id)){flashState.repeated.push(id);flashState.queue.push(id);}}flashState.index++;flashState.revealed=false;if(flashState.index>=flashState.queue.length)flashState.phase="done";renderFlashcards();}
 function flashSetup(){flashState={phase:"setup",queue:[],index:0,revealed:false,repeated:[],known:0,repeat:0};renderFlashcards();}
 function flashSelect(parent,label,options,value,onChange){const wrap=element("label","flash-label",label),select=element("select","theory-quiz-select");for(const [v,t] of options){const op=element("option","",t);op.value=v;select.append(op);}select.value=value;select.onchange=()=>{onChange(select.value);renderFlashcards();};wrap.append(select);parent.append(wrap);}
+function flashPlural(n){return n+" "+(n%10===1&&n%100!==11?"карточка":n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?"карточки":"карточек");}
 function renderFlashcards(){
- const panel=$t("theoryFlashcardsCard");panel.replaceChildren();
+ const panel=$t("theoryFlashcardsCard");panel.replaceChildren();panel.dataset.phase=flashState.phase;
  if(flashState.phase==="setup"){
-  const progress=readFlashProgress(),known=Object.values(progress).filter(v=>v==="known").length,repeat=Object.values(progress).filter(v=>v==="repeat").length;
-  panel.append(element("h3","theory-quiz-heading","Карточки формул"));
-  const stats=element("div","flash-stats");for(const [v,t] of [[formulaCards.length,"Всего"],[known,"Знаю"],[repeat,"На повторение"]]){const cell=element("div","flash-stat");cell.append(element("strong","",String(v)),element("span","",t));stats.append(cell);}panel.append(stats);
-  const fields=element("div","flash-fields");flashSelect(fields,"Раздел",[["all","Все разделы"],...groupOrder.map(n=>[String(n),groups[n][0]])],flashConfig.group,v=>flashConfig.group=v);flashSelect(fields,"Режим",[["all","Все карточки"],["repeat","Только на повторение"],["new","Не изученные"]],flashConfig.mode,v=>flashConfig.mode=v);panel.append(fields);
-  const label=element("label","flash-check"),input=element("input");input.type="checkbox";input.checked=flashConfig.shuffle;input.onchange=()=>flashConfig.shuffle=input.checked;label.append(input,document.createTextNode("Перемешать карточки"));panel.append(label);
-  const count=flashAvailable(progress).length,actions=element("div","theory-quiz-actions flash-actions");const start=navButton("Начать тренировку","btn primary",beginFlash);start.id="flashStart";start.disabled=!count;actions.append(element("span","",count+" карточек"),start);panel.append(actions);
-  if(!count)panel.append(element("p","flash-note","В этом разделе нет карточек для выбранного режима."));
-  panel.append(element("p","flash-note","Отметки сохраняются только в этом браузере и не отправляются преподавателю."));return;
+  const progress=readFlashProgress(),known=Object.values(progress).filter(v=>v==="known").length,repeat=Object.values(progress).filter(v=>v==="repeat").length,total=formulaCards.length,fresh=total-known-repeat;
+  const layout=element("div","flash-dashboard"),overview=element("section","flash-overview"),settings=element("section","flash-settings");
+  const progressHead=element("div","flash-progress-head");progressHead.append(element("h3","","Мой прогресс"),element("span","flash-progress-percent",Math.round(100*known/total)+"%"));overview.append(progressHead);
+  const overall=element("div","flash-overall-rail"),green=element("span","flash-segment-known"),amber=element("span","flash-segment-repeat");green.style.width=100*known/total+"%";amber.style.width=100*repeat/total+"%";overall.append(green,amber);overall.setAttribute("role","progressbar");overall.setAttribute("aria-label","Изучено карточек");overall.setAttribute("aria-valuemin","0");overall.setAttribute("aria-valuemax",String(total));overall.setAttribute("aria-valuenow",String(known));overview.append(overall,element("p","flash-overall-caption","Изучено "+known+" из "+total));
+  const stats=element("div","flash-stats");for(const [v,t,kind] of [[known,"Знаю","known"],[repeat,"На повторение","repeat"],[fresh,"Не изучены","new"]]){const cell=element("div","flash-stat flash-stat-"+kind);cell.append(element("span","flash-stat-label",t),element("strong","",String(v)));stats.append(cell);}overview.append(stats,element("p","flash-note","Отметки хранятся в этом браузере и не видны преподавателю."));
+  settings.append(element("h3","","Настройка тренировки"));
+  const section=element("div","flash-section-field");flashSelect(section,"Раздел",[["all","Все разделы"],...groupOrder.map(n=>[String(n),groups[n][0]])],flashConfig.group,v=>flashConfig.group=v);settings.append(section);
+  const availableGroup=formulaCards.filter(c=>flashConfig.group==="all"||String(c.n)===flashConfig.group);
+  const modeBox=element("div","flash-mode-box");modeBox.append(element("div","flash-field-title","Что повторяем?"));
+  const modes=element("div","flash-mode-grid");modes.setAttribute("role","group");modes.setAttribute("aria-label","Режим тренировки");
+  for(const [id,title,desc,count] of [["all","Все","Все карточки раздела",availableGroup.length],["repeat","Повторение","Сложные формулы",availableGroup.filter(c=>progress[c.id]==="repeat").length],["new","Новые","Ещё не изучены",availableGroup.filter(c=>!progress[c.id]).length]]){
+   const btn=navButton("","flash-mode"+(flashConfig.mode===id?" active":""),()=>{flashConfig.mode=id;renderFlashcards();});btn.type="button";btn.dataset.mode=id;btn.setAttribute("aria-pressed",String(flashConfig.mode===id));btn.append(element("span","flash-mode-count",String(count)),element("strong","",title),element("small","",desc));modes.append(btn);
+  }modeBox.append(modes);settings.append(modeBox);
+  const fields=element("div","flash-fields flash-options");flashSelect(fields,"Количество",[["10","10 карточек"],["20","20 карточек"],["all","Все доступные"]],flashConfig.limit,v=>flashConfig.limit=v);
+  const label=element("label","flash-check"),input=element("input");input.type="checkbox";input.checked=flashConfig.shuffle;input.onchange=()=>flashConfig.shuffle=input.checked;label.append(input,document.createTextNode("Перемешать карточки"));fields.append(label);settings.append(fields);
+  const count=flashAvailable(progress).length,sessionCount=flashConfig.limit==="all"?count:Math.min(count,Number(flashConfig.limit)),actions=element("div","theory-quiz-actions flash-actions");const start=navButton("Начать тренировку →","btn primary",beginFlash);start.id="flashStart";start.disabled=!count;actions.append(element("span","flash-session-count",flashPlural(sessionCount)),start);settings.append(actions);
+  if(!count)settings.append(element("p","flash-note","В этом разделе нет карточек для выбранного режима."));
+  layout.append(overview,settings);panel.append(layout);return;
  }
  if(flashState.phase==="done"){
-  panel.append(element("h3","theory-quiz-heading","Тренировка завершена"));
-  const summary=element("div","flash-stats");for(const [v,t] of [[flashState.known,"Ответов «Знаю»"],[flashState.repeat,"Ответов «Повторить»"]]){const cell=element("div","flash-stat");cell.append(element("strong","",String(v)),element("span","",t));summary.append(cell);}panel.append(summary);
-  const actions=element("div","theory-quiz-actions flash-actions");actions.append(navButton("К выбору темы","btn",flashSetup),navButton("Повторить сложные","btn primary",()=>{flashConfig.mode="repeat";flashSetup();}));panel.append(actions);return;
+  const done=element("div","flash-complete"),icon=element("div","flash-complete-icon","✓");icon.setAttribute("aria-hidden","true");done.append(icon,element("h3","","Тренировка завершена"));
+  const summary=element("div","flash-stats flash-result-stats");for(const [v,t,kind] of [[flashState.known,"Ответов «Знаю»","known"],[flashState.repeat,"Ответов «Повторить»","repeat"]]){const cell=element("div","flash-stat flash-stat-"+kind);cell.append(element("span","flash-stat-label",t),element("strong","",String(v)));summary.append(cell);}done.append(summary);
+  const actions=element("div","flash-actions");actions.append(navButton("К выбору темы","btn",flashSetup),navButton("Повторить сложные","btn primary",()=>{flashConfig.mode="repeat";flashSetup();}));done.append(actions);panel.append(done);return;
  }
  const c=flashMap.get(flashState.queue[flashState.index]);if(!c){flashSetup();return;}
- const top=element("div","theory-quiz-top");top.append(element("span","","Карточка "+(flashState.index+1)+" из "+flashState.queue.length),element("span","",groups[c.n][0]));panel.append(top);
- const rail=element("div","flash-rail"),bar=element("div");bar.style.width=100*flashState.index/flashState.queue.length+"%";rail.append(bar);panel.append(rail);
- const card=element("button","flash-face"+(flashState.revealed?" revealed":""));card.type="button";card.id="flashFace";card.setAttribute("aria-expanded",String(flashState.revealed));card.append(element("span","flash-side",flashState.revealed?"Ответ":"Вопрос"),element("strong","flash-question",c.question));
+ const top=element("div","flash-run-top"),meta=element("div","flash-run-meta");meta.append(element("strong","","Карточка "+(flashState.index+1)+" из "+flashState.queue.length),element("span","",groups[c.n][0]));top.append(meta,navButton("К выбору темы","btn flash-exit",flashSetup));panel.append(top);
+ const rail=element("div","flash-rail"),bar=element("div");bar.style.width=100*flashState.index/flashState.queue.length+"%";rail.setAttribute("role","progressbar");rail.setAttribute("aria-label","Карточки в тренировке");rail.setAttribute("aria-valuemin","0");rail.setAttribute("aria-valuenow",String(flashState.index));rail.setAttribute("aria-valuemax",String(flashState.queue.length));rail.append(bar);panel.append(rail);
+ const card=element("button","flash-face"+(flashState.revealed?" revealed":""));card.type="button";card.id="flashFace";card.setAttribute("aria-expanded",String(flashState.revealed));card.append(element("span","flash-side",flashState.revealed?"Ответ":"Вспомни формулу"),element("strong","flash-question",c.question));
  if(flashState.revealed){
    const answer=element("span","flash-formula");if(/^<mtext>[^<]*<\/mtext>$/.test(c.answer)){answer.innerHTML=c.answer.replace(/^<mtext>|<\/mtext>$/g,"");answer.classList.add("flash-text-answer");}else answer.innerHTML='<math display="block">'+c.answer+'</math>';card.append(answer);
    if(c.diagram){const fig=element("span","flash-diagram");fig.innerHTML=makeGeometry(c.diagram);card.append(fig);}
    if(c.detail)card.append(element("span","flash-detail",c.detail));
- }else card.append(element("span","flash-tap","Вспомни формулу, затем нажми на карточку"));
+ }else card.append(element("span","flash-tap","Нажми, чтобы открыть ответ"));
  card.onclick=()=>{flashState.revealed=!flashState.revealed;renderFlashcards();$t("flashFace")?.focus({preventScroll:true});};panel.append(card);
- const actions=element("div","flash-rating");if(!flashState.revealed){const reveal=navButton("Показать ответ","btn primary",()=>{flashState.revealed=true;renderFlashcards();});reveal.id="flashReveal";actions.append(reveal);}else{const again=navButton("Повторить","btn flash-again",()=>rateFlash("repeat")),know=navButton("Знаю","btn flash-know",()=>rateFlash("known"));again.id="flashAgain";know.id="flashKnow";actions.append(again,know);}panel.append(actions);
- const footer=element("div","flash-footer");footer.append(navButton("К выбору темы","btn",flashSetup),element("span","flash-note","Карточки «Повторить» появятся ещё раз в конце тренировки."));panel.append(footer);
+ const actions=element("div","flash-rating");if(!flashState.revealed){const reveal=navButton("Показать ответ","btn primary",()=>{flashState.revealed=true;renderFlashcards();});reveal.id="flashReveal";actions.append(reveal);}else{const again=navButton("↻  Повторить","btn flash-again",()=>rateFlash("repeat")),know=navButton("✓  Знаю","btn flash-know",()=>rateFlash("known"));again.id="flashAgain";know.id="flashKnow";actions.append(again,know);}panel.append(actions);
+ if(flashState.revealed)panel.append(element("p","flash-note flash-run-note","«Повторить» — карточка появится ещё раз в конце тренировки."));
 }
 function restoreFlash(snapshot,config){
- if(config&&typeof config==="object"){flashConfig={group:groupOrder.map(String).includes(config.group)?config.group:"all",mode:["all","repeat","new"].includes(config.mode)?config.mode:"all",shuffle:config.shuffle!==false};}
+ if(config&&typeof config==="object"){flashConfig={group:groupOrder.map(String).includes(config.group)?config.group:"all",mode:["all","repeat","new"].includes(config.mode)?config.mode:"all",shuffle:config.shuffle!==false,limit:["10","20","all"].includes(config.limit)?config.limit:"all"};}
  if(!snapshot||!["setup","card","done"].includes(snapshot.phase)||!Array.isArray(snapshot.queue))return;
  const queue=snapshot.queue.filter(id=>flashMap.has(id));if(queue.length!==snapshot.queue.length||queue.length>formulaCards.length*2||!Number.isInteger(snapshot.index)||snapshot.index<0||snapshot.index>queue.length)return;
  if(snapshot.phase==="card"&&snapshot.index===queue.length||snapshot.phase==="done"&&snapshot.index!==queue.length)return;
