@@ -85,7 +85,7 @@ async function fastQuestion(n,id){
   try{
     if(!filename)throw Error("Блок не найден");
     if(!fastPacks.has(filename)){
-      const p=fetch(filename,{cache:"force-cache"}).then(r=>{if(!r.ok)throw Error("Блок недоступен");return r.json();}).then(data=>{
+      const p=window.OGEReadPack(filename).then(data=>{
         for(const [number,q] of data.entries){fastTasks.set(number+":"+String(q.id),q);fastImages.set(q,data.images);}
       });
       fastPacks.set(filename,p);p.catch(()=>{if(fastPacks.get(filename)===p)fastPacks.delete(filename);});
@@ -94,7 +94,7 @@ async function fastQuestion(n,id){
     if(fastTasks.has(key))return fastTasks.get(key);
   }catch(e){console.warn("Переходим к резервной загрузке задания",n);}
   // Old bank is kept as a fallback if a deployment is incomplete or a file is missing.
-  const q=await fastQuestion(n,id);return q;
+  await loadSection(n);const q=getBank[n]?.().find(item=>String(item.id)===String(id));if(!q)throw Error("Задание не найдено");return q;
 }
 
 const storageKey="oge-mock-exam-v1", duration=235*60*1000;
