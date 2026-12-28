@@ -950,6 +950,74 @@ html[data-theme=dark] #theoryNumbers .theory-number.active{background:#314b73;co
 html[data-theme=dark] .prototype-tab:hover,html[data-theme=dark] .prototype-tab.active{background:#314b73;color:#d0e1ff;border-color:#6383b3}
 @media(max-width:850px){#practicalPrototypeCards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){#practicalPrototypeCards{gap:7px}#practicalPrototypeCards .prototype-card{min-height:90px;padding:11px;gap:8px}.prototype-card-top{flex-wrap:wrap;gap:5px}.prototype-card-title{font-size:15px;flex-basis:100%}.prototype-card-subtitle{font-size:12px}.prototype-card-top .task-signal{font-size:11px}.prototype-tab{font-size:14px;height:40px}#practiceView .prototype-switch{gap:4px;padding:5px}}
+</style><style>
+/* Focused mistake review, using the existing site palette. */
+#mistakesView{max-width:1040px;margin:0 auto}
+#mistakesView .mistake-heading{margin-bottom:20px}
+#mistakesView .mistake-heading h2{color:var(--ink);font-size:clamp(24px,3vw,32px);letter-spacing:-.03em}
+#mistakesView .mistake-heading p{color:var(--muted);max-width:650px;font-size:15px;line-height:1.55}
+.mistake-overview{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:24px 28px;background:linear-gradient(115deg,#18366c,#244b97);color:#fff;border-radius:16px;margin-bottom:18px}
+.mistake-summary-main{display:flex;align-items:center;gap:18px}
+.mistake-summary-icon{display:grid;place-items:center;flex:none;width:60px;height:60px;border-radius:15px;background:#ffffff20;font-size:40px;font-weight:400;line-height:1;color:#e3edff}
+.mistake-caption{display:block;color:var(--muted);font-size:14px;line-height:1.45}
+.mistake-overview .mistake-caption{color:#d9e8ff}
+.mistake-overview .mistake-count{color:#fff;font-size:42px;font-weight:750;line-height:1.15;font-variant-numeric:tabular-nums;margin:3px 0}
+#mistakeStart{background:#fff;color:#1a418d;min-height:48px;display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 20px;font-size:15px;font-weight:750;white-space:normal;border:1px solid #fff}
+#mistakeStart:disabled{opacity:.55;cursor:not-allowed}
+#mistakesView .mistake-panel{padding:22px;border-radius:16px;background:var(--white);border-color:var(--line)}
+.mistake-list-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.mistake-list-header h3{margin:0 0 3px;color:var(--ink);font-size:20px}
+#mistakesView .mistake-toolbar{position:relative;margin:0;gap:8px;align-items:center}
+#mistakesView .mistake-filter-label{position:absolute;left:0;top:0;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#mistakesView .mistake-toolbar select{color:var(--ink);border-color:var(--line);background:var(--white);min-height:44px;padding:9px 14px;min-width:145px;font-size:14px}
+#mistakeRefresh{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:9px 12px;color:var(--muted);font-size:14px}
+#mistakeList{gap:20px;margin-top:18px}
+.mistake-group{display:grid;gap:0;min-width:0}
+.mistake-group-head{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:9px}
+.mistake-group-head h4{margin:0;font-size:16px;color:var(--ink)}
+.mistake-group-count{font-size:13px;font-weight:650;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:3px 9px;white-space:nowrap}
+.mistake-group-rows{display:grid;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+#mistakesView .mistake-row{background:var(--white);border:0;border-radius:0;padding:14px 16px;gap:12px;min-width:0}
+#mistakesView .mistake-row+.mistake-row{border-top:1px solid var(--line)}
+#mistakesView .mistake-row:hover{background:var(--bg)}
+.mistake-row .mistake-info strong{font-size:15px;color:var(--ink)}
+.mistake-row .mistake-info .muted{color:var(--muted);font-size:14px;line-height:1.4}
+.mistake-row .mistake-repeat{flex:none;color:var(--blue);font-size:14px;min-height:42px;display:flex;align-items:center;gap:8px}
+#mistakeStatus{color:var(--muted);font-size:13px;line-height:1.5;margin:18px 0 0}
+#mistakeStatus:empty{display:none}
+#mistakesView .mistake-empty{display:grid;justify-items:center;gap:8px;color:var(--ink);padding:40px 12px}
+.mistake-empty p{margin:0;line-height:1.5;color:var(--muted)}
+.mistake-empty-icon{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#e8f6ee;color:#268651;font-size:26px;margin-bottom:5px}
+html[data-theme=dark] .mistake-empty-icon{background:#223f38;color:#8ce4ad}
+#practiceView .mistake-review-workspace .review-strip{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;gap:10px 22px;background:var(--white);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin:0}
+.review-title strong{display:block;font-size:16px}.review-title small{display:block;margin-top:3px;font-size:13px;color:var(--muted)}
+.review-strip .review-progress{grid-column:1/-1;display:block;width:100%;height:6px;border-radius:10px;overflow:hidden;appearance:none;border:0;background:var(--line)}
+.review-progress::-webkit-progress-bar{background:var(--line)}.review-progress::-webkit-progress-value{background:#3a70db;border-radius:10px}.review-progress::-moz-progress-bar{background:#3a70db;border-radius:10px}
+.review-strip .review-feedback{grid-column:1/-1;min-width:0;color:var(--muted);font-size:14px;line-height:1.4}
+.review-feedback[data-result=correct]{color:var(--green);font-weight:650}.review-feedback[data-result=wrong]{color:#b84b38;font-weight:650}html[data-theme=dark] .review-feedback[data-result=wrong]{color:#ffb5a9}
+#practiceView .mistake-review-workspace .practice-settings,#practiceView .mistake-review-workspace .prototype-switch,#practiceView .mistake-review-workspace .workspace-head .close{display:none!important}
+#practiceView .mistake-review-workspace{scroll-margin-top:90px}
+#practiceView .mistake-review-workspace .workspace-head{padding-bottom:0}
+#practiceView .mistake-review-workspace .fipi-controls button[id^="previous"],#practiceView .mistake-review-workspace .row6 [id^="counter"],#practiceView .mistake-review-workspace .exercise-summary,#practiceView .mistake-review-workspace .workspace-foot{display:none!important}
+@media(max-width:600px){
+ #mistakesView .mistake-heading{margin-bottom:15px}
+ #mistakesView .mistake-heading p{font-size:14px}
+ .mistake-overview{padding:18px;gap:16px;flex-direction:column;align-items:stretch}
+ .mistake-summary-icon{width:50px;height:50px;font-size:32px}
+ .mistake-overview .mistake-count{font-size:36px}
+ #mistakeStart{width:100%}
+ #mistakesView .mistake-panel{padding:15px}
+ .mistake-list-header{display:grid;gap:14px}
+ #mistakesView .mistake-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+ #mistakesView .mistake-toolbar select{min-width:0;width:100%}
+ #mistakesView .mistake-row{padding:13px 10px;gap:8px}
+ .mistake-row .mistake-info strong{font-size:14px}
+ .mistake-row .mistake-info .muted{font-size:13px}
+ .mistake-row .mistake-repeat{padding:8px 10px;font-size:13px;gap:4px}
+ #practiceView .mistake-review-workspace{scroll-margin-top:135px}
+ #practiceView .mistake-review-workspace .review-strip{padding:13px;gap:9px 8px}
+ .review-strip button{font-size:13px;padding:8px 10px}
+}
 </style></head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -1511,12 +1579,15 @@ html[data-theme=dark] .prototype-tab:hover,html[data-theme=dark] .prototype-tab.
   </div>
 </section>
 <section id="mistakesView" hidden>
-  <div class="section-head"><div><h2>Работа над ошибками</h2><p>Повтори задания, в которых ошибся. После верного ответа они исчезнут из списка.</p></div><span class="part-tag">№1–19</span></div>
+  <div class="section-head mistake-heading"><div><h2>Работа над ошибками</h2><p>Повтори задания, в которых ошибся. После верного ответа они исчезнут из списка.</p></div></div>
+  <div class="mistake-overview">
+    <div class="mistake-summary-main"><div class="mistake-summary-icon" aria-hidden="true">↻</div><div><span class="mistake-caption">Осталось повторить</span><div class="mistake-count" id="mistakeCount">0</div><span id="mistakeNumberCount" class="mistake-caption"></span></div></div>
+    <button class="primary" id="mistakeStart">Начать повторение <span aria-hidden="true">→</span></button>
+  </div>
   <div class="mistake-panel">
-    <div class="mistake-top"><div><span class="muted">Нужно повторить</span><div class="mistake-count" id="mistakeCount">0</div></div><button class="primary" id="mistakeStart">Начать повторение</button></div>
-    <div class="mistake-toolbar"><label for="mistakeFilter">Номер задания</label><select id="mistakeFilter"><option value="">Все номера</option></select><button class="secondary" id="mistakeRefresh">Обновить</button></div>
-    <p id="mistakeStatus" class="muted" role="status" aria-live="polite"></p>
+    <div class="mistake-list-header"><div><h3>Задания</h3><span id="mistakeShown" class="mistake-caption"></span></div><div class="mistake-toolbar"><label for="mistakeFilter" class="mistake-filter-label">Номер задания</label><select id="mistakeFilter"><option value="">Все номера</option></select><button class="secondary" id="mistakeRefresh" aria-label="Обновить список ошибок" title="Обновить список ошибок">↻ <span>Обновить</span></button></div></div>
     <div id="mistakeList" class="mistake-list"></div>
+    <p id="mistakeStatus" class="muted" role="status" aria-live="polite"></p>
   </div>
 </section>
 <section id="progressView" hidden><button class="cloud-action secondary" id="cloudProgressLink" hidden>Прогресс на сервере</button>
@@ -1566,7 +1637,7 @@ try{
   if(reload&&old?.scope===accountScope&&["practice","account","homework","exam","mistakes","theory","challenge"].includes(old.view))savedPagePosition=old;
 }catch{}
 window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OGEFinishPageRestore?.();</script><script src="data6.js"></script><script src="data8.js"></script><script src="app.js"></script><script src="trainer6.js"></script><script src="trainer8.js"></script>
-<script src="cloud-config.js"></script><script src="accounts-smooth.js?v=20261228-smooth1"></script><script src="lazy-sections.js?v=20261228-practicefast1"></script><script src="mistakes.js?v=20261228-resume1"></script><script src="exam.js?v=20261228-fast2"></script><script src="homework-student-names.js?v=20261228-names1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
+<script src="cloud-config.js"></script><script src="accounts-smooth.js?v=20261228-smooth1"></script><script src="lazy-sections.js?v=20261228-practicefast1"></script><script src="mistakes.js?v=20261228-design2"></script><script src="exam.js?v=20261228-fast2"></script><script src="homework-student-names.js?v=20261228-names1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
 (function(){
   const menu=document.getElementById('trainerMenu');
   const trigger=document.getElementById('trainerTrigger');

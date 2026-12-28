@@ -3,7 +3,7 @@
   const versions={2:2,3:3,4:4,6:2};
   const keyOf=(n,id)=>n+":"+String(id);
   const recent=new Map();
-  let cloudHistory=[], cloudLoaded=false, cloudRequest=null, review=null, queue=[], ticket=0;
+  let cloudHistory=[], cloudLoaded=false, cloudRequest=null, review=null, queue=[], ticket=0, reviewTotal=0;
   const isStudent=()=>typeof signedIn!=="undefined"&&signedIn?.role==="student";
   const localRows=n=>{try{const rows=JSON.parse(practiceStorage.getItem("oge-fipi"+n+"-answers-v"+(versions[n]||1))||"[]");return Array.isArray(rows)?rows:[];}catch{return [];}};
   function collect(){
@@ -20,18 +20,27 @@
   }
   const element=(tag,cls,label)=>{const e=document.createElement(tag);e.className=cls||"";if(label!=null)e.textContent=label;return e;};
   const visibleErrors=()=>collect().filter(r=>!Number($("mistakeFilter").value)||r.exam===Number($("mistakeFilter").value));
+  function plural(n,one,few,many){return n+" "+(n%10===1&&n%100!==11?one:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?few:many);}
   function render(){
-    const all=collect(), shown=visibleErrors(), list=$("mistakeList");
+    const all=collect(), filter=$("mistakeFilter"), selectedFilter=filter.value, counts=new Map();
+    for(const r of all)counts.set(r.exam,(counts.get(r.exam)||0)+1);
+    filter.replaceChildren();const allOption=element("option","","Все номера");allOption.value="";filter.append(allOption);
+    const numbers=[...new Set([...counts.keys(),...(selectedFilter?[Number(selectedFilter)]:[])])].sort((a,b)=>a-b);
+    for(const n of numbers){const option=element("option","","№"+n+" · "+(counts.get(n)||0));option.value=String(n);filter.append(option);}
+    filter.value=selectedFilter;
+    const shown=visibleErrors(),list=$("mistakeList");
     $("mistakeCount").textContent=String(all.length);
-    $("mistakeStart").disabled=!shown.length;
+    $("mistakeNumberCount").textContent=all.length?"В "+plural(counts.size,"номере","номерах","номерах"):"Нет заданий для повторения";
+    const start=$("mistakeStart");start.disabled=!shown.length;start.textContent=shown.length?"Начать повторение · "+shown.length+" →":"Начать повторение";
+    $("mistakeShown").textContent=plural(shown.length,"задание","задания","заданий");
     list.replaceChildren();
-    if(!shown.length){const empty=element("div","mistake-empty");empty.append(element("strong","",all.length?"В этом номере нет ошибок":"Нет заданий для повторения"),element("p","muted",all.length?"Выберите другой номер.":"Неверно решённые задания будут появляться здесь автоматически."));list.append(empty);return;}
+    if(!shown.length){const empty=element("div","mistake-empty");const icon=element("div","mistake-empty-icon",all.length?"↻":"✓");icon.setAttribute("aria-hidden","true");empty.append(icon,element("strong","",all.length?"В этом номере нет ошибок":"Список ошибок пуст"),element("p","muted",all.length?"Выбери другой номер.":"Задания для повторения появятся здесь автоматически."));
+      if(all.length){const reset=element("button","secondary","Показать все задания");reset.onclick=()=>{filter.value="";render();};empty.append(reset);}list.append(empty);return;}
+    let current=null,rows=null;
     for(const r of shown){
-      const item=element("div","mistake-row"), info=element("div","mistake-info");
-      info.append(element("strong","","№"+r.exam+" · Задача "+r.task));
-      if(r.group)info.append(element("span","muted",r.group));
-      const button=element("button","secondary","Повторить");button.type="button";button.onclick=()=>begin([r]);
-      item.append(info,button);list.append(item);
+      if(current!==r.exam){current=r.exam;const group=element("section","mistake-group"),head=element("div","mistake-group-head");head.append(element("h4","","№"+current),element("span","mistake-group-count",plural(counts.get(current),"ошибка","ошибки","ошибок")));rows=element("div","mistake-group-rows");group.append(head,rows);list.append(group);}
+      const item=element("div","mistake-row"),info=element("div","mistake-info");info.append(element("strong","","Задача "+r.task));if(r.group)info.append(element("span","muted",r.group));
+      const button=element("button","secondary mistake-repeat","Повторить →");button.type="button";button.setAttribute("aria-label","Повторить №"+r.exam+", задача "+r.task);button.onclick=()=>begin([r]);item.append(info,button);rows.append(item);
     }
   }
   function sync(force=false){
@@ -70,7 +79,7 @@
     if(!review)return;
     const r=review;review=null;
     for(const [el,onclick,disabled,txt] of r.controls){el.onclick=onclick;el.disabled=disabled;if(txt!==null)el.textContent=txt;}
-    r.banner.hidden=true;r.banner.remove?.();
+    r.banner.hidden=true;r.banner.remove?.();r.workspace.classList.remove("mistake-review-workspace");
     r.adapter.set(r.old[0],r.old[1]);
   }
   function leave(){
@@ -86,7 +95,7 @@
   const ordinarySelect=selectTask;
   selectTask=async function(n){leave();return ordinarySelect(n);};
   async function begin(items){
-    queue=items.slice();await advance();
+    queue=items.slice();reviewTotal=queue.length;await advance();
   }
   async function advance(){
     const t=++ticket;
@@ -103,11 +112,11 @@
     const old=adapter.get(), controls=[], workspace=$("fipi"+n+"Workspace");
     const remember=(id,change,text=null)=>{const el=$(id+n);controls.push([el,el.onclick,el.disabled,text===null?null:el.textContent]);change(el);if(text!==null)el.textContent=text;};
     const banner=element("div","review-strip");
-    const status=element("span","","Решите задание ещё раз.");status.setAttribute("aria-live","polite");
+    const status=element("span","review-feedback","Решите задание ещё раз.");status.setAttribute("aria-live","polite");
     const back=element("button","secondary","К ошибкам");back.type="button";back.onclick=()=>showList(false);
-    banner.append(element("strong","","Работа над ошибками"),status,back);
+    const pos=reviewTotal-queue.length,title=element("div","review-title"),progress=element("progress","review-progress");title.append(element("strong","","Работа над ошибками"),element("small","","Задание "+pos+" из "+reviewTotal));progress.max=reviewTotal;progress.value=pos;progress.setAttribute("aria-label","Позиция в повторении");banner.append(title,back,progress,status);workspace.classList.add("mistake-review-workspace");
     if(workspace.prepend)workspace.prepend(banner);else workspace.append(banner);
-    review={item,adapter,old,controls,banner,status};
+    review={item,adapter,old,controls,banner,status,workspace};
     adapter.set([q],0);
     remember("next",e=>e.onclick=advance,queue.length?"Следующая ошибка":"К списку ошибок");
     remember("skip",e=>e.onclick=advance,"Пропустить");
@@ -121,18 +130,8 @@
     originalRecord(n,row);
     if(n>=1&&n<=19){
       recent.set(keyOf(n,row.task),{...row,exam:n});
-      if(review&&keyOf(n,row.task)===keyOf(review.item.exam,review.item.task))review.status.textContent=row.correct?"Ошибка исправлена!":"Пока неверно. Задание останется в списке.";
+      if(review&&keyOf(n,row.task)===keyOf(review.item.exam,review.item.task)){review.status.textContent=row.correct?"Ошибка исправлена!":"Пока неверно. Задание останется в списке.";review.status.dataset.result=row.correct?"correct":"wrong";}
       if(!$("mistakesView").hidden)render();
-    }
-  };
-  window.OGEMistakesNavigation={
-    snapshot:()=>({filter:$("mistakeFilter").value,items:review?[review.item,...queue].map(r=>({exam:r.exam,task:r.task})):[]}),
-    restore:async saved=>{
-      showList(false);
-      if([...$("mistakeFilter").options].some(o=>o.value===saved?.filter))$("mistakeFilter").value=saved.filter;
-      render();await sync();
-      if($("mistakesView").hidden||!$("mistakesNav").classList.contains("active"))return;
-      if(Array.isArray(saved?.items)&&saved.items.length)await begin(saved.items.filter(r=>Number.isInteger(r.exam)&&r.exam>=1&&r.exam<=19&&r.task!=null));
     }
   };
   $("mistakesNav").onclick=()=>showList();
