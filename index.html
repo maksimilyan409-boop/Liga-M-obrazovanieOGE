@@ -272,6 +272,11 @@ html[data-theme=dark] .theory-sign-symbol{background:#263e62;color:#c2d7ff;borde
 html[data-theme=dark] .theory-sign-example-label{color:#a7c7ff}
 @media(max-width:720px){.theory-sign-add-row,.theory-sign-multiply-row{grid-template-columns:1fr;gap:10px}.theory-sign-action{font-size:18px}.theory-sign-description{gap:10px}.theory-sign-symbol{min-width:78px;font-size:24px}}
 
+
+.theory-rules:has(.theory-rich-rule)>li>p.theory-sign-highlight{font-size:20px;line-height:1.55;font-weight:800;color:#173b83;background:#edf3ff;border-left:4px solid #3567d0;border-radius:8px;padding:13px 15px;margin-top:12px}
+html[data-theme=dark] .theory-rules:has(.theory-rich-rule)>li>p.theory-sign-highlight{background:#263e62;color:#d9e8ff;border-left-color:#8ab9ff}
+@media(max-width:720px){.theory-rules:has(.theory-rich-rule)>li>p.theory-sign-highlight{font-size:18px}}
+
 </style></head>
 <body>
 <header><div class="shell header">
@@ -893,7 +898,7 @@ window.OGEPageRestorePending=!!savedPagePosition;</script><script src="data6.js"
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory.js?v=20261228-signs1"></script><script src="page-position.js?v=20261228-theory1"></script></body></html>
+</script><script src="theory.js?v=20261228-signhighlight1"></script><script src="page-position.js?v=20261228-theory1"></script></body></html>
 
 
 

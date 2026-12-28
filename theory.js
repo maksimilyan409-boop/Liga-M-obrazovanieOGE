@@ -188,7 +188,7 @@ form("2,35·10=23,5"),form("0,47·100=47"),form("4,2·1000=4200")
 ["Деление на 10, 100, 1000","Чтобы разделить число на 10, 100 или 1000, перенеси запятую влево на 1, 2 или 3 цифры соответственно. Если цифр не хватает, допиши нули слева.",[
 form("56,8:10=5,68"),form("37:100=0,37"),form("4,5:1000=0,0045")
 ]],
-["Сложение и вычитание отрицательных чисел","Знак определяем по числу с большим модулем (без учёта знака). При равных модулях и разных знаках получаем 0. Вычитание заменяем сложением с противоположным числом.",[
+["Сложение и вычитание отрицательных чисел","ЗНАК ОПРЕДЕЛЯЕМ ПО БОЛЬШЕМУ ЧИСЛУ (БЕЗ УЧЁТА ЗНАКА)",[
 form("4+3=7"),form("−4−3=−7"),form("−8+3=−5"),form("8−3=5")
 ]],
 ["Умножение и деление","Одинаковые знаки дают плюс, разные знаки дают минус.",[
@@ -196,7 +196,7 @@ form("+·+=+"),form("+ : +=+"),form("4·3=12"),form("12:3=4"),
 form("−·−=+"),form("− : −=+"),form(par("−4"),"·",par("−3"),"=12"),form("−12:",par("−3"),"=4"),
 form("−·+=−"),form("− : +=−"),form("−4·3=−12"),form("−12:3=−4"),
 form("+·−=−"),form("+ : −=−"),form("4·",par("−3"),"=−12"),form("12:",par("−3"),"=−4")
-]]],note:"Проверяй знак результата и записывай окончательный ответ в требуемом виде. На ноль делить нельзя."},
+]]],note:""},
 8:{title:"Степени, корни и алгебраические выражения",rules:[
 ["Свойства степеней","При умножении степеней с одинаковым основанием показатели складываются, при делении — вычитаются. Для деления, нулевой и отрицательной степени основание не равно нулю.",[
 form(p("a","m"),"·",p("a","n"),"=",p("a","m+n")),
@@ -606,7 +606,7 @@ function fill(container,n,heading){
       }
       row.append(stack);list.append(row);continue;
     }
-    row.append(element("p","",text));
+    row.append(element("p",n===6&&i===4?"theory-sign-highlight":"",text));
     if(n===6&&(i===4||i===5)){
       const stack=element("div","theory-sign-stack");
       const makeCell=formula=>{
@@ -619,7 +619,7 @@ function fill(container,n,heading){
         for(const [k,pair] of signPairs.entries()){
           const group=element("div","theory-sign-add-row");
           const name=element("div","theory-sign-description");
-          name.append(element("span","theory-sign-symbol",pair),element("span","theory-sign-action",k<2?"Сложение модулей":"Вычитание модулей"));
+          name.append(element("span","theory-sign-symbol",pair),element("span","theory-sign-action",k<2?"Сложение":"Вычитание"));
           const example=element("div","theory-sign-example");
           example.append(element("span","theory-sign-example-label","Пример"),makeCell(formulas[k]));
           group.append(name,example);stack.append(group);
@@ -655,7 +655,7 @@ function fill(container,n,heading){
     }
     list.append(row);
   }
-  container.append(list,element("p","theory-note",item.note));
+  container.append(list);if(item.note)container.append(element("p","theory-note",item.note));
 }
 const numbers=$t("theoryNumbers");
 for(let n=1;n<=25;n++){
