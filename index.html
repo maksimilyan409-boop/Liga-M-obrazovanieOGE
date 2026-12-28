@@ -83,6 +83,40 @@ html[data-theme=dark] .challenge-summary,html[data-theme=dark] .challenge-sheet{
 }
 @media(prefers-reduced-motion:reduce){#challengeProgressFill,.challenge-cell,.challenge-mark{transition:none}}
 
+
+/* Custom homework editor */
+#hwCustomPlan{display:grid;gap:14px;margin-top:12px}
+#hwCustomPlan:empty,#hwCustomValidation:empty{display:none}
+.hw-custom-card{display:grid;gap:12px;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--white);min-width:0}
+.hw-custom-head{display:flex;align-items:center;justify-content:space-between;font-size:17px}
+.hw-custom-remove{background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:8px;cursor:pointer;width:34px;height:34px;font-size:22px;line-height:1}
+.hw-custom-label{display:grid;gap:6px;color:var(--ink);font-weight:650;font-size:14px;min-width:0}
+.hw-custom-card textarea,.hw-custom-card input:not([type=file]),.hw-custom-card select{box-sizing:border-box;width:100%;min-width:0;max-width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-weight:400}
+.hw-custom-formula{font-family:monospace!important;resize:vertical;min-height:75px}
+.hw-custom-condition{resize:vertical}
+.hw-math-toolbar{display:flex;flex-wrap:wrap;gap:6px}
+.hw-math-button{min-width:38px;min-height:38px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;font-weight:650;cursor:pointer}
+.hw-math-button:hover,.hw-math-button:focus-visible{border-color:var(--blue);color:var(--blue)}
+.hw-custom-preview-title{font-size:13px;font-weight:600;color:var(--muted)}
+.hw-math-preview,.hw-custom-math-display{display:grid;gap:12px;min-height:40px;padding:15px;overflow-x:auto;border-radius:9px;background:var(--bg);color:var(--ink);font-size:25px}
+.hw-math-preview:empty::after{content:"Здесь появится формула";font-size:14px;color:var(--muted)}
+.hw-math-preview math,.hw-custom-math-display math{margin:0 auto}
+.hw-custom-drop{display:grid;gap:10px;justify-items:start;padding:14px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);background:var(--bg);font-size:13px}
+.hw-custom-drop.dragover,.hw-custom-drop:focus-within{border-color:var(--blue)}
+.hw-custom-image{display:block;width:auto;max-width:100%;max-height:900px;height:auto;object-fit:contain;background:#fff;border-radius:6px}
+.hw-custom-image[hidden]{display:none}
+.hw-custom-image-status:empty{display:none}
+.hw-custom-file{max-width:100%;font-size:13px}
+.hw-custom-file::file-selector-button{padding:9px 12px;border:1px solid var(--line);border-radius:8px;margin-right:8px;background:var(--white);color:var(--ink);cursor:pointer}
+.hw-custom-settings{display:grid;grid-template-columns: minmax(110px,1fr) minmax(0,3fr);gap:10px}
+.hw-custom-actions{flex-wrap:wrap;gap:8px}
+#hwCustomAdd{border-color:var(--blue);color:var(--blue)}
+#hwCustomValidation{margin:8px 0;font-size:13px}
+.hw-custom-question{display:grid;gap:16px;min-width:0}
+.hw-custom-prompt{font-size:18px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.hw-custom-question .hw-custom-math-display{font-size:29px;background:transparent;padding:16px 0}
+.hw-custom-image-holder{min-width:0;display:grid;justify-items:center;gap:8px}
+@media(max-width:600px){.hw-custom-card{padding:12px}.hw-custom-settings{grid-template-columns:1fr}.hw-custom-actions button{flex:1;min-width:125px}.hw-custom-actions strong{width:100%;text-align:right}.hw-custom-card textarea,.hw-custom-card input:not([type=file]),.hw-custom-card select{font-size:16px}.hw-custom-question .hw-custom-math-display{font-size:24px}}
 </style>
 <link rel="stylesheet" href="style.css">
 <style>.lazy-status{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:1000;width:max-content;max-width:calc(100% - 32px);padding:12px 18px;border-radius:12px;background:#172b4d;color:white;box-shadow:0 6px 24px #0003;font:500 14px/1.5 system-ui,sans-serif;text-align:center}.lazy-status[hidden]{display:none}
@@ -1874,7 +1908,7 @@ html[data-theme=dark] .hw-notify-icon{background:#213e33;color:#8ce4ad}
 <div id="hwTeacher" hidden>
   <div class="exam-card"><label for="hwStudent">Ученик</label><div class="hw-line"><select id="hwStudent"><option value="">Выберите ученика</option></select><button id="hwRefreshTeacher" class="secondary">Обновить</button></div></div>
   <div id="hwBuilder" class="exam-card" hidden><h3>Назначить домашнюю работу</h3><div class="hw-form"><label>Название<input id="hwTitle" maxlength="100" placeholder="Например, уравнения и дроби"></label><label>Срок сдачи (необязательно)<input type="date" id="hwDue"></label></div>
-    <div id="hwPlan"></div><div class="hw-line"><button class="secondary" id="hwAdd">+ Добавить номер</button><strong id="hwTotal">0 / 30 заданий</strong></div><button class="primary hw-send" id="hwAssign">Назначить выбранному ученику</button>
+    <div id="hwPlan"></div><div id="hwCustomPlan"></div><div class="hw-line hw-custom-actions"><button class="secondary" id="hwAdd">+ Из банка заданий</button><button class="secondary" id="hwCustomAdd">+ Своё задание</button><strong id="hwTotal">0 / 30 заданий</strong></div><p id="hwCustomValidation" class="muted" role="status"></p><button class="primary hw-send" id="hwAssign">Назначить выбранному ученику</button>
   </div>
 </div>
 <div id="hwStudentView" hidden><div class="hw-line hw-section"><button class="secondary" id="hwRefresh">Обновить задания</button></div></div>
@@ -1980,7 +2014,7 @@ try{
   if(reload&&old?.scope===accountScope&&["practice","account","homework","exam","mistakes","theory","challenge"].includes(old.view))savedPagePosition=old;
 }catch{}
 window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OGEFinishPageRestore?.();</script><script src="data6.js"></script><script src="data8.js"></script><script src="app.js"></script><script src="trainer6.js"></script><script src="trainer8.js"></script>
-<script src="cloud-config.js"></script><script src="accounts-smooth.js?v=20261228-smooth1"></script><script src="lazy-sections.js?v=20261228-practicefast1"></script><script src="mistakes.js?v=20261228-navigation1"></script><script src="exam.js?v=20261228-grades1"></script><script src="homework-student-names.js?v=20261229-student-notices1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
+<script src="cloud-config.js"></script><script src="accounts-smooth.js?v=20261228-smooth1"></script><script src="lazy-sections.js?v=20261228-practicefast1"></script><script src="mistakes.js?v=20261228-navigation1"></script><script src="exam.js?v=20261228-grades1"></script><script src="homework-custom.js?v=20261229-custom1"></script><script src="homework-student-names.js?v=20261229-custom1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
 (function(){
   const menu=document.getElementById('trainerMenu');
   const trigger=document.getElementById('trainerTrigger');

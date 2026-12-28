@@ -9,7 +9,8 @@ const teacher=()=>signedIn?.role==="teacher";
 const student=()=>signedIn?.role==="student";
 let active=false,epoch=0,taskEpoch=0,studentId="",works=[],work=null,draft=[],current=0,busy=false,scoreDraft={};
 let pupilRows=[],listReady=false;
-const totalOf=h=>h.tasks.reduce((s,t)=>s+(t.exam<=19?1:2),0);
+const custom=t=>t.kind==="custom",maxPoints=t=>custom(t)?t.points:t.exam<=19?1:2,manual=t=>custom(t)?!t.auto:t.exam>19,longAnswer=t=>custom(t)||t.exam>19;
+const totalOf=h=>h.tasks.reduce((s,t)=>s+maxPoints(t),0);
 const points=h=>h.results?.reduce((s,r)=>s+(r.score??0),0)||0;
 const waiting=h=>h.results?.some(r=>r.score===null);
 function date(t){return new Date(t).toLocaleDateString("ru-RU");}
@@ -75,8 +76,8 @@ async function deleteWorks(items,all){
   finally{busy=false;$("hwStudent").disabled=false;$("hwRefreshTeacher").disabled=false;if(active&&teacher()){renderList();planTotal();}}
 }
 function planTotal(){
-  const sum=[...$("hwPlan").children].reduce((s,r)=>s+Math.max(0,Number(r.children[2].children[0].value)||0),0);
-  $("hwTotal").textContent=sum+" / 30 заданий";$("hwAssign").disabled=busy||sum<1||sum>30||(teacher()&&(!studentId||!listReady||works.length>=40));
+  const sum=[...$("hwPlan").children].reduce((s,r)=>s+Math.max(0,Number(r.children[2].children[0].value)||0),0)+window.OGECustomHomework.count();
+  $("hwTotal").textContent=sum+" / 30 заданий";$("hwCustomValidation").textContent=window.OGECustomHomework.validate();$("hwAssign").disabled=busy||sum<1||sum>30||!!window.OGECustomHomework.validate()||(teacher()&&(!studentId||!listReady||works.length>=40));
   return sum;
 }
 function addPlan(n=6){
@@ -93,55 +94,58 @@ async function assign(){
   if(busy||!studentId)return;
   const title=$("hwTitle").value.trim()||"Домашняя работа",due=$("hwDue").value;
   const plan=[...$("hwPlan").children].map(r=>({exam:Number(r.children[0].children[0].value),group:r.children[1].children[0].value,count:Number(r.children[2].children[0].value)}));
-  if(!plan.length||plan.some(r=>!Number.isInteger(r.count)||r.count<1)||planTotal()>30){status("Выберите от 1 до 30 заданий.");return;}
+  const customTasks=window.OGECustomHomework.collect(),validation=window.OGECustomHomework.validate();
+  if(validation){status(validation);return;}
+  if((!plan.length&&!customTasks.length)||plan.some(r=>!Number.isInteger(r.count)||r.count<1)||planTotal()>30){status("Выберите от 1 до 30 заданий.");return;}
   const who=studentId,pupil=teacherStudentLabel(pupilRows.find(p=>p.id===who))||"ученику";
   if(!confirm("Назначить «"+title+"» только ученику "+pupil+"?"))return;
   busy=true;$("hwAssign").disabled=true;status("Назначаем работу…");
-  try{const d=await api("homework-create",{studentId:who,title,due,plan});if(active&&studentId===who){works.unshift(d.homework);listReady=true;renderList();status("Работа назначена: "+pupil+".");$("hwTitle").value="";}}
-  catch(err){if(active)status(err.message);}finally{busy=false;planTotal();if(active&&teacher())renderList();}
+  try{const d=await api(customTasks.length?"homework-create-custom":"homework-create",{studentId:who,title,due,plan,...(customTasks.length?{customTasks}:{})});if(active&&studentId===who){works.unshift(d.homework);listReady=true;renderList();status("Работа назначена: "+pupil+".");$("hwTitle").value="";}}
+  catch(err){if(active)status(customTasks.length&&err.status===404?"Сервер ещё не поддерживает свои задания. Обновите серверную часть.":err.message);}finally{busy=false;planTotal();if(active&&teacher())renderList();}
 }
 function draftKey(h){return "oge-homework-draft-"+h.id;}
 function saveDraft(){if(!work||!student()||work.status==="submitted")return;try{practiceStorage.setItem(draftKey(work),JSON.stringify(draft));}catch{status("Не удалось сохранить черновик в браузере.");}}
 function openWork(h,start=0){
   work=h;current=Math.max(0,Math.min(h.tasks.length-1,Number.isInteger(start)?start:0));scoreDraft={};$("hwList").hidden=true;$("hwTeacher").hidden=true;$("hwStudentView").hidden=true;$("hwWork").hidden=false;
   draft=h.tasks.map((t,i)=>h.results?.[i]?.answer||"");
-  if(student()&&h.status!=="submitted")try{const d=JSON.parse(practiceStorage.getItem(draftKey(h))||"null");if(Array.isArray(d)&&d.length===h.tasks.length)draft=d.map((x,i)=>String(x??"").slice(0,h.tasks[i].exam<=19?80:500));}catch{}
+  if(student()&&h.status!=="submitted")try{const d=JSON.parse(practiceStorage.getItem(draftKey(h))||"null");if(Array.isArray(d)&&d.length===h.tasks.length)draft=d.map((x,i)=>String(x??"").slice(0,longAnswer(h.tasks[i])?500:80));}catch{}
   $("hwWorkTitle").textContent=h.title;status("");renderWork();return showTask(current);
 }
 function renderWork(){
-  if(!work)return;const submitted=work.status==="submitted",canSend=student()&&!submitted,canGrade=teacher()&&submitted&&work.tasks.some(t=>t.exam>19);
+  if(!work)return;const submitted=work.status==="submitted",canSend=student()&&!submitted,canGrade=teacher()&&submitted&&work.tasks.some(manual);
   $("hwWorkCount").textContent=(submitted?points(work)+" / "+totalOf(work)+" баллов":draft.filter(a=>a.trim()).length+" / "+work.tasks.length+" заполнено");
   const grid=$("hwNumbers");grid.replaceChildren();
   work.tasks.forEach((t,i)=>{
     let cls="exam-number"+(current===i?" active":"");
     if(submitted){const score=work.results[i]?.score;cls+=score===null?" done":score>0?" right":" wrong";}else if(draft[i]?.trim())cls+=" done";
-    const b=btn(cls,i+1,()=>showTask(i));b.title="Задание №"+t.exam;grid.append(b);
+    const b=btn(cls,i+1,()=>showTask(i));b.title=custom(t)?"Своё задание":"Задание №"+t.exam;grid.append(b);
   });
-  $("hwSubmitCard").hidden=!(canSend||canGrade);$("hwSubmitNote").textContent=canGrade?"Проверьте оформление второй части и сохраните выставленные баллы.":"Ответы сохраняются в браузере до отправки. После отправки изменять их нельзя.";$("hwSubmit").hidden=!(canSend||canGrade);$("hwSubmit").textContent=canGrade?"Сохранить баллы второй части":"Отправить преподавателю";$("hwSubmit").disabled=busy;
+  $("hwSubmitCard").hidden=!(canSend||canGrade);$("hwSubmitNote").textContent=canGrade?"Проверьте задания с ручной оценкой и сохраните выставленные баллы.":"Ответы сохраняются в браузере до отправки. После отправки изменять их нельзя.";$("hwSubmit").hidden=!(canSend||canGrade);$("hwSubmit").textContent=canGrade?"Сохранить баллы":"Отправить преподавателю";$("hwSubmit").disabled=busy;
   $("hwPrev").disabled=current===0;$("hwNext").disabled=current===work.tasks.length-1;
 }
 function setAnswer(value){
   if(!work||!student()||work.status==="submitted")return;
-  draft[current]=String(value).slice(0,work.tasks[current].exam<=19?80:500);saveDraft();renderWork();
+  draft[current]=String(value).slice(0,longAnswer(work.tasks[current])?500:80);saveDraft();renderWork();
 }
 async function showTask(i){
   if(!active||!work||i<0||i>=work.tasks.length)return;
   const t=++taskEpoch,h=work,item=h.tasks[i];current=i;renderWork();
-  $("hwTaskTitle").textContent="Задание "+(i+1)+" · №"+item.exam+" ОГЭ";
+  $("hwTaskTitle").textContent="Задание "+(i+1)+(custom(item)?" · Своё задание":" · №"+item.exam+" ОГЭ");
   $("hwTaskStatus").textContent="Загружаем задание…";$("hwQuestion").replaceChildren();$("hwAnswerArea").hidden=true;$("hwLongArea").hidden=true;$("hwFeedback").hidden=true;
   try{
-    const q=await window.OGEQuestionUI.load(item.exam,item.task);if(!active||t!==taskEpoch||work!==h)return;
+    const q=custom(item)?null:await window.OGEQuestionUI.load(item.exam,item.task);if(!active||t!==taskEpoch||work!==h)return;
     const editable=student()&&h.status!=="submitted";
-    window.OGEQuestionUI.draw($("hwQuestion"),q,item.exam,{editable,value:draft[i],onChoose:v=>{$("hwAnswer").value=v;setAnswer(v);}});
+    if(custom(item)){const box=e("div","hw-custom-question");$("hwQuestion").append(box);await window.OGECustomHomework.draw(box,item,h.id,i,teacher()?studentId:"");if(!active||t!==taskEpoch||work!==h)return;}else window.OGEQuestionUI.draw($("hwQuestion"),q,item.exam,{editable,value:draft[i],onChoose:v=>{$("hwAnswer").value=v;setAnswer(v);}});
     $("hwTaskStatus").textContent="";
-    if(editable){if(item.exam<=19){$("hwAnswerArea").hidden=false;$("hwAnswer").value=draft[i]||"";}else{$("hwLongArea").hidden=false;$("hwLong").value=draft[i]||"";}}
+    if(editable){if(!longAnswer(item)){$("hwAnswerArea").hidden=false;$("hwAnswer").value=draft[i]||"";}else{$("hwLongArea").hidden=false;$("hwLong").value=draft[i]||"";}}
     if(h.status==="submitted"){
       const result=h.results[i],box=$("hwFeedback");box.replaceChildren();box.hidden=false;
-      box.append(e("strong","",result.score===null?"Ожидает проверки":"Баллы: "+result.score+" / "+(item.exam<=19?1:2)),e("p","","Ответ ученика: "+(result.answer||"—")));
-      if(item.exam<=19&&teacher())box.append(e("p","","Правильный ответ: "+[q.answer,...(q.alternatives||[])].join(" или ")));
-      if(item.exam>19&&teacher()){
-        if(q.answer!=null){const ref=e("div");ref.append(e("strong","","Ответ из банка:"));window.OGEQuestionUI.answer(ref,q,item.exam);box.append(ref);}else box.append(e("p","muted","В банке нет готового доказательства."));
-        const label=e("label","","Оценка оформления и решения"),select=e("select");for(const [v,txt] of [["","Не проверено"],["0","0 баллов"],["1","1 балл"],["2","2 балла"]])select.append(opt(v,txt));
+      box.append(e("strong","",result.score===null?"Ожидает проверки":"Баллы: "+result.score+" / "+maxPoints(item)),e("p","","Ответ ученика: "+(result.answer||"—")));
+      if(!custom(item)&&item.exam<=19&&teacher())box.append(e("p","","Правильный ответ: "+[q.answer,...(q.alternatives||[])].join(" или ")));
+      if(custom(item)&&item.auto&&teacher())box.append(e("p","","Правильный ответ: "+(item.expected||"—")));
+      if(manual(item)&&teacher()){
+        if(custom(item)){}else if(q.answer!=null){const ref=e("div");ref.append(e("strong","","Ответ из банка:"));window.OGEQuestionUI.answer(ref,q,item.exam);box.append(ref);}else box.append(e("p","muted","В банке нет готового доказательства."));
+        const label=e("label","","Оценка оформления и решения"),select=e("select");select.append(opt("","Не проверено"));for(let n=0;n<=maxPoints(item);n++)select.append(opt(String(n),n+" "+(n===1?"балл":n===2?"балла":"баллов")));
         select.value=scoreDraft[i]!==undefined?String(scoreDraft[i]):result.score===null?"":String(result.score);select.onchange=()=>{if(select.value==="")delete scoreDraft[i];else scoreDraft[i]=Number(select.value);};label.append(select);box.append(label);
       }
     }
@@ -150,7 +154,7 @@ async function showTask(i){
 async function send(){
   if(busy||!work)return;const h=work,who=studentId;let action,body;
   if(teacher()&&h.status==="submitted"){
-    if(!Object.keys(scoreDraft).length){status("Выберите баллы за задания второй части.");return;}
+    if(!Object.keys(scoreDraft).length){status("Выберите баллы за задания с ручной проверкой.");return;}
     action="homework-grade";body={studentId:who,id:h.id,scores:scoreDraft};
   }else if(student()&&h.status!=="submitted"){
     const missing=draft.filter(x=>!x.trim()).length;
@@ -200,5 +204,6 @@ window.OGEHomeworkNavigation={
     if(h)await openWork(h,saved.current);
   }
 };
+window.OGECustomHomework.mount(planTotal);
 addPlan();
 })();
