@@ -1324,6 +1324,37 @@ html[data-theme=dark] .practice-dialog-option[aria-pressed=true]{background:#263
  .practice-example-footer .practice-example-train{grid-row:1}
  .practice-example-footer button{width:100%;font-size:13px}
 }
+</style><style>
+/* Teacher-only submission notices and right-side inbox. */
+.hw-notify-launcher{position:fixed;right:24px;bottom:24px;z-index:90;display:flex;align-items:center;gap:8px;min-height:48px;padding:12px 15px;border:1px solid var(--line);border-radius:13px;background:var(--white);color:var(--ink);box-shadow:0 6px 24px #142c561c;cursor:pointer;font:inherit;font-weight:650;font-size:14px}
+.hw-notify-launcher svg,.hw-notify-icon svg{width:21px;height:21px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8}
+.hw-notify-launcher[hidden],.hw-notify-side[hidden],.hw-notify-toasts[hidden],.hw-notify-badge[hidden]{display:none!important}
+.hw-notify-badge{display:grid;place-items:center;min-width:22px;height:22px;padding:0 5px;background:#2858cd;border-radius:20px;color:#fff;font-size:12px;font-weight:750}
+.hw-notify-toasts{position:fixed;right:24px;top:88px;z-index:95;width:min(350px,calc(100% - 32px));display:grid;gap:9px;pointer-events:none}
+.hw-notify-toast{display:grid;grid-template-columns:1fr auto;align-items:start;gap:4px;border:1px solid var(--line);border-left:4px solid #26966c;border-radius:12px;background:var(--white);box-shadow:0 8px 26px #142c5622;overflow:hidden;pointer-events:auto}
+.hw-notify-toast-main{display:flex;gap:11px;text-align:left;background:transparent;color:var(--ink);border:0;padding:14px 0 14px 12px;font:inherit;cursor:pointer;min-width:0}
+.hw-notify-icon{color:#25956a;background:#e8f7ef;border-radius:9px;display:grid;place-items:center;width:34px;height:34px;flex:none}
+html[data-theme=dark] .hw-notify-icon{background:#213e33;color:#8ce4ad}
+.hw-notify-copy{display:grid;gap:4px;min-width:0;font-size:13px;color:var(--muted);overflow-wrap:anywhere;line-height:1.4}
+.hw-notify-copy strong{font-size:14px;color:var(--ink);line-height:1.35}
+.hw-notify-open{color:var(--blue);font-weight:650;font-size:13px}
+.hw-notify-close{width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:var(--muted);font:inherit;font-size:19px;cursor:pointer;margin:8px 6px 0 0}
+.hw-notify-close:hover{background:var(--bg)}
+.hw-notify-side{position:fixed;right:24px;bottom:82px;width:min(380px,calc(100% - 32px));max-height:min(65vh,590px);z-index:96;display:flex;flex-direction:column;border:1px solid var(--line);background:var(--white);color:var(--ink);border-radius:15px;box-shadow:0 10px 40px #142c562b;overflow:hidden}
+.hw-notify-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 17px;border-bottom:1px solid var(--line)}
+.hw-notify-head h3{margin:0;font-size:18px;color:var(--ink)}
+.hw-notify-head .hw-notify-close{margin:0}
+.hw-notify-actions{padding:9px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line)}
+.hw-notify-actions button{background:transparent;color:var(--blue);border:0;padding:6px 0;font:inherit;font-size:12px;font-weight:650;cursor:pointer}
+.hw-notify-actions button:disabled{opacity:.5;cursor:default}
+.hw-notify-list{display:grid;overflow:auto;overscroll-behavior:contain;min-height:0}
+.hw-notify-row{display:flex;gap:10px;width:100%;text-align:left;align-items:flex-start;border:0;border-bottom:1px solid var(--line);padding:13px 15px;background:var(--white);color:var(--ink);font:inherit;cursor:pointer}
+.hw-notify-row:hover,.hw-notify-row.unread{background:var(--bg)}
+.hw-notify-row .hw-notify-copy{flex:1}
+.hw-notify-unread{width:8px;height:8px;flex:none;background:#2858cd;border-radius:50%;margin-top:5px}
+.hw-notify-empty,.hw-notify-status{color:var(--muted);font-size:13px;line-height:1.45;padding:14px 16px;margin:0}
+.hw-notify-status:empty{display:none}
+@media(max-width:600px){.hw-notify-launcher{right:12px;bottom:16px;padding:11px;gap:5px;font-size:13px}.hw-notify-toasts{right:12px;top:120px;width:calc(100% - 24px)}.hw-notify-side{right:12px;bottom:73px;width:calc(100% - 24px);max-height:70dvh}}
 </style></head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -1949,7 +1980,7 @@ try{
   if(reload&&old?.scope===accountScope&&["practice","account","homework","exam","mistakes","theory","challenge"].includes(old.view))savedPagePosition=old;
 }catch{}
 window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OGEFinishPageRestore?.();</script><script src="data6.js"></script><script src="data8.js"></script><script src="app.js"></script><script src="trainer6.js"></script><script src="trainer8.js"></script>
-<script src="cloud-config.js"></script><script src="accounts-smooth.js?v=20261228-smooth1"></script><script src="lazy-sections.js?v=20261228-practicefast1"></script><script src="mistakes.js?v=20261228-navigation1"></script><script src="exam.js?v=20261228-grades1"></script><script src="homework-student-names.js?v=20261228-names1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
+<script src="cloud-config.js"></script><script src="accounts-smooth.js?v=20261228-smooth1"></script><script src="lazy-sections.js?v=20261228-practicefast1"></script><script src="mistakes.js?v=20261228-navigation1"></script><script src="exam.js?v=20261228-grades1"></script><script src="homework-student-names.js?v=20261228-notifications1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
 (function(){
   const menu=document.getElementById('trainerMenu');
   const trigger=document.getElementById('trainerTrigger');
@@ -1987,7 +2018,7 @@ window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OG
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory-prototypes.js?v=20261228-carddesign1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261228-bankreadable1"></script><script src="practice-type-picker.js?v=20261228-examples1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script></body></html>
+</script><script src="theory-prototypes.js?v=20261228-carddesign1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261228-bankreadable1"></script><script src="practice-type-picker.js?v=20261228-examples1"></script><script src="homework-notifications.js?v=20261228-notifications1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script></body></html>
 
 
 

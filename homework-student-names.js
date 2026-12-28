@@ -163,7 +163,8 @@ async function send(){
     if(active&&work===h){work=d.homework;scoreDraft={};draft=work.results.map(r=>r.answer);renderWork();await showTask(current);status(action==="homework-submit"?"Работа отправлена преподавателю.":"Баллы сохранены.");}
   }catch(err){if(active)status(err.message);}finally{busy=false;renderWork();}
 }
-$("homeworkNav").onclick=open;
+let navigationPromise=null;
+$("homeworkNav").onclick=()=>{navigationPromise=open();return navigationPromise;};
 $("hwLogin").onclick=()=>{$("accountNav").click();};
 $("hwStudent").onchange=()=>{studentId=$("hwStudent").value;$("hwBuilder").hidden=!studentId;works=[];listReady=false;renderList();loadList();};
 $("hwRefreshTeacher").onclick=loadPupils;$("hwRefresh").onclick=loadList;
@@ -175,6 +176,13 @@ $("hwLong").oninput=()=>setAnswer($("hwLong").value);
 $("hwSubmit").onclick=send;
 for(const id of ["practiceNav","progressNav","teacherNav","accountNav","mistakesNav","examNav","cloudProgressLink"])$(id).addEventListener("click",leave);
 window.OGEHomeworkNavigation={
+  openSubmission:async (who,id)=>{
+    if(!teacher()||busy||!/^[a-f0-9]{64}$/.test(who)||!/^[a-zA-Z0-9_-]{22}$/.test(id))return false;
+    studentId=who;$("homeworkNav").click();await navigationPromise;
+    if(!active||!teacher()||!listReady||studentId!==who)return false;
+    const h=works.find(x=>x.id===id&&x.status==="submitted");if(!h){status("Эта сданная работа больше не доступна.");return false;}
+    await openWork(h);return true;
+  },
   snapshot:()=>({studentId:teacher()?studentId:"",homeworkId:work?.id||"",current:work?current:0}),
   restore:async saved=>{
     if(teacher()&&typeof saved?.studentId==="string"&&/^[a-f0-9]{64}$/.test(saved.studentId))studentId=saved.studentId;
