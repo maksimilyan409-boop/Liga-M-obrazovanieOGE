@@ -1290,6 +1290,40 @@ html[data-theme=dark] .practice-dialog-option[aria-pressed=true]{background:#263
  #practicalPrototypeCards .prototype-card-subtitle{font-size:14px}
  #practicalPrototypeCards .task-signal{font-size:12px}
 }
+</style><style>
+/* An example can be opened without changing the current assignment. */
+.practice-dialog-list[hidden],.practice-example[hidden]{display:none!important}
+.practice-dialog-list{grid-auto-rows:max-content;align-content:start}
+.practice-dialog-card{display:flex;flex-direction:column;min-width:0;border:1px solid var(--line);border-radius:11px;background:var(--white);overflow:hidden}
+.practice-dialog-card.all{grid-column:1/-1}
+.practice-dialog-card .practice-dialog-option{width:100%;border:0;border-radius:0;min-height:54px;padding:12px;flex:1 0 auto}
+.practice-dialog-card:has(.practice-dialog-option[aria-pressed=true]){border-color:#789ce6}
+.practice-dialog-card .practice-dialog-option[aria-pressed=true]{border:0}
+.practice-example-link{flex:none;background:transparent;color:var(--blue);border:0;border-top:1px solid var(--line);padding:8px 12px;min-height:38px;text-align:left;font:inherit;font-size:13px;font-weight:650;cursor:pointer}
+.practice-example-link:hover{background:var(--bg);text-decoration:underline}
+.practice-example{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.practice-example-content{overflow:auto;overscroll-behavior:contain;padding:16px 21px 22px;margin:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--white);color:var(--ink);font-size:16px;line-height:1.55;min-height:0;min-width:0}
+.practice-example-content h3{margin:0 0 12px;font-size:18px;line-height:1.4;color:var(--ink)}
+.practice-example-content .math-stage{background:var(--bg)!important;border:0!important;border-radius:10px;margin:12px 0;padding:16px 8px;min-height:78px;overflow-x:auto}
+.practice-example-content .formula6,.practice-example-content .formula8{max-width:100%;font-size:clamp(20px,3vw,30px)}
+.practice-example-content .condition8{padding:10px 0;justify-content:center}
+.practice-example-content .option7:disabled{opacity:1;cursor:default}
+.practice-example-content .diagram7,.practice-example-content .diagram-scroll,.practice-example-content .tableScroll1{max-width:100%;min-width:0}
+.practice-example-content .diagram-scroll{overflow:auto}
+.practice-example-content img{max-width:100%;height:auto}
+.practice-example-content .problem1,.practice-example-content [class^="problem"]{min-width:0;max-width:100%;overflow-wrap:break-word}
+.practice-example-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 22px 18px;flex:none}
+.practice-example-footer button{font-size:14px;min-height:44px}
+@media(max-width:600px){
+ .practice-dialog-card .practice-dialog-option{min-height:48px}
+ .practice-example-link{padding:7px 11px;min-height:36px;font-size:12px}
+ .practice-example-content{padding:13px 10px;margin:0 10px;font-size:15px}
+ .practice-example-content h3{font-size:16px}
+ .practice-example-content .math-stage{padding:12px 5px}
+ .practice-example-footer{padding:12px 10px;gap:8px;display:grid;grid-template-columns:1fr}
+ .practice-example-footer .practice-example-train{grid-row:1}
+ .practice-example-footer button{width:100%;font-size:13px}
+}
 </style></head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -1953,7 +1987,7 @@ window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OG
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory-prototypes.js?v=20261228-carddesign1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261228-bankreadable1"></script><script src="practice-type-picker.js?v=20261228-typepicker1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script></body></html>
+</script><script src="theory-prototypes.js?v=20261228-carddesign1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261228-bankreadable1"></script><script src="practice-type-picker.js?v=20261228-examples1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script></body></html>
 
 
 
