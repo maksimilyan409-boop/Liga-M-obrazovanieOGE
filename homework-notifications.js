@@ -1,45 +1,70 @@
 "use strict";
 (()=>{
  const key="oge-homework-notice-v1";const POLL=20000,FALLBACK_POLL=30000;
- const teacher=()=>signedIn?.role==="teacher";
+ const teacher=()=>signedIn?.role==="teacher",student=()=>signedIn?.role==="student",eligible=()=>teacher()||student();
  const el=(tag,cls,txt)=>{const a=document.createElement(tag);if(cls)a.className=cls;if(txt!==undefined)a.textContent=txt;return a;};
  const button=(cls,txt,fn)=>{const a=el("button",cls,txt);a.type="button";a.onclick=fn;return a;};
- function icon(kind){const span=el("span",kind==="check"?"hw-notify-icon":"");span.setAttribute("aria-hidden","true");span.innerHTML=kind==="check"?'<svg viewBox="0 0 24 24"><path d="m5 12 4 4 10-10" stroke-linecap="round" stroke-linejoin="round"/></svg>':'<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0" stroke-linecap="round" stroke-linejoin="round"/></svg>';return span;}
- const launcher=button("hw-notify-launcher","",()=>{side.hidden=!side.hidden;launcher.setAttribute("aria-expanded",String(!side.hidden));if(!side.hidden){toasts.replaceChildren();render();poll();}}),badge=el("span","hw-notify-badge","0");
+ function icon(kind,boxed=kind==="check"){const span=el("span",boxed?"hw-notify-icon":"");span.setAttribute("aria-hidden","true");span.innerHTML=kind==="check"?'<svg viewBox="0 0 24 24"><path d="m5 12 4 4 10-10" stroke-linecap="round" stroke-linejoin="round"/></svg>':'<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0" stroke-linecap="round" stroke-linejoin="round"/></svg>';return span;}
+ const launcher=button("hw-notify-launcher","",()=>{setSideOpen(true);render();poll();}),badge=el("span","hw-notify-badge","0");
  launcher.append(icon("bell"),el("span","","ДЗ"),badge);launcher.setAttribute("aria-label","Уведомления о сданных домашних работах");launcher.setAttribute("aria-expanded","false");launcher.hidden=true;badge.hidden=true;
  const toasts=el("aside","hw-notify-toasts");toasts.hidden=true;toasts.setAttribute("aria-label","Новые сданные домашние работы");toasts.setAttribute("aria-live","polite");
  const side=el("aside","hw-notify-side");side.hidden=true;side.setAttribute("aria-label","Сданные домашние работы");
- const head=el("div","hw-notify-head"),title=el("h3","","Сданные ДЗ"),close=button("hw-notify-close","×",()=>{side.hidden=true;launcher.setAttribute("aria-expanded","false");});close.setAttribute("aria-label","Закрыть уведомления");head.append(title,close);
- const actions=el("div","hw-notify-actions"),refresh=button("","Обновить",()=>poll()),mark=button("","Отметить прочитанными",()=>{for(const r of rows)state.read.add(idOf(r));save();render();toasts.replaceChildren();});actions.append(refresh,mark);
+ const head=el("div","hw-notify-head"),title=el("h3","","Сданные ДЗ"),close=button("hw-notify-close","×",()=>setSideOpen(false));close.setAttribute("aria-label","Закрыть уведомления");head.append(title,close);
+ const actions=el("div","hw-notify-actions"),refresh=button("","Обновить",()=>poll()),mark=button("","Отметить прочитанными",()=>{for(const r of rows)state.read.add(idOf(r));save();render();});actions.append(refresh,mark);
  const list=el("div","hw-notify-list"),status=el("p","hw-notify-status");status.setAttribute("role","status");side.append(head,actions,list,status);document.body.append(launcher,toasts,side);
- let rows=[],state=null,scope="",timer=0,inflight=null,optimized=null,lastToasts=[];
+ let rows=[],state=null,scope="",timer=0,inflight=null,optimized=null,enabled=true;
  const idOf=r=>r.studentId+":"+r.homeworkId;
- const scopeOf=()=>teacher()?String(signedIn.id||"teacher"):"";
- const unread=r=>r.submitted>=state.since&&!state.read.has(idOf(r));
+ const scopeOf=()=>teacher()?String(signedIn.id||"teacher"):student()?"student:"+signedIn.id:"";
+ const unread=r=>(student()||r.submitted>=state.since)&&!state.read.has(idOf(r));
  function readState(){
-  try{const x=JSON.parse(localStorage.getItem(key+":"+scope)||"null");if(x&&Number.isFinite(x.since))return {since:x.since,read:new Set(Array.isArray(x.read)?x.read:[]),announced:new Set(Array.isArray(x.announced)?x.announced:[])};}catch{}
-  return {since:Date.now()-86400000,read:new Set(),announced:new Set()};
+  try{
+   const x=JSON.parse(localStorage.getItem(key+":"+scope)||"null");
+   if(x&&Number.isFinite(x.since)){
+    const read=new Set(Array.isArray(x.read)?x.read:[]),announced=new Set(Array.isArray(x.announced)?x.announced:[]);
+    return {since:x.since,read,announced,active:new Set(Array.isArray(x.active)?x.active:[...announced].filter(id=>!read.has(id))),sideOpen:x.sideOpen===true};
+   }
+  }catch{}
+  return {since:Date.now()-86400000,read:new Set(),announced:new Set(),active:new Set(),sideOpen:false};
  }
- function save(){try{localStorage.setItem(key+":"+scope,JSON.stringify({since:state.since,read:[...state.read].slice(-5000),announced:[...state.announced].slice(-5000)}));}catch{}}
+ function save(){if(!state)return;try{localStorage.setItem(key+":"+scope,JSON.stringify({since:state.since,read:[...state.read],announced:[...state.announced],active:[...state.active],sideOpen:state.sideOpen}));}catch{}}
+ function setSideOpen(open){if(!state||!eligible())return;state.sideOpen=open;side.hidden=!open;launcher.setAttribute("aria-expanded",String(open));save();}
  function nameOf(r){return typeof teacherStudentLabel==="function"?teacherStudentLabel({alias:r.alias,teacherName:r.teacherName}):r.alias;}
  function when(r){return new Date(r.submitted).toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});}
  async function openSubmission(r){
-  if(!teacher())return;status.textContent="Открываем работу…";
+  if(!eligible())return;const owner=scope;status.textContent="Открываем работу…";
   try{
-   const ok=await window.OGEHomeworkNavigation?.openSubmission(r.studentId,r.homeworkId);
-   if(ok){state.read.add(idOf(r));save();side.hidden=true;launcher.setAttribute("aria-expanded","false");toasts.replaceChildren();render();status.textContent="";}
-   else{side.hidden=false;launcher.setAttribute("aria-expanded","true");status.textContent="Не удалось открыть работу. Возможно, она удалена или сейчас сохраняется другая работа.";}
-  }catch{side.hidden=false;status.textContent="Не удалось открыть работу. Повтори попытку.";}
+   const ok=student()?await window.OGEHomeworkNavigation?.openAssignment(r.homeworkId):await window.OGEHomeworkNavigation?.openSubmission(r.studentId,r.homeworkId);
+   if(owner!==scopeOf()||!enabled)return;
+   if(ok){state.read.add(idOf(r));save();render();status.textContent="";}
+   else{setSideOpen(true);status.textContent="Не удалось открыть работу. Возможно, она удалена или сейчас сохраняется другая работа.";}
+  }catch{if(owner===scopeOf()&&enabled){setSideOpen(true);status.textContent="Не удалось открыть работу. Повтори попытку.";}}
  }
- function copy(r,toast=false){const box=el("span","hw-notify-copy");box.append(el("strong","",nameOf(r)+" · ДЗ сдано"),el("span","",r.title),el("span","",when(r)+(r.answered<r.total?" · ответов "+r.answered+" из "+r.total:"")));if(toast)box.append(el("span","hw-notify-open","Открыть работу →"));return box;}
+ function copy(r,toast=false){
+  const box=el("span","hw-notify-copy");
+  if(student()){
+   box.append(el("strong","","Новое домашнее задание"),el("span","",r.title),el("span","",r.total+" заданий"+(r.due?" · до "+r.due.split("-").reverse().join("."):"")+" · "+when(r)));
+  }else{
+   box.append(el("strong","",nameOf(r)+" — ДЗ сдано"),el("span","",r.title),el("span","",when(r)+(r.answered<r.total?" · ответов "+r.answered+" из "+r.total:"")));
+  }
+  if(toast)box.append(el("span","hw-notify-open",student()?"Открыть ДЗ →":"Открыть работу →"));return box;
+ }
  function toast(r){
-  const card=el("div","hw-notify-toast"),main=button("hw-notify-toast-main","",()=>openSubmission(r)),x=button("hw-notify-close","×",()=>card.remove());x.setAttribute("aria-label","Скрыть уведомление");main.append(icon("check"),copy(r,true));card.append(main,x);toasts.prepend(card);while(toasts.children.length>3)toasts.lastElementChild.remove();setTimeout(()=>card.remove(),14000);
+  const id=idOf(r),card=el("div","hw-notify-toast"),main=button("hw-notify-toast-main","",()=>openSubmission(r)),x=button("hw-notify-close","×",()=>{state.active.delete(id);save();card.remove();});
+  card.dataset.noticeId=id;x.setAttribute("aria-label","Закрыть уведомление");main.append(icon(student()?"bell":"check",true),copy(r,true));card.append(main,x);return card;
+ }
+ function renderToasts(){
+  const wanted=rows.filter(r=>state.active.has(idOf(r))),existing=new Map([...toasts.children].map(c=>[c.dataset.noticeId,c]));
+  for(const [id,card] of existing)if(!wanted.some(r=>idOf(r)===id))card.remove();
+  for(let i=0;i<wanted.length;i++){
+   const r=wanted[i],id=idOf(r),card=existing.get(id)||toast(r);
+   if(toasts.children[i]!==card)toasts.insertBefore(card,toasts.children[i]||null);
+  }
  }
  function render(){
-  if(!teacher()||!state)return;const count=rows.filter(unread).length;badge.hidden=!count;badge.textContent=count>99?"99+":String(count);launcher.setAttribute("aria-label","Уведомления о сданных домашних работах"+(count?", новых: "+count:""));mark.disabled=!count;list.replaceChildren();
-  if(!rows.length){list.append(el("p","hw-notify-empty","Пока нет сданных работ."));return;}
+  if(!eligible()||!state)return;const count=rows.filter(unread).length;badge.hidden=!count;badge.textContent=count>99?"99+":String(count);launcher.setAttribute("aria-label",(student()?"Уведомления о новых домашних заданиях":"Уведомления о сданных домашних работах")+(count?", новых: "+count:""));mark.disabled=!count;list.replaceChildren();
+  if(!rows.length){list.append(el("p","hw-notify-empty",student()?"Пока нет новых домашних заданий.":"Пока нет сданных работ."));return;}
   for(const r of rows.slice(0,100)){
-   const b=button("hw-notify-row"+(unread(r)?" unread":""),"",()=>openSubmission(r));b.append(icon("check"),copy(r));if(unread(r))b.append(el("span","hw-notify-unread"));list.append(b);
+   const b=button("hw-notify-row"+(unread(r)?" unread":""),"",()=>openSubmission(r));b.append(icon(student()?"bell":"check",true),copy(r));if(unread(r))b.append(el("span","hw-notify-unread"));list.append(b);
   }
  }
  async function fallback(){
@@ -48,25 +73,26 @@
   await Promise.all(Array.from({length:Math.min(5,pupils.length)},worker));return out;
  }
  async function getRows(){
+  if(student()){const d=await api("homework");return (d.homeworks||[]).filter(h=>h.status==="assigned"||state.announced.has(signedIn.id+":"+h.id)).map(h=>({studentId:signedIn.id,homeworkId:h.id,title:h.title,submitted:h.created,total:h.tasks?.length||0,due:h.due||""}));}
   if(optimized!==false)try{const d=await api("homework-notifications");if(!Array.isArray(d.submissions))throw Error("Некорректный список");optimized=true;return d.submissions;}catch(e){if(e.status!==404)throw e;optimized=false;}
   return fallback();
  }
  function poll(){
-  if(!teacher()||document.hidden)return Promise.resolve();
+  if(!enabled||!eligible()||document.hidden)return Promise.resolve();
   if(inflight)return inflight;
-  if(!state||scope!==scopeOf()){scope=scopeOf();state=readState();rows=[];optimized=null;}
+  if(!state||scope!==scopeOf()){scope=scopeOf();state=readState();rows=[];optimized=null;toasts.replaceChildren();setSideOpen(state.sideOpen);title.textContent=student()?"Мои домашние задания":"Сданные ДЗ";toasts.setAttribute("aria-label",student()?"Новые домашние задания":"Новые сданные домашние работы");side.setAttribute("aria-label",student()?"Новые домашние задания":"Сданные домашние работы");}
   const owner=scope;launcher.hidden=false;toasts.hidden=false;refresh.disabled=true;
   inflight=(async()=>{try{
-   const fresh=await getRows();if(!teacher()||owner!==scopeOf())return;
+   const fresh=await getRows();if(!enabled||!eligible()||owner!==scopeOf())return;
    rows=fresh.filter(r=>/^[a-f0-9]{64}$/.test(r.studentId)&&/^[a-zA-Z0-9_-]{22}$/.test(r.homeworkId)&&Number.isFinite(r.submitted)).sort((a,b)=>b.submitted-a.submitted);
    const novel=rows.filter(r=>unread(r)&&!state.announced.has(idOf(r)));
-   for(const r of novel)state.announced.add(idOf(r));
-   if(side.hidden)for(const r of novel.slice(0,3).reverse())toast(r);save();render();status.textContent="";
-  }catch{if(teacher())status.textContent="Не удалось обновить уведомления. Проверим снова автоматически.";}finally{inflight=null;refresh.disabled=false;clearTimeout(timer);if(teacher()&&!document.hidden)timer=setTimeout(poll,optimized===false?FALLBACK_POLL:POLL);}})();
+   for(const r of novel){state.announced.add(idOf(r));state.active.add(idOf(r));}
+   save();render();renderToasts();status.textContent="";
+  }catch{if(enabled&&eligible())status.textContent="Не удалось обновить уведомления. Проверим снова автоматически.";}finally{inflight=null;refresh.disabled=false;clearTimeout(timer);if(enabled&&eligible()&&!document.hidden)timer=setTimeout(poll,optimized===false?FALLBACK_POLL:POLL);}})();
   return inflight;
  }
- function init(){if(teacher()){launcher.hidden=false;poll();}else{launcher.hidden=true;side.hidden=true;toasts.hidden=true;toasts.replaceChildren();clearTimeout(timer);}}
+ function init(){if(enabled&&eligible()){launcher.hidden=false;poll();}else{launcher.hidden=true;side.hidden=true;toasts.hidden=true;toasts.replaceChildren();clearTimeout(timer);}}
  window.OGEAccountReady?.then(init);document.addEventListener("visibilitychange",()=>{if(document.hidden)clearTimeout(timer);else init();});
- window.addEventListener("focus",()=>{if(teacher()&&!inflight)poll();});
- $("logoutBtn")?.addEventListener("click",()=>{launcher.hidden=true;side.hidden=true;toasts.hidden=true;clearTimeout(timer);});
+ window.addEventListener("focus",()=>{if(enabled&&eligible()&&!inflight)poll();});
+ $("logoutBtn")?.addEventListener("click",()=>{enabled=false;launcher.hidden=true;side.hidden=true;toasts.hidden=true;clearTimeout(timer);});
 })();

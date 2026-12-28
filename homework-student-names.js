@@ -176,6 +176,14 @@ $("hwLong").oninput=()=>setAnswer($("hwLong").value);
 $("hwSubmit").onclick=send;
 for(const id of ["practiceNav","progressNav","teacherNav","accountNav","mistakesNav","examNav","cloudProgressLink"])$(id).addEventListener("click",leave);
 window.OGEHomeworkNavigation={
+  openAssignment:async id=>{
+    if(!student()||busy||!/^[a-zA-Z0-9_-]{22}$/.test(id))return false;
+    if(active&&work?.id===id&&!$("homeworkView").hidden&&!$("hwWork").hidden)return true;
+    $("homeworkNav").click();await navigationPromise;
+    if(!active||!student()||!listReady)return false;
+    const h=works.find(x=>x.id===id);if(!h){status("Эта домашняя работа больше не доступна.");return false;}
+    await openWork(h);return true;
+  },
   openSubmission:async (who,id)=>{
     if(!teacher()||busy||!/^[a-f0-9]{64}$/.test(who)||!/^[a-zA-Z0-9_-]{22}$/.test(id))return false;
     studentId=who;$("homeworkNav").click();await navigationPromise;
