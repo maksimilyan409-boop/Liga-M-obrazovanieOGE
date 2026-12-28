@@ -233,6 +233,18 @@ function parabolaGraph(a,b,c,mark){
     (mark?line(ox,oy,ox,y(c),"linear-intercept")+'<circle cx="'+ox+'" cy="'+y(c)+'" r="4.8" class="linear-dot"/><text x="152" y="'+(y(c)+5)+'" class="linear-b-label">c</text>':"")+
     '</svg>';
 }
+function inequalityParabolaGraph(up){
+  const y=x=>90-(up?1:-1)*.006*(x-96)*(x-224);
+  const end=y(35),mid=y(160),control=2*mid-end;
+  const signs=up?["+","−","+"]:["−","+","−"];
+  return '<svg class="theory-linear-svg theory-inequality-parabola-svg" viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+(up?'Ветви вверх: плюс, минус, плюс':'Ветви вниз: минус, плюс, минус')+'">'+
+    '<path d="M 14 90 H 305 M 297 86 L 305 90 L 297 94" class="linear-axis"/>'+
+    '<text x="312" y="105" class="linear-axis-label">x</text>'+
+    '<path d="M 35 '+end+' Q 160 '+control+' 285 '+end+'" class="linear-plot" fill="none"/>'+
+    '<path d="M 96 85 V 95 M 224 85 V 95" class="linear-axis"/>'+
+    '<text x="96" y="111" class="linear-axis-label">x₁</text><text x="224" y="111" class="linear-axis-label">x₂</text>'+
+    [56,160,264].map((x,i)=>'<text x="'+x+'" y="164" class="inequality-parabola-sign '+(signs[i]==='+'?'positive':'negative')+'">'+signs[i]+'</text>').join("")+'</svg>';
+}
 function rootGraph(){
   const ox=48,oy=136,scale=26,x=v=>ox+scale*v,y=v=>oy-scale*v;
   const line=(x1,y1,x2,y2,cls)=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" class="'+cls+'"/>';
@@ -358,8 +370,8 @@ form("y=",r("x"),", x≥0")
 12:{title:"Памятка для неравенств",rules:[],note:""},
 13:{title:"Неравенства и системы",rules:[
 ["Система неравенств","",[]],
-["Числовые промежутки","Строгий знак — пустая точка и круглая скобка; нестрогий — закрашенная точка и квадратная скобка. Бесконечность всегда записывается с круглой скобкой.",[
-form("x>2","⇒","(2; +∞)"),form("x≤2","⇒","(−∞; 2]"),form("−1≤x<3","⇒","[−1; 3)")
+["Метод параболы (способ решения квадратного неравенства)","",[
+form(p("x","2"),"−25>0"),form("3",p("x","2"),"+12x≤0"),form("−",p("x","2"),"+4x−3≥0")
 ]],
 ["Метод интервалов","Перенеси всё в левую часть, найди нули и недопустимые точки, отметь их на числовой прямой. Определи знак на каждом промежутке и выбери нужные.",[
 form(par("x−2"),par("x+3"),">0"),form("x∈(−∞;−3)∪(2;+∞)")
@@ -717,6 +729,28 @@ function fill(container,n,heading){
       row.append(element("p","theory-system-intro","Способ решения системы неравенств:"));
       const steps=element("ol","theory-system-steps");
       steps.append(element("li","","Решить каждое неравенство отдельно"),element("li","","Найти пересечение ответов"));
+      row.append(steps);list.append(row);continue;
+    }
+    if(n===13&&i===1){
+      const examples=element("div","theory-math-grid");
+      for(const formula of formulas){
+        const cell=element("div","theory-formula");cell.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formula+'</math>';examples.append(cell);formulaResize?.observe(cell);
+      }
+      row.append(element("p","theory-system-intro","Примеры квадратных неравенств:"),examples,element("p","theory-system-intro","Алгоритм решения:"));
+      const steps=element("ol","theory-system-steps theory-parabola-method-steps");
+      const step=(title,desc)=>{const li=element("li","theory-method-step");li.append(element("strong","",title),element("p","",desc));steps.append(li);return li;};
+      step("Перенеси всё в левую часть.","Справа должен быть 0.");
+      step("Найди корни.","Замени знак неравенства на = и реши квадратное уравнение.");
+      const direction=step("Отметь корни на числовой прямой и нарисуй параболу.","По коэффициенту a определи направление ветвей.");
+      const graphs=element("div","theory-linear-grid theory-quadratic-grid");
+      for(const up of [true,false]){
+        const card=element("div","theory-linear-card");const heading=element("div","theory-linear-condition");heading.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+m(up?"a > 0":"a < 0")+'</math>';
+        const figure=element("div","theory-linear-figure");figure.innerHTML=inequalityParabolaGraph(up);
+        card.append(heading,figure,element("p","theory-linear-caption",up?"Ветви вверх":"Ветви вниз"));graphs.append(card);
+      }
+      direction.append(graphs);
+      step("Выбери нужные промежутки.","Для > или ≥ — где парабола выше оси Ox; для < или ≤ — где ниже. При ≥ и ≤ включи корни. Если корней нет или корень один, ориентируйся на положение параболы относительно Ox.");
+      step("Запиши ответ промежутками.","Строгие знаки — круглые скобки, нестрогие — квадратные. У бесконечности всегда круглая скобка.");
       row.append(steps);list.append(row);continue;
     }
     if(n===6&&i===0){
