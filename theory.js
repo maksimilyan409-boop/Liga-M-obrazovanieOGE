@@ -382,7 +382,8 @@ form("y=",r("x"),", x≥0")
 ["Система неравенств","",[]],
 ["Метод параболы (способ решения квадратного неравенства)","",[
 form(p("x","2"),"−25>0"),form("3",p("x","2"),"+12x≤0"),form("−",p("x","2"),"+4x−3≥0")
-]],
+]]],note:""},
+20:{title:"Метод интервалов (№20)",rules:[
 ["Метод интервалов","",[
 form(f(g(par("x−1"),par("x−2")),g(par("x−3"),par("x−4"))),"≤0"),
 form(par("x−1"),par("x−2"),"=0"),form("x−1=0",mathText(" или "),"x−2=0"),form("x=1",mathText(" или "),"x=2"),
@@ -727,10 +728,10 @@ function fill(container,n,heading){
     }
     rule.append(explanation,arrows);memo.append(group,infinity,rule);container.append(memo);return;
   }
-  if(heading)container.append(element("h3",n===5?"theory-square-heading":"",n===5?item.title:"№"+n+" · "+item.title));
+  if(heading)container.append(element("h3",n===5||n===20?"theory-square-heading":"",n===5||n===20?item.title:"№"+n+" · "+item.title));
   const list=element("ul","theory-rules");
   for(const [i,[label,text,formulas]] of item.rules.entries()){
-    const row=element("li",formulas?.length?"theory-rich-rule":"");row.append(element("strong","",label));
+    const row=element("li",formulas?.length?"theory-rich-rule":"");if(n!==20||!heading)row.append(element("strong","",label));
     if(n===13&&i===0){
       row.classList.add("theory-rich-rule");
       row.append(element("p","theory-system-intro","Способ решения системы неравенств:"));
@@ -760,7 +761,7 @@ function fill(container,n,heading){
       step("Запиши ответ промежутками.","Строгие знаки — круглые скобки, нестрогие — квадратные. У бесконечности всегда круглая скобка.");
       row.append(steps);list.append(row);continue;
     }
-    if(n===13&&i===2){
+    if(n===20&&i===0){
       const makeCell=formula=>{const cell=element("div","theory-formula");cell.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formula+'</math>';formulaResize?.observe(cell);return cell;};
       row.append(element("p","theory-system-intro","Пример:"),makeCell(formulas[0]));
       const steps=element("ol","theory-system-steps theory-parabola-method-steps");
@@ -1002,9 +1003,9 @@ function fill(container,n,heading){
 }
 const numbers=$t("theoryNumbers");
 for(let n=1;n<=25;n++){
-  const b=element("button",n===5||n===7||n===9||n===12?"theory-number theory-square-tab":"theory-number",n===7?"Таблица квадратов":n===9?"Квадратные уравнения":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":"№"+n);b.type="button";b.setAttribute("aria-label",n===7?"Таблица квадратов":n===9?"Квадратные уравнения":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":"Теория задания №"+n);b.onclick=()=>setNumber(n);numbers.append(b);
+  const b=element("button",n===5||n===7||n===9||n===12||n===20?"theory-number theory-square-tab":"theory-number",n===7?"Таблица квадратов":n===9?"Квадратные уравнения":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":n===20?"Метод интервалов (№20)":"№"+n);b.type="button";b.setAttribute("aria-label",n===7?"Таблица квадратов":n===9?"Квадратные уравнения":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":n===20?"Метод интервалов (№20)":"Теория задания №"+n);b.onclick=()=>setNumber(n);numbers.append(b);
   const workspace=$t("fipi"+n+"Workspace"),head=workspace?.querySelector(".workspace-head");
-  if(head){const details=element("details","practice-theory"),summary=element("summary","",n===7?"Таблица квадратов":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":"Краткая теория №"+n),content=element("div","practice-theory-content");fill(content,n,false);details.append(summary,content);head.after(details);}
+  if(head){const details=element("details","practice-theory"),summary=element("summary","",n===7?"Таблица квадратов":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":n===20?"Метод интервалов (№20)":"Краткая теория №"+n),content=element("div","practice-theory-content");fill(content,n,false);details.append(summary,content);head.after(details);}
 }
 function setNumber(n){
   current=Math.max(1,Math.min(25,Number.isInteger(n)?n:1));
