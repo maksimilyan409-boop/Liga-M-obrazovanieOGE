@@ -417,8 +417,8 @@ form(f("a","sinα"),"=",f("b","sinβ"),"=",f("c","sinγ")),form(p("c","2"),"=",p
 ["Площадь треугольника","",[
 form("S=",f("ah","2")),form("S=",f("ab sinα","2")),form("S=",f("ab","2")),form("p=",f("a+b+c","2")),form("S=",r("p",par("p−a"),par("p−b"),par("p−c")))
 ]],
-["Медиана, биссектриса, средняя линия","В треугольнике ABC: MN — средняя линия, параллельная BC; AD — биссектриса, D лежит на BC; AM — медиана (в последней формуле), G — точка пересечения медиан. Высота перпендикулярна стороне.",[
-form("MN=",f("BC","2")),form(f("BD","DC"),"=",f("AB","AC")),form("AG:GM=2:1")
+["Медиана, биссектриса, высота","",[
+form("AG:GM=2:1"),form(f("BD","DC"),"=",f("AB","AC")),form("AH⊥BC")
 ]],
 ["Подобие","Соответственные стороны относятся как коэффициент подобия k. Площади подобных фигур относятся как квадрат коэффициента.",[
 form(f("AB","DE"),"=",f("BC","EF"),"=",f("AC","DF"),"=k"),form(f(s("S","1"),s("S","2")),"=",p("k","2"))
@@ -487,7 +487,7 @@ form("OT⊥PT"),form("∠ACB=",f("∠AOB","2"))
 
 // Original schematic figures, matching the symbols in each formula.
 const geoMaps={
-  15:[["triAngles","triExterior","triSides"],["rightLabels","right","right30Half"],["trig","trig","trig","trig","lawSines","lawCosines"],["triHeight","triSin","rightArea","triSides"],["midline","bisector","median"],["similar","similarArea"]],
+  15:[["triAngles","triExterior","triSides"],["rightLabels","right","right30Half"],["trig","trig","trig","trig","lawSines","lawCosines"],["triHeight","triSin","rightArea","triSides"],["median","bisector","triAltitude"],["similar","similarArea"]],
   16:[["diameter","circLength","circArea","arc","sector"],["inscribed","diameterAngle"],["tangent","twoTangents","chord"],["circRight","equilateral","incArea","sineCircle"],["cyclicQuad","tangentQuad"]],
   17:[["paraSides","paraHeight","paraSin","paraAngles"],["rectArea","rectSides","rectDiagonal"],["rhombSides","rhombHeight","rhombDiagonal"],["squareSides","squareArea","squareDiagonal","squareDiagonal"],["trapMid","trapHeight","trapMidHeight"]],
   18:[["gridDistance","grid345"],["gridRect","gridTriangle","gridTrap"],["gridTrig","gridTrig","gridTrig"],["gridScaleLength","gridScaleArea"]],
@@ -558,6 +558,8 @@ const makeGeometry=(kind)=>{
     mid(P,Q,kind==="right30"?"b":"b",[0,17]);mid(Q,R,"a",[13,4]);mid(P,R,"c",[-7,-13]);
     if(kind!=="right")angle(P,Q,R,29,kind==="right30"?"30°":kind==="right45"?"45°":"α",52);
     if(kind==="right45"){tick(P,Q);tick(Q,R);}
+  }else if(kind==="triAltitude"){
+    triABC();const H=[A[0],B[1]];line(A,H,"accent");right(H,A,D0);dot(H);txt(add(H,[0,16]),"H");
   }else if(kind==="midline"){
     triABC();const M=mix(A,B),N=mix(A,D0);line(M,N,"accent");dot(M);dot(N);txt(add(M,[-17,0]),"M");txt(add(N,[17,0]),"N");
     tick(A,M);tick(M,B);tick(A,N,.4);tick(A,N,.6);tick(N,D0,.4);tick(N,D0,.6);
@@ -1007,6 +1009,7 @@ function renderTheory(container,n,heading){
             card.append(figure,element("div","theory-geometry-title",titles[j]),cell);
             if(j===3){const second=element("div","theory-formula");second.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formulas[4]+'</math>';card.append(second);formulaResize?.observe(second);}
           }
+          else if(n===15&&i===4){card.append(figure,element("div","theory-geometry-title",["Медиана","Биссектриса","Высота"][j]),cell);}
           else card.append(figure,cell);grid.append(card);
           grid.classList.add("theory-geometry-grid");
         }else grid.append(cell);
