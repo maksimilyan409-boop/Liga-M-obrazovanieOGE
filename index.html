@@ -576,7 +576,7 @@
 let cachedAccount=null;try{cachedAccount=JSON.parse(sessionStorage.getItem('oge-cloud-user')||'null')}catch{};const accountScope=cachedAccount&&/^(?:teacher|[a-f0-9]{64})$/.test(cachedAccount.id)?cachedAccount.id:null;
 const practiceStorage = {getItem(k){return localStorage.getItem(accountScope?'account:'+accountScope+':'+k:k)},setItem(k,v){localStorage.setItem(accountScope?'account:'+accountScope+':'+k:k,v)},removeItem(k){localStorage.removeItem(accountScope?'account:'+accountScope+':'+k:k)}};
 </script><script src="data6.js"></script><script src="data8.js"></script><script src="app.js"></script><script src="trainer6.js"></script><script src="trainer8.js"></script>
-<script src="cloud-config.js"></script><script src="accounts.js"></script><script src="lazy-sections.js"></script><script src="mistakes.js"></script><script src="exam.js"></script><script src="homework.js"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div></body></html>
+<script src="cloud-config.js"></script><script src="accounts.js"></script><script src="lazy-sections.js"></script><script src="mistakes.js"></script><script src="exam.js?v=20261228-hw1"></script><script src="homework.js?v=20261228-hw1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div></body></html>
 
 
 
