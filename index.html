@@ -55,12 +55,52 @@
 .hw-send{margin-top:16px}.hw-assignment{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}.hw-assignment h3{margin:0 0 6px}.hw-assignment p{margin:5px 0}.hw-pill{display:inline-block;padding:4px 9px;border-radius:20px;background:#e8effb;color:#234679;font-size:13px}.hw-pill.sent{background:#e5f4e9;color:#18643a}
 #hwAnswerArea,#hwLongArea{margin-top:20px;max-width:640px}#hwAnswer{max-width:330px;width:100%}#hwLong{width:100%;resize:vertical}.hw-results{display:grid;gap:8px;margin-top:12px}.hw-result{padding:10px;background:#f4f7fb;border-radius:8px;overflow-wrap:anywhere;white-space:pre-wrap}.hw-result label{margin-top:8px;max-width:170px}.hw-result strong{display:block}.hw-result p{margin:5px 0}
 @media(max-width:720px){.header nav{flex-wrap:wrap}.nav{flex:1 0 auto}.hw-form{grid-template-columns:1fr}.hw-plan-row{grid-template-columns:1fr 85px 38px}.hw-plan-row label:nth-child(2){grid-column:1/-1;grid-row:2}.hw-plan-row button{grid-column:3;grid-row:1}}
-</style><style>.cloud-form .remember-login{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:14px}.cloud-form .remember-login input{width:18px;height:18px;min-width:18px;margin:0;accent-color:#2454a2}.remember-hint{margin:0;color:#536987;font-size:12px;line-height:1.5}</style></head>
+</style><style>.cloud-form .remember-login{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:14px}.cloud-form .remember-login input{width:18px;height:18px;min-width:18px;margin:0;accent-color:#2454a2}.remember-hint{margin:0;color:#536987;font-size:12px;line-height:1.5}</style><style>#progressNav{display:none!important}</style><style>
+.header .nav[hidden],.trainer-dropdown[hidden]{display:none!important}
+.header nav{align-items:center;gap:8px;flex-wrap:nowrap}
+.trainer-menu{position:relative;flex:0 0 auto}
+.trainer-trigger{font:650 14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;border:0;background:transparent;color:var(--muted,#65748c);border-radius:8px;height:44px;padding:0 14px;display:flex;align-items:center;justify-content:center;gap:9px;white-space:nowrap;cursor:pointer}
+.trainer-trigger:hover,.trainer-trigger[aria-expanded="true"]{background:#f0f3f9;color:#234679}
+.trainer-menu:has(.nav.active) .trainer-trigger{background:#edf2ff;color:var(--blue,#2456d7)}
+.trainer-chevron{display:block;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 1px 4px;transition:transform .15s}
+.trainer-trigger[aria-expanded="true"] .trainer-chevron{transform:rotate(225deg);margin-top:5px}
+.trainer-dropdown{position:absolute;top:calc(100% + 9px);left:0;min-width:228px;background:#fff;border:1px solid #dfe5ee;border-radius:12px;padding:6px;box-shadow:0 12px 30px #172f6320;z-index:20;display:grid;gap:3px}
+.trainer-dropdown .nav{display:block;width:100%;text-align:left;padding:11px 12px;white-space:nowrap}
+.trainer-dropdown .nav:hover{background:#f2f5fc;color:#234679}
+.trainer-dropdown .nav.active{background:#edf2ff;color:var(--blue,#2456d7)}
+#homeworkNav{min-height:44px;white-space:nowrap}
+#accountNav{position:relative;flex:0 0 44px;width:44px;height:44px;padding:0;font-size:0;line-height:0;border:1px solid #dfe5ee;border-radius:50%;display:grid;place-items:center;color:#234679;margin-left:4px}
+#accountNav::before,#accountNav::after{content:"";position:absolute;display:block;box-sizing:border-box;border:1.7px solid currentColor;pointer-events:none}
+#accountNav::before{width:9px;height:9px;border-radius:50%;top:10px;left:16.5px}
+#accountNav::after{width:19px;height:11px;border-radius:12px 12px 4px 4px;top:21px;left:11.5px}
+#accountNav:hover,#accountNav.active{background:#edf2ff;border-color:#cddbf8;color:var(--blue,#2456d7)}
+.footer-links{display:flex;gap:18px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.footer-links .source{font-size:inherit;font-weight:inherit}
+@media(max-width:720px){
+.header nav{width:100%;justify-content:space-between;gap:5px}
+.trainer-trigger{padding:0 9px}
+#homeworkNav{padding:8px;white-space:normal;flex:1 1 auto;line-height:1.3}
+#accountNav{margin-left:0}
+.footer-links{justify-content:flex-start;gap:12px}
+}
+</style></head>
 <body>
 <header><div class="shell header">
-  <a class="brand" href="./"><span class="logo">∑</span><span>ОГЭ<span class="brand-secondary"> Математика</span></span></a>
-  <nav aria-label="Основная навигация"><button class="nav active" id="practiceNav">Задания</button><button class="nav" id="homeworkNav">Домашние задания</button><button class="nav" id="examNav">Пробный ОГЭ</button><button class="nav" id="mistakesNav">Работа над ошибками</button><button class="nav" id="progressNav">Мой прогресс</button><button class="nav" id="teacherNav" hidden>Для преподавателя</button><button class="nav" id="accountNav">Войти</button></nav>
-  <a class="source" href="https://oge.fipi.ru/bank/index.php?proj=DE0E276E497AB3784C3FC4CC20248DC0" target="_blank" rel="noopener">Банк ФИПИ ↗</a>
+  <a class="brand" href="./"><span class="logo">∑</span><span>ЛИГА М</span></a>
+  <nav aria-label="Основная навигация">
+    <div class="trainer-menu" id="trainerMenu">
+      <button type="button" class="trainer-trigger" id="trainerTrigger" aria-expanded="false" aria-controls="trainerDropdown">Тренажёр <span class="trainer-chevron" aria-hidden="true"></span></button>
+      <div class="trainer-dropdown" id="trainerDropdown" hidden>
+        <button type="button" class="nav active" id="practiceNav">Задания №1–25</button>
+        <button type="button" class="nav" id="examNav">Пробный ОГЭ</button>
+        <button type="button" class="nav" id="mistakesNav">Работа над ошибками</button>
+      </div>
+    </div>
+    <button class="nav" id="homeworkNav">Домашние задания</button>
+    <button class="nav" id="progressNav" hidden>Мой прогресс</button>
+    <button class="nav" id="teacherNav" hidden>Для преподавателя</button>
+    <button class="nav" id="accountNav" title="Войти">Войти</button>
+  </nav>
 </div></header>
 <main class="shell">
   <section class="hero"><div><div class="eyebrow">ЛИГА М</div><h1>ОГЭ | Математика<br><span>Тренажёр №1–25</span></h1><p>3848 заданий для подготовки к экзамену.</p></div><div class="hero-progress"><div class="progress-label">Освоено номеров</div><div class="big"><span id="mastered">0</span><small> / 25</small></div><div class="bar"><span id="heroBar"></span></div><span class="muted" id="heroPercent">0% выполнено</span></div></section>
@@ -572,7 +612,7 @@
 <button class="secondary reset" id="teacherClear">Очистить загруженные отчёты</button>
 </section>
 
-<section id="cloudView" hidden><div class="cloud-panel"><div class="cloud-top"><h2 id="accountTitle">Личный кабинет</h2><button id="logoutBtn" class="cloud-action secondary" hidden>Выйти</button></div><p id="accountNote">Войдите по коду, полученному от преподавателя. Решать задания можно и без регистрации.</p><p id="accountStatus" class="cloud-status" role="status"></p><p id="accountMessage" role="status" class="muted"></p><div id="loginPanel"><form id="loginForm" class="cloud-form"><label>Код доступа<input id="accessCode" type="password" autocomplete="current-password" required maxlength="100"></label><label class="remember-login"><input type="checkbox" id="rememberLogin"> <span>Запомнить меня на этом устройстве</span></label><p class="remember-hint">Только на личном устройстве. Вход сохраняется до истечения срока сессии.</p><button class="cloud-action" type="submit">Войти</button></form></div><div id="studentPanel" hidden><button id="refreshProgress" class="cloud-action secondary">Обновить прогресс</button><div id="cloudProgress"></div></div><div id="teacherPanel" hidden><form id="studentForm" class="cloud-form"><label>Номер ученика (U001, U002…)<input id="studentAlias" required maxlength="40" placeholder="U001" pattern="(?:U|Ученик )[0-9]{1,5}"></label><button class="cloud-action" type="submit">Создать код</button></form><p class="muted">Не указывайте ФИО, телефон или другие личные данные. Передайте код ученику лично.</p><div id="issuedCode" class="cloud-code" hidden><strong>Код ученика: <span id="issuedAlias"></span></strong><code id="issuedValue"></code><button id="copyCode" class="cloud-action secondary">Копировать код</button><p>Код показывается один раз. Сохраните его в безопасном месте.</p></div><div class="cloud-top"><h3>Ученики</h3><button id="refreshStudents" class="cloud-action secondary">Обновить</button></div><div id="studentList"></div><h3 id="studentTitle"></h3><div id="studentDetails"></div></div></div></section><footer><span>ЛИГА М — независимая образовательная платформа.</span><a href="https://fipi.ru/oge/demoversii-specifikacii-kodifikatory" target="_blank" rel="noopener">Демоверсии и спецификации ФИПИ ↗</a></footer></main><script>"use strict";
+<section id="cloudView" hidden><div class="cloud-panel"><div class="cloud-top"><h2 id="accountTitle">Личный кабинет</h2><button id="logoutBtn" class="cloud-action secondary" hidden>Выйти</button></div><p id="accountNote">Войдите по коду, полученному от преподавателя. Решать задания можно и без регистрации.</p><p id="accountStatus" class="cloud-status" role="status"></p><p id="accountMessage" role="status" class="muted"></p><div id="loginPanel"><form id="loginForm" class="cloud-form"><label>Код доступа<input id="accessCode" type="password" autocomplete="current-password" required maxlength="100"></label><label class="remember-login"><input type="checkbox" id="rememberLogin"> <span>Запомнить меня на этом устройстве</span></label><p class="remember-hint">Только на личном устройстве. Вход сохраняется до истечения срока сессии.</p><button class="cloud-action" type="submit">Войти</button></form></div><div id="studentPanel" hidden><button id="refreshProgress" class="cloud-action secondary">Обновить прогресс</button><div id="cloudProgress"></div></div><div id="teacherPanel" hidden><form id="studentForm" class="cloud-form"><label>Номер ученика (U001, U002…)<input id="studentAlias" required maxlength="40" placeholder="U001" pattern="(?:U|Ученик )[0-9]{1,5}"></label><button class="cloud-action" type="submit">Создать код</button></form><p class="muted">Не указывайте ФИО, телефон или другие личные данные. Передайте код ученику лично.</p><div id="issuedCode" class="cloud-code" hidden><strong>Код ученика: <span id="issuedAlias"></span></strong><code id="issuedValue"></code><button id="copyCode" class="cloud-action secondary">Копировать код</button><p>Код показывается один раз. Сохраните его в безопасном месте.</p></div><div class="cloud-top"><h3>Ученики</h3><button id="refreshStudents" class="cloud-action secondary">Обновить</button></div><div id="studentList"></div><h3 id="studentTitle"></h3><div id="studentDetails"></div></div></div></section><footer><span>ЛИГА М — независимая образовательная платформа.</span><div class="footer-links"><a class="source" href="https://oge.fipi.ru/bank/index.php?proj=DE0E276E497AB3784C3FC4CC20248DC0" target="_blank" rel="noopener">Банк ФИПИ ↗</a><a href="https://fipi.ru/oge/demoversii-specifikacii-kodifikatory" target="_blank" rel="noopener">Демоверсии и спецификации ФИПИ ↗</a></div></footer></main><script>"use strict";
 const rememberedLoginKey="oge-cloud-remember-v1";
 function readRememberedLogin(){
   try{
@@ -595,7 +635,27 @@ try{
 let cachedAccount=null;try{cachedAccount=JSON.parse(sessionStorage.getItem('oge-cloud-user')||'null')}catch{};const accountScope=cachedAccount&&/^(?:teacher|[a-f0-9]{64})$/.test(cachedAccount.id)?cachedAccount.id:null;
 const practiceStorage = {getItem(k){return localStorage.getItem(accountScope?'account:'+accountScope+':'+k:k)},setItem(k,v){localStorage.setItem(accountScope?'account:'+accountScope+':'+k:k,v)},removeItem(k){localStorage.removeItem(accountScope?'account:'+accountScope+':'+k:k)}};
 </script><script src="data6.js"></script><script src="data8.js"></script><script src="app.js"></script><script src="trainer6.js"></script><script src="trainer8.js"></script>
-<script src="cloud-config.js"></script><script src="accounts.js?v=20261228-session1"></script><script src="lazy-sections.js"></script><script src="mistakes.js"></script><script src="exam.js?v=20261228-fast1"></script><script src="homework.js?v=20261228-hw1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div></body></html>
+<script src="cloud-config.js"></script><script src="accounts.js?v=20261228-session1"></script><script src="lazy-sections.js"></script><script src="mistakes.js"></script><script src="exam.js?v=20261228-fast1"></script><script src="homework.js?v=20261228-hw1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
+(function(){
+  const menu=document.getElementById('trainerMenu');
+  const trigger=document.getElementById('trainerTrigger');
+  const dropdown=document.getElementById('trainerDropdown');
+  const account=document.getElementById('accountNav');
+  function setOpen(open,focusTrigger=false){
+    dropdown.hidden=!open;
+    trigger.setAttribute('aria-expanded',String(open));
+    if(focusTrigger)trigger.focus();
+  }
+  trigger.addEventListener('click',()=>setOpen(dropdown.hidden));
+  dropdown.addEventListener('click',event=>{if(event.target.closest('button'))setOpen(false,true);});
+  document.addEventListener('click',event=>{if(!menu.contains(event.target)&&!dropdown.hidden)setOpen(false);});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
+  menu.addEventListener('focusout',event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
+  function accountLabel(){account.title=account.textContent.trim();}
+  accountLabel();
+  new MutationObserver(accountLabel).observe(account,{childList:true,characterData:true,subtree:true});
+})();
+</script></body></html>
 
 
 
