@@ -188,8 +188,14 @@ form("2,35·10=23,5"),form("0,47·100=47"),form("4,2·1000=4200")
 ["Деление на 10, 100, 1000","Чтобы разделить число на 10, 100 или 1000, перенеси запятую влево на 1, 2 или 3 цифры соответственно. Если цифр не хватает, допиши нули слева.",[
 form("56,8:10=5,68"),form("37:100=0,37"),form("4,5:1000=0,0045")
 ]],
-["Знаки и порядок действий","Сначала скобки, затем степени и корни, потом умножение и деление, наконец сложение и вычитание. Действия одинакового приоритета выполняются слева направо.",[
-form("−3−5=−8"),form("−3+5=2"),form(par("−3"),"·",par("−5"),"=15"),form("−15:3=−5")
+["Сложение и вычитание отрицательных чисел","Знак определяем по числу с большим модулем (без учёта знака). При равных модулях и разных знаках получаем 0. Вычитание заменяем сложением с противоположным числом.",[
+form("4+3=7"),form("−4−3=−7"),form("−8+3=−5"),form("8−3=5")
+]],
+["Умножение и деление","Одинаковые знаки дают плюс, разные знаки дают минус.",[
+form("+·+=+"),form("+ : +=+"),form("4·3=12"),form("12:3=4"),
+form("−·−=+"),form("− : −=+"),form(par("−4"),"·",par("−3"),"=12"),form("−12:",par("−3"),"=4"),
+form("−·+=−"),form("− : +=−"),form("−4·3=−12"),form("−12:3=−4"),
+form("+·−=−"),form("+ : −=−"),form("4·",par("−3"),"=−12"),form("12:",par("−3"),"=−4")
 ]]],note:"Проверяй знак результата и записывай окончательный ответ в требуемом виде. На ноль делить нельзя."},
 8:{title:"Степени, корни и алгебраические выражения",rules:[
 ["Свойства степеней","При умножении степеней с одинаковым основанием показатели складываются, при делении — вычитаются. Для деления, нулевой и отрицательной степени основание не равно нулю.",[
@@ -601,6 +607,35 @@ function fill(container,n,heading){
       row.append(stack);list.append(row);continue;
     }
     row.append(element("p","",text));
+    if(n===6&&(i===4||i===5)){
+      const stack=element("div","theory-sign-stack");
+      const makeCell=formula=>{
+        const cell=element("div","theory-formula");
+        cell.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formula+'</math>';
+        formulaResize?.observe(cell);return cell;
+      };
+      if(i===4){
+        const signPairs=["+ +","− −","− +","+ −"];
+        for(const [k,pair] of signPairs.entries()){
+          const group=element("div","theory-sign-add-row");
+          const name=element("div","theory-sign-description");
+          name.append(element("span","theory-sign-symbol",pair),element("span","theory-sign-action",k<2?"Сложение модулей":"Вычитание модулей"));
+          const example=element("div","theory-sign-example");
+          example.append(element("span","theory-sign-example-label","Пример"),makeCell(formulas[k]));
+          group.append(name,example);stack.append(group);
+        }
+      }else{
+        for(let k=0;k<4;k++){
+          const group=element("div","theory-sign-multiply-row");
+          const name=element("div","theory-sign-mini");
+          const examples=element("div","theory-sign-mini");
+          name.append(element("span","theory-sign-example-label","Правило"),makeCell(formulas[k*4]),makeCell(formulas[k*4+1]));
+          examples.append(element("span","theory-sign-example-label","Примеры"),makeCell(formulas[k*4+2]),makeCell(formulas[k*4+3]));
+          group.append(name,examples);stack.append(group);
+        }
+      }
+      row.append(stack);list.append(row);continue;
+    }
     if(formulas?.length){
       const grid=element("div","theory-math-grid");
       for(const [j,formula] of formulas.entries()){
