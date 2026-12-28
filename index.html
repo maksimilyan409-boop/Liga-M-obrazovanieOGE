@@ -929,6 +929,27 @@ html[data-theme=dark] #theoryNumbers .theory-number.active{background:#314b73;co
  #theorySheetsView #theoryPrev{grid-column:1;grid-row:1}
  #theorySheetsView #theoryNext{grid-column:2;grid-row:1}
 }
+</style><style>
+#practicalPrototypeBank{margin:0 0 24px;scroll-margin-top:94px}
+#practicalPrototypeBank h3,.practice-number-heading h3{margin:0;font-size:18px;font-weight:650;color:var(--ink)}
+#practicalPrototypeBank .prototype-bank-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px;gap:12px}
+#practicalPrototypeCards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#practicalPrototypeCards .prototype-card{display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;min-height:100px;padding:15px 16px;gap:14px;text-align:left}
+.prototype-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0}
+.prototype-card-title{font-size:17px;font-weight:750;color:var(--ink);line-height:1.35;overflow-wrap:anywhere;min-width:0}
+.prototype-card-top .task-signal{flex:0 0 auto;font-size:12px;white-space:nowrap}
+.prototype-card-subtitle{font-size:14px;font-weight:650;color:var(--muted)}
+.practice-number-heading{margin-top:22px}
+#practiceView:has(>section[id^="fipi"][id$="Workspace"]:not([hidden]))>#practicalPrototypeBank{display:none}
+#practiceView .prototype-switch{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;grid-column:1/-1;background:var(--white);border:1px solid var(--line);border-radius:11px;padding:7px}
+#practiceView .prototype-switch[hidden],#practiceView .practice-theory[hidden]{display:none!important}
+.prototype-tab{height:42px;width:100%;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--muted);font:650 15px/1.2 system-ui,sans-serif;cursor:pointer}
+.prototype-tab:hover{background:#edf3fc;color:#2456d7}
+.prototype-tab.active{background:#e8efff;border-color:#aec6f5;color:#2456d7}
+#practiceView .workspace:has(.prototype-switch:not([hidden])):not(:has(.practice-prototype-theory:not([hidden]))) .practice-settings{grid-column:1/-1}
+html[data-theme=dark] .prototype-tab:hover,html[data-theme=dark] .prototype-tab.active{background:#314b73;color:#d0e1ff;border-color:#6383b3}
+@media(max-width:850px){#practicalPrototypeCards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){#practicalPrototypeCards{gap:7px}#practicalPrototypeCards .prototype-card{min-height:90px;padding:11px;gap:8px}.prototype-card-top{flex-wrap:wrap;gap:5px}.prototype-card-title{font-size:15px;flex-basis:100%}.prototype-card-subtitle{font-size:12px}.prototype-card-top .task-signal{font-size:11px}.prototype-tab{font-size:14px;height:40px}#practiceView .prototype-switch{gap:4px;padding:5px}}
 </style></head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -991,7 +1012,8 @@ html[data-theme=dark] #theoryNumbers .theory-number.active{background:#314b73;co
 </section>
 <section id="practiceView">
     <div class="section-head"><div><h2>Часть 1</h2><p>19 заданий с кратким ответом</p></div><span class="part-tag">№1–19</span></div>
-    <div class="task-grid" id="partOne"></div>
+    <section id="practicalPrototypeBank"><div class="prototype-bank-head"><h3>Практические задачи №1–5</h3></div><div id="practicalPrototypeCards"></div></section>
+  <div class="section-head practice-number-heading"><div><h3>Задания №6–19</h3></div></div><div class="task-grid" id="partOne"></div>
     <div class="section-head second"><div><h2>Часть 2</h2><p>6 заданий с развёрнутым решением</p></div><span class="part-tag">№20–25</span></div>
     <div class="task-grid" id="partTwo"></div>
     <section id="fipi1Workspace" class="workspace" hidden>
@@ -1582,7 +1604,7 @@ window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OG
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory-sheets-layout.js?v=20261228-sheets1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script></body></html>
+</script><script src="theory-prototypes.js?v=20261228-numbergroups1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261228-numbergroups1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script></body></html>
 
 
 
