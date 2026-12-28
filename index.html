@@ -386,6 +386,32 @@ html[data-theme=dark] .theory-tree-svg .tree-other{fill:#202d41;stroke:#667d9a}
 html[data-theme=dark] .theory-tree-step .theory-tree-result{background:#263e62;border-color:#6383b3}
 @media(max-width:850px){.theory-tree-layout{grid-template-columns:1fr;gap:12px}}
 
+
+.theory-linear-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:17px 0 2px}
+.theory-linear-card{min-width:0;border:1px solid #dfe7f3;border-radius:12px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.theory-linear-condition{font-size:23px;font-weight:650;color:#264c8c;text-align:center;padding:11px 8px 2px}
+.theory-linear-figure{display:flex;align-items:center;justify-content:center;min-width:0;padding:2px 6px 6px}
+.theory-linear-svg{width:100%;height:auto;max-width:320px;display:block}
+.theory-linear-svg .linear-grid{stroke:#dbe4f1;stroke-width:1}
+.theory-linear-svg .linear-axis{stroke:#2e4666;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.theory-linear-svg .linear-plot{stroke:#2866cd;stroke-width:3;stroke-linecap:round}
+.theory-linear-svg .linear-intercept{stroke:#2866cd;stroke-width:3.2;stroke-linecap:round}
+.theory-linear-svg .linear-dot{fill:#2866cd;stroke:#fff;stroke-width:1.8}
+.theory-linear-svg .linear-axis-label,.theory-linear-svg .linear-zero,.theory-linear-svg .linear-b-label{font:650 15px system-ui,sans-serif;fill:#253d60;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.theory-linear-svg .linear-b-label{fill:#245ecc;font-style:italic}
+.theory-rules:has(.theory-rich-rule) .theory-linear-caption{margin-top:auto;padding:11px 9px;min-height:67px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:650;line-height:1.4;text-align:center;background:#f6f8fc;border-top:1px solid #e1e8f4}
+html[data-theme=dark] .theory-linear-card{background:#1b293e;border-color:#435571}
+html[data-theme=dark] .theory-linear-condition{color:#a7c7ff}
+html[data-theme=dark] .theory-linear-svg .linear-grid{stroke:#40516c}
+html[data-theme=dark] .theory-linear-svg .linear-axis{stroke:#c6d9f6}
+html[data-theme=dark] .theory-linear-svg .linear-plot,html[data-theme=dark] .theory-linear-svg .linear-intercept{stroke:#8ab9ff}
+html[data-theme=dark] .theory-linear-svg .linear-dot{fill:#8ab9ff;stroke:#1b293e}
+html[data-theme=dark] .theory-linear-svg .linear-axis-label,html[data-theme=dark] .theory-linear-svg .linear-zero,html[data-theme=dark] .theory-linear-svg .linear-b-label{fill:#e2ecff;stroke:#1b293e}
+html[data-theme=dark] .theory-linear-svg .linear-b-label{fill:#a8cdff}
+html[data-theme=dark] .theory-linear-caption{background:#152032;border-color:#435571}
+@media(max-width:950px){.theory-linear-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:500px){.theory-linear-grid{grid-template-columns:1fr}.theory-rules:has(.theory-rich-rule) .theory-linear-caption{min-height:0;font-size:18px}}
+
 </style></head>
 <body>
 <header><div class="shell header">
@@ -1007,7 +1033,7 @@ window.OGEPageRestorePending=!!savedPagePosition;</script><script src="data6.js"
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory.js?v=20261228-tree1"></script><script src="page-position.js?v=20261228-theory1"></script></body></html>
+</script><script src="theory.js?v=20261228-lineargraphs1"></script><script src="page-position.js?v=20261228-theory1"></script></body></html>
 
 
 

@@ -197,6 +197,23 @@ function eulerDiagram(mask,desc){
     '<rect x="8" y="8" width="224" height="150" rx="8" class="euler-frame"/>'+
     '<text x="44" y="29" class="euler-label">A</text><text x="196" y="29" class="euler-label">B</text></svg>';
 }
+function linearGraph(k,b,mark){
+  const ox=140,oy=102,scale=26,x=v=>ox+scale*v,y=v=>oy-scale*v;
+  const line=(x1,y1,x2,y2,cls)=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" class="'+cls+'"/>';
+  let grid="";
+  for(let i=-4;i<=4;i++)grid+=line(x(i),y(-3),x(i),y(3),"linear-grid");
+  for(let i=-3;i<=3;i++)grid+=line(x(-4),y(i),x(4),y(i),"linear-grid");
+  const ends=[(-3-b)/k,(3-b)/k].sort((a,b)=>a-b);
+  const lo=Math.max(-4,ends[0]),hi=Math.min(4,ends[1]);
+  return '<svg class="theory-linear-svg" viewBox="0 0 280 204" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+grid+
+    line(22,oy,258,oy,"linear-axis")+line(ox,190,ox,12,"linear-axis")+
+    '<path d="M 250 98 L 258 102 L 250 106 M 136 20 L 140 12 L 144 20" class="linear-axis"/>'+
+    '<text x="266" y="106" class="linear-axis-label">x</text><text x="148" y="14" class="linear-axis-label">y</text>'+
+    '<text x="128" y="126" class="linear-zero">0</text>'+
+    line(x(lo),y(k*lo+b),x(hi),y(k*hi+b),"linear-plot")+
+    (mark?line(ox,oy,ox,y(b),"linear-intercept")+'<circle cx="'+ox+'" cy="'+y(b)+'" r="4.8" class="linear-dot"/><text x="151" y="'+(y(b)+5)+'" class="linear-b-label">b</text>':"")+
+    '</svg>';
+}
 const formattedTheory={
 6:{title:"Числа и вычисления",rules:[
 ["Обыкновенные дроби","",[
@@ -264,7 +281,7 @@ form("P",par("Ā"),"=1−P",par("A"))
 form("a·c"),form("b·e"),form("P=a·c+b·e")
 ]]],note:""},
 11:{title:"Графики функций",rules:[
-["Линейная функция","График — прямая. Коэффициент k задаёт наклон (k > 0 — возрастает, k < 0 — убывает). b — ордината пересечения с осью Oy.",[
+["Линейная функция","",[
 form("y=kx+b"),form("k=",f(g(s("y","2"),"−",s("y","1")),g(s("x","2"),"−",s("x","1")))),form("x=",f("−b","k"),", k≠0")
 ]],
 ["Квадратичная функция","График — парабола. При a > 0 ветви направлены вверх, при a < 0 — вниз; c — ордината точки пересечения с Oy.",[
@@ -715,6 +732,28 @@ function fill(container,n,heading){
       second.append(result);formulaResize?.observe(result);
       steps.append(first,second);layout.append(diagram,steps);
       row.append(layout);list.append(row);continue;
+    }
+    if(n===11&&i===0){
+      const formulasGrid=element("div","theory-math-grid");
+      for(const formula of formulas){
+        const cell=element("div","theory-formula");
+        cell.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formula+'</math>';
+        formulasGrid.append(cell);formulaResize?.observe(cell);
+      }
+      const graphs=element("div","theory-linear-grid");
+      for(const [condition,caption,k,b,mark] of [
+        ["k > 0","Прямая возрастает",.7,0,false],
+        ["k < 0","Прямая убывает",-.7,0,false],
+        ["b > 0","Прямая пересекает Oy выше 0",.6,1.5,true],
+        ["b < 0","Прямая пересекает Oy ниже 0",.6,-1.5,true]
+      ]){
+        const card=element("div","theory-linear-card");
+        const title=element("div","theory-linear-condition");
+        title.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+m(condition)+'</math>';
+        const figure=element("div","theory-linear-figure");figure.innerHTML=linearGraph(k,b,mark);
+        card.append(title,figure,element("p","theory-linear-caption",caption));graphs.append(card);
+      }
+      row.append(formulasGrid,graphs);list.append(row);continue;
     }
     if(text)row.append(element("p",n===6&&i===4?"theory-sign-highlight":"",text));
     if(n===6&&(i===4||i===5)){
