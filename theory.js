@@ -330,14 +330,13 @@ form(s("m",mathText("пачки")),"=",f(s("m",g("1",p(mathText(" м"),"2"))),p(
 ["Расстояние по просёлочной дороге","Если дороги образуют прямоугольный треугольник, расстояние напрямик находим по теореме Пифагора.",[
 form("c=",r(g(p("a","2"),"+",p("b","2"))))
 ]],
-["Условные обозначения на карте","",[]],
+["№4. Время в пути","",[
+form(mathText("Время (мин)"),"=",f(mathText("Путь (км)"),mathText("Скорость (км/ч)")),"·60")
+]],
 ["№5. Расход топлива","Расход указывают в литрах на 100 км. Для сравнения маршрутов рассчитываем расход для каждого отдельно.",[
 form(s("Q",mathText("шоссе")),"=",f(mathText("Расход по шоссе"),"100"),"·",mathText("Путь по шоссе")),
 form(s("Q",mathText("грунт")),"=",f(mathText("Расход по грунтовой дороге"),"100"),"·",mathText("Путь по грунтовой дороге")),
 form(s("Q",mathText("общий")),"=",s("Q",mathText("шоссе")),"+",s("Q",mathText("грунт")))
-]],
-["Время в пути","",[
-form(mathText("Время (мин)"),"=",f(mathText("Путь (км)"),mathText("Скорость (км/ч)")),"·60")
 ]]],note:""},
 4:{title:"Шины",rules:[
 ["Маркировка шины","",[]],
@@ -811,7 +810,7 @@ function renderTheory(container,n,heading){
   const list=element("ul","theory-rules");
   for(const [i,[label,text,formulas]] of item.rules.entries()){
     const row=element("li",formulas?.length?"theory-rich-rule":"");if(n!==20||!heading)row.append(element("strong","",label));
-    if(n===26&&(i===0||i===1)){
+    if(n===26&&i===0){
       const fig=element("div","theory-linear-card village-diagram");
       if(i===0){
         fig.innerHTML='<svg class="theory-linear-svg" viewBox="0 0 400 225" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Прямоугольный треугольник между деревнями 2, 3 и 4"><path d="M75 186V34H315" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><path d="M75 143L315 34 M75 186L315 34" fill="none" stroke="#3979ba" stroke-width="2.5" stroke-dasharray="8 7"/><path d="M75 49H90V34" fill="none" stroke="#3979ba" stroke-width="2"/><ellipse cx="136" cy="69" rx="19" ry="8" fill="#73b9e8"/><g fill="currentColor" font-size="16" font-weight="600"><text x="58" y="195">1</text><text x="58" y="148">2</text><text x="58" y="30">3</text><text x="323" y="39">4</text><text x="185" y="25">a</text><text x="59" y="93">b</text><text x="191" y="104" fill="#3979ba">c</text></g><g stroke="currentColor" stroke-width="1.5" fill="#fff"><circle cx="75" cy="186" r="3"/><circle cx="75" cy="143" r="3"/><circle cx="75" cy="34" r="3"/><circle cx="315" cy="34" r="3"/></g></svg>';
