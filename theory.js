@@ -433,8 +433,8 @@ form("d=2R"),form("L=2πR"),form("S=π",p("R","2")),form(s("L","дуги"),"=",f
 ["Центральный и вписанный углы","",[
 form("∠AOB=",tag("mover",g("AB"),tag("mo","⌢"))),form("∠ACB=",f("∠AOB","2"))
 ]],
-["Касательная и хорда","Радиус в точке касания перпендикулярен касательной. Касательные из одной внешней точки равны. Перпендикуляр из центра к хорде делит её пополам.",[
-form("OT⊥PT"),form("PA=PB"),form("AM=MB")
+["Свойство касательных","",[
+form("OT⊥PT"),form("PA=PB")
 ]],
 ["Вписанная и описанная окружности","У прямоугольного треугольника радиус описанной окружности равен половине гипотенузы. У равностороннего R = 2r; для вписанной окружности площадь треугольника равна произведению полупериметра на радиус.",[
 form("R=",f("c","2")),form("R=2r"),form("S=pr"),form("a=2R·sinA")
@@ -491,7 +491,7 @@ form("OT⊥PT"),form("∠ACB=",f("∠AOB","2"))
 // Original schematic figures, matching the symbols in each formula.
 const geoMaps={
   15:[["triAngles","triExterior","triSides"],["rightLabels","right","right30Half"],["trig","trig","trig","trig","lawSines","lawCosines"],["triHeight","triSin","rightArea","triSides"],["medianSingle","bisectorSimple","triAltitude"],["midline"],["similar","similarArea"]],
-  16:[["diameter","circLength","circArea","arc","sector"],["centralOnly","inscribedOnly"],["tangent","twoTangents","chord"],["circRight","equilateral","incArea","sineCircle"],["cyclicQuad","tangentQuad"]],
+  16:[["diameter","circLength","circArea","arc","sector"],["centralOnly","inscribedOnly"],["tangent","twoTangents"],["circRight","equilateral","incArea","sineCircle"],["cyclicQuad","tangentQuad"]],
   17:[["paraSides","paraHeight","paraSin","paraAngles"],["rectArea","rectSides","rectDiagonal"],["rhombSides","rhombHeight","rhombDiagonal"],["squareSides","squareArea","squareDiagonal","squareDiagonal"],["trapMid","trapHeight","trapMidHeight"]],
   18:[["gridDistance","grid345"],["gridRect","gridTriangle","gridTrap"],["gridTrig","gridTrig","gridTrig"],["gridScaleLength","gridScaleArea"]],
   19:[["adjacentAngles"],["triAngles","similarArea"],["quadAngles"],["tangent","inscribed"],[]]
@@ -615,8 +615,9 @@ const makeGeometry=(kind)=>{
     }
   }else if(kind==="tangent"||kind==="twoTangents"){
     const O=[105,90],P=[263,90],R=58,u=R*R/(P[0]-O[0]),h=Math.sqrt(R*R-u*u),T=[O[0]+u,O[1]-h],V=[O[0]+u,O[1]+h];
-    circle(O,R);dot(O);dot(P);line(O,T,"accent");line(T,P);right(T,O,P,10);verts([O,P,T],["O","P",kind==="tangent"?"T":"A"],[[-10,14],[11,4],[0,-10]]);
-    if(kind==="twoTangents"){line(P,V);dot(V);txt(add(V,[0,15]),"B");tick(P,T);tick(P,V);}
+    circle(O,R);line(T,P);
+    if(kind==="twoTangents"){line(P,V);verts([T,V,P],["A","B","P"],[[3,-10],[0,15],[11,4]]);tick(P,T);tick(P,V);}
+    else{dot(O);line(O,T,"accent");right(T,O,P,10);verts([O,T,P],["O","T","P"],[[-10,14],[3,-10],[11,4]]);}
   }else if(kind==="chord"){
     const O=[150,95],R=65,M=[150,54],h=Math.sqrt(R*R-41*41),P=[150-h,54],Q=[150+h,54];
     circle(O,R);line(P,Q,"edge");line(O,M,"accent");right(M,O,Q,10);verts([O,P,Q,M],["O","A","B","M"],[[0,15],[-13,-3],[13,-3],[0,-9]]);tick(P,M);tick(M,Q);
@@ -1023,6 +1024,7 @@ function renderTheory(container,n,heading){
             if(j===3){const second=element("div","theory-formula");second.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formulas[4]+'</math>';card.append(second);formulaResize?.observe(second);}
           }
           else if(n===15&&i===4){card.append(figure,element("div","theory-geometry-title",["Медиана","Биссектриса","Высота"][j]),cell);}
+          else if(n===16&&i===2){card.append(figure,element("div","theory-geometry-title",j===0?"Радиус, проведённый в точку касания, перпендикулярен касательной":"Отрезки касательных, проведённых из одной точки, равны"),cell);}
           else if(n===16&&i===1){card.append(figure,element("div","theory-geometry-title",j===0?"Центральный угол":"Вписанный угол"),cell);}
           else if(n===16&&i===0){card.append(figure,element("div","theory-geometry-title",["Диаметр","Длина окружности","Площадь круга","Длина дуги окружности","Площадь сектора"][j]),cell);}
           else card.append(figure,cell);grid.append(card);
