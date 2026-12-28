@@ -308,6 +308,7 @@ form(s("S",mathText("кухни")),mathText(" — "),"x%"),form(s("S",mathText("
 ["№4. Количество плиток (досок)","",[
 form("N=",f(s("S","пола"),s("S","плитки"))),form(s("S","пола"),"=",mathText("длина (кл.)"),"·",mathText("ширина (кл.)"),"·",p(par(mathText("сторона клетки (м)")),"2")),form(s("S","плитки"),"=",f(mathText("длина (см)"),"100"),"·",f(mathText("ширина (см)"),"100"))
 ]]],note:""},
+2:{title:"Тарифы",rules:[["№4. Задача на проценты","",[]]],note:""},
 5:{title:"Отрицательные числа",rules:[
 ["Сложение и вычитание отрицательных чисел","ЗНАК ОПРЕДЕЛЯЕМ ПО БОЛЬШЕМУ ЧИСЛУ",[
 form("4+3=7"),form("−4−3=−7"),form("−8+3=−5"),form("8−3=5")
@@ -761,11 +762,12 @@ function renderTheory(container,n,heading){
     }
     rule.append(explanation,arrows);memo.append(group,infinity,rule);container.append(memo);return;
   }
-  if(heading)container.append(element("h3",n===1||n===5||n===20?"theory-square-heading":"",n===1||n===5||n===20?item.title:"№"+n+" · "+item.title));
+  if(heading)container.append(element("h3",n===1||n===2||n===5||n===20?"theory-square-heading":"",n===1||n===2||n===5||n===20?item.title:"№"+n+" · "+item.title));
   const list=element("ul","theory-rules");
   for(const [i,[label,text,formulas]] of item.rules.entries()){
     const row=element("li",formulas?.length?"theory-rich-rule":"");if(n!==20||!heading)row.append(element("strong","",label));
-    if(n===1&&i===1){
+    if((n===1&&i===1)||(n===2&&i===0)){
+      row.classList.add("theory-rich-rule");
       const memo=element("div","theory-percent-memo");
       const first=element("div","theory-percent-box");
       const chip=(value,which)=>element("span","theory-percent-chip "+which,value);
@@ -774,8 +776,9 @@ function renderTheory(container,n,heading){
       const r2=element("p","theory-percent-row");r2.append(document.createTextNode("Второе "),chip("B","second"),document.createTextNode(" берёшь за "),element("strong","theory-percent-second","100%"));
       first.append(question,r1,r2);
       const important=element("div","theory-percent-important");important.append(document.createTextNode("Обязательно из "),element("strong","theory-percent-first","БОЛЬШЕГО"),document.createTextNode(" — "),element("strong","theory-percent-second","МЕНЬШЕЕ"));
-      const example=element("div","theory-percent-box");example.append(element("strong","theory-percent-example-title","На сколько процентов площадь кухни больше площади санузла?"));
-      for(const [i,formula] of formulas.entries()){const cell=element("div","theory-percent-example-math "+(i===0?"theory-percent-first":"theory-percent-second"));cell.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formula+'</math>';example.append(cell);}
+      const example=element("div","theory-percent-box");example.append(element("strong","theory-percent-example-title",n===1?"На сколько процентов площадь кухни больше площади санузла?":"На сколько процентов увеличился трафик мобильного интернета в феврале по сравнению с январём 2019 года?"));
+      if(n===2){example.append(element("div","theory-percent-example-math theory-percent-first","Мобильный трафик в феврале — x%"),element("div","theory-percent-example-math theory-percent-second","Мобильный трафик в январе — 100%"));}
+      else for(const [i,formula] of formulas.entries()){const cell=element("div","theory-percent-example-math "+(i===0?"theory-percent-first":"theory-percent-second"));cell.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formula+'</math>';example.append(cell);}
       memo.append(first,important,example);row.append(memo);list.append(row);continue;
     }
     if(n===13&&i===0){
@@ -1106,14 +1109,14 @@ function fill(container,n,heading){
 }
 const numbers=$t("theoryNumbers");
 for(let n=1;n<=25;n++){
-  const b=element("button",n===1||n===5||n===7||n===9||n===12||n===20?"theory-number theory-square-tab":"theory-number",n===7?"Таблица квадратов":n===9?"Квадратные уравнения":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":n===20?"Метод интервалов (№20)":n===1?"Квартиры":"№"+n);b.type="button";b.setAttribute("aria-label",n===7?"Таблица квадратов":n===9?"Квадратные уравнения":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":n===20?"Метод интервалов (№20)":n===1?"Квартиры":"Теория задания №"+n);b.onclick=()=>setNumber(n);numbers.append(b);
+  const b=element("button",n===1||n===2||n===5||n===7||n===9||n===12||n===20?"theory-number theory-square-tab":"theory-number",n===7?"Таблица квадратов":n===9?"Квадратные уравнения":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":n===20?"Метод интервалов (№20)":n===1?"Квартиры":n===2?"Тарифы":"№"+n);b.type="button";b.setAttribute("aria-label",n===7?"Таблица квадратов":n===9?"Квадратные уравнения":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":n===20?"Метод интервалов (№20)":n===1?"Квартиры":n===2?"Тарифы":"Теория задания №"+n);b.onclick=()=>setNumber(n);numbers.append(b);
   const workspace=$t("fipi"+n+"Workspace"),head=workspace?.querySelector(".workspace-head");
-  if(head){const details=element("details","practice-theory"),summary=element("summary","",n===7?"Таблица квадратов":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":n===20?"Метод интервалов (№20)":n===1?"Квартиры":"Краткая теория №"+n),content=element("div","practice-theory-content");fill(content,n,false);details.append(summary,content);const detailsKey="practice-details:"+n;details.open=openedTheoryTopics.has(detailsKey);details.addEventListener("toggle",()=>{if(details.open!==openedTheoryTopics.has(detailsKey))rememberTheoryOpen(detailsKey,details.open);});head.after(details);}
+  if(head){const details=element("details","practice-theory"),summary=element("summary","",n===7?"Таблица квадратов":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":n===20?"Метод интервалов (№20)":n===1?"Квартиры":n===2?"Тарифы":"Краткая теория №"+n),content=element("div","practice-theory-content");fill(content,n,false);details.append(summary,content);const detailsKey="practice-details:"+n;details.open=openedTheoryTopics.has(detailsKey);details.addEventListener("toggle",()=>{if(details.open!==openedTheoryTopics.has(detailsKey))rememberTheoryOpen(detailsKey,details.open);});head.after(details);}
 }
 function setNumber(n){
   current=Math.max(1,Math.min(25,Number.isInteger(n)?n:1));
   [...numbers.children].forEach((b,i)=>{const selected=i+1===current;b.classList.toggle("active",selected);b.setAttribute("aria-pressed",String(selected));});
-  fill($t("theoryCard"),current,true);$t("theoryPractice").textContent="Решать №"+current;$t("theoryPractice").hidden=current===1||current===5||current===7||current===12;$t("theoryPrev").disabled=current===1;$t("theoryNext").disabled=current===25;
+  fill($t("theoryCard"),current,true);$t("theoryPractice").textContent="Решать №"+current;$t("theoryPractice").hidden=current===1||current===2||current===5||current===7||current===12;$t("theoryPrev").disabled=current===1;$t("theoryNext").disabled=current===25;
 }
 function closeTheory(){$t("theoryView").hidden=true;$t("theoryNav").classList.remove("active");}
 function openTheory(n=current){
