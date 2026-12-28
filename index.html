@@ -37,7 +37,12 @@ html[data-theme=dark][data-oge-restoring] #ogeRestoreCover{background:#121c2c;co
 
 #challengeView[hidden]{display:none!important}
 #challengeView{padding-top:18px}#challengeView .challenge-heading{margin-top:0}
-main:has(#challengeView:not([hidden]))>.hero{display:none}
+/* The overview banner belongs only to the bank landing page, not to an open module or exercise. */
+main:not(:has(>#practiceView:not([hidden])))>.hero,
+main:has(>#practiceView .workspace:not([hidden]))>.hero{display:none}
+main:not(:has(>#practiceView:not([hidden])))>section:not(.hero):not([hidden]):not(#challengeView),
+main:has(>#practiceView .workspace:not([hidden]))>#practiceView:not([hidden]){padding-top:18px}
+
 .challenge-heading{margin-top:22px}
 .challenge-heading h2{font-size:clamp(23px,3vw,32px);line-height:1.2}
 .challenge-summary,.challenge-sheet{background:var(--white,#fff);border:1px solid var(--line,#e1e6ef);border-radius:16px;padding:24px;margin:16px 0;color:var(--ink,#17243b)}
