@@ -418,7 +418,7 @@ form(f("a","sinα"),"=",f("b","sinβ"),"=",f("c","sinγ")),form(p("c","2"),"=",p
 form("S=",f("ah","2")),form("S=",f("ab sinα","2")),form("S=",f("ab","2")),form("p=",f("a+b+c","2")),form("S=",r("p",par("p−a"),par("p−b"),par("p−c")))
 ]],
 ["Медиана, биссектриса, высота","",[
-form("AG:GM=2:1"),form(f("BD","DC"),"=",f("AB","AC")),form("AH⊥BC")
+form("BM=MC"),form("∠BAD=∠DAC"),form("AH⊥BC")
 ]],
 ["Подобие","Соответственные стороны относятся как коэффициент подобия k. Площади подобных фигур относятся как квадрат коэффициента.",[
 form(f("AB","DE"),"=",f("BC","EF"),"=",f("AC","DF"),"=k"),form(f(s("S","1"),s("S","2")),"=",p("k","2"))
@@ -487,7 +487,7 @@ form("OT⊥PT"),form("∠ACB=",f("∠AOB","2"))
 
 // Original schematic figures, matching the symbols in each formula.
 const geoMaps={
-  15:[["triAngles","triExterior","triSides"],["rightLabels","right","right30Half"],["trig","trig","trig","trig","lawSines","lawCosines"],["triHeight","triSin","rightArea","triSides"],["median","bisector","triAltitude"],["similar","similarArea"]],
+  15:[["triAngles","triExterior","triSides"],["rightLabels","right","right30Half"],["trig","trig","trig","trig","lawSines","lawCosines"],["triHeight","triSin","rightArea","triSides"],["medianSingle","bisectorSimple","triAltitude"],["similar","similarArea"]],
   16:[["diameter","circLength","circArea","arc","sector"],["inscribed","diameterAngle"],["tangent","twoTangents","chord"],["circRight","equilateral","incArea","sineCircle"],["cyclicQuad","tangentQuad"]],
   17:[["paraSides","paraHeight","paraSin","paraAngles"],["rectArea","rectSides","rectDiagonal"],["rhombSides","rhombHeight","rhombDiagonal"],["squareSides","squareArea","squareDiagonal","squareDiagonal"],["trapMid","trapHeight","trapMidHeight"]],
   18:[["gridDistance","grid345"],["gridRect","gridTriangle","gridTrap"],["gridTrig","gridTrig","gridTrig"],["gridScaleLength","gridScaleArea"]],
@@ -558,6 +558,10 @@ const makeGeometry=(kind)=>{
     mid(P,Q,kind==="right30"?"b":"b",[0,17]);mid(Q,R,"a",[13,4]);mid(P,R,"c",[-7,-13]);
     if(kind!=="right")angle(P,Q,R,29,kind==="right30"?"30°":kind==="right45"?"45°":"α",52);
     if(kind==="right45"){tick(P,Q);tick(Q,R);}
+  }else if(kind==="medianSingle"){
+    triABC();const M=mix(B,D0);line(A,M,"accent");dot(M);txt(add(M,[0,16]),"M");tick(B,M);tick(M,D0);
+  }else if(kind==="bisectorSimple"){
+    triABC();const D=mix(B,D0,dist(A,B)/(dist(A,B)+dist(A,D0)));line(A,D,"accent");dot(D);txt(add(D,[0,16]),"D");angle(A,B,D,23,"α",45);angle(A,D,D0,23,"α",45);
   }else if(kind==="triAltitude"){
     triABC();const H=[A[0],B[1]];line(A,H,"accent");right(H,A,D0);dot(H);txt(add(H,[0,16]),"H");
   }else if(kind==="midline"){
