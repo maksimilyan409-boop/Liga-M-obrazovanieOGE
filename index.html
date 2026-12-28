@@ -20,11 +20,38 @@
 .review-strip{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 16px;margin-bottom:16px;border:1px solid #d4dfef;border-radius:10px;background:#edf3fd;color:#213b64}
 .review-strip span{flex:1;min-width:130px}
 @media(max-width:600px){.mistake-panel{padding:16px}.mistake-row{padding:12px}.mistake-top .primary{width:100%}.mistake-toolbar label{width:100%}.mistake-toolbar select{flex:1}.review-strip{padding:10px}.review-strip strong{width:100%}#mistakesNav{white-space:normal}}
+</style><style>
+#examView [hidden],#examView[hidden]{display:none!important}
+.exam-card{border:1px solid #dfe5ee;border-radius:16px;background:white;padding:22px;margin-bottom:16px}
+.exam-card h3{margin-top:0}.exam-metrics{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}
+.exam-metrics>div{flex:1;min-width:110px;border:1px solid #e0e8f4;border-radius:12px;background:#f6f8fc;padding:14px;display:grid;gap:4px}
+.exam-metrics strong{color:#1a376c;font-size:23px}.exam-metrics span{color:#5d708a;font-size:13px}
+.exam-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.exam-top>div{display:grid;gap:4px}.exam-top strong{font-size:24px;color:#1a376c;font-variant-numeric:tabular-nums}
+.exam-top strong.urgent{color:#b13e2d}.exam-grid{display:flex;gap:7px;flex-wrap:wrap}
+.exam-number{border:1px solid #d9e3f2;background:#f2f5fa;color:#233f69;min-width:39px;height:40px;border-radius:8px;font-weight:650;cursor:pointer}
+.exam-number.done{border-color:#99b6e2;background:#dce9fc;color:#163d76}
+.exam-number.right{background:#e3f4e9;color:#18643a;border-color:#9fd1b0}
+.exam-number.wrong{background:#fce8e7;color:#9e342b;border-color:#ebafab}
+.exam-number.active{outline:2px solid #2859a4;outline-offset:2px}
+.exam-navigator p{margin:0 0 8px}.exam-navigator .exam-grid+p{margin-top:14px}
+#examQuestion{min-height:60px;line-height:1.55}.exam-task h3{color:#213b64}
+#examAnswerArea{display:grid;gap:6px;max-width:330px;margin-top:22px}
+#examAnswer{padding:12px;border:1px solid #c9d5e6;border-radius:9px;font:inherit;width:100%}
+.exam-paper{display:flex;align-items:center;gap:10px;margin-top:20px}
+.exam-paper input{width:20px;height:20px}.exam-controls{display:flex;justify-content:space-between;gap:10px;margin-top:24px}
+.exam-review-answer{background:#f1f5fb;border-radius:10px;padding:14px;margin-top:18px;display:grid;gap:10px}
+.exam-review-answer select{max-width:180px;padding:7px;border:1px solid #cbd6e5;border-radius:7px;background:white}
+.exam-result-metrics{display:flex;flex-wrap:wrap;gap:15px;margin:12px 0}.exam-result-metrics div{flex:1;min-width:115px;background:#f3f6fb;padding:12px;border-radius:10px}
+.exam-result-metrics strong{display:block;color:#19396c;font-size:24px}.exam-result-metrics span{font-size:13px;color:#52647c}
+.exam-result-table{width:100%;border-collapse:collapse;font-size:14px}.exam-result-table td,.exam-result-table th{text-align:left;padding:7px;border-bottom:1px solid #e4e9f1;overflow-wrap:anywhere}
+.exam-result-table button{background:none;color:#2859a4;border:0;text-decoration:underline;cursor:pointer;font:inherit}
+@media(max-width:600px){.header nav{flex-wrap:wrap}.nav{flex:1 0 auto}.exam-card{padding:14px}.exam-top>button{width:100%}.exam-metrics>div{min-width:85px;padding:10px}.exam-metrics strong{font-size:19px}.exam-number{min-width:34px;height:36px}.exam-result-table{font-size:12px}}
 </style></head>
 <body>
 <header><div class="shell header">
   <a class="brand" href="./"><span class="logo">∑</span><span>ОГЭ<span class="brand-secondary"> Математика</span></span></a>
-  <nav aria-label="Основная навигация"><button class="nav active" id="practiceNav">Задания</button><button class="nav" id="mistakesNav">Работа над ошибками</button><button class="nav" id="progressNav">Мой прогресс</button><button class="nav" id="teacherNav" hidden>Для преподавателя</button><button class="nav" id="accountNav">Войти</button></nav>
+  <nav aria-label="Основная навигация"><button class="nav active" id="practiceNav">Задания</button><button class="nav" id="examNav">Пробный ОГЭ</button><button class="nav" id="mistakesNav">Работа над ошибками</button><button class="nav" id="progressNav">Мой прогресс</button><button class="nav" id="teacherNav" hidden>Для преподавателя</button><button class="nav" id="accountNav">Войти</button></nav>
   <a class="source" href="https://oge.fipi.ru/bank/index.php?proj=DE0E276E497AB3784C3FC4CC20248DC0" target="_blank" rel="noopener">Банк ФИПИ ↗</a>
 </div></header>
 <main class="shell">
@@ -465,7 +492,36 @@
       <div class="workspace-foot"><button id="prev" class="secondary">Предыдущий номер</button><button id="next" class="primary">Следующий номер</button></div>
     </section>
   </section>
-  <section id="mistakesView" hidden>
+  <section id="examView" hidden>
+  <div class="section-head"><div><h2>Пробный ОГЭ</h2><p>Математика · экзаменационный режим</p></div><span class="part-tag">№1–25</span></div>
+  <div class="exam-card" id="examIntro">
+    <h3>Готов проверить свои знания?</h3>
+    <div class="exam-metrics"><div><strong>25</strong><span>заданий</span></div><div><strong>3 ч 55 мин</strong><span>на выполнение</span></div><div><strong>31</strong><span>максимум баллов</span></div></div>
+    <p>Решай первую часть на сайте, вторую — на бумаге. Ответы и результаты откроются только после завершения.</p>
+    <p class="muted">Вариант составляется случайно из имеющегося банка. Результат второй части оценивается самостоятельно. Пробник сохраняется в этом браузере.</p>
+    <button class="primary" id="examStart">Начать пробный ОГЭ</button>
+    <button class="secondary" id="examResume" hidden>Продолжить</button>
+  </div>
+  <div id="examRun" hidden>
+    <div class="exam-card exam-top">
+      <div><span class="muted" id="examTimerLabel">Осталось времени</span><strong id="examTimer">03:55:00</strong></div>
+      <div><span class="muted">Отмечено выполненными</span><strong id="examCompleted">0 / 25</strong></div>
+      <button class="primary" id="examFinish">Завершить экзамен</button>
+    </div>
+    <div id="examResult" class="exam-card" hidden></div>
+    <div class="exam-card exam-navigator"><p class="muted">Часть 1</p><div id="examNumbersOne" class="exam-grid"></div><p class="muted">Часть 2</p><div id="examNumbersTwo" class="exam-grid"></div></div>
+    <div class="exam-card exam-task">
+      <h3 id="examTaskTitle">Задание №1</h3>
+      <p class="muted" id="examNotice" role="status" aria-live="polite"></p>
+      <div id="examQuestion"></div>
+      <div id="examAnswerArea"><label for="examAnswer">Ответ</label><input id="examAnswer" autocomplete="off" maxlength="80" inputmode="decimal" placeholder="Введите ответ"></div>
+      <div id="examPaperArea" hidden><label class="exam-paper"><input type="checkbox" id="examPaper"> Решено на бумаге</label></div>
+      <div id="examReviewAnswer" class="exam-review-answer" hidden></div>
+      <div class="exam-controls"><button class="secondary" id="examPrev">Назад</button><button class="primary" id="examNext">Следующее задание</button></div>
+    </div>
+  </div>
+</section>
+<section id="mistakesView" hidden>
   <div class="section-head"><div><h2>Работа над ошибками</h2><p>Повтори задания, в которых ошибся. После верного ответа они исчезнут из списка.</p></div><span class="part-tag">№1–19</span></div>
   <div class="mistake-panel">
     <div class="mistake-top"><div><span class="muted">Нужно повторить</span><div class="mistake-count" id="mistakeCount">0</div></div><button class="primary" id="mistakeStart">Начать повторение</button></div>
@@ -494,7 +550,7 @@
 let cachedAccount=null;try{cachedAccount=JSON.parse(sessionStorage.getItem('oge-cloud-user')||'null')}catch{};const accountScope=cachedAccount&&/^(?:teacher|[a-f0-9]{64})$/.test(cachedAccount.id)?cachedAccount.id:null;
 const practiceStorage = {getItem(k){return localStorage.getItem(accountScope?'account:'+accountScope+':'+k:k)},setItem(k,v){localStorage.setItem(accountScope?'account:'+accountScope+':'+k:k,v)},removeItem(k){localStorage.removeItem(accountScope?'account:'+accountScope+':'+k:k)}};
 </script><script src="data6.js"></script><script src="data8.js"></script><script src="app.js"></script><script src="trainer6.js"></script><script src="trainer8.js"></script>
-<script src="cloud-config.js"></script><script src="accounts.js"></script><script src="lazy-sections.js"></script><script src="mistakes.js"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div></body></html>
+<script src="cloud-config.js"></script><script src="accounts.js"></script><script src="lazy-sections.js"></script><script src="mistakes.js"></script><script src="exam.js"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div></body></html>
 
 
 
