@@ -18,6 +18,7 @@
   const card=el("button","task prototype-card"),top=el("div","prototype-card-top"),title=el("strong","prototype-card-title",p.name),count=el("span","task-signal",countLabel(p.variants*5));
   card.type="button";top.append(title,count);card.append(top,el("span","prototype-card-subtitle","№1–5"));card.setAttribute("aria-label",p.name+": задания №1–5");card.onclick=()=>openPrototype(p.name,1);grid.append(card);
  }
+ topics[16]="Четырёхугольники";
  const originalRender=renderCards;
  renderCards=function(){originalRender();const bank=$("partOne");for(let i=0;i<5;i++)bank.firstElementChild?.remove();};
  renderCards();

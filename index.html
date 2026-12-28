@@ -1265,6 +1265,31 @@ html[data-theme=dark] .practice-dialog-option[aria-pressed=true]{background:#263
  .practice-dialog-list{grid-template-columns:minmax(0,1fr);padding:2px 14px 14px;gap:6px}
  .practice-dialog-option{min-height:57px;padding:11px}
 }
+</style><style>
+/* Larger, readable labels and counts in the task bank. */
+#practiceView .task-grid .task{min-height:120px;padding:17px 16px;gap:12px}
+#practiceView .task-grid .task-top{display:flex;flex-wrap:wrap;gap:5px 8px;align-items:center}
+#practiceView .task-grid .num{font-size:28px;line-height:1.15;font-weight:800}
+#practiceView .task-grid .topic{font-size:18px;line-height:1.35;font-weight:650;color:var(--ink);overflow-wrap:anywhere}
+#practiceView .task-signal{font-size:13px;font-weight:700;line-height:1.35;white-space:nowrap;padding:4px 7px}
+#practicalPrototypeCards .prototype-card{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"title title" "sub count";align-content:space-between;align-items:center;min-height:120px;gap:10px;padding:16px}
+#practicalPrototypeCards .prototype-card-top{display:contents}
+#practicalPrototypeCards .prototype-card-title{grid-area:title;font-size:19px;font-weight:750;line-height:1.35}
+#practicalPrototypeCards .prototype-card-subtitle{grid-area:sub;font-size:15px}
+#practicalPrototypeCards .task-signal{grid-area:count;justify-self:end;font-size:13px}
+@media(min-width:851px) and (max-width:1180px){#practiceView .task-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:601px) and (max-width:850px){#practiceView .task-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){
+ #practiceView .task-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #practiceView .task-grid .task{min-height:110px;padding:12px;gap:9px}
+ #practiceView .task-grid .num{font-size:25px}
+ #practiceView .task-grid .topic{font-size:16px;line-height:1.35}
+ #practiceView .task-signal{font-size:12px;padding:3px 6px}
+ #practicalPrototypeCards .prototype-card{min-height:110px;padding:12px;gap:8px}
+ #practicalPrototypeCards .prototype-card-title{font-size:17px}
+ #practicalPrototypeCards .prototype-card-subtitle{font-size:14px}
+ #practicalPrototypeCards .task-signal{font-size:12px}
+}
 </style></head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -1928,7 +1953,7 @@ window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OG
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory-prototypes.js?v=20261228-carddesign1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261228-numbergroups1"></script><script src="practice-type-picker.js?v=20261228-typepicker1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script></body></html>
+</script><script src="theory-prototypes.js?v=20261228-carddesign1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261228-bankreadable1"></script><script src="practice-type-picker.js?v=20261228-typepicker1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script></body></html>
 
 
 
