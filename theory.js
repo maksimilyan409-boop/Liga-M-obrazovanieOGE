@@ -326,6 +326,20 @@ form(mathText("шрифт большего листа"),"≈",mathText("шриф
 ["Масса пачки","Если масса одного квадратного метра бумаги известна, n — номер формата A, N — количество листов в пачке.",[
 form(s("m",mathText("пачки")),"=",f(s("m",g("1",p(mathText(" м"),"2"))),p("2","n")),"·N")
 ]]],note:""},
+4:{title:"Шины",rules:[
+["Маркировка шины","",[]],
+["№2. Высота боковины","Высота боковины H составляет p процентов от ширины шины B.",[
+form("H=",f(g("B","·","p"),"100")),form("H=",f(g("205","·","55"),"100"),"=112,75",mathText(" мм"))
+]],
+["№3. Диаметр колеса","Сначала переведи диаметр диска из дюймов в миллиметры.",[
+form("d=",s("d",mathText("дюйм")),"·25,4"),form("D=2H+d"),form("D=2·",f(g("B","·","p"),"100"),"+",s("d",mathText("дюйм")),"·25,4")
+]],
+["№4. Разница радиусов","Если диаметры дисков одинаковы, сравни высоты боковин. Например: 205/55 R14 и 165/65 R14.",[
+form(s("r","2"),"−",s("r","1"),"=",s("H","2"),"−",s("H","1")),form(s("r","2"),"−",s("r","1"),"=",f(g(s("B","2"),"·",s("p","2")),"100"),"−",f(g(s("B","1"),"·",s("p","1")),"100")),form(f(g("165","·","65"),"100"),"−",f(g("205","·","55"),"100"),"=−5,5",mathText(" мм"))
+]],
+["№5. Разница диаметров в процентах","За 100% берём диаметр колеса заводской комплектации. В числителе — положительная разница диаметров.",[
+form(f(mathText("Разница диаметров"),mathText("Заводской диаметр")),"·100%")
+]]],note:""},
 5:{title:"Отрицательные числа",rules:[
 ["Сложение и вычитание отрицательных чисел","ЗНАК ОПРЕДЕЛЯЕМ ПО БОЛЬШЕМУ ЧИСЛУ",[
 form("4+3=7"),form("−4−3=−7"),form("−8+3=−5"),form("8−3=5")
@@ -779,10 +793,19 @@ function renderTheory(container,n,heading){
     }
     rule.append(explanation,arrows);memo.append(group,infinity,rule);container.append(memo);return;
   }
-  if(heading)container.append(element("h3",n===1||n===2||n===3||n===5||n===20?"theory-square-heading":"",n===1||n===2||n===3||n===5||n===20?item.title:"№"+n+" · "+item.title));
+  if(heading)container.append(element("h3",n===1||n===2||n===3||n===4||n===5||n===20?"theory-square-heading":"",n===1||n===2||n===3||n===4||n===5||n===20?item.title:"№"+n+" · "+item.title));
   const list=element("ul","theory-rules");
   for(const [i,[label,text,formulas]] of item.rules.entries()){
     const row=element("li",formulas?.length?"theory-rich-rule":"");if(n!==20||!heading)row.append(element("strong","",label));
+    if(n===4&&i===0){
+      const code=element("div","tire-marking");
+      for(const [value,label,desc] of [["205","Ширина B","В миллиметрах"],["55","Профиль p","Высота H составляет 55% от B"],["R14","Диаметр диска","R — радиальная шина; 14 — дюймы"]]){const card=element("div","tire-marking-cell");card.append(element("strong","tire-marking-value",value),element("strong","",label),element("span","",desc));code.append(card);}
+      row.append(code);
+      const fig=element("div","theory-linear-card tire-diagram");
+      fig.innerHTML='<svg class="theory-linear-svg" viewBox="0 0 430 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Схема колеса: ширина шины B, высота боковины H, диаметр диска d и диаметр колеса D"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="92" cy="104" r="77"/><circle cx="92" cy="104" r="48"/><circle cx="92" cy="104" r="10"/><path d="M92 56V152 M44 104H140" stroke-dasharray="4 5" opacity=".4"/><rect x="260" y="27" width="60" height="154" rx="14"/><path d="M267 40V168 M313 40V168" stroke-dasharray="5 5" opacity=".5"/></g><g stroke="#3979ba" stroke-width="1.5" fill="none"><path d="M178 27H235 M178 56H208 M178 152H208 M178 181H235 M195 27V56 M195 56V152 M195 152V181 M225 27V181 M190 32L195 27L200 32 M190 51L195 56L200 51 M190 61L195 56L200 61 M190 147L195 152L200 147 M190 157L195 152L200 157 M190 176L195 181L200 176 M220 32L225 27L230 32 M220 176L225 181L230 176 M260 184V205 M320 184V205 M260 197H320 M265 192L260 197L265 202 M315 192L320 197L315 202"/></g><g fill="currentColor" font-size="15" font-weight="600"><text x="179" y="47">H</text><text x="180" y="110">d</text><text x="179" y="172">H</text><text x="231" y="110">D</text><text x="290" y="215" text-anchor="middle">B</text></g></svg>';
+      row.append(fig,element("p","","1 дюйм = 25,4 мм"));
+      list.append(row);continue;
+    }
     if(n===3&&i===2){
       const paper=element("div","theory-linear-card theory-paper-figure");const figure=element("div","theory-linear-figure");
       figure.innerHTML='<svg class="theory-linear-svg theory-paper-svg" viewBox="0 0 300 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Прямоугольный лист с большей и меньшей сторонами и диагональю"><rect x="100" y="18" width="100" height="141.42" class="linear-axis"/><path d="M100 159.42 L200 18" class="linear-plot" fill="none"/><text x="150" y="179" class="linear-axis-label">Меньшая сторона</text><text x="218" y="89" transform="rotate(90 218 89)" class="linear-axis-label">Большая сторона</text><text x="136" y="86" transform="rotate(-54.74 136 86)" class="linear-axis-label">Диагональ</text></svg>';
@@ -1133,14 +1156,14 @@ function fill(container,n,heading){
 }
 const numbers=$t("theoryNumbers");
 for(let n=1;n<=25;n++){
-  const b=element("button",n===1||n===2||n===3||n===5||n===7||n===9||n===12||n===20?"theory-number theory-square-tab":"theory-number",n===7?"Таблица квадратов":n===9?"Квадратные уравнения":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":n===20?"Метод интервалов (№20)":n===1?"Квартиры":n===2?"Тарифы":n===3?"Листы бумаги":"№"+n);b.type="button";b.setAttribute("aria-label",n===7?"Таблица квадратов":n===9?"Квадратные уравнения":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":n===20?"Метод интервалов (№20)":n===1?"Квартиры":n===2?"Тарифы":n===3?"Листы бумаги":"Теория задания №"+n);b.onclick=()=>setNumber(n);numbers.append(b);
+  const b=element("button",n===1||n===2||n===3||n===4||n===5||n===7||n===9||n===12||n===20?"theory-number theory-square-tab":"theory-number",n===7?"Таблица квадратов":n===9?"Квадратные уравнения":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":n===20?"Метод интервалов (№20)":n===1?"Квартиры":n===2?"Тарифы":n===3?"Листы бумаги":n===4?"Шины":"№"+n);b.type="button";b.setAttribute("aria-label",n===7?"Таблица квадратов":n===9?"Квадратные уравнения":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":n===20?"Метод интервалов (№20)":n===1?"Квартиры":n===2?"Тарифы":n===3?"Листы бумаги":n===4?"Шины":"Теория задания №"+n);b.onclick=()=>setNumber(n);numbers.append(b);
   const workspace=$t("fipi"+n+"Workspace"),head=workspace?.querySelector(".workspace-head");
-  if(head){const details=element("details","practice-theory"),summary=element("summary","",n===7?"Таблица квадратов":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":n===20?"Метод интервалов (№20)":n===1?"Квартиры":n===2?"Тарифы":n===3?"Листы бумаги":"Краткая теория №"+n),content=element("div","practice-theory-content");fill(content,n,false);details.append(summary,content);const detailsKey="practice-details:"+n;details.open=openedTheoryTopics.has(detailsKey);details.addEventListener("toggle",()=>{if(details.open!==openedTheoryTopics.has(detailsKey))rememberTheoryOpen(detailsKey,details.open);});head.after(details);}
+  if(head){const details=element("details","practice-theory"),summary=element("summary","",n===7?"Таблица квадратов":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":n===20?"Метод интервалов (№20)":n===1?"Квартиры":n===2?"Тарифы":n===3?"Листы бумаги":n===4?"Шины":"Краткая теория №"+n),content=element("div","practice-theory-content");fill(content,n,false);details.append(summary,content);const detailsKey="practice-details:"+n;details.open=openedTheoryTopics.has(detailsKey);details.addEventListener("toggle",()=>{if(details.open!==openedTheoryTopics.has(detailsKey))rememberTheoryOpen(detailsKey,details.open);});head.after(details);}
 }
 function setNumber(n){
   current=Math.max(1,Math.min(25,Number.isInteger(n)?n:1));
   [...numbers.children].forEach((b,i)=>{const selected=i+1===current;b.classList.toggle("active",selected);b.setAttribute("aria-pressed",String(selected));});
-  fill($t("theoryCard"),current,true);$t("theoryPractice").textContent="Решать №"+current;$t("theoryPractice").hidden=current===1||current===2||current===3||current===5||current===7||current===12;$t("theoryPrev").disabled=current===1;$t("theoryNext").disabled=current===25;
+  fill($t("theoryCard"),current,true);$t("theoryPractice").textContent="Решать №"+current;$t("theoryPractice").hidden=current===1||current===2||current===3||current===4||current===5||current===7||current===12;$t("theoryPrev").disabled=current===1;$t("theoryNext").disabled=current===25;
 }
 function closeTheory(){$t("theoryView").hidden=true;$t("theoryNav").classList.remove("active");}
 function openTheory(n=current){
