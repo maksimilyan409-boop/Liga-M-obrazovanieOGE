@@ -427,7 +427,7 @@ form("MN=",f("BC","2"))
 form(f("AB","DE"),"=",f("BC","EF"),"=",f("AC","DF"),"=k"),form(f(s("S","1"),s("S","2")),"=",p("k","2"))
 ]]],note:""},
 16:{title:"Окружность и круг",rules:[
-["Радиус, диаметр, длина и площадь","Радиус соединяет центр с точкой окружности, диаметр проходит через центр. R — радиус.",[
+["Радиус, диаметр, длина и площадь","",[
 form("d=2R"),form("L=2πR"),form("S=π",p("R","2")),form(s("L","дуги"),"=",f("α","360°"),"·2πR"),form(s("S","сектора"),"=",f("α","360°"),"·π",p("R","2"))
 ]],
 ["Центральный и вписанный углы","Вписанный угол равен половине центрального, опирающегося на ту же дугу. Вписанный угол, опирающийся на диаметр, прямой.",[
@@ -1017,6 +1017,7 @@ function renderTheory(container,n,heading){
             if(j===3){const second=element("div","theory-formula");second.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formulas[4]+'</math>';card.append(second);formulaResize?.observe(second);}
           }
           else if(n===15&&i===4){card.append(figure,element("div","theory-geometry-title",["Медиана","Биссектриса","Высота"][j]),cell);}
+          else if(n===16&&i===0){card.append(figure,element("div","theory-geometry-title",["Диаметр","Длина окружности","Площадь круга","Длина дуги окружности","Площадь сектора"][j]),cell);}
           else card.append(figure,cell);grid.append(card);
           grid.classList.add("theory-geometry-grid");
         }else grid.append(cell);
