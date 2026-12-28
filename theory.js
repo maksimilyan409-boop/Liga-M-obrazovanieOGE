@@ -326,6 +326,19 @@ form(mathText("шрифт большего листа"),"≈",mathText("шриф
 ["Масса пачки","Если масса одного квадратного метра бумаги известна, n — номер формата A, N — количество листов в пачке.",[
 form(s("m",mathText("пачки")),"=",f(s("m",g("1",p(mathText(" м"),"2"))),p("2","n")),"·N")
 ]]],note:""},
+26:{title:"Деревни",rules:[
+["Расстояние по просёлочной дороге","Если дороги образуют прямоугольный треугольник, расстояние напрямик находим по теореме Пифагора.",[
+form("c=",r(g(p("a","2"),"+",p("b","2"))))
+]],
+["Условные обозначения на карте","",[]],
+["№5. Расход топлива","Расход указывают в литрах на 100 км. Для сравнения маршрутов рассчитываем расход для каждого отдельно.",[
+form(s("Q",mathText("шоссе")),"=",f(mathText("Расход по шоссе"),"100"),"·",mathText("Путь по шоссе")),
+form(s("Q",mathText("грунт")),"=",f(mathText("Расход по грунтовой дороге"),"100"),"·",mathText("Путь по грунтовой дороге")),
+form(s("Q",mathText("общий")),"=",s("Q",mathText("шоссе")),"+",s("Q",mathText("грунт")))
+]],
+["Время в пути","",[
+form(mathText("Время (мин)"),"=",f(mathText("Путь (км)"),mathText("Скорость (км/ч)")),"·60")
+]]],note:""},
 4:{title:"Шины",rules:[
 ["Маркировка шины","",[]],
 ["№2. Высота боковины","Высота боковины H составляет p процентов от ширины шины B.",[
@@ -793,10 +806,25 @@ function renderTheory(container,n,heading){
     }
     rule.append(explanation,arrows);memo.append(group,infinity,rule);container.append(memo);return;
   }
-  if(heading)container.append(element("h3",n===1||n===2||n===3||n===4||n===5||n===20?"theory-square-heading":"",n===1||n===2||n===3||n===4||n===5||n===20?item.title:"№"+n+" · "+item.title));
+  if(heading)container.append(element("h3",n===1||n===2||n===3||n===26||n===4||n===5||n===20?"theory-square-heading":"",n===1||n===2||n===3||n===26||n===4||n===5||n===20?item.title:"№"+n+" · "+item.title));
   const list=element("ul","theory-rules");
   for(const [i,[label,text,formulas]] of item.rules.entries()){
     const row=element("li",formulas?.length?"theory-rich-rule":"");if(n!==20||!heading)row.append(element("strong","",label));
+    if(n===26&&(i===0||i===1)){
+      const fig=element("div","theory-linear-card village-diagram");
+      if(i===0){
+        fig.innerHTML='<svg class="theory-linear-svg" viewBox="0 0 400 225" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Прямоугольный треугольник между деревнями 2, 3 и 4"><path d="M75 186V34H315" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><path d="M75 143L315 34 M75 186L315 34" fill="none" stroke="#3979ba" stroke-width="2.5" stroke-dasharray="8 7"/><path d="M75 49H90V34" fill="none" stroke="#3979ba" stroke-width="2"/><ellipse cx="136" cy="69" rx="19" ry="8" fill="#73b9e8"/><g fill="currentColor" font-size="16" font-weight="600"><text x="58" y="195">1</text><text x="58" y="148">2</text><text x="58" y="30">3</text><text x="323" y="39">4</text><text x="185" y="25">a</text><text x="59" y="93">b</text><text x="191" y="104" fill="#3979ba">c</text></g><g stroke="currentColor" stroke-width="1.5" fill="#fff"><circle cx="75" cy="186" r="3"/><circle cx="75" cy="143" r="3"/><circle cx="75" cy="34" r="3"/><circle cx="315" cy="34" r="3"/></g></svg>';
+        row.append(element("p","",text),fig);
+      }else{
+        fig.innerHTML='<svg class="theory-linear-svg" viewBox="0 0 400 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Карта деревень с шоссе, грунтовыми дорогами, рекой, мостом, прудом и конюшней"><path d="M28 37H360 M55 18V204" stroke="currentColor" stroke-width="6" fill="none" opacity=".75"/><path d="M55 92L220 37 M55 137L300 37 M55 177L350 37 M55 137L152 37" stroke="#3979ba" stroke-width="2" stroke-dasharray="7 6" fill="none"/><path d="M348 8C360 36 324 58 295 75S230 106 223 134 196 161 162 163 120 186 112 211" stroke="#4299c6" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="158" cy="94" rx="22" ry="10" transform="rotate(-20 158 94)" fill="#73b9e8"/><path d="M305 29L321 45 M315 29L331 45" stroke="currentColor" stroke-width="3"/><g stroke="currentColor" stroke-width="2" fill="none"><path d="M86 66L100 53 114 66V83H86Z M96 83V71H104V83"/></g><g fill="currentColor" font-size="14" font-weight="700" text-anchor="middle"><text x="55" y="27">4</text><text x="152" y="27">3</text><text x="220" y="27">2</text><text x="300" y="27">1</text><text x="42" y="97">5</text><text x="42" y="142">6</text><text x="42" y="182">7</text></g></svg>';
+        row.append(fig);
+      }
+      const legend=element("div","village-legend");
+      const entries=i===0?[["highway","Шоссе"],["dirt","Просёлочная дорога"]]:[["highway","Шоссе"],["dirt","Просёлочная дорога"],["bridge","Мост"],["river","Река"],["pond","Пруд"],["stable","Конюшня"]];
+      for(const [kind,label] of entries){const item=element("span","village-legend-item");const symbol=element("span","village-symbol village-"+kind);symbol.setAttribute("aria-hidden","true");item.append(symbol,element("span","",label));legend.append(item);}row.append(legend);
+      if(formulas?.length){const grid=element("div","theory-math-grid");for(const formula of formulas){const cell=element("div","theory-formula");cell.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formula+'</math>';grid.append(cell);formulaResize?.observe(cell);}row.append(grid);}
+      list.append(row);continue;
+    }
     if(n===4&&i===0){
       const code=element("div","tire-marking");
       for(const [value,label,desc] of [["205","Ширина B","В миллиметрах"],["55","Профиль p","Высота H составляет 55% от B"],["R14","Диаметр диска","R — радиальная шина; 14 — дюймы"]]){const card=element("div","tire-marking-cell");card.append(element("strong","tire-marking-value",value),element("strong","",label),element("span","",desc));code.append(card);}
@@ -1155,15 +1183,16 @@ function fill(container,n,heading){
   container.append(menu);
 }
 const numbers=$t("theoryNumbers");
-for(let n=1;n<=25;n++){
-  const b=element("button",n===1||n===2||n===3||n===4||n===5||n===7||n===9||n===12||n===20?"theory-number theory-square-tab":"theory-number",n===7?"Таблица квадратов":n===9?"Квадратные уравнения":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":n===20?"Метод интервалов (№20)":n===1?"Квартиры":n===2?"Тарифы":n===3?"Листы бумаги":n===4?"Шины":"№"+n);b.type="button";b.setAttribute("aria-label",n===7?"Таблица квадратов":n===9?"Квадратные уравнения":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":n===20?"Метод интервалов (№20)":n===1?"Квартиры":n===2?"Тарифы":n===3?"Листы бумаги":n===4?"Шины":"Теория задания №"+n);b.onclick=()=>setNumber(n);numbers.append(b);
+const theoryOrder=[1,2,3,26,...Array.from({length:22},(_,i)=>i+4)];
+for(const n of theoryOrder){
+  const b=element("button",n===1||n===2||n===3||n===26||n===4||n===5||n===7||n===9||n===12||n===20?"theory-number theory-square-tab":"theory-number",n===7?"Таблица квадратов":n===9?"Квадратные уравнения":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":n===20?"Метод интервалов (№20)":n===1?"Квартиры":n===2?"Тарифы":n===3?"Листы бумаги":n===26?"Деревни":n===4?"Шины":"№"+n);b.type="button";b.setAttribute("aria-label",n===7?"Таблица квадратов":n===9?"Квадратные уравнения":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":n===20?"Метод интервалов (№20)":n===1?"Квартиры":n===2?"Тарифы":n===3?"Листы бумаги":n===26?"Деревни":n===4?"Шины":"Теория задания №"+n);b.onclick=()=>setNumber(n);numbers.append(b);
   const workspace=$t("fipi"+n+"Workspace"),head=workspace?.querySelector(".workspace-head");
-  if(head){const details=element("details","practice-theory"),summary=element("summary","",n===7?"Таблица квадратов":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":n===20?"Метод интервалов (№20)":n===1?"Квартиры":n===2?"Тарифы":n===3?"Листы бумаги":n===4?"Шины":"Краткая теория №"+n),content=element("div","practice-theory-content");fill(content,n,false);details.append(summary,content);const detailsKey="practice-details:"+n;details.open=openedTheoryTopics.has(detailsKey);details.addEventListener("toggle",()=>{if(details.open!==openedTheoryTopics.has(detailsKey))rememberTheoryOpen(detailsKey,details.open);});head.after(details);}
+  if(head){const details=element("details","practice-theory"),summary=element("summary","",n===7?"Таблица квадратов":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":n===20?"Метод интервалов (№20)":n===1?"Квартиры":n===2?"Тарифы":n===3?"Листы бумаги":n===26?"Деревни":n===4?"Шины":"Краткая теория №"+n),content=element("div","practice-theory-content");fill(content,n,false);details.append(summary,content);const detailsKey="practice-details:"+n;details.open=openedTheoryTopics.has(detailsKey);details.addEventListener("toggle",()=>{if(details.open!==openedTheoryTopics.has(detailsKey))rememberTheoryOpen(detailsKey,details.open);});head.after(details);}
 }
 function setNumber(n){
-  current=Math.max(1,Math.min(25,Number.isInteger(n)?n:1));
-  [...numbers.children].forEach((b,i)=>{const selected=i+1===current;b.classList.toggle("active",selected);b.setAttribute("aria-pressed",String(selected));});
-  fill($t("theoryCard"),current,true);$t("theoryPractice").textContent="Решать №"+current;$t("theoryPractice").hidden=current===1||current===2||current===3||current===4||current===5||current===7||current===12;$t("theoryPrev").disabled=current===1;$t("theoryNext").disabled=current===25;
+  current=theoryOrder.includes(n)?n:1;
+  [...numbers.children].forEach((b,i)=>{const selected=theoryOrder[i]===current;b.classList.toggle("active",selected);b.setAttribute("aria-pressed",String(selected));});
+  fill($t("theoryCard"),current,true);$t("theoryPractice").textContent="Решать №"+current;$t("theoryPractice").hidden=current===1||current===2||current===3||current===26||current===4||current===5||current===7||current===12;$t("theoryPrev").disabled=current===1;$t("theoryNext").disabled=current===25;
 }
 function closeTheory(){$t("theoryView").hidden=true;$t("theoryNav").classList.remove("active");}
 function openTheory(n=current){
@@ -1174,9 +1203,9 @@ function openTheory(n=current){
 }
 for(const id of ["practiceNav","homeworkNav","examNav","mistakesNav","accountNav","teacherNav","progressNav","cloudProgressLink"])$t(id)?.addEventListener("click",closeTheory);
 $t("theoryNav").onclick=()=>openTheory();
-$t("theoryPrev").onclick=()=>setNumber(current-1);
-$t("theoryNext").onclick=()=>setNumber(current+1);
-$t("theoryPractice").onclick=()=>{const n=current;$t("practiceNav").click();selectTask(n);};
+$t("theoryPrev").onclick=()=>setNumber(theoryOrder[theoryOrder.indexOf(current)-1]??current);
+$t("theoryNext").onclick=()=>setNumber(theoryOrder[theoryOrder.indexOf(current)+1]??current);
+$t("theoryPractice").onclick=()=>{const n=current;if(n===26)return;$t("practiceNav").click();selectTask(n);};
 window.OGETheoryNavigation={snapshot:()=>current,restore:n=>openTheory(n)};
 setNumber(1);
 })();
