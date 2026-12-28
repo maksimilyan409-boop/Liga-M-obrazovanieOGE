@@ -1324,16 +1324,16 @@ function fill(container,n,heading){
   container.append(menu);
 }
 const numbers=$t("theoryNumbers");
-const theoryOrder=[1,2,3,26,4,27,...Array.from({length:21},(_,i)=>i+5)];
-for(const n of theoryOrder){
-  const b=element("button",n===1||n===2||n===3||n===26||n===4||n===27||n===5||n===7||n===9||n===12||n===19||n===20?"theory-number theory-square-tab":"theory-number",n===19?"Таблица углов 0°–180°":n===7?"Таблица квадратов":n===9?"Квадратные уравнения":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":n===20?"Метод интервалов (№20)":n===1?"Квартиры":n===2?"Тарифы":n===3?"Листы бумаги":n===26?"Деревни":n===4?"Шины":n===27?"Печи":"№"+n);b.type="button";b.setAttribute("aria-label",n===19?"Таблица углов 0°–180°":n===7?"Таблица квадратов":n===9?"Квадратные уравнения":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":n===20?"Метод интервалов (№20)":n===1?"Квартиры":n===2?"Тарифы":n===3?"Листы бумаги":n===26?"Деревни":n===4?"Шины":n===27?"Печи":"Теория задания №"+n);b.onclick=()=>setNumber(n);numbers.append(b);
+const theoryOrder=[1,2,3,26,4,27,...Array.from({length:18},(_,i)=>i+5)];
+for(const n of [...theoryOrder,23,24,25]){
+  const b=element("button",n===1||n===2||n===3||n===26||n===4||n===27||n===5||n===7||n===9||n===12||n===19||n===20?"theory-number theory-square-tab":"theory-number",n===19?"Таблица углов 0°–180°":n===7?"Таблица квадратов":n===9?"Квадратные уравнения":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":n===20?"Метод интервалов (№20)":n===1?"Квартиры":n===2?"Тарифы":n===3?"Листы бумаги":n===26?"Деревни":n===4?"Шины":n===27?"Печи":"№"+n);b.type="button";b.setAttribute("aria-label",n===19?"Таблица углов 0°–180°":n===7?"Таблица квадратов":n===9?"Квадратные уравнения":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":n===20?"Метод интервалов (№20)":n===1?"Квартиры":n===2?"Тарифы":n===3?"Листы бумаги":n===26?"Деревни":n===4?"Шины":n===27?"Печи":"Теория задания №"+n);b.onclick=()=>setNumber(n);if(theoryOrder.includes(n))numbers.append(b);
   const workspace=$t("fipi"+n+"Workspace"),head=workspace?.querySelector(".workspace-head");
   if(head){const details=element("details","practice-theory"),summary=element("summary","",n===19?"Таблица углов 0°–180°":n===7?"Таблица квадратов":n===12?"Памятка для неравенств":n===5?"Отрицательные числа":n===20?"Метод интервалов (№20)":n===1?"Квартиры":n===2?"Тарифы":n===3?"Листы бумаги":n===26?"Деревни":n===4?"Шины":n===27?"Печи":"Краткая теория №"+n),content=element("div","practice-theory-content");fill(content,n,false);details.append(summary,content);const detailsKey="practice-details:"+n;details.open=openedTheoryTopics.has(detailsKey);details.addEventListener("toggle",()=>{if(details.open!==openedTheoryTopics.has(detailsKey))rememberTheoryOpen(detailsKey,details.open);});head.after(details);}
 }
 function setNumber(n){
-  current=theoryOrder.includes(n)?n:1;
+  current=theoryOrder.includes(n)?n:[23,24,25].includes(n)?22:1;
   [...numbers.children].forEach((b,i)=>{const selected=theoryOrder[i]===current;b.classList.toggle("active",selected);b.setAttribute("aria-pressed",String(selected));});
-  fill($t("theoryCard"),current,true);$t("theoryPractice").textContent="Решать №"+current;$t("theoryPractice").hidden=current===1||current===2||current===3||current===26||current===4||current===27||current===5||current===7||current===12||current===19;$t("theoryPrev").disabled=current===1;$t("theoryNext").disabled=current===25;
+  fill($t("theoryCard"),current,true);$t("theoryPractice").textContent="Решать №"+current;$t("theoryPractice").hidden=current===1||current===2||current===3||current===26||current===4||current===27||current===5||current===7||current===12||current===19;$t("theoryPrev").disabled=current===1;$t("theoryNext").disabled=current===22;
 }
 function closeTheory(){$t("theoryView").hidden=true;$t("theoryNav").classList.remove("active");}
 function openTheory(n=current){
