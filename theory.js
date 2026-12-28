@@ -164,6 +164,7 @@ const r=(...a)=>tag("msqrt",m(...a));
 const a=(...v)=>g("|",...v,"|");
 const par=(...v)=>g("(",...v,")");
 const form=(...v)=>m(...v);
+const systemForm=(...lines)=>tag("mrow",'<mo stretchy="true">{</mo>','<mtable columnalign="left" rowspacing="0.4em">'+lines.map(line=>tag("mtr",tag("mtd",m(line)))).join("")+"</mtable>");
 // Explicit operator spacing keeps the division colon and multiplication dot centered.
 const spacedOperator=(op,space="0.34em")=>'<mo lspace="'+space+'" rspace="'+space+'" stretchy="false">'+esc(op)+'</mo>';
 const signOperation=(left,op,right,result)=>tag("mrow",spacedOperator(left,"0em"),spacedOperator(op),spacedOperator(right,"0em"),spacedOperator("="),spacedOperator(result,"0em"));
@@ -379,7 +380,7 @@ form("y=",r("x"),", x≥0")
 ]]],note:""},
 12:{title:"Памятка для неравенств",rules:[],note:""},
 13:{title:"Неравенства и системы",rules:[
-["Система неравенств","",[]],
+["Система неравенств","",[systemForm("x>−2","x≤4"),systemForm("2x−6>0","5−x≥0"),systemForm("3x+9≥0","2x−8<0")]],
 ["Метод параболы (способ решения квадратного неравенства)","",[
 form(p("x","2"),"−25>0"),form("3",p("x","2"),"+12x≤0"),form("−",p("x","2"),"+4x−3≥0")
 ]]],note:""},
@@ -756,7 +757,9 @@ function renderTheory(container,n,heading){
     const row=element("li",formulas?.length?"theory-rich-rule":"");if(n!==20||!heading)row.append(element("strong","",label));
     if(n===13&&i===0){
       row.classList.add("theory-rich-rule");
-      row.append(element("p","theory-system-intro","Способ решения системы неравенств:"));
+      const examples=element("div","theory-math-grid");
+      for(const formula of formulas){const cell=element("div","theory-formula");cell.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formula+'</math>';examples.append(cell);formulaResize?.observe(cell);}
+      row.append(element("p","theory-system-intro","Примеры систем неравенств:"),examples,element("p","theory-system-intro","Способ решения системы неравенств:"));
       const steps=element("ol","theory-system-steps");
       steps.append(element("li","","Решить каждое неравенство отдельно"),element("li","","Найти пересечение ответов"));
       row.append(steps);list.append(row);continue;
