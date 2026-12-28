@@ -17,6 +17,24 @@ try{document.documentElement.dataset.theme=localStorage.getItem('oge-ui-theme-v1
 html[data-theme=dark] .theory-formula{background:#152032;border-color:#3a4b64}
 @media(max-width:720px){.theory-math-grid{gap:7px}.theory-formula{flex:1 1 100%;width:100%;min-width:0;padding:10px 12px;min-height:58px}.theory-formula math{font-size:21px}}
 
+
+#theoryFlashcardsView[hidden]{display:none!important}
+.flash-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:10px;margin:18px 0}
+.flash-stat{display:flex;flex-direction:column;gap:4px;padding:15px 12px;border:1px solid var(--border,#d9e1ec);border-radius:12px;text-align:center;background:var(--card,#fff)}
+.flash-stat strong{font-size:28px;color:var(--text,#20385b)}.flash-stat span{font-size:14px}
+.flash-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}.flash-label{display:grid;gap:8px;font-weight:600}.flash-label select{width:100%;min-width:0;padding:12px;border:1px solid var(--border,#c5d2e3);border-radius:8px;font:inherit;background:var(--card,#fff);color:var(--text,#20385b)}
+.flash-check{display:flex;gap:8px;align-items:center;margin:15px 0}.flash-check input{width:18px;height:18px;accent-color:#2756cf}.flash-actions{margin-top:16px}.flash-note{font-size:14px;opacity:.78;line-height:1.55}
+.flash-rail{height:6px;border-radius:20px;background:#dce4f6;overflow:hidden;margin:12px 0 20px}.flash-rail div{height:100%;background:#2756cf;transition:width .2s}
+.flash-face{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;width:100%;min-height:290px;padding:24px 16px;border:1px solid #aebfe2;border-radius:15px;color:inherit;background:var(--card,#fff);font:inherit;cursor:pointer;text-align:center;overflow:hidden}.flash-face.revealed{background:var(--card,#fff);border-color:#7292cf}.flash-side{color:inherit;opacity:.65;font-size:14px;font-weight:600}.flash-question{font-size:clamp(20px,3vw,28px);line-height:1.35}.flash-tap,.flash-detail{font-size:16px;line-height:1.5;overflow-wrap:anywhere;opacity:.8}.flash-formula{display:block;width:100%;overflow-x:auto;padding:8px 0;font-size:clamp(18px,3vw,30px);line-height:1.55}.flash-formula math{font-size:inherit;max-width:none}.flash-diagram{display:block;width:min(280px,100%)}.flash-diagram svg{width:100%;height:auto}.flash-rating{display:flex;gap:12px;margin:18px 0}.flash-rating button{flex:1;min-height:44px;font-size:16px}.flash-again{background:#fff1dc!important;color:#91520c!important;border-color:#eac18a!important}.flash-know{background:#def5e7!important;color:#166534!important;border-color:#8fceaa!important}.flash-footer{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+@media(max-width:600px){.flash-fields{grid-template-columns:1fr}.flash-face{min-height:260px;padding:20px 10px}.flash-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.flash-stat{padding:10px 4px}.flash-stat span{font-size:12px}.flash-footer{display:grid;gap:8px}}
+
+
+.flash-actions .btn,.flash-rating .btn,.flash-footer .btn{font:inherit;font-weight:650;cursor:pointer;border:1px solid #b9c9e3;border-radius:9px;padding:12px 18px;background:#eef3fd;color:#23467f;white-space:normal}
+.flash-actions .btn.primary,.flash-rating .btn.primary{background:#2756cf;color:#fff;border-color:#2756cf}
+.flash-actions .btn:disabled{opacity:.5;cursor:not-allowed}
+.flash-actions>span{align-self:center;white-space:nowrap}.flash-actions>.btn{width:auto}
+.flash-text-answer{font-size:clamp(18px,3vw,26px);white-space:normal;overflow-wrap:anywhere}
+html[data-theme=dark] .flash-face,html[data-theme=dark] .flash-face.revealed,html[data-theme=dark] .flash-stat,html[data-theme=dark] .flash-label select{background:#202b40;color:#eff4ff;border-color:#4b6082}
 </style><style>
 #mistakesView[hidden],.review-strip[hidden]{display:none}
 .mistake-panel{background:white;border:1px solid #dfe5ee;border-radius:16px;padding:24px;margin-bottom:28px}
@@ -565,6 +583,7 @@ html[data-theme=dark] .theory-topic-open:hover{background:#34517d}
       <div class="trainer-dropdown" id="theoryDropdown" hidden>
         <button type="button" class="nav" id="theoryNav">Шпаргалки ОГЭ</button>
         <button type="button" class="nav" id="theoryTrainerNav">Тренажёр по теории</button>
+        <button type="button" class="nav" id="theoryFlashcardsNav">Карточки формул</button>
       </div>
     </div>
     <button class="nav" id="homeworkNav">Домашние задания</button>
@@ -597,6 +616,7 @@ html[data-theme=dark] .theory-topic-open:hover{background:#34517d}
   <article class="theory-card" id="theoryCard"></article>
   <div class="theory-controls"><button class="secondary" id="theoryPrev">Предыдущая страница</button><button class="primary" id="theoryPractice">Решать №1</button><button class="secondary" id="theoryNext">Следующая страница</button></div></div>
   <div id="theoryTrainerView" hidden><div class="section-head"><div><h2>Тренажёр по теории</h2><p>Проверь, насколько хорошо ты помнишь правила и формулы.</p></div></div><article class="theory-card theory-quiz-card" id="theoryQuizCard"></article></div>
+  <div id="theoryFlashcardsView" hidden><div class="section-head"><div><h2>Карточки формул</h2><p>Вспоминай правила и формулы самостоятельно.</p></div></div><article class="theory-card theory-quiz-card" id="theoryFlashcardsCard"></article></div>
 </section>
 <section id="practiceView">
     <div class="section-head"><div><h2>Часть 1</h2><p>19 заданий с кратким ответом</p></div><span class="part-tag">№1–19</span></div>

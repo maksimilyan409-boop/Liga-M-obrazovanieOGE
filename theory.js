@@ -1541,25 +1541,223 @@ function renderTheoryQuiz(){
 }
 function restoreQuizSnapshot(q){if(!q||!["setup","question","done"].includes(q.phase)||!Array.isArray(q.queue)||q.queue.length>480||q.queue.some(id=>!bankMap.has(id)))return; if(!Number.isInteger(q.index)||q.index<0||q.index>q.queue.length||!Array.isArray(q.results)||!Array.isArray(q.repeated))return;quizState={...q};}
 
-function closeTheory(){$t("theoryView").hidden=true;$t("theoryNav").classList.remove("active");$t("theoryTrainerNav").classList.remove("active");}
+const formulaCards=[]; {
+function fc(n,question,answer,detail="",diagram=""){formulaCards.push({id:"fc-"+n+"-"+(formulaCards.filter(c=>c.n===n).length+1),n,question,answer,detail,diagram});}
+const F=(...a)=>form(...a),M=mathText;
+fc(1,"Площадь прямоугольной комнаты",F("S=a·b"),"a — длина, b — ширина.");
+fc(1,"Реальная длина по плану в клетках",F("L=n·a"),"n — число клеток, a — длина стороны клетки.");
+fc(1,"Площадь комнаты по клеткам",F("S=m·n·",p("a","2")),"m и n — число клеток по сторонам.");
+fc(1,"Количество плиток",F("N=",f(s("S",M("пола")),s("S",M("плитки")))),"При необходимости округли вверх.");
+fc(1,"Процент, на который A отличается от B",F(f(a("A−B"),"B"),"·100%"),"За 100% принимаем B.");
+fc(2,"Полная стоимость тарифа",F(M("Абонплата + доплата")),"Сложи абонплату и стоимость превышения лимитов.");
+fc(2,"Стоимость услуг сверх пакета",F("C=n·p"),"n — число дополнительных единиц, p — цена единицы.");
+fc(2,"Процентное увеличение от B до A",F(f("A−B","B"),"·100%"),"Если A больше B.");
+fc(3,"Количество листов Aₘ из одного Aₙ",F("N=",p("2","m−n")),"m ≥ n.");
+fc(3,"Отношение большей и меньшей сторон листа",F(r("2"),"≈1,41"));
+fc(3,"Площадь листа Aₙ в см²",F("S=",f("10000",p("2","n"))),"Площадь A0 равна 1 м².");
+fc(3,"Масса пачки из n одинаковых листов",F("m=",M("масса листа"),"·n"));
+fc(26,"Расстояние по прямой просёлочной дороге",F("c=",r(p("a","2"),"+",p("b","2"))),"Если дороги перпендикулярны.");
+fc(26,"Расход топлива на участке (л)",F("Q=",f("q·S","100")),"q — расход на 100 км, S — путь в км.");
+fc(26,"Время движения в минутах",F("t=",f("S","v"),"·60"),"S в км, v в км/ч.");
+fc(4,"Высота боковины шины",F("H=",f("B·p","100")),"B — ширина в мм, p — процент высоты.");
+fc(4,"Перевод дюймов в миллиметры",F("1",M(" дюйм"),"=25,4",M(" мм")));
+fc(4,"Диаметр диска в миллиметрах",F("d=",s("d",M("дюйм")),"·25,4"));
+fc(4,"Наружный диаметр колеса",F("D=2H+d"));
+fc(4,"Радиус колеса",F("r=",f("D","2")));
+fc(4,"Разница радиусов при одинаковых дисках",F(s("r","2"),"−",s("r","1"),"=",s("H","2"),"−",s("H","1")));
+fc(27,"Объём парного отделения",F("V=a·b·c"));
+fc(27,"Площадь пола парного отделения",F("S=a·b"));
+fc(27,"Площадь четырёх стен",F("S=2c·(a+b)"));
+fc(27,"Площадь стен без двери",F("S=2c·(a+b)−",s("S",M("двери"))));
+fc(27,"Радиус закругления арки",F("R=",r(p("x","2"),"+",p(g("(",f("y","2"),")"),"2"))));
+fc(5,"Произведение двух отрицательных чисел",F("(−a)·(−b)=a·b"),"a, b положительны.");
+fc(5,"Произведение чисел с разными знаками",F("(−a)·b=−ab"),"a, b положительны.");
+fc(5,"Вычитание отрицательного числа",F("a−(−b)=a+b"));
+fc(5,"Сумма противоположных чисел",F("a+(−a)=0"));
+fc(5,"Деление двух отрицательных чисел",F(f("−a","−b"),"=",f("a","b")));
+fc(6,"Сложение дробей с одинаковыми знаменателями",F(f("a","c"),"+",f("b","c"),"=",f("a+b","c")));
+fc(6,"Вычитание дробей с одинаковыми знаменателями",F(f("a","c"),"−",f("b","c"),"=",f("a−b","c")));
+fc(6,"Сложение дробей с разными знаменателями",F(f("a","b"),"+",f("c","d"),"=",f("ad+bc","bd")));
+fc(6,"Вычитание дробей с разными знаменателями",F(f("a","b"),"−",f("c","d"),"=",f("ad−bc","bd")));
+fc(6,"Умножение обыкновенных дробей",F(f("a","b"),"·",f("c","d"),"=",f("ac","bd")));
+fc(6,"Деление обыкновенных дробей",F(f("a","b"),":",f("c","d"),"=",f("ad","bc")));
+for(let k=11;k<=30;k++)fc(7,"Чему равно "+k+"²?",F(p(String(k),"2"),"="+k*k));
+fc(8,"Квадрат суммы",F(p("(a+b)","2"),"=",p("a","2"),"+2ab+",p("b","2")));
+fc(8,"Квадрат разности",F(p("(a−b)","2"),"=",p("a","2"),"−2ab+",p("b","2")));
+fc(8,"Разность квадратов",F(p("a","2"),"−",p("b","2"),"=(a−b)(a+b)"));
+fc(8,"Умножение степеней с одинаковым основанием",F(p("a","m"),"·",p("a","n"),"=",p("a","m+n")));
+fc(8,"Деление степеней с одинаковым основанием",F(f(p("a","m"),p("a","n")),"=",p("a","m−n")),"a ≠ 0.");
+fc(8,"Возведение степени в степень",F(p(g("(",p("a","m"),")"),"n"),"=",p("a","mn")));
+fc(8,"Степень с отрицательным показателем",F(p("a","−n"),"=",f("1",p("a","n"))),"a ≠ 0.");
+fc(8,"Корень из квадрата числа",F(r(p("a","2")),"=",a("a")));
+fc(8,"Корень из произведения",F(r("ab"),"=",r("a"),"·",r("b")),"a ≥ 0, b ≥ 0.");
+fc(8,"Корень из дроби",F(r(f("a","b")),"=",f(r("a"),r("b"))),"a ≥ 0, b > 0.");
+fc(9,"Дискриминант квадратного уравнения",F("D=",p("b","2"),"−4ac"));
+fc(9,"Формула корней квадратного уравнения",F(s("x","1,2"),"=",f(g("−b±",r("D")),"2a")));
+fc(9,"Теорема Виета — сумма корней",F(s("x","1"),"+",s("x","2"),"=",f("−b","a")));
+fc(9,"Теорема Виета — произведение корней",F(s("x","1"),"·",s("x","2"),"=",f("c","a")));
+fc(10,"Классическая вероятность события",F("P=",f("m","n")),"m — благоприятные исходы, n — все равновозможные.");
+fc(10,"Вероятность противоположного события",F("P(",M("не A"),")=1−P(A)"));
+fc(10,"Вероятность двух независимых событий вместе",F("P(A∩B)=P(A)·P(B)"));
+fc(10,"Вероятность одного из несовместных событий",F("P(A∪B)=P(A)+P(B)"));
+fc(11,"Линейная функция",F("y=kx+b"));
+fc(11,"Угловой коэффициент по двум точкам",F("k=",f(g(s("y","2"),"−",s("y","1")),g(s("x","2"),"−",s("x","1")))),"x₁ ≠ x₂.");
+fc(11,"Квадратичная функция",F("y=a",p("x","2"),"+bx+c"));
+fc(11,"Обратная пропорциональность",F("y=",f("k","x")),"x ≠ 0.");
+fc(12,"Что означает строгий знак неравенства?",M("Выколотая точка, круглая скобка."),"Знаки < и >.");
+fc(12,"Что означает нестрогий знак неравенства?",M("Закрашенная точка, квадратная скобка."),"Знаки ≤ и ≥.");
+fc(12,"Как обозначается бесконечность в промежутке?",M("Всегда круглой скобкой."));
+fc(13,"Как меняется знак при делении на отрицательное число?",M("Меняется на противоположный."));
+fc(13,"Решение системы неравенств",M("Пересечение решений каждого неравенства."));
+fc(13,"Умножение неравенства на положительное число",M("Знак сохраняется."));
+fc(14,"n-й член арифметической прогрессии",F(s("a","n"),"=",s("a","1"),"+(n−1)d"));
+fc(14,"Сумма первых n членов арифметической прогрессии",F(s("S","n"),"=",f(g("(",s("a","1"),"+",s("a","n"),")n"),"2")));
+fc(14,"n-й член геометрической прогрессии",F(s("b","n"),"=",s("b","1"),"·",p("q","n−1")));
+fc(14,"Сумма n членов геометрической прогрессии",F(s("S","n"),"=",f(g(s("b","1"),"·(",p("q","n"),"−1)"),"q−1")),"q ≠ 1.");
+fc(15,"Сумма углов треугольника",F("α+β+γ=180°"),"","triAngles");
+fc(15,"Внешний угол треугольника",F(s("α",M("внеш")),"=β+γ"),"","triExterior");
+fc(15,"Теорема Пифагора",F(p("a","2"),"+",p("b","2"),"=",p("c","2")),"a, b — катеты, c — гипотенуза.","right");
+fc(15,"Катет напротив угла 30°",F(s("a","30°"),"=",f("c","2")),"","right30Half");
+fc(15,"Синус острого угла прямоугольного треугольника",F("sinα=",f(M("противолежащий катет"),M("гипотенуза"))));
+fc(15,"Косинус острого угла прямоугольного треугольника",F("cosα=",f(M("прилежащий катет"),M("гипотенуза"))));
+fc(15,"Тангенс острого угла прямоугольного треугольника",F("tgα=",f(M("противолежащий катет"),M("прилежащий катет"))));
+fc(15,"Основное тригонометрическое тождество",F(p("sin","2"),"α+",p("cos","2"),"α=1"));
+fc(15,"Теорема синусов",F(f("a","sinA"),"=",f("b","sinB"),"=",f("c","sinC"),"=2R"));
+fc(15,"Теорема косинусов",F(p("a","2"),"=",p("b","2"),"+",p("c","2"),"−2bc·cosA"));
+fc(15,"Площадь треугольника через высоту",F("S=",f("ah","2")),"","triHeight");
+fc(15,"Площадь треугольника через синус угла",F("S=",f("ab·sinα","2")),"","triSin");
+fc(15,"Площадь прямоугольного треугольника",F("S=",f("ab","2")),"a и b — катеты.","rightArea");
+fc(15,"Полупериметр треугольника",F("p=",f("a+b+c","2")));
+fc(15,"Формула Герона",F("S=",r("p(p−a)(p−b)(p−c)")));
+fc(15,"Свойство медианы",F("BM=MC"),"Делит сторону на равные части.","medianSingle");
+fc(15,"Свойство биссектрисы",F("∠BAD=∠DAC"),"Делит угол пополам.","bisectorSimple");
+fc(15,"Свойство высоты",F("AH⊥BC"),"","triAltitude");
+fc(15,"Средняя линия треугольника",F("MN=",f("BC","2")),"MN ∥ BC.","midline");
+fc(16,"Диаметр окружности",F("d=2R"),"","diameter");
+fc(16,"Длина окружности",F("L=2πR"),"","circLength");
+fc(16,"Площадь круга",F("S=π",p("R","2")),"","circArea");
+fc(16,"Длина дуги окружности",F("L=",f("α","360°"),"·2πR"),"","arc");
+fc(16,"Площадь сектора",F("S=",f("α","360°"),"·π",p("R","2")),"","sector");
+fc(16,"Вписанный угол",F("∠ACB=",f(M("дуга AB"),"2")),"","inscribedOnly");
+fc(16,"Радиус в точке касания",F("OT⊥PT"),"","tangent");
+fc(16,"Две касательные из одной точки",F("PA=PB"),"","twoTangents");
+fc(16,"Противоположные углы вписанного четырёхугольника",F("∠A+∠C=180°"),"","cyclicQuad");
+fc(16,"Противоположные стороны описанного четырёхугольника",F("AB+CD=BC+AD"),"","tangentQuad");
+fc(16,"Радиус описанной окружности прямоугольного треугольника",F("R=",f("c","2")),"c — гипотенуза.","circRight");
+fc(17,"Площадь параллелограмма",F("S=ah"),"","paraHeight");
+fc(17,"Площадь параллелограмма через синус",F("S=ab·sinα"),"","paraSin");
+fc(17,"Площадь прямоугольника",F("S=ab"),"","rectArea");
+fc(17,"Диагональ прямоугольника",F("d=",r(p("a","2"),"+",p("b","2"))),"","rectDiagonal");
+fc(17,"Площадь ромба через диагонали",F("S=",f(g(s("d","1"),"·",s("d","2")),"2")),"","rhombDiagonal");
+fc(17,"Площадь квадрата",F("S=",p("a","2")),"","squareArea");
+fc(17,"Диагональ квадрата",F("d=a",r("2")),"","squareDiagonal");
+fc(17,"Средняя линия трапеции",F("m=",f("a+b","2")),"","trapMid");
+fc(17,"Площадь трапеции",F("S=",f("(a+b)h","2")),"","trapHeight");
+fc(18,"Длина отрезка на клетчатой плоскости",F("L=",r(p("a","2"),"+",p("b","2"))),"a и b — горизонтальное и вертикальное смещения.","gridDistance");
+fc(18,"Площадь треугольника на клетках",F("S=",f("a·h","2")),"","gridTriangle");
+fc(18,"Во сколько раз меняется площадь при масштабе k?",F(p("k","2"),M(" раз")));
+const half=f("1","2"),r2=f(r("2"),"2"),r3=f(r("3"),"2"),r3third=f(r("3"),"3"),neg=v=>g("−",v);
+const trigAngles=[0,30,45,60,90,120,135,150,180];
+for(const [name,vals] of [["sin",["0",half,r2,r3,"1",r3,r2,half,"0"]],["cos",["1",r3,r2,half,"0",neg(half),neg(r2),neg(r3),"−1"]],["tg",["0",r3third,"1",r("3"),null,neg(r("3")),"−1",neg(r3third),"0"]],["ctg",[null,r("3"),"1",r3third,"0",neg(r3third),"−1",neg(r("3")),null]]]){
+ for(let i=0;i<9;i++)fc(19,"Чему равно "+name+" "+trigAngles[i]+"°?",vals[i]===null?M("Не определено"):F(name,trigAngles[i]+"°","=",vals[i]));}
+fc(20,"Какие критические точки отмечают в методе интервалов?",M("Нули числителя и знаменателя."));
+fc(20,"Как отметить ноль знаменателя?",M("Выколотой точкой."));
+fc(20,"Как определить знак на интервале?",M("Подставить любое число из интервала."));
+fc(21,"Путь",F("S=v·t"));
+fc(21,"Скорость",F("v=",f("S","t")));
+fc(21,"Время",F("t=",f("S","v")));
+fc(21,"Средняя скорость",F(s("v",M("ср")),"=",f(M("весь путь"),M("всё время"))));
+fc(21,"Скорость по течению",F("v=",s("v",M("собств")),"+",s("v",M("теч"))));
+fc(21,"Скорость против течения",F("v=",s("v",M("собств")),"−",s("v",M("теч"))));
+fc(21,"Скорость сближения при движении навстречу",F("v=",s("v","1"),"+",s("v","2")));
+fc(21,"Скорость сближения при движении вдогонку",F("v=",s("v","2"),"−",s("v","1")),"v₂ > v₁.");
+fc(21,"Работа",F("A=p·t"));
+fc(21,"Производительность",F("p=",f("A","t")));
+fc(21,"Время выполнения работы",F("t=",f("A","p")));
+fc(21,"a процентов от B",F("B·",f("a","100")));
+fc(22,"ОДЗ квадратного корня",F(r("g(x)"),"⇒g(x)≥0"));
+fc(22,"ОДЗ дроби",F(f("1","g(x)"),"⇒g(x)≠0"));
+fc(22,"Абсцисса вершины параболы",F(s("x",M("в")),"=",f("−b","2a")));
+fc(22,"Ордината вершины параболы",F(s("y",M("в")),"=f(",s("x",M("в")),")"));
+fc(22,"Семейство прямых через начало координат",F("y=kx"));
+fc(22,"Семейство горизонтальных прямых",F("y=m"));
+fc(22,"Раскрытие модуля функции",F("y=|f(x)|⇔y=")+systemForm(g("f(x),",M(" при "),"f(x)≥0"),g("−f(x),",M(" при "),"f(x)<0")),"При f(x) ≥ 0 берём f(x), иначе −f(x).");
+
+}
+
+const flashMap=new Map(formulaCards.map(c=>[c.id,c]));
+const flashKey="oge-formula-cards-v1";
+function readFlashProgress(){try{const data=JSON.parse(practiceStorage.getItem(flashKey)||"{}");return Object.fromEntries(Object.entries(data).filter(([id,v])=>flashMap.has(id)&&["known","repeat"].includes(v)));}catch{return {};}}
+let flashConfig={group:"all",mode:"all",shuffle:true};
+let flashState={phase:"setup",queue:[],index:0,revealed:false,repeated:[],known:0,repeat:0};
+function flashAvailable(progress){return formulaCards.filter(c=>(flashConfig.group==="all"||String(c.n)===flashConfig.group)&&(flashConfig.mode==="all"||flashConfig.mode==="repeat"&&progress[c.id]==="repeat"||flashConfig.mode==="new"&&!progress[c.id]));}
+function beginFlash(){const ids=flashAvailable(readFlashProgress()).map(c=>c.id);if(!ids.length)return;flashState={phase:"card",queue:flashConfig.shuffle?shuffleQuiz(ids):ids,index:0,revealed:false,repeated:[],known:0,repeat:0};renderFlashcards();}
+function rateFlash(status){if(flashState.phase!=="card"||!flashState.revealed)return;const id=flashState.queue[flashState.index],progress=readFlashProgress();progress[id]=status;try{practiceStorage.setItem(flashKey,JSON.stringify(progress));}catch{}if(status==="known")flashState.known++;else{flashState.repeat++;if(!flashState.repeated.includes(id)){flashState.repeated.push(id);flashState.queue.push(id);}}flashState.index++;flashState.revealed=false;if(flashState.index>=flashState.queue.length)flashState.phase="done";renderFlashcards();}
+function flashSetup(){flashState={phase:"setup",queue:[],index:0,revealed:false,repeated:[],known:0,repeat:0};renderFlashcards();}
+function flashSelect(parent,label,options,value,onChange){const wrap=element("label","flash-label",label),select=element("select","theory-quiz-select");for(const [v,t] of options){const op=element("option","",t);op.value=v;select.append(op);}select.value=value;select.onchange=()=>{onChange(select.value);renderFlashcards();};wrap.append(select);parent.append(wrap);}
+function renderFlashcards(){
+ const panel=$t("theoryFlashcardsCard");panel.replaceChildren();
+ if(flashState.phase==="setup"){
+  const progress=readFlashProgress(),known=Object.values(progress).filter(v=>v==="known").length,repeat=Object.values(progress).filter(v=>v==="repeat").length;
+  panel.append(element("h3","theory-quiz-heading","Карточки формул"));
+  const stats=element("div","flash-stats");for(const [v,t] of [[formulaCards.length,"Всего"],[known,"Знаю"],[repeat,"На повторение"]]){const cell=element("div","flash-stat");cell.append(element("strong","",String(v)),element("span","",t));stats.append(cell);}panel.append(stats);
+  const fields=element("div","flash-fields");flashSelect(fields,"Раздел",[["all","Все разделы"],...groupOrder.map(n=>[String(n),groups[n][0]])],flashConfig.group,v=>flashConfig.group=v);flashSelect(fields,"Режим",[["all","Все карточки"],["repeat","Только на повторение"],["new","Не изученные"]],flashConfig.mode,v=>flashConfig.mode=v);panel.append(fields);
+  const label=element("label","flash-check"),input=element("input");input.type="checkbox";input.checked=flashConfig.shuffle;input.onchange=()=>flashConfig.shuffle=input.checked;label.append(input,document.createTextNode("Перемешать карточки"));panel.append(label);
+  const count=flashAvailable(progress).length,actions=element("div","theory-quiz-actions flash-actions");const start=navButton("Начать тренировку","btn primary",beginFlash);start.id="flashStart";start.disabled=!count;actions.append(element("span","",count+" карточек"),start);panel.append(actions);
+  if(!count)panel.append(element("p","flash-note","В этом разделе нет карточек для выбранного режима."));
+  panel.append(element("p","flash-note","Отметки сохраняются только в этом браузере и не отправляются преподавателю."));return;
+ }
+ if(flashState.phase==="done"){
+  panel.append(element("h3","theory-quiz-heading","Тренировка завершена"));
+  const summary=element("div","flash-stats");for(const [v,t] of [[flashState.known,"Ответов «Знаю»"],[flashState.repeat,"Ответов «Повторить»"]]){const cell=element("div","flash-stat");cell.append(element("strong","",String(v)),element("span","",t));summary.append(cell);}panel.append(summary);
+  const actions=element("div","theory-quiz-actions flash-actions");actions.append(navButton("К выбору темы","btn",flashSetup),navButton("Повторить сложные","btn primary",()=>{flashConfig.mode="repeat";flashSetup();}));panel.append(actions);return;
+ }
+ const c=flashMap.get(flashState.queue[flashState.index]);if(!c){flashSetup();return;}
+ const top=element("div","theory-quiz-top");top.append(element("span","","Карточка "+(flashState.index+1)+" из "+flashState.queue.length),element("span","",groups[c.n][0]));panel.append(top);
+ const rail=element("div","flash-rail"),bar=element("div");bar.style.width=100*flashState.index/flashState.queue.length+"%";rail.append(bar);panel.append(rail);
+ const card=element("button","flash-face"+(flashState.revealed?" revealed":""));card.type="button";card.id="flashFace";card.setAttribute("aria-expanded",String(flashState.revealed));card.append(element("span","flash-side",flashState.revealed?"Ответ":"Вопрос"),element("strong","flash-question",c.question));
+ if(flashState.revealed){
+   const answer=element("span","flash-formula");if(/^<mtext>[^<]*<\/mtext>$/.test(c.answer)){answer.innerHTML=c.answer.replace(/^<mtext>|<\/mtext>$/g,"");answer.classList.add("flash-text-answer");}else answer.innerHTML='<math display="block">'+c.answer+'</math>';card.append(answer);
+   if(c.diagram){const fig=element("span","flash-diagram");fig.innerHTML=makeGeometry(c.diagram);card.append(fig);}
+   if(c.detail)card.append(element("span","flash-detail",c.detail));
+ }else card.append(element("span","flash-tap","Вспомни формулу, затем нажми на карточку"));
+ card.onclick=()=>{flashState.revealed=!flashState.revealed;renderFlashcards();$t("flashFace")?.focus({preventScroll:true});};panel.append(card);
+ const actions=element("div","flash-rating");if(!flashState.revealed){const reveal=navButton("Показать ответ","btn primary",()=>{flashState.revealed=true;renderFlashcards();});reveal.id="flashReveal";actions.append(reveal);}else{const again=navButton("Повторить","btn flash-again",()=>rateFlash("repeat")),know=navButton("Знаю","btn flash-know",()=>rateFlash("known"));again.id="flashAgain";know.id="flashKnow";actions.append(again,know);}panel.append(actions);
+ const footer=element("div","flash-footer");footer.append(navButton("К выбору темы","btn",flashSetup),element("span","flash-note","Карточки «Повторить» появятся ещё раз в конце тренировки."));panel.append(footer);
+}
+function restoreFlash(snapshot,config){
+ if(config&&typeof config==="object"){flashConfig={group:groupOrder.map(String).includes(config.group)?config.group:"all",mode:["all","repeat","new"].includes(config.mode)?config.mode:"all",shuffle:config.shuffle!==false};}
+ if(!snapshot||!["setup","card","done"].includes(snapshot.phase)||!Array.isArray(snapshot.queue))return;
+ const queue=snapshot.queue.filter(id=>flashMap.has(id));if(queue.length!==snapshot.queue.length||queue.length>formulaCards.length*2||!Number.isInteger(snapshot.index)||snapshot.index<0||snapshot.index>queue.length)return;
+ if(snapshot.phase==="card"&&snapshot.index===queue.length||snapshot.phase==="done"&&snapshot.index!==queue.length)return;
+ flashState={phase:snapshot.phase,queue,index:snapshot.index,revealed:snapshot.revealed===true,repeated:Array.isArray(snapshot.repeated)?snapshot.repeated.filter(id=>flashMap.has(id)):[],known:Number.isInteger(snapshot.known)?snapshot.known:0,repeat:Number.isInteger(snapshot.repeat)?snapshot.repeat:0};
+}
+function openTheoryFlashcards(){
+ $t("practiceNav").click();$t("practiceView").hidden=true;
+ document.querySelectorAll(".nav").forEach(el=>el.classList.toggle("active",el.id==="theoryFlashcardsNav"));
+ theoryMode="flashcards";$t("theorySheetsView").hidden=true;$t("theoryTrainerView").hidden=true;$t("theoryFlashcardsView").hidden=false;$t("theoryView").hidden=false;renderFlashcards();window.scrollTo({top:0,behavior:"smooth"});
+}
+$t("theoryFlashcardsNav").onclick=openTheoryFlashcards;
+
+function closeTheory(){$t("theoryView").hidden=true;$t("theoryNav").classList.remove("active");$t("theoryTrainerNav").classList.remove("active");$t("theoryFlashcardsNav").classList.remove("active");}
 function openTheory(n=current){
   $t("practiceNav").click();
   $t("practiceView").hidden=true;
   document.querySelectorAll(".nav").forEach(el=>el.classList.toggle("active",el.id==="theoryNav"));
-  theoryMode="sheets";$t("theorySheetsView").hidden=false;$t("theoryTrainerView").hidden=true;$t("theoryView").hidden=false;setNumber(n);window.scrollTo({top:0,behavior:"smooth"});
+  theoryMode="sheets";$t("theoryFlashcardsView").hidden=true;$t("theorySheetsView").hidden=false;$t("theoryTrainerView").hidden=true;$t("theoryView").hidden=false;setNumber(n);window.scrollTo({top:0,behavior:"smooth"});
 }
 for(const id of ["practiceNav","homeworkNav","examNav","mistakesNav","accountNav","teacherNav","progressNav","cloudProgressLink"])$t(id)?.addEventListener("click",closeTheory);
 $t("theoryNav").onclick=()=>openTheory();
 function openTheoryTrainer(){
   $t("practiceNav").click();$t("practiceView").hidden=true;
   document.querySelectorAll(".nav").forEach(el=>el.classList.toggle("active",el.id==="theoryTrainerNav"));
-  theoryMode="trainer";$t("theorySheetsView").hidden=true;$t("theoryTrainerView").hidden=false;$t("theoryView").hidden=false;renderTheoryQuiz();window.scrollTo({top:0,behavior:"smooth"});
+  theoryMode="trainer";$t("theoryFlashcardsView").hidden=true;$t("theorySheetsView").hidden=true;$t("theoryTrainerView").hidden=false;$t("theoryView").hidden=false;renderTheoryQuiz();window.scrollTo({top:0,behavior:"smooth"});
 }
 $t("theoryTrainerNav").onclick=openTheoryTrainer;
 (function(){const menu=$t("theoryMenu"),trigger=$t("theoryTrigger"),dropdown=$t("theoryDropdown");function setOpen(open,focus=false){dropdown.hidden=!open;trigger.setAttribute("aria-expanded",String(open));if(focus)trigger.focus();}trigger.addEventListener("click",()=>setOpen(dropdown.hidden));dropdown.addEventListener("click",event=>{if(event.target.closest("button"))setOpen(false,true);});document.addEventListener("click",event=>{if(!menu.contains(event.target)&&!dropdown.hidden)setOpen(false);});document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});})();
 $t("theoryPrev").onclick=()=>setNumber(theoryOrder[theoryOrder.indexOf(current)-1]??current);
 $t("theoryNext").onclick=()=>setNumber(theoryOrder[theoryOrder.indexOf(current)+1]??current);
 $t("theoryPractice").onclick=()=>{const n=current;if(n===26||n===27)return;$t("practiceNav").click();selectTask(n);};
-window.OGETheoryNavigation={snapshot:()=>theoryMode==="trainer"?{mode:"trainer",quiz:{...quizState},config:{...quizConfig}}:current,restore:n=>{if(n?.mode==="trainer"){if(n.config&&["number","topic","random","errors","exam"].includes(n.config.mode)){quizConfig={...quizConfig,...n.config};}restoreQuizSnapshot(n.quiz);openTheoryTrainer();}else openTheory(n);}};
+window.OGETheoryNavigation={snapshot:()=>theoryMode==="flashcards"?{mode:"flashcards",flash:{...flashState},config:{...flashConfig}}:theoryMode==="trainer"?{mode:"trainer",quiz:{...quizState},config:{...quizConfig}}:current,restore:n=>{if(n?.mode==="flashcards"){restoreFlash(n.flash,n.config);openTheoryFlashcards();}else if(n?.mode==="trainer"){if(n.config&&["number","topic","random","errors","exam"].includes(n.config.mode)){quizConfig={...quizConfig,...n.config};}restoreQuizSnapshot(n.quiz);openTheoryTrainer();}else openTheory(n);}};
 setNumber(1);
 })();
