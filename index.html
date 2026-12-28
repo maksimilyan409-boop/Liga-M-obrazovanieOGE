@@ -412,6 +412,14 @@ html[data-theme=dark] .theory-linear-caption{background:#152032;border-color:#43
 @media(max-width:950px){.theory-linear-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:500px){.theory-linear-grid{grid-template-columns:1fr}.theory-rules:has(.theory-rich-rule) .theory-linear-caption{min-height:0;font-size:18px}}
 
+
+.theory-quadratic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.theory-parabola-vertex{margin:18px 0 2px;padding:15px 16px;border:1px solid #dfe7f3;border-radius:12px;background:#fff}
+.theory-parabola-vertex>strong{font-size:20px;line-height:1.4;margin:0 0 8px}
+.theory-parabola-vertex .theory-math-grid{margin:8px 0 0}
+html[data-theme=dark] .theory-parabola-vertex{background:#1b293e;border-color:#435571}
+@media(max-width:500px){.theory-quadratic-grid{grid-template-columns:1fr}.theory-parabola-vertex>strong{font-size:19px}}
+
 </style></head>
 <body>
 <header><div class="shell header">
@@ -1033,7 +1041,7 @@ window.OGEPageRestorePending=!!savedPagePosition;</script><script src="data6.js"
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory.js?v=20261228-lineargraphs1"></script><script src="page-position.js?v=20261228-theory1"></script></body></html>
+</script><script src="theory.js?v=20261228-parabolagraphs1"></script><script src="page-position.js?v=20261228-theory1"></script></body></html>
 
 
 

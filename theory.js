@@ -214,6 +214,25 @@ function linearGraph(k,b,mark){
     (mark?line(ox,oy,ox,y(b),"linear-intercept")+'<circle cx="'+ox+'" cy="'+y(b)+'" r="4.8" class="linear-dot"/><text x="151" y="'+(y(b)+5)+'" class="linear-b-label">b</text>':"")+
     '</svg>';
 }
+function parabolaGraph(a,b,c,mark){
+  const ox=140,oy=102,scale=26,x=v=>ox+scale*v,y=v=>oy-scale*v;
+  const line=(x1,y1,x2,y2,cls)=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" class="'+cls+'"/>';
+  let grid="";
+  for(let i=-4;i<=4;i++)grid+=line(x(i),y(-3),x(i),y(3),"linear-grid");
+  for(let i=-3;i<=3;i++)grid+=line(x(-4),y(i),x(4),y(i),"linear-grid");
+  const value=t=>a*t*t+b*t+c,limit=a>0?3:-3;
+  const disc=b*b-4*a*(c-limit),roots=[(-b-Math.sqrt(disc))/(2*a),(-b+Math.sqrt(disc))/(2*a)].sort((a,b)=>a-b);
+  const lo=Math.max(-4,roots[0]),hi=Math.min(4,roots[1]),mid=(lo+hi)/2,control=2*value(mid)-(value(lo)+value(hi))/2;
+  const path="M "+x(lo)+" "+y(value(lo))+" Q "+x(mid)+" "+y(control)+" "+x(hi)+" "+y(value(hi));
+  return '<svg class="theory-linear-svg theory-parabola-svg" viewBox="0 0 280 204" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+grid+
+    line(22,oy,258,oy,"linear-axis")+line(ox,190,ox,12,"linear-axis")+
+    '<path d="M 250 98 L 258 102 L 250 106 M 136 20 L 140 12 L 144 20" class="linear-axis"/>'+
+    '<text x="266" y="106" class="linear-axis-label">x</text><text x="148" y="14" class="linear-axis-label">y</text>'+
+    '<text x="128" y="'+(a>0&&c<0&&!mark?94:126)+'" class="linear-zero">0</text>'+
+    '<path d="'+path+'" class="linear-plot" fill="none"/>'+
+    (mark?line(ox,oy,ox,y(c),"linear-intercept")+'<circle cx="'+ox+'" cy="'+y(c)+'" r="4.8" class="linear-dot"/><text x="152" y="'+(y(c)+5)+'" class="linear-b-label">c</text>':"")+
+    '</svg>';
+}
 const formattedTheory={
 6:{title:"Числа и вычисления",rules:[
 ["Обыкновенные дроби","",[
@@ -284,7 +303,7 @@ form("a·c"),form("b·e"),form("P=a·c+b·e")
 ["Линейная функция","",[
 form("y=kx+b"),form("k=",f(g(s("y","2"),"−",s("y","1")),g(s("x","2"),"−",s("x","1")))),form("x=",f("−b","k"),", k≠0")
 ]],
-["Квадратичная функция","График — парабола. При a > 0 ветви направлены вверх, при a < 0 — вниз; c — ордината точки пересечения с Oy.",[
+["Квадратичная функция","",[
 form("y=a",p("x","2"),"+bx+c"),
 form(s("x","0"),"=",f("−b","2a")),form(s("y","0"),"=f",par(s("x","0")))
 ]],
@@ -754,6 +773,37 @@ function fill(container,n,heading){
         card.append(title,figure,element("p","theory-linear-caption",caption));graphs.append(card);
       }
       row.append(formulasGrid,graphs);list.append(row);continue;
+    }
+    if(n===11&&i===1){
+      const makeCell=formula=>{
+        const cell=element("div","theory-formula");
+        cell.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formula+'</math>';
+        formulaResize?.observe(cell);return cell;
+      };
+      const makeGraphs=cases=>{
+        const graphGrid=element("div","theory-linear-grid theory-quadratic-grid");
+        for(const [condition,caption,a,b,c,mark] of cases){
+          const card=element("div","theory-linear-card");
+          const title=element("div","theory-linear-condition");
+          title.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+m(condition)+'</math>';
+          const figure=element("div","theory-linear-figure");figure.innerHTML=parabolaGraph(a,b,c,mark);
+          card.append(title,figure,element("p","theory-linear-caption",caption));graphGrid.append(card);
+        }
+        return graphGrid;
+      };
+      const top=element("div","theory-math-grid");top.append(makeCell(formulas[0]));
+      const vertex=element("div","theory-parabola-vertex");
+      vertex.append(element("strong","","b — влияет на положение вершины параболы"));
+      const vertexFormulas=element("div","theory-math-grid");
+      vertexFormulas.append(makeCell(formulas[1]),makeCell(formulas[2]));vertex.append(vertexFormulas);
+      row.append(top,makeGraphs([
+        ["a > 0","Ветви параболы направлены вверх",.25,0,-.8,false],
+        ["a < 0","Ветви параболы направлены вниз",-.25,0,.8,false]
+      ]),vertex,makeGraphs([
+        ["c > 0","Парабола пересекает Oy выше 0",.22,-.35,1.4,true],
+        ["c < 0","Парабола пересекает Oy ниже 0",.22,-.35,-1.4,true]
+      ]));
+      list.append(row);continue;
     }
     if(text)row.append(element("p",n===6&&i===4?"theory-sign-highlight":"",text));
     if(n===6&&(i===4||i===5)){
