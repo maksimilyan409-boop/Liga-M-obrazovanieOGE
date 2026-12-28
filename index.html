@@ -644,6 +644,63 @@ html[data-theme=dark] .theory-topic-open:hover{background:#34517d}
 #theorySheetsView[hidden],#theoryTrainerView[hidden]{display:none!important}.theory-menu .trainer-dropdown{min-width:220px}.theory-quiz-card{max-width:860px;margin:0 auto}.theory-quiz-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:15px;color:var(--muted)}.theory-quiz-question{font-size:23px;font-weight:700;line-height:1.45;margin:22px 0}.theory-quiz-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.theory-quiz-option{min-height:60px;text-align:left;padding:12px 16px;border:1px solid var(--line,#d5e0f2);background:var(--card,#fff);color:var(--ink,#14263e);border-radius:10px;font-size:18px;font-weight:600;cursor:pointer}.theory-quiz-option:hover:not(:disabled){border-color:#3979ba;background:#edf4ff}.theory-quiz-option.correct{background:#e8f7ed;color:#216c39;border-color:#79b98c}.theory-quiz-option.incorrect{background:#fff0ee;color:#aa3937;border-color:#e4a4a0}.theory-quiz-feedback{font-size:17px;margin:16px 0;line-height:1.5}.theory-quiz-actions{display:flex;justify-content:space-between;gap:12px;margin-top:18px}.theory-quiz-summary{font-size:28px;font-weight:750;margin:20px 0}html[data-theme=dark] .theory-quiz-option{background:#1b293e;color:#e2ecff}html[data-theme=dark] .theory-quiz-option.correct{background:#204d35;color:#c5f3d0}html[data-theme=dark] .theory-quiz-option.incorrect{background:#523238;color:#ffc8c4}@media(max-width:720px){.header nav{flex-wrap:wrap;justify-content:flex-end;gap:4px 6px}.header .trainer-trigger{padding:0 7px}.theory-menu .trainer-dropdown{left:0;max-width:calc(100vw - 24px)}.theory-quiz-options{grid-template-columns:1fr}.theory-quiz-question{font-size:21px}}@media(max-width:420px){.header nav{justify-content:center}.theory-menu .trainer-dropdown{left:auto;right:0}}
 
 .theory-quiz-card{max-width:1080px}.theory-quiz-heading{font-size:21px;margin:6px 0 15px}.theory-quiz-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:20px}.theory-quiz-mode{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:7px;min-height:84px;border:1px solid var(--line,#d5e0f2);background:var(--card,#fff);color:var(--ink,#14263e);border-radius:10px;padding:13px;cursor:pointer}.theory-quiz-mode strong{font-size:16px}.theory-quiz-mode small{color:var(--muted);font-size:13px;line-height:1.35}.theory-quiz-mode.active{background:#edf4ff;border:2px solid #3979ba;padding:12px}.theory-quiz-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.theory-quiz-field{display:flex;flex-direction:column;gap:6px;font-weight:650;font-size:15px}.theory-quiz-select,.theory-quiz-input{width:100%;min-width:0;padding:12px;border:1px solid var(--line,#d5e0f2);border-radius:8px;color:var(--ink);background:var(--card,#fff);font:inherit}.theory-quiz-muted{font-size:14px;color:var(--muted)}.theory-quiz-progress{margin-top:30px;border-top:1px solid var(--line,#d5e0f2);padding-top:18px}.theory-quiz-progress-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 24px}.theory-quiz-progress-label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;margin-bottom:6px}.theory-quiz-progress-label strong{white-space:nowrap}.theory-quiz-progress-track{height:7px;border-radius:6px;background:#dce7f3;overflow:hidden}.theory-quiz-progress-track span{height:100%;display:block;background:#2c9b73;border-radius:6px}.theory-quiz-input-row{display:flex;align-items:center;gap:12px}.theory-quiz-input{max-width:380px}.theory-quiz-diagram{max-width:420px;margin:16px auto;text-align:center}.theory-quiz-diagram svg{width:100%;height:auto}.theory-quiz-feedback{padding:14px;border:1px solid var(--line,#d5e0f2);border-radius:10px}.theory-quiz-feedback p,.theory-quiz-review-item p{margin:8px 0}.theory-quiz-feedback.is-correct{border-color:#7bb99a;background:#eaf8ef;color:#216c39}.theory-quiz-feedback.is-incorrect{border-color:#e4a4a0;background:#fff0ee;color:#aa3937}.theory-quiz-option.selected{border:2px solid #3979ba}.theory-quiz-review{display:grid;gap:10px}.theory-quiz-review-item{padding:12px;border:1px solid var(--line,#d5e0f2);border-radius:9px}.theory-quiz-actions{align-items:center;flex-wrap:wrap}html[data-theme=dark] .theory-quiz-mode,html[data-theme=dark] .theory-quiz-select,html[data-theme=dark] .theory-quiz-input{background:#1b293e;color:#e2ecff}html[data-theme=dark] .theory-quiz-mode.active{background:#253e62}html[data-theme=dark] .theory-quiz-progress-track{background:#344760}html[data-theme=dark] .theory-quiz-feedback.is-correct{background:#204d35;color:#c5f3d0}html[data-theme=dark] .theory-quiz-feedback.is-incorrect{background:#523238;color:#ffc8c4}@media(max-width:600px){.theory-quiz-modes{grid-template-columns:1fr 1fr}.theory-quiz-fields,.theory-quiz-progress-list{grid-template-columns:1fr}.theory-quiz-mode{min-width:0}.theory-quiz-input-row{flex-direction:column;align-items:stretch}.theory-quiz-input{max-width:none}}
+</style><style>
+.nav-label-mobile,.challenge-calendar-mobile{display:none}
+@media(max-width:720px){
+  header .header{position:relative;display:block;min-height:0;height:auto;padding-top:7px;padding-bottom:7px}
+  .header .brand{min-height:44px;display:inline-flex;max-width:calc(100% - 104px);gap:9px}
+  .header nav{position:static;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:6px 0 0;width:100%;justify-content:stretch;align-items:center}
+  .header .trainer-menu{min-width:0;width:100%}
+  .header .trainer-trigger,.header #homeworkNav,.header #challengeNav{min-width:0;width:100%;height:42px;min-height:42px;padding:0 4px;gap:6px;white-space:nowrap;font-size:13px;font-weight:650;line-height:1.2;flex:none;border-radius:8px}
+  .header #homeworkNav,.header #challengeNav{display:flex;align-items:center;justify-content:center}
+  .nav-label-desktop{display:none}.nav-label-mobile{display:inline}
+  .header #accountNav{position:absolute;right:63px;top:7px;flex:none;margin:0;width:44px;height:44px}
+  .header #accountNav::before{left:16.5px}.header #accountNav::after{left:11.5px}
+  .header .settings-menu{position:absolute;right:14px;top:7px;width:44px;height:44px}
+  .header .settings-trigger{width:44px;height:44px}
+  .header .theory-menu .trainer-dropdown{left:0;right:auto;min-width:210px;max-width:calc(100vw - 106px)}
+  .header .trainer-dropdown{top:calc(100% + 6px)}
+}
+@media(max-width:600px){
+  #challengeView{padding-top:12px}
+  #challengeView .challenge-heading{margin-bottom:8px}
+  .challenge-heading h2{font-size:21px}
+  .challenge-heading p{font-size:13px}
+  .challenge-summary,.challenge-sheet{margin:10px 0;padding:13px}
+  .challenge-summary-top{flex-wrap:nowrap;align-items:flex-end;gap:10px}
+  #challengePercent{font-size:36px;margin-top:3px}
+  .challenge-summary-label,.challenge-summary-total{font-size:13px;line-height:1.3}
+  .challenge-summary-total{text-align:right}
+  .challenge-progress{height:10px;margin:11px 0 9px}
+  .challenge-stats{font-size:12px;gap:12px}
+  .challenge-sheet-top{margin-bottom:12px;gap:8px}
+  .challenge-sheet-top h3{font-size:17px}
+  .challenge-legend{font-size:12px;gap:10px}
+  .challenge-calendar-mobile{display:block}
+  .challenge-calendar-label{font-size:13px;color:var(--muted);font-weight:600;margin:0 0 8px}
+  #challengeCalendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+  .challenge-calendar-day{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;height:43px;padding:4px 2px;background:var(--white);border:1px solid var(--line);border-radius:8px;font:650 13px/1.1 system-ui,sans-serif;color:var(--ink);cursor:pointer}
+  .challenge-calendar-day[aria-pressed=true]{border:2px solid #2456d7;background:#edf2ff;color:#234679;padding:3px 1px}
+  .challenge-calendar-day[data-complete=true]{background:#e8f7ee;color:#16774c}
+  .challenge-calendar-dots{display:flex;gap:3px}
+  .challenge-calendar-dot{display:block;width:9px;height:4px;background:#a0aec0;border-radius:3px}
+  .challenge-calendar-dot[data-state=done]{background:#249b59}
+  .challenge-calendar-dot[data-state=failed]{background:#d54c4c}
+  .challenge-day-switch{display:flex;justify-content:space-between;align-items:center;margin:12px 0 8px;gap:8px}
+  .challenge-day-switch strong{font-size:15px}
+  .challenge-day-switch button{width:40px;height:36px;min-height:0;padding:0;font:650 24px/1 system-ui,sans-serif;border-radius:8px}
+  .challenge-day-switch button:disabled{opacity:.42}
+  #challengeRows .challenge-day:not([data-selected=true]){display:none}
+  #challengeRows .challenge-day[data-selected=true]{margin:0}
+  #challengeRows .challenge-day-name{display:none}
+  #challengeRows .challenge-cell:nth-child(2){border-top:none}
+  #challengeRows .challenge-cell{padding:9px 10px}
+  .challenge-sheet-footer{margin-top:11px}
+  .challenge-sheet-footer p{font-size:12px}
+  html[data-theme=dark] .challenge-calendar-day{background:#26364b;border-color:#43556e}
+  html[data-theme=dark] .challenge-calendar-day[aria-pressed=true]{background:#375784;border-color:#8eb4ff;color:#f0f5ff}
+  html[data-theme=dark] .challenge-calendar-day[data-complete=true]{background:#1b3b31;color:#73d39a}
+}
 </style></head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -651,7 +708,7 @@ html[data-theme=dark] .theory-topic-open:hover{background:#34517d}
   <a class="brand" href="./"><span class="logo">М</span><span>ЛИГА М</span></a>
   <nav aria-label="Основная навигация">
     <div class="trainer-menu" id="trainerMenu">
-      <button type="button" class="trainer-trigger" id="trainerTrigger" aria-expanded="false" aria-controls="trainerDropdown">Банк заданий <span class="trainer-chevron" aria-hidden="true"></span></button>
+      <button type="button" class="trainer-trigger" id="trainerTrigger" aria-expanded="false" aria-controls="trainerDropdown" aria-label="Банк заданий"><span class="nav-label-desktop">Банк заданий</span><span class="nav-label-mobile">Задания</span> <span class="trainer-chevron" aria-hidden="true"></span></button>
       <div class="trainer-dropdown" id="trainerDropdown" hidden>
         <button type="button" class="nav active" id="practiceNav">Задания №1–25</button>
         <button type="button" class="nav" id="examNav">Пробный ОГЭ</button>
@@ -659,14 +716,14 @@ html[data-theme=dark] .theory-topic-open:hover{background:#34517d}
       </div>
     </div>
     <div class="trainer-menu theory-menu" id="theoryMenu">
-      <button type="button" class="trainer-trigger" id="theoryTrigger" aria-expanded="false" aria-controls="theoryDropdown">Теория ОГЭ <span class="trainer-chevron" aria-hidden="true"></span></button>
+      <button type="button" class="trainer-trigger" id="theoryTrigger" aria-expanded="false" aria-controls="theoryDropdown" aria-label="Теория ОГЭ"><span class="nav-label-desktop">Теория ОГЭ</span><span class="nav-label-mobile">Теория</span> <span class="trainer-chevron" aria-hidden="true"></span></button>
       <div class="trainer-dropdown" id="theoryDropdown" hidden>
         <button type="button" class="nav" id="theoryNav">Шпаргалки ОГЭ</button>
         <button type="button" class="nav" id="theoryTrainerNav">Тренажёр по теории</button>
         <button type="button" class="nav" id="theoryFlashcardsNav">Карточки формул</button>
       </div>
     </div>
-    <button class="nav" id="homeworkNav">Домашние задания</button>
+    <button class="nav" id="homeworkNav" aria-label="Домашние задания"><span class="nav-label-desktop">Домашние задания</span><span class="nav-label-mobile">ДЗ</span></button>
     <button class="nav" id="challengeNav">Вызов</button>
     <button class="nav" id="progressNav" hidden>Мой прогресс</button>
     <button class="nav" id="teacherNav" hidden>Для преподавателя</button>
@@ -1145,7 +1202,7 @@ html[data-theme=dark] .theory-topic-open:hover{background:#34517d}
   </article>
   <article class="challenge-sheet">
     <div class="challenge-sheet-top"><h3>Чек-лист на 21 день</h3><div class="challenge-legend"><span><b class="challenge-legend-yes">✓</b> Выполнено</span><span><b class="challenge-legend-no">×</b> Не выполнено</span></div></div>
-    <div role="table" aria-label="Чек-лист привычек" class="challenge-table"><div class="challenge-table-head" role="row"><div role="columnheader">День</div><div role="columnheader">Встал в запланированное время</div><div role="columnheader">Выполнил утреннюю рутину</div></div><div id="challengeRows" role="rowgroup"></div></div>
+    <div class="challenge-calendar-mobile"><div class="challenge-calendar-label">Выбери день</div><div id="challengeCalendar" role="group" aria-label="Дни вызова"></div><div class="challenge-day-switch"><button type="button" class="secondary" id="challengeDayPrev" aria-label="Предыдущий день">‹</button><strong id="challengeSelectedDay">День 1 из 21</strong><button type="button" class="secondary" id="challengeDayNext" aria-label="Следующий день">›</button></div></div><div role="table" aria-label="Чек-лист привычек" class="challenge-table"><div class="challenge-table-head" role="row"><div role="columnheader">День</div><div role="columnheader">Встал в запланированное время</div><div role="columnheader">Выполнил утреннюю рутину</div></div><div id="challengeRows" role="rowgroup"></div></div>
     <div class="challenge-sheet-footer"><p>Отметки сохраняются в твоём браузере. Нажми повторно, чтобы снять отметку.</p><button id="challengeReset" type="button" class="secondary" disabled>Сбросить отметки</button></div>
     <p id="challengeSaveStatus" role="status"></p>
   </article>
@@ -1292,7 +1349,7 @@ window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OG
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory-flashcards.js?v=20261228-flashcards2"></script><script src="challenge.js?v=20261228-challenge1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script></body></html>
+</script><script src="theory-flashcards.js?v=20261228-flashcards2"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script></body></html>
 
 
 
