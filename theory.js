@@ -117,6 +117,8 @@ const theory=[
 ],note:"В развёрнутом решении запиши ОДЗ, преобразования, проверку и ответ."},
 {title:"Текстовые задачи",rules:[
 ["Движение",""],
+["Нахождение средней скорости",""],
+["Перевод км/ч в м/с и обратно",""],
 ["Работа",""],
 ["Проценты и смеси",""],
 ["Уравнение","Обозначь неизвестное, вырази остальные величины, составь уравнение и проверь, подходит ли ответ по смыслу."]
@@ -1132,7 +1134,21 @@ function renderTheory(container,n,heading){
       }
       row.append(stack);list.append(row);continue;
     }
+    if(n===21&&(label==="Нахождение средней скорости"||label==="Перевод км/ч в м/с и обратно")){
+      row.classList.add("movement-speed-theory");
+      const grid=element("div","theory-math-grid movement-speed-grid");
+      const isAverage=label==="Нахождение средней скорости";
+      const items=isAverage?[["Средняя скорость",form(s("v",mathText("ср")),"=",f(mathText("Весь путь"),mathText("Всё время")))],["Для нескольких участков",form(s("v",mathText("ср")),"=",f(g(s("S","1"),"+",s("S","2"),"+",s("S","3")),g(s("t","1"),"+",s("t","2"),"+",s("t","3"))))]]:[["Из км/ч в м/с — делим на 3,6",form("x",f(mathText("км"),mathText("ч")),"=",f("x","3,6"),f(mathText("м"),mathText("с")))],["Из м/с в км/ч — умножаем на 3,6",form("x",f(mathText("м"),mathText("с")),"=x·3,6",f(mathText("км"),mathText("ч")))]];
+      for(const [caption,formula] of items){const box=element("div","theory-geometry-card");box.append(element("div","theory-geometry-title",caption));const cell=element("div","theory-formula");cell.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formula+'</math>';box.append(cell);grid.append(box);formulaResize?.observe(cell);}
+      row.append(grid);
+      if(isAverage){const wrong=element("div","movement-speed-warning");const crossed=element("div","movement-speed-crossed");crossed.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+form(s("v",mathText("ср")),"=",f(g(s("v","1"),"+",s("v","2")),"2"))+'</math>';wrong.append(crossed,element("p","","Не усредняй скорости арифметически, если время движения на участках различается. Эта формула верна только при равных промежутках времени."));row.append(wrong);}
+      list.append(row);continue;
+    }
     if(n===21&&label==="Работа"){
+      row.classList.add("movement-memo-large");
+      const grid=element("div","theory-math-grid movement-formula-grid work-formula-grid");
+      for(const [caption,desc,formula] of [["Работа","Производительность, умноженная на время",form("A=p·t")],["Производительность","Работа, делённая на время",form("p=",f("A","t"))],["Время","Работа, делённая на производительность",form("t=",f("A","p"))]]){const box=element("div","theory-geometry-card");box.append(element("div","theory-geometry-title",caption),element("div","movement-formula-description",desc));const cell=element("div","theory-formula");cell.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formula+'</math>';box.append(cell);grid.append(box);formulaResize?.observe(cell);}
+      row.append(grid);
       row.append(element("strong","movement-memo-title","Памятка по решению задач на совместную работу"));
       const steps=element("ol","movement-memo-steps");for(const text of ["В решении оцениваются математическая модель и решение уравнения.","Обозначь через x величину, которую требуется найти.","Составь таблицу с тремя столбцами: A, p, t. Это математическая модель задачи."]){steps.append(element("li","",text));}row.append(steps);
       const table=element("table","movement-memo-table");table.setAttribute("aria-label","Таблица для решения задач на совместную работу");const header=element("tr");
@@ -1141,7 +1157,8 @@ function renderTheory(container,n,heading){
       const rest=element("ol","movement-memo-steps");rest.start=4;for(const text of ["Заполни два столбца по условию, третий вычисли по формуле. Согласуй единицы измерения.","Составь уравнение, используя вычисленные выражения в таблице.","Если неизвестная находится в знаменателе, запиши ОДЗ перед решением уравнения. Не забудь проверить ограничения."]){rest.append(element("li","",text));}row.append(rest);list.append(row);continue;
     }
     if(n===21&&label==="Движение"){
-      const grid=element("div","theory-math-grid");
+      row.classList.add("movement-memo-large");
+      const grid=element("div","theory-math-grid movement-formula-grid");
       for(const [caption,desc,formula] of [["Скорость","Путь разделить на время",form("v=",f("S","t"))],["Время","Путь разделить на скорость",form("t=",f("S","v"))]]){const box=element("div","theory-geometry-card");box.append(element("div","theory-geometry-title",caption),element("div","movement-formula-description",desc));const cell=element("div","theory-formula");cell.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formula+'</math>';box.append(cell);grid.append(box);formulaResize?.observe(cell);}
       row.append(grid,element("strong","movement-memo-title","Памятка по решению задач на движение"));
       const steps=element("ol","movement-memo-steps");for(const text of ["В решении оцениваются математическая модель и решение уравнения.","Обозначь через x величину, которую требуется найти.","Составь таблицу с тремя столбцами: S, v, t. Это математическая модель задачи."]){steps.append(element("li","",text));}
