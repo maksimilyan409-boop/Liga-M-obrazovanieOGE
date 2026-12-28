@@ -438,6 +438,9 @@ form("OT⊥PT"),form("PA=PB")
 ]],
 ["Вписанный и описанный четырёхугольники","",[
 form("∠A+∠C=180°"),form("AB+CD=BC+AD")
+]],
+["Прямоугольный треугольник в окружности","",[
+form("R=",f("c","2"))
 ]]],note:"Различай окружность (граница) и круг (фигура внутри), а также вписанную и описанную окружности."},
 17:{title:"Четырёхугольники",rules:[
 ["Параллелограмм","Противоположные стороны и углы равны, диагонали делятся точкой пересечения пополам, соседние углы в сумме дают 180°.",[
@@ -488,7 +491,7 @@ form("OT⊥PT"),form("∠ACB=",f("∠AOB","2"))
 // Original schematic figures, matching the symbols in each formula.
 const geoMaps={
   15:[["triAngles","triExterior","triSides"],["rightLabels","right","right30Half"],["trig","trig","trig","trig","lawSines","lawCosines"],["triHeight","triSin","rightArea","triSides"],["medianSingle","bisectorSimple","triAltitude"],["midline"],["similar","similarArea"]],
-  16:[["diameter","circLength","circArea","arc","sector"],["centralOnly","inscribedOnly"],["tangent","twoTangents"],["cyclicQuad","tangentQuad"]],
+  16:[["diameter","circLength","circArea","arc","sector"],["centralOnly","inscribedOnly"],["tangent","twoTangents"],["cyclicQuad","tangentQuad"],["circRight"]],
   17:[["paraSides","paraHeight","paraSin","paraAngles"],["rectArea","rectSides","rectDiagonal"],["rhombSides","rhombHeight","rhombDiagonal"],["squareSides","squareArea","squareDiagonal","squareDiagonal"],["trapMid","trapHeight","trapMidHeight"]],
   18:[["gridDistance","grid345"],["gridRect","gridTriangle","gridTrap"],["gridTrig","gridTrig","gridTrig"],["gridScaleLength","gridScaleArea"]],
   19:[["adjacentAngles"],["triAngles","similarArea"],["quadAngles"],["tangent","inscribed"],[]]
@@ -1021,6 +1024,7 @@ function renderTheory(container,n,heading){
             if(j===3){const second=element("div","theory-formula");second.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formulas[4]+'</math>';card.append(second);formulaResize?.observe(second);}
           }
           else if(n===15&&i===4){card.append(figure,element("div","theory-geometry-title",["Медиана","Биссектриса","Высота"][j]),cell);}
+          else if(n===16&&i===4){card.append(figure,element("div","theory-geometry-title","Радиус равен половине гипотенузы"),cell);}
           else if(n===16&&i===3){card.append(figure,element("div","theory-geometry-title",j===0?"Вписанный четырёхугольник":"Описанный четырёхугольник"),cell);}
           else if(n===16&&i===2){card.append(figure,element("div","theory-geometry-title",j===0?"Радиус, проведённый в точку касания, перпендикулярен касательной":"Отрезки касательных, проведённых из одной точки, равны"),cell);}
           else if(n===16&&i===1){card.append(figure,element("div","theory-geometry-title",j===0?"Центральный угол":"Вписанный угол"),cell);}
