@@ -116,7 +116,8 @@ const theory=[
 ["Неравенства","Приведи выражение к произведению или дроби, найди критические точки, определи знаки на интервалах и учти ОДЗ."]
 ],note:"В развёрнутом решении запиши ОДЗ, преобразования, проверку и ответ."},
 {title:"Текстовые задачи",rules:[
-["Движение",""],
+["Движение по прямой",""],
+["Движение по воде",""],
 ["Нахождение средней скорости",""],
 ["Перевод км/ч в м/с и обратно",""],
 ["Работа",""],
@@ -1144,6 +1145,15 @@ function renderTheory(container,n,heading){
       if(isAverage){const wrong=element("div","movement-speed-warning");const crossed=element("div","movement-speed-crossed");crossed.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+form(s("v",mathText("ср")),"=",f(g(s("v","1"),"+",s("v","2")),"2"))+'</math>';wrong.append(crossed,element("p","","Не усредняй скорости арифметически, если время движения на участках различается. Эта формула верна только при равных промежутках времени."));row.append(wrong);}
       list.append(row);continue;
     }
+    if(n===21&&label==="Движение по воде"){
+      const grid=element("div","theory-math-grid water-motion-grid");
+      const boat='<path d="M37 76H190L174 96H58Z" fill="#326b9e" stroke="#1d4468" stroke-width="2" stroke-linejoin="round"/><path d="M68 76L79 48H133L157 76" fill="#ecf4ff" stroke="#1d4468" stroke-width="2"/><path d="M86 56H105V70H80Z M112 56H128L140 70H112Z" fill="#7eb5e5" stroke="#326b9e" stroke-width="1"/><path d="M58 48H137" stroke="#1d4468" stroke-width="3"/><path d="M50 86H175" stroke="#fff" stroke-width="2" opacity=".8"/>';
+      const raft='<g stroke="#775235" stroke-width="1.5" stroke-linejoin="round">'+Array.from({length:6},(_,k)=>'<path d="M'+(45+k*15)+' 84L'+(92+k*15)+' 56L'+(106+k*15)+' 61L'+(59+k*15)+' 91Z" fill="'+(k%2?"#a77a4b":"#c89a64")+'"/>').join("")+'<path d="M76 65L160 92 M96 53L179 79" fill="none" stroke="#654326" stroke-width="3"/></g>';
+      function picture(kind){const isRaft=kind===2,against=kind===1;const flow=against?'<path d="M190 132H48 M58 125L48 132L58 139"/>':'<path d="M48 132H190 M180 125L190 132L180 139"/>';return '<svg class="water-motion-svg" viewBox="0 0 230 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+(isRaft?'Плот движется вместе с течением':against?'Катер движется против течения':'Катер движется по течению')+'"><g fill="none" stroke="#8bbfe7" stroke-width="2" stroke-linecap="round"><path d="M12 101Q22 94 32 101T52 101T72 101T92 101T112 101T132 101T152 101T172 101T192 101T212 101"/><path d="M22 112Q32 105 42 112T62 112T82 112T102 112T122 112T142 112T162 112T182 112T202 112"/></g>'+(isRaft?raft:boat)+'<g fill="none" stroke="#326b9e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M80 29H174 M165 23L174 29L165 35"/></g><text x="127" y="18" text-anchor="middle" fill="currentColor" font-size="12" font-weight="600">Движение</text><g fill="none" stroke="#3979ba" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">'+flow+'</g><text x="119" y="151" fill="currentColor" text-anchor="middle" font-size="13" font-weight="600">Течение</text></svg>';}
+      const entries=[["По течению",form("v=",s("v",mathText("собств")),"+",s("v",mathText("течения")))],["Против течения",form("v=",s("v",mathText("собств")),"−",s("v",mathText("течения")))],["Движение плота",form(s("v",mathText("плота")),"=",s("v",mathText("течения")))]];
+      for(const [k,[caption,formula]] of entries.entries()){const box=element("div","theory-geometry-card");const fig=element("div","water-motion-figure");fig.innerHTML=picture(k);box.append(fig,element("div","theory-geometry-title",caption));const cell=element("div","theory-formula");cell.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formula+'</math>';box.append(cell);grid.append(box);formulaResize?.observe(cell);}
+      row.append(grid);list.append(row);continue;
+    }
     if(n===21&&label==="Работа"){
       row.classList.add("movement-memo-large");
       const grid=element("div","theory-math-grid movement-formula-grid work-formula-grid");
@@ -1156,7 +1166,7 @@ function renderTheory(container,n,heading){
       const head=element("thead");head.append(header);table.append(head);const body=element("tbody");for(let i=0;i<3;i++){const tr=element("tr");for(let j=0;j<3;j++)tr.append(element("td","",""));body.append(tr);}table.append(body);row.append(table);
       const rest=element("ol","movement-memo-steps");rest.start=4;for(const text of ["Заполни два столбца по условию, третий вычисли по формуле. Согласуй единицы измерения.","Составь уравнение, используя вычисленные выражения в таблице.","Если неизвестная находится в знаменателе, запиши ОДЗ перед решением уравнения. Не забудь проверить ограничения."]){rest.append(element("li","",text));}row.append(rest);list.append(row);continue;
     }
-    if(n===21&&label==="Движение"){
+    if(n===21&&label==="Движение по прямой"){
       row.classList.add("movement-memo-large");
       const grid=element("div","theory-math-grid movement-formula-grid");
       for(const [caption,desc,formula] of [["Путь","Скорость, умноженная на время",form("S=v·t")],["Скорость","Путь разделить на время",form("v=",f("S","t"))],["Время","Путь разделить на скорость",form("t=",f("S","v"))]]){const box=element("div","theory-geometry-card");box.append(element("div","theory-geometry-title",caption),element("div","movement-formula-description",desc));const cell=element("div","theory-formula");cell.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formula+'</math>';box.append(cell);grid.append(box);formulaResize?.observe(cell);}
@@ -1224,6 +1234,7 @@ function renderTheory(container,n,heading){
 const theoryOpenStateKey="oge-theory-open-topics-v1";
 const openedTheoryTopics=new Set();let theoryTopicId=0;
 try{const saved=JSON.parse(localStorage.getItem(theoryOpenStateKey)||"[]");if(Array.isArray(saved))for(const key of saved.slice(0,1000))if(typeof key==="string"&&key.length<300)openedTheoryTopics.add(key);}catch{}
+for(const scope of ["theory","practice"])if(openedTheoryTopics.has(scope+":21:Движение")){openedTheoryTopics.delete(scope+":21:Движение");openedTheoryTopics.add(scope+":21:Движение по прямой");}
 function rememberTheoryOpen(key,open){
   if(open)openedTheoryTopics.add(key);else openedTheoryTopics.delete(key);
   try{localStorage.setItem(theoryOpenStateKey,JSON.stringify([...openedTheoryTopics]));}catch{}
