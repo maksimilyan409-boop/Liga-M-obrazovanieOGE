@@ -215,6 +215,34 @@ html[data-theme=dark] .theory-note{background:#263e62;color:#c2d7ff}
   .practice-theory:has(.theory-rich-rule) summary{font-size:18px}
 }
 
+
+.theory-rules:has(.theory-rich-rule) .theory-geometry-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:13px;margin-top:18px}
+.theory-geometry-card{display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid #dfe7f3;border-radius:12px;background:#fff}
+.theory-geometry-figure{display:flex;justify-content:center;align-items:center;padding:7px 8px 0;min-width:0;background:#fff;color:#233c67}
+.theory-geometry-svg{display:block;width:100%;max-width:310px;height:auto;aspect-ratio:5/3;overflow:visible}
+.theory-geometry-svg .edge,.theory-geometry-svg .shape{stroke:#264568;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.theory-geometry-svg .accent,.theory-geometry-svg .angle{stroke:#2866cd;stroke-width:2.3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.theory-geometry-svg .thick{stroke-width:3.3}
+.theory-geometry-svg .aux{stroke:#8297b2;stroke-width:1.55;fill:none;stroke-linecap:round}
+.theory-geometry-svg .dash{stroke-dasharray:6 5}
+.theory-geometry-svg .grid{stroke:#dbe4f1;stroke-width:1.1}
+.theory-geometry-svg .point{fill:#264568;stroke:none}
+.theory-geometry-svg .shaded{fill:#dcecff;stroke:none}
+.theory-geometry-grid-svg .shaded{fill-opacity:.52}
+.theory-geometry-svg .label,.theory-geometry-svg .accentLabel{font-family:system-ui,sans-serif;font-size:15px;font-weight:650;fill:#203b64;stroke:#fff;stroke-width:3.5;stroke-linejoin:round;paint-order:stroke}
+.theory-geometry-svg .accentLabel{fill:#245ecc}
+.theory-geometry-card .theory-formula{flex:1 1 auto;width:100%;min-width:0;border:0;border-top:1px solid #e1e8f4;border-radius:0}
+html[data-theme=dark] .theory-geometry-card,html[data-theme=dark] .theory-geometry-figure{background:#1b293e;border-color:#435571}
+html[data-theme=dark] .theory-geometry-svg .edge,html[data-theme=dark] .theory-geometry-svg .shape{stroke:#d1def6}
+html[data-theme=dark] .theory-geometry-svg .accent,html[data-theme=dark] .theory-geometry-svg .angle{stroke:#8ab9ff}
+html[data-theme=dark] .theory-geometry-svg .grid{stroke:#40516c}
+html[data-theme=dark] .theory-geometry-svg .point{fill:#d1def6}
+html[data-theme=dark] .theory-geometry-svg .shaded{fill:#314f76}
+html[data-theme=dark] .theory-geometry-svg .label,html[data-theme=dark] .theory-geometry-svg .accentLabel{fill:#e2ecff;stroke:#1b293e}
+html[data-theme=dark] .theory-geometry-svg .accentLabel{fill:#a8cdff}
+html[data-theme=dark] .theory-geometry-card .theory-formula{border-top-color:#435571}
+@media(max-width:720px){.theory-rules:has(.theory-rich-rule) .theory-geometry-grid{grid-template-columns:1fr;gap:12px}.theory-geometry-figure{padding:8px 6px 0}}
+
 </style></head>
 <body>
 <header><div class="shell header">
@@ -836,7 +864,7 @@ window.OGEPageRestorePending=!!savedPagePosition;</script><script src="data6.js"
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory.js?v=20261228-theory2"></script><script src="page-position.js?v=20261228-theory1"></script></body></html>
+</script><script src="theory.js?v=20261228-geometry1"></script><script src="page-position.js?v=20261228-theory1"></script></body></html>
 
 
 

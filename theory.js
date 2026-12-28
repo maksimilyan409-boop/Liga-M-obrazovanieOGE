@@ -386,6 +386,177 @@ form("OT⊥PT"),form("∠ACB=",f("∠AOB","2"))
 ],note:"Перед выбором попробуй представить рисунок, на котором утверждение могло бы оказаться ложным."}
 };
 
+// Original schematic figures, matching the symbols in each formula.
+const geoMaps={
+  15:[["triAngles","triExterior","triSides"],["right","right","right30"],["trig","trig","trig","trig","right30","right30","right45","right45"],["triHeight","triSin","triSides","triSides"],["midline","bisector","median"],["similar","similarArea"]],
+  16:[["diameter","circLength","circArea","arc","sector"],["inscribed","diameterAngle"],["tangent","twoTangents","chord"],["circRight","equilateral","incArea","sineCircle"],["cyclicQuad","tangentQuad"]],
+  17:[["paraSides","paraHeight","paraSin","paraAngles"],["rectArea","rectSides","rectDiagonal"],["rhombSides","rhombHeight","rhombDiagonal"],["squareSides","squareArea","squareDiagonal","squareDiagonal"],["trapMid","trapHeight","trapMidHeight"]],
+  18:[["gridDistance","grid345"],["gridRect","gridTriangle","gridTrap"],["gridTrig","gridTrig","gridTrig"],["gridScaleLength","gridScaleArea"]],
+  19:[["adjacentAngles"],["triAngles","similarArea"],["quadAngles"],["tangent","inscribed"],[]]
+};
+const makeGeometry=(kind)=>{
+  const W=300,H=180;
+  const E=esc, n=x=>Math.round(x*100)/100, pt=v=>v.map(n).join(","), C=[];
+  const put=v=>C.push(v);
+  const line=(a,b,cls="edge")=>put('<line class="'+cls+'" x1="'+n(a[0])+'" y1="'+n(a[1])+'" x2="'+n(b[0])+'" y2="'+n(b[1])+'"/>');
+  const poly=(ps,cls="shape")=>put('<polygon class="'+cls+'" points="'+ps.map(pt).join(" ")+'"/>');
+  const circle=(o,r,cls="shape")=>put('<circle class="'+cls+'" cx="'+n(o[0])+'" cy="'+n(o[1])+'" r="'+r+'"/>');
+  const dot=(o)=>circle(o,2.7,"point");
+  const txt=(o,t,cls="label",anchor="middle")=>put('<text class="'+cls+'" x="'+n(o[0])+'" y="'+n(o[1])+'" text-anchor="'+anchor+'">'+E(t)+'</text>');
+  const add=(a,b)=>[a[0]+b[0],a[1]+b[1]], sub=(a,b)=>[a[0]-b[0],a[1]-b[1]], mul=(a,k)=>[a[0]*k,a[1]*k], mix=(a,b,k=.5)=>add(a,mul(sub(b,a),k)), unit=a=>mul(a,1/Math.hypot(...a));
+  const dist=(a,b)=>Math.hypot(...sub(a,b));
+  const mid=(a,b,t,offset=[0,-8],cls="label")=>txt(add(mix(a,b),offset),t,cls);
+  const polar=(o,r,deg)=>add(o,[r*Math.cos(deg*Math.PI/180),r*Math.sin(deg*Math.PI/180)]);
+  const path=(d,cls)=>put('<path class="'+cls+'" d="'+d+'"/>');
+  const angle=(o,a,b,r,label="",labelR=r+13)=>{
+    const u=sub(a,o),v=sub(b,o);let start=Math.atan2(u[1],u[0]),end=Math.atan2(v[1],v[0]),d=end-start;
+    while(d>Math.PI)d-=Math.PI*2;while(d< -Math.PI)d+=Math.PI*2;
+    const p=add(o,[r*Math.cos(start),r*Math.sin(start)]),q=add(o,[r*Math.cos(start+d),r*Math.sin(start+d)]);
+    path("M "+pt(p)+" A "+r+" "+r+" 0 0 "+(d>0?1:0)+" "+pt(q),"angle");
+    if(label)txt(add(o,[labelR*Math.cos(start+d/2),labelR*Math.sin(start+d/2)+5]),label,"accentLabel");
+  };
+  const right=(o,a,b,r=12)=>{
+    const u=mul(unit(sub(a,o)),r),v=mul(unit(sub(b,o)),r);
+    path("M "+pt(add(o,u))+" L "+pt(add(add(o,u),v))+" L "+pt(add(o,v)),"accent");
+  };
+  const verts=(ps,names,offsets)=>ps.forEach((v,i)=>{dot(v);txt(add(v,offsets[i]),names[i]);});
+  const tick=(a,b,pos=.5)=>{const u=unit(sub(b,a)),q=mix(a,b,pos),v=[-u[1]*5,u[0]*5];line(sub(q,v),add(q,v),"accent");};
+  const shade=(ps)=>poly(ps,"shaded");
+  const grid=()=>{
+    for(let x=30;x<=270;x+=24)line([x,12],[x,156],"grid");
+    for(let y=12;y<=156;y+=24)line([30,y],[270,y],"grid");
+  };
+  const tri=[[121,23],[42,145],[253,145]];
+  const [A,B,D0]=tri;
+  const triABC=()=>{poly(tri);verts(tri,["A","B","C"],[[0,-9],[-12,14],[12,14]]);};
+  const triSideLabels=()=>{mid(B,D0,"a",[0,16]);mid(A,D0,"b",[12,-4]);mid(A,B,"c",[-13,-3]);};
+  if(kind==="triAngles"||kind==="triExterior"){
+    poly(tri);angle(A,B,D0,20,"β",36);angle(D0,A,B,25,"γ",45);
+    if(kind==="triAngles")angle(B,A,D0,25,"α",43);
+    if(kind==="triExterior"){const ext=[8,145];line(B,ext,"accent");angle(B,ext,A,22,"",35);txt([44,105],"αвнеш","accentLabel");}
+  }else if(kind==="triSides"||kind==="triHeight"||kind==="triSin"){
+    shade(tri);poly(tri);
+    if(kind==="triHeight"){
+      const H0=[A[0],B[1]];line(A,H0,"accent dash");right(H0,A,D0);mid(A,H0,"h",[-13,0],"accentLabel");mid(B,D0,"a",[0,17]);
+    }else if(kind==="triSin"){
+      mid(B,D0,"a",[0,17]);mid(A,D0,"b",[11,-5]);angle(D0,A,B,25,"α",45);
+    }else triSideLabels();
+  }else if(["right","trig","right30","right45"].includes(kind)){
+    const P=[kind==="right45"?75:48,147],Q=[kind==="right45"?200:252,147],R=[Q[0],kind==="right45"?22:kind==="right30"?29:43];
+    poly([P,Q,R]);right(Q,P,R);
+    mid(P,Q,kind==="right30"?"b":"b",[0,17]);mid(Q,R,"a",[13,4]);mid(P,R,"c",[-7,-13]);
+    if(kind!=="right")angle(P,Q,R,29,kind==="right30"?"30°":kind==="right45"?"45°":"α",52);
+    if(kind==="right45"){tick(P,Q);tick(Q,R);}
+  }else if(kind==="midline"){
+    triABC();const M=mix(A,B),N=mix(A,D0);line(M,N,"accent");dot(M);dot(N);txt(add(M,[-17,0]),"M");txt(add(N,[17,0]),"N");
+    tick(A,M);tick(M,B);tick(A,N,.4);tick(A,N,.6);tick(N,D0,.4);tick(N,D0,.6);
+  }else if(kind==="bisector"){
+    triABC();const D=mix(B,D0,dist(A,B)/(dist(A,B)+dist(A,D0)));line(A,D,"accent");dot(D);txt(add(D,[0,16]),"D");
+    angle(A,B,D,25);angle(A,D,D0,25);
+  }else if(kind==="median"){
+    triABC();const M=mix(B,D0),G=mix(A,M,2/3);line(A,M,"accent");dot(M);dot(G);txt(add(M,[0,16]),"M");txt(add(G,[16,3]),"G","accentLabel");line(B,mix(A,D0),"aux dash");line(D0,mix(A,B),"aux dash");tick(B,M);tick(M,D0);
+  }else if(kind==="similar"||kind==="similarArea"){
+    const t1=[[60,35],[15,143],[139,143]],t2=t1.map(v=>add(mul(sub(v,t1[1]),.72),[181,143]));
+    if(kind==="similarArea"){shade(t1);shade(t2);poly(t1);poly(t2);txt([67,112],"S₁","accentLabel");txt([217,120],"S₂","accentLabel");}else{
+      poly(t1);poly(t2);verts(t1,["A","B","C"],[[0,-10],[-3,15],[0,15]]);verts(t2,["D","E","F"],[[0,-10],[0,15],[0,15]]);angle(t1[1],t1[0],t1[2],18);angle(t2[1],t2[0],t2[2],18);
+    }
+  }else if(["diameter","circLength","circArea","arc","sector"].includes(kind)){
+    const O=[150,88],R=64,L=[86,88],Q=[214,88],P=polar(O,R,-53),T=polar(O,R,22); 
+    circle(O,R,kind==="circArea"?"shaded":"shape");if(kind==="circArea")circle(O,R,"shape");dot(O);txt([141,104],"O");
+    if(kind==="diameter"){line(L,Q,"accent");mid(L,O,"R",[0,-10],"accentLabel");mid(L,Q,"d",[0,24],"accentLabel");}
+    else if(kind==="arc"||kind==="sector"){
+      const arc=" A "+R+" "+R+" 0 0 1 "+pt(T);
+      if(kind==="sector")path("M "+pt(O)+" L "+pt(P)+arc+" Z","shaded");
+      else path("M "+pt(P)+arc,"accent thick");
+      line(O,P,"accent");line(O,T,"accent");angle(O,P,T,20,"α",37);mid(O,P,"R",[-10,-8]);
+    }else{
+      line(O,Q,"accent");mid(O,Q,"R",[0,-10],"accentLabel");
+      if(kind==="circLength")circle(O,R,"accent thick");
+      if(kind==="circArea")txt([150,125],"S","accentLabel");
+    }
+  }else if(kind==="inscribed"||kind==="diameterAngle"||kind==="circRight"||kind==="sineCircle"){
+    const O=[150,88],R=65;
+    const P=polar(O,R,kind==="inscribed"?-158:180),Q=polar(O,R,kind==="inscribed"?-22:kind==="sineCircle"?32:0),T=polar(O,R,kind==="inscribed"?92:kind==="sineCircle"?-75:-80);
+    circle(O,R);dot(O);line(P,T);line(T,Q);line(P,Q,kind==="circRight"?"accent":"edge");
+    if(kind==="inscribed"){
+      line(O,P,"accent");line(O,Q,"accent");angle(O,P,Q,16);angle(T,P,Q,21);verts([P,Q,T],["A","B","C"],[[-10,-3],[10,-3],[7,14]]);txt([150,100],"O");
+    }else if(kind==="sineCircle"){
+      // Angle A at P; BC is the chord QT.
+      line(O,Q,"accent");line(T,Q,"accent thick");angle(P,T,Q,23,"",36);verts([P,Q,T],["A","B","C"],[[-11,3],[11,8],[3,-10]]);mid(T,Q,"a",[13,0],"accentLabel");mid(O,Q,"R",[0,14]);txt([145,106],"O");
+    }else{
+      right(T,P,Q);if(kind==="circRight"){mid(O,Q,"R",[0,-11],"accentLabel");mid(P,Q,"c",[0,28],"accentLabel");txt([150,102],"O");}
+      else verts([P,Q,T],["A","B","C"],[[-12,4],[12,4],[0,-9]]);
+    }
+  }else if(kind==="tangent"||kind==="twoTangents"){
+    const O=[105,90],P=[263,90],R=58,u=R*R/(P[0]-O[0]),h=Math.sqrt(R*R-u*u),T=[O[0]+u,O[1]-h],V=[O[0]+u,O[1]+h];
+    circle(O,R);dot(O);dot(P);line(O,T,"accent");line(T,P);right(T,O,P,10);verts([O,P,T],["O","P",kind==="tangent"?"T":"A"],[[-10,14],[11,4],[0,-10]]);
+    if(kind==="twoTangents"){line(P,V);dot(V);txt(add(V,[0,15]),"B");tick(P,T);tick(P,V);}
+  }else if(kind==="chord"){
+    const O=[150,95],R=65,M=[150,54],h=Math.sqrt(R*R-41*41),P=[150-h,54],Q=[150+h,54];
+    circle(O,R);line(P,Q,"edge");line(O,M,"accent");right(M,O,Q,10);verts([O,P,Q,M],["O","A","B","M"],[[0,15],[-13,-3],[13,-3],[0,-9]]);tick(P,M);tick(M,Q);
+  }else if(kind==="equilateral"||kind==="incArea"){
+    const O=[150,90],R=69,T=polar(O,R,-90),P=polar(O,R,150),Q=polar(O,R,30),M=mix(P,Q);
+    if(kind==="equilateral")circle(O,R);else shade([T,P,Q]);
+    poly([T,P,Q]);circle(O,R/2,"accent");if(kind==="equilateral"){line(O,T,"accent");mid(O,T,"R",[11,2]);}line(O,M,"accent");dot(O);txt([140,93],"O");mid(O,M,"r",[12,0],"accentLabel");if(kind==="incArea"){txt([197,117],"S","accentLabel");right(M,O,Q,9);}
+  }else if(kind==="cyclicQuad"||kind==="tangentQuad"){
+    const O=[150,90],R=65;
+    if(kind==="cyclicQuad"){
+      const ps=[-140,-45,37,130].map(d=>polar(O,R,d));circle(O,R);poly(ps);verts(ps,["A","B","C","D"],[[-10,-8],[9,-8],[13,10],[-10,12]]);
+      angle(ps[0],ps[1],ps[3],17);angle(ps[2],ps[1],ps[3],17);
+    }else{
+      const ps=[[120,40],[180,40],[233.333,140],[66.667,140]];poly(ps);circle(O,50,"accent");verts(ps,["A","B","C","D"],[[-10,-9],[10,-9],[10,14],[-10,14]]);
+    }
+  }else if(kind.startsWith("para")||kind.startsWith("rect")||kind.startsWith("rhomb")||kind.startsWith("square")||kind.startsWith("trap")){
+    let ps, sides=["a","b"];
+    if(kind.startsWith("para"))ps=[[78,38],[258,38],[219,142],[39,142]];
+    if(kind.startsWith("rect"))ps=[[59,34],[241,34],[241,144],[59,144]];
+    if(kind.startsWith("rhomb"))ps=[[105,38],[230,38],[155,138],[30,138]];
+    if(kind.startsWith("square"))ps=[[88,26],[212,26],[212,150],[88,150]];
+    if(kind.startsWith("trap"))ps=[[104,35],[200,35],[258,145],[42,145]];
+    const [P,Q,R,T]=ps;
+    if(kind.includes("Area")||kind.includes("Height")||kind==="paraSin")shade(ps);
+    poly(ps);
+    if(kind.startsWith("trap")){mid(P,Q,"b",[0,-11]);mid(T,R,"a",[0,17]);}
+    else{mid(T,R,"a",[0,17]);if(kind.startsWith("para")||kind.startsWith("rect"))mid(Q,R,"b",[16,2]);else mid(P,Q,"a",[0,-12]);}
+    if(kind.includes("Diagonal")){
+      line(P,R,"accent");if(kind==="rhombDiagonal"){line(Q,T,"accent");const M=mix(P,R);right(M,P,Q,10);mid(P,M,"d₁",[-14,0],"accentLabel");mid(Q,M,"d₂",[7,-10],"accentLabel");}
+      else mid(P,R,"d",[12,-9],"accentLabel");
+    }
+    if(kind.includes("Height")){
+      const F=[P[0],T[1]];line(P,F,"accent dash");right(F,P,R,10);mid(P,F,"h",[-12,3],"accentLabel");
+    }
+    if(kind==="paraSin")angle(R,Q,T,24,"α",45);
+    if(kind==="paraAngles"){angle(T,P,R,22,"α",42);angle(P,T,Q,22,"β",43);}
+    if(kind.includes("Mid")){const M=mix(P,T),N=mix(Q,R);line(M,N,"accent thick");mid(M,N,"m",[0,-10],"accentLabel");}
+    if(kind==="rhombSides"||kind==="squareSides"){tick(P,Q);tick(Q,R);tick(R,T);tick(T,P);}
+    if(kind.startsWith("rect")||kind.startsWith("square"))right(T,P,R,11);
+  }else if(kind.startsWith("grid")){
+    grid();
+    const P=[54,132],Q=[222,132],R=[222,60];
+    if(kind==="gridDistance"||kind==="grid345"||kind==="gridTrig"){
+      const Q0=kind==="grid345"?[150,132]:Q,R0=kind==="grid345"?[150,60]:R;
+      line(P,Q0,"accent dash");line(Q0,R0,"accent dash");line(P,R0,"edge thick");right(Q0,P,R0,10);
+      mid(P,Q0,kind==="grid345"?"4":"b",[0,18]);mid(Q0,R0,kind==="grid345"?"3":"a",[15,3]);mid(P,R0,kind==="grid345"?"5":kind==="gridTrig"?"c":"d",[-4,-13],"accentLabel");
+      if(kind==="gridTrig")angle(P,Q0,R0,28,"α",49);
+    }else if(kind==="gridRect"||kind==="gridScaleArea"||kind==="gridScaleLength"){
+      const ps=[[78,36],[198,36],[198,132],[78,132]];
+      if(kind==="gridRect") {shade(ps);poly(ps);mid(ps[3],ps[2],"a",[0,16]);mid(ps[1],ps[2],"b",[14,3]);}
+      else if(kind==="gridScaleArea"){shade([[126,60],[150,60],[150,84],[126,84]]);poly([[126,60],[150,60],[150,84],[126,84]],"accent");txt([138,54],"k","accentLabel");txt([160,76],"k","accentLabel");}
+      else{line([126,84],[150,84],"accent thick");dot([126,84]);dot([150,84]);txt([138,77],"k","accentLabel");}
+    }else if(kind==="gridTriangle"){
+      const T=[126,36];shade([P,Q,T]);poly([P,Q,T]);line(T,[126,132],"accent dash");right([126,132],T,Q);mid(P,Q,"a",[0,16]);mid(T,[126,132],"h",[-13,0],"accentLabel");
+    }else if(kind==="gridTrap"){
+      const P0=[102,36],Q0=[198,36];shade([P0,Q0,Q,P]);poly([P0,Q0,Q,P]);line(P0,[102,132],"accent dash");right([102,132],P0,Q);mid(P0,Q0,"b",[0,-11]);mid(P,Q,"a",[0,16]);mid(P0,[102,132],"h",[-13,0],"accentLabel");
+    }
+  }else if(kind==="adjacentAngles"){
+    const O=[150,130],P=[35,130],Q=[265,130],T=[190,34];line(P,Q);line(O,T);dot(O);angle(O,P,T,30,"α",52);angle(O,T,Q,25,"β",45);
+  }else if(kind==="quadAngles"){
+    const ps=[[55,43],[225,27],[255,132],[83,152]];poly(ps);verts(ps,["A","B","C","D"],[[-10,-8],[12,-5],[13,12],[-12,12]]);
+    ps.forEach((v,i)=>angle(v,ps[(i+3)%4],ps[(i+1)%4],17));
+  }else return "";
+  return '<svg class="theory-geometry-svg'+(kind.startsWith("grid")?' theory-geometry-grid-svg':'')+'" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">'+C.join("")+'</svg>';
+};
+
 const $t=id=>document.getElementById(id);
 let current=1;
 function element(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;}
@@ -402,14 +573,22 @@ function fill(container,n,heading){
   const item=formattedTheory[n]||theory[n-1];for(const cell of container.querySelectorAll(".theory-formula"))formulaResize?.unobserve(cell);container.replaceChildren();
   if(heading)container.append(element("h3","","№"+n+" · "+item.title));
   const list=element("ul","theory-rules");
-  for(const [label,text,formulas] of item.rules){
+  for(const [i,[label,text,formulas]] of item.rules.entries()){
     const row=element("li",formulas?.length?"theory-rich-rule":"");row.append(element("strong","",label),element("p","",text));
     if(formulas?.length){
       const grid=element("div","theory-math-grid");
-      for(const formula of formulas){
+      for(const [j,formula] of formulas.entries()){
         const cell=element("div","theory-formula");
         cell.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formula+'</math>';
-        grid.append(cell);formulaResize?.observe(cell);
+        const diagram=geoMaps[n]?.[i]?.[j];
+        if(diagram){
+          const card=element("div","theory-geometry-card");
+          const figure=element("div","theory-geometry-figure");
+          figure.innerHTML=makeGeometry(diagram);
+          card.append(figure,cell);grid.append(card);
+          grid.classList.add("theory-geometry-grid");
+        }else grid.append(cell);
+        formulaResize?.observe(cell);
       }
       row.append(grid);
     }
