@@ -412,7 +412,7 @@ form("α+β+γ=180°"),form(s("α","внеш"),"=β+γ"),form("a+b>c")
 ]],
 ["Синус, косинус и тангенс","Для острого угла α обозначим противолежащий катет a, прилежащий b, гипотенузу c.",[
 form("sinα=",f("a","c")),form("cosα=",f("b","c")),form("tgα=",f("a","b")),form(p("sin","2"),"α+",p("cos","2"),"α=1"),
-form("sin30°=",f("1","2")),form("cos30°=",f(r("3"),"2")),form("sin45°=cos45°=",f(r("2"),"2")),form("tg45°=1")
+form(f("a","sinα"),"=",f("b","sinβ"),"=",f("c","sinγ")),form(p("c","2"),"=",p("a","2"),"+",p("b","2"),"−2ab cosγ")
 ]],
 ["Площадь треугольника","h — высота к стороне a, α — угол между сторонами a и b, p — полупериметр.",[
 form("S=",f("ah","2")),form("S=",f("ab sinα","2")),form("p=",f("a+b+c","2")),form("S=",r("p",par("p−a"),par("p−b"),par("p−c")))
@@ -487,7 +487,7 @@ form("OT⊥PT"),form("∠ACB=",f("∠AOB","2"))
 
 // Original schematic figures, matching the symbols in each formula.
 const geoMaps={
-  15:[["triAngles","triExterior","triSides"],["rightLabels","right","right30"],["trig","trig","trig","trig","right30","right30","right45","right45"],["triHeight","triSin","triSides","triSides"],["midline","bisector","median"],["similar","similarArea"]],
+  15:[["triAngles","triExterior","triSides"],["rightLabels","right","right30"],["trig","trig","trig","trig","lawSines","lawCosines"],["triHeight","triSin","triSides","triSides"],["midline","bisector","median"],["similar","similarArea"]],
   16:[["diameter","circLength","circArea","arc","sector"],["inscribed","diameterAngle"],["tangent","twoTangents","chord"],["circRight","equilateral","incArea","sineCircle"],["cyclicQuad","tangentQuad"]],
   17:[["paraSides","paraHeight","paraSin","paraAngles"],["rectArea","rectSides","rectDiagonal"],["rhombSides","rhombHeight","rhombDiagonal"],["squareSides","squareArea","squareDiagonal","squareDiagonal"],["trapMid","trapHeight","trapMidHeight"]],
   18:[["gridDistance","grid345"],["gridRect","gridTriangle","gridTrap"],["gridTrig","gridTrig","gridTrig"],["gridScaleLength","gridScaleArea"]],
@@ -540,6 +540,10 @@ const makeGeometry=(kind)=>{
     }else if(kind==="triSin"){
       mid(B,D0,"a",[0,17]);mid(A,D0,"b",[11,-5]);angle(D0,A,B,25,"α",45);
     }else triSideLabels();
+  }else if(kind==="lawSines"||kind==="lawCosines"){
+    poly(tri);triSideLabels();
+    if(kind==="lawSines"){angle(A,B,D0,22,"α",37);angle(B,A,D0,24,"β",42);}
+    angle(D0,A,B,25,"γ",42);
   }else if(kind==="rightLabels"){
     const P=[35,147],Q=[213,147],R=[213,43];poly([P,Q,R]);right(Q,P,R);
     mid(P,Q,"катет b",[0,18],"accentLabel");txt([222,99],"катет a","accentLabel","start");mid(P,R,"гипотенуза c",[-6,-15],"accentLabel");
@@ -989,6 +993,7 @@ function renderTheory(container,n,heading){
           figure.innerHTML=makeGeometry(diagram);
           if(n===15&&i===1&&j===0){card.append(figure,element("div","theory-geometry-title theory-geometry-no-formula","Катеты и гипотенуза"));}
           else if(n===15&&i===1&&j===1){const caption=element("div","theory-geometry-title","Теорема Пифагора");card.append(figure,caption,cell);}
+          else if(n===15&&i===2&&j>=4){card.append(figure,element("div","theory-geometry-title",j===4?"Теорема синусов":"Теорема косинусов"),cell);}
           else card.append(figure,cell);grid.append(card);
           grid.classList.add("theory-geometry-grid");
         }else grid.append(cell);
