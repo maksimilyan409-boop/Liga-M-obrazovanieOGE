@@ -233,6 +233,16 @@ function parabolaGraph(a,b,c,mark){
     (mark?line(ox,oy,ox,y(c),"linear-intercept")+'<circle cx="'+ox+'" cy="'+y(c)+'" r="4.8" class="linear-dot"/><text x="152" y="'+(y(c)+5)+'" class="linear-b-label">c</text>':"")+
     '</svg>';
 }
+function intervalMethodGraph(){
+  const points=[105,205,305,405];
+  let hatch="";
+  for(const [a,b] of [[105,205],[305,405]])for(let x=a+3;x<b-5;x+=9)hatch+='<path d="M '+x+' 62 l 7 -10" class="interval-hatch"/>';
+  return '<svg class="theory-linear-svg theory-interval-svg" viewBox="0 0 520 110" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Числовая прямая: плюс, минус, плюс, минус, плюс. Точки 1 и 2 закрашены, 3 и 4 выколоты. Выбраны промежутки от 1 до 2 включительно и от 3 до 4 без концов.">'+
+    '<path d="M 16 63 H 500 M 492 58 L 500 63 L 492 68" class="linear-axis"/>'+hatch+
+    [50,155,255,355,455].map((x,i)=>'<text x="'+x+'" y="39" class="interval-sign">'+(i%2?'−':'+')+'</text>').join("")+
+    points.map((x,i)=>'<circle cx="'+x+'" cy="63" r="6" class="interval-point '+(i<2?'interval-filled':'interval-empty')+'"/><text x="'+x+'" y="89" class="linear-axis-label">'+(i+1)+'</text>').join("")+
+    '<text x="510" y="84" class="linear-axis-label">x</text></svg>';
+}
 function inequalityParabolaGraph(up){
   const y=x=>90-(up?1:-1)*.006*(x-96)*(x-224);
   const end=y(35),mid=y(160),control=2*mid-end;
@@ -373,8 +383,11 @@ form("y=",r("x"),", x≥0")
 ["Метод параболы (способ решения квадратного неравенства)","",[
 form(p("x","2"),"−25>0"),form("3",p("x","2"),"+12x≤0"),form("−",p("x","2"),"+4x−3≥0")
 ]],
-["Метод интервалов","Перенеси всё в левую часть, найди нули и недопустимые точки, отметь их на числовой прямой. Определи знак на каждом промежутке и выбери нужные.",[
-form(par("x−2"),par("x+3"),">0"),form("x∈(−∞;−3)∪(2;+∞)")
+["Метод интервалов","",[
+form(f(g(par("x−1"),par("x−2")),g(par("x−3"),par("x−4"))),"≤0"),
+form(par("x−1"),par("x−2"),"=0"),form("x−1=0",mathText(" или "),"x−2=0"),form("x=1",mathText(" или "),"x=2"),
+form(par("x−3"),par("x−4"),"=0"),form("x−3=0",mathText(" или "),"x−4=0"),form("x=3",mathText(" или "),"x=4"),
+form("x∈[1;2]∪(3;4)")
 ]],
 ["Квадратное неравенство","Для параболы с ветвями вверх и двумя различными корнями выражение положительно снаружи корней, отрицательно между ними. При ветвях вниз знаки обратные.",[
 form("a>0, ",s("x","1"),"<",s("x","2")),form("a",p("x","2"),"+bx+c<0","⇒",s("x","1"),"<x<",s("x","2"))
@@ -752,6 +765,25 @@ function fill(container,n,heading){
       step("Выбери нужные промежутки.","Для > или ≥ — где парабола выше оси Ox; для < или ≤ — где ниже. При ≥ и ≤ включи корни. Если корней нет или корень один, ориентируйся на положение параболы относительно Ox.");
       step("Запиши ответ промежутками.","Строгие знаки — круглые скобки, нестрогие — квадратные. У бесконечности всегда круглая скобка.");
       row.append(steps);list.append(row);continue;
+    }
+    if(n===13&&i===2){
+      const makeCell=formula=>{const cell=element("div","theory-formula");cell.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formula+'</math>';formulaResize?.observe(cell);return cell;};
+      row.append(element("p","theory-system-intro","Пример:"),makeCell(formulas[0]));
+      const steps=element("ol","theory-system-steps theory-parabola-method-steps");
+      const step=(title)=>{const li=element("li","theory-method-step");li.append(element("strong","",title));steps.append(li);return li;};
+      const mathGrid=(items)=>{const grid=element("div","theory-math-grid");for(const item of items)grid.append(makeCell(item));return grid;};
+      const numerator=step("Найди нули числителя.");numerator.append(mathGrid(formulas.slice(1,4)));
+      const marks=element("div","theory-interval-mark-legend");
+      for(const [sign,filled,caption] of [["> или <",false,"Пустая точка"],["≥ или ≤",true,"Закрашенная точка"]]){const legend=element("div","theory-interval-mark");legend.append(element("strong","",sign),element("span","theory-memo-dot"+(filled?" is-filled":"")),element("span","",caption));marks.append(legend);}
+      numerator.append(marks);
+      const denominator=step("Найди нули знаменателя.");denominator.append(mathGrid(formulas.slice(4,7)),element("p","theory-interval-warning","Нули знаменателя всегда выколоты: знаменатель не может быть равен нулю."));
+      const line=step("Отметь точки на числовой прямой и расставь знаки.");
+      line.append(element("p","","Определи знак в каждом промежутке подстановкой любого числа."));
+      const figure=element("div","theory-linear-card theory-interval-card");const graphic=element("div","theory-linear-figure");graphic.innerHTML=intervalMethodGraph();figure.append(graphic);line.append(figure);
+      const choose=step("Выбери нужные промежутки.");choose.append(element("p","","Для > или ≥ выбираем +; для < или ≤ выбираем −. В этом примере выбираем отрицательные промежутки и допустимые нули."));
+      const answer=step("Запиши ответ.");answer.append(makeCell(formulas[7]));
+      const note=element("p","theory-interval-parity","При переходе через нуль нечётной кратности знак функции меняется, через нуль чётной кратности — не меняется.");
+      row.append(steps,note);list.append(row);continue;
     }
     if(n===6&&i===0){
       const groups=[
