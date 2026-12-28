@@ -420,9 +420,12 @@ form("S=",f("ah","2")),form("S=",f("ab sinα","2")),form("S=",f("ab","2")),form(
 ["Медиана, биссектриса, высота","",[
 form("BM=MC"),form("∠BAD=∠DAC"),form("AH⊥BC")
 ]],
+["Средняя линия","",[
+form("MN=",f("BC","2"))
+]],
 ["Подобие","Соответственные стороны относятся как коэффициент подобия k. Площади подобных фигур относятся как квадрат коэффициента.",[
 form(f("AB","DE"),"=",f("BC","EF"),"=",f("AC","DF"),"=k"),form(f(s("S","1"),s("S","2")),"=",p("k","2"))
-]]],note:"В формуле площади используй высоту, проведённую именно к выбранной стороне."},
+]]],note:""},
 16:{title:"Окружность и круг",rules:[
 ["Радиус, диаметр, длина и площадь","Радиус соединяет центр с точкой окружности, диаметр проходит через центр. R — радиус.",[
 form("d=2R"),form("L=2πR"),form("S=π",p("R","2")),form(s("L","дуги"),"=",f("α","360°"),"·2πR"),form(s("S","сектора"),"=",f("α","360°"),"·π",p("R","2"))
@@ -487,7 +490,7 @@ form("OT⊥PT"),form("∠ACB=",f("∠AOB","2"))
 
 // Original schematic figures, matching the symbols in each formula.
 const geoMaps={
-  15:[["triAngles","triExterior","triSides"],["rightLabels","right","right30Half"],["trig","trig","trig","trig","lawSines","lawCosines"],["triHeight","triSin","rightArea","triSides"],["medianSingle","bisectorSimple","triAltitude"],["similar","similarArea"]],
+  15:[["triAngles","triExterior","triSides"],["rightLabels","right","right30Half"],["trig","trig","trig","trig","lawSines","lawCosines"],["triHeight","triSin","rightArea","triSides"],["medianSingle","bisectorSimple","triAltitude"],["midline"],["similar","similarArea"]],
   16:[["diameter","circLength","circArea","arc","sector"],["inscribed","diameterAngle"],["tangent","twoTangents","chord"],["circRight","equilateral","incArea","sineCircle"],["cyclicQuad","tangentQuad"]],
   17:[["paraSides","paraHeight","paraSin","paraAngles"],["rectArea","rectSides","rectDiagonal"],["rhombSides","rhombHeight","rhombDiagonal"],["squareSides","squareArea","squareDiagonal","squareDiagonal"],["trapMid","trapHeight","trapMidHeight"]],
   18:[["gridDistance","grid345"],["gridRect","gridTriangle","gridTrap"],["gridTrig","gridTrig","gridTrig"],["gridScaleLength","gridScaleArea"]],
