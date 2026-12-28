@@ -197,7 +197,7 @@ signOperation("−","·","+","−"),signOperation("−","∶","+","−"),form("�
 signOperation("+","·","−","−"),signOperation("+","∶","−","−"),form("4·",par("−3"),"=−12"),centerDivision("12",par("−3"),"−4")
 ]]],note:""},
 8:{title:"Степени, корни и алгебраические выражения",rules:[
-["Свойства степеней","При умножении степеней с одинаковым основанием показатели складываются, при делении — вычитаются. Для деления, нулевой и отрицательной степени основание не равно нулю.",[
+["СВОЙСТВО СТЕПЕНЕЙ","",[
 form(p("a","m"),"·",p("a","n"),"=",p("a","m+n")),
 form(f(p("a","m"),p("a","n")),"=",p("a","m−n")),
 form(p(par(p("a","m")),"n"),"=",p("a","mn")),
@@ -634,7 +634,7 @@ function fill(container,n,heading){
       }
       row.append(stack);list.append(row);continue;
     }
-    row.append(element("p",n===6&&i===4?"theory-sign-highlight":"",text));
+    if(text)row.append(element("p",n===6&&i===4?"theory-sign-highlight":"",text));
     if(n===6&&(i===4||i===5)){
       const stack=element("div","theory-sign-stack");
       const makeCell=formula=>{
