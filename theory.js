@@ -582,24 +582,32 @@ function fill(container,n,heading){
   const item=formattedTheory[n]||theory[n-1];for(const cell of container.querySelectorAll(".theory-formula"))formulaResize?.unobserve(cell);container.replaceChildren();
   if(n===7){
     if(heading)container.append(element("h3","theory-square-heading","Таблица квадратов"));
-    const tableGrid=element("div","theory-square-grid");
-    for(let start=1;start<=99;start+=20){
-      const end=Math.min(start+19,99);
-      const table=element("table","theory-square-table");
-      table.setAttribute("aria-label","Квадраты чисел от "+start+" до "+end);
-      const head=element("thead"),header=element("tr");
-      for(const label of ["Число","Квадрат"]){const th=element("th","",label);th.scope="col";header.append(th);}
-      head.append(header);table.append(head);
-      const body=element("tbody");
-      for(let x=start;x<=end;x++){
-        const row=element("tr");
-        const num=element("th","theory-square-number",x+"²");num.scope="row";
-        const val=element("td","theory-square-value",String(x*x));
-        row.append(num,val);body.append(row);
-      }
-      table.append(body);tableGrid.append(table);
+    const scroll=element("div","theory-square-scroll");
+    const table=element("table","theory-square-matrix");
+    table.setAttribute("aria-label","Таблица квадратов целых чисел от 0 до 99");
+    const cols=element("colgroup");cols.append(element("col","theory-square-corner-col"));
+    for(let i=0;i<10;i++)cols.append(element("col"));
+    table.append(cols);
+    const head=element("thead"),header=element("tr");
+    const corner=element("th","theory-square-corner");
+    corner.append(element("span","theory-square-unit","Единицы"),element("span","theory-square-ten","Десятки"));
+    header.append(corner);
+    for(let u=0;u<10;u++){
+      const th=element("th","theory-square-digit",String(u));th.scope="col";header.append(th);
     }
-    container.append(tableGrid);return;
+    head.append(header);table.append(head);
+    const body=element("tbody");
+    for(let t=0;t<10;t++){
+      const row=element("tr"),th=element("th","theory-square-digit",String(t));th.scope="row";row.append(th);
+      for(let u=0;u<10;u++){
+        const x=10*t+u,v=x*x,cell=element("td","theory-square-cell",String(v));
+        cell.dataset.number=String(x);cell.title=x+"² = "+v;
+        row.append(cell);
+      }
+      body.append(row);
+    }
+    table.append(body);scroll.append(table);
+    container.append(scroll);return;
   }
   if(heading)container.append(element("h3","","№"+n+" · "+item.title));
   const list=element("ul","theory-rules");

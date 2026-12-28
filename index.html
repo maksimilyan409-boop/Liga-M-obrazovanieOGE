@@ -298,6 +298,32 @@ html[data-theme=dark] .theory-square-value{color:#e5eeff}
 @media(max-width:900px){.theory-square-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:580px){.theory-square-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.theory-card .theory-square-heading{font-size:25px}.theory-square-table tbody th,.theory-square-table tbody td{font-size:17px;padding:7px 3px}.theory-square-table thead th{font-size:13px;padding:8px 3px}.theory-number.theory-square-tab{font-size:13px}}
 
+
+.theory-square-scroll{max-width:100%;overflow-x:auto;border:1px solid #d5e0f2;border-radius:12px;scrollbar-color:#9bb2d8 transparent}
+.theory-square-matrix{width:100%;min-width:610px;table-layout:fixed;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums;background:#fff}
+.theory-square-matrix .theory-square-corner-col{width:103px}
+.theory-square-matrix th,.theory-square-matrix td{box-sizing:border-box;text-align:center;padding:11px 4px;line-height:1.35;border-right:1px solid #dce5f2;border-bottom:1px solid #dce5f2}
+.theory-square-matrix th:last-child,.theory-square-matrix td:last-child{border-right:0}
+.theory-square-matrix tr:last-child>*{border-bottom:0}
+.theory-square-matrix thead th,.theory-square-matrix tbody th{background:#e2ebfc;color:#254778;font-weight:750;font-size:19px}
+.theory-square-matrix thead th{padding:16px 3px;background:#d9e6fb}
+.theory-square-matrix td{font-size:18px;font-weight:650;color:#172e50}
+.theory-square-matrix tbody tr:nth-child(even) td{background:#f3f6fc}
+.theory-square-matrix tbody td:hover{background:#c9dcff;color:#153a82}
+.theory-square-matrix .theory-square-corner{position:sticky;left:0;z-index:3;padding:0;min-height:51px;height:53px;overflow:hidden;background:linear-gradient(to top right,transparent calc(50% - .5px),#93acd3 50%,transparent calc(50% + .5px)),#d9e6fb}
+.theory-square-matrix .theory-square-unit,.theory-square-matrix .theory-square-ten{position:absolute;font-size:12px;line-height:1.15;font-weight:750}
+.theory-square-unit{right:7px;top:7px}.theory-square-ten{left:7px;bottom:7px}
+.theory-square-matrix tbody th{position:sticky;left:0;z-index:1}
+html[data-theme=dark] .theory-square-scroll{border-color:#435571}
+html[data-theme=dark] .theory-square-matrix{background:#1b293e}
+html[data-theme=dark] .theory-square-matrix th,html[data-theme=dark] .theory-square-matrix td{border-color:#435571}
+html[data-theme=dark] .theory-square-matrix thead th,html[data-theme=dark] .theory-square-matrix tbody th{background:#263e62;color:#c2d7ff}
+html[data-theme=dark] .theory-square-matrix .theory-square-corner{background:linear-gradient(to top right,transparent calc(50% - .5px),#7592c0 50%,transparent calc(50% + .5px)),#263e62}
+html[data-theme=dark] .theory-square-matrix td{color:#e5eeff}
+html[data-theme=dark] .theory-square-matrix tbody tr:nth-child(even) td{background:#213149}
+html[data-theme=dark] .theory-square-matrix tbody td:hover{background:#355d93}
+@media(max-width:720px){.theory-square-matrix{min-width:580px}.theory-square-matrix .theory-square-corner-col{width:86px}.theory-square-matrix .theory-square-unit,.theory-square-matrix .theory-square-ten{font-size:11px}.theory-square-matrix td{font-size:16px;padding:10px 3px}.theory-square-matrix th{font-size:17px;padding:10px 3px}}
+
 </style></head>
 <body>
 <header><div class="shell header">
@@ -919,7 +945,7 @@ window.OGEPageRestorePending=!!savedPagePosition;</script><script src="data6.js"
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory.js?v=20261228-divformat1"></script><script src="page-position.js?v=20261228-theory1"></script></body></html>
+</script><script src="theory.js?v=20261228-squarematrix1"></script><script src="page-position.js?v=20261228-theory1"></script></body></html>
 
 
 
