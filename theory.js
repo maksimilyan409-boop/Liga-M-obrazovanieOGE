@@ -244,16 +244,16 @@ function intervalMethodGraph(){
     '<text x="510" y="84" class="linear-axis-label">x</text></svg>';
 }
 function inequalityParabolaGraph(up){
-  const y=x=>90-(up?1:-1)*.006*(x-96)*(x-224);
-  const end=y(35),mid=y(160),control=2*mid-end;
+  const y=x=>90-(up?1:-1)*.009*(x-96)*(x-224);
+  const end=y(48),mid=y(160),control=2*mid-end;
   const signs=up?["+","−","+"]:["−","+","−"];
   return '<svg class="theory-linear-svg theory-inequality-parabola-svg" viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+(up?'Ветви вверх: плюс, минус, плюс':'Ветви вниз: минус, плюс, минус')+'">'+
     '<path d="M 14 90 H 305 M 297 86 L 305 90 L 297 94" class="linear-axis"/>'+
     '<text x="312" y="105" class="linear-axis-label">x</text>'+
-    '<path d="M 35 '+end+' Q 160 '+control+' 285 '+end+'" class="linear-plot" fill="none"/>'+
+    '<path d="M 48 '+end+' Q 160 '+control+' 272 '+end+'" class="linear-plot" fill="none"/>'+
     '<path d="M 96 85 V 95 M 224 85 V 95" class="linear-axis"/>'+
     '<text x="96" y="111" class="linear-axis-label">x₁</text><text x="224" y="111" class="linear-axis-label">x₂</text>'+
-    [56,160,264].map((x,i)=>'<text x="'+x+'" y="164" class="inequality-parabola-sign '+(signs[i]==='+'?'positive':'negative')+'">'+signs[i]+'</text>').join("")+'</svg>';
+    [56,160,264].map((x,i)=>'<text x="'+x+'" y="'+((90+y(x))/2).toFixed(1)+'" dominant-baseline="central" class="inequality-parabola-sign '+(signs[i]==='+'?'positive':'negative')+'">'+signs[i]+'</text>').join("")+'</svg>';
 }
 function rootGraph(){
   const ox=48,oy=136,scale=26,x=v=>ox+scale*v,y=v=>oy-scale*v;
