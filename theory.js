@@ -430,8 +430,8 @@ form(f("AB","DE"),"=",f("BC","EF"),"=",f("AC","DF"),"=k"),form(f(s("S","1"),s("S
 ["Радиус, диаметр, длина и площадь","",[
 form("d=2R"),form("L=2πR"),form("S=π",p("R","2")),form(s("L","дуги"),"=",f("α","360°"),"·2πR"),form(s("S","сектора"),"=",f("α","360°"),"·π",p("R","2"))
 ]],
-["Центральный и вписанный углы","Вписанный угол равен половине центрального, опирающегося на ту же дугу. Вписанный угол, опирающийся на диаметр, прямой.",[
-form("∠ACB=",f("∠AOB","2")),form("∠ACB=90°",mathText(" при диаметре AB"))
+["Центральный и вписанный углы","",[
+form("∠AOB=",tag("mover",g("AB"),tag("mo","⌢"))),form("∠ACB=",f("∠AOB","2"))
 ]],
 ["Касательная и хорда","Радиус в точке касания перпендикулярен касательной. Касательные из одной внешней точки равны. Перпендикуляр из центра к хорде делит её пополам.",[
 form("OT⊥PT"),form("PA=PB"),form("AM=MB")
@@ -491,7 +491,7 @@ form("OT⊥PT"),form("∠ACB=",f("∠AOB","2"))
 // Original schematic figures, matching the symbols in each formula.
 const geoMaps={
   15:[["triAngles","triExterior","triSides"],["rightLabels","right","right30Half"],["trig","trig","trig","trig","lawSines","lawCosines"],["triHeight","triSin","rightArea","triSides"],["medianSingle","bisectorSimple","triAltitude"],["midline"],["similar","similarArea"]],
-  16:[["diameter","circLength","circArea","arc","sector"],["inscribed","diameterAngle"],["tangent","twoTangents","chord"],["circRight","equilateral","incArea","sineCircle"],["cyclicQuad","tangentQuad"]],
+  16:[["diameter","circLength","circArea","arc","sector"],["centralOnly","inscribedOnly"],["tangent","twoTangents","chord"],["circRight","equilateral","incArea","sineCircle"],["cyclicQuad","tangentQuad"]],
   17:[["paraSides","paraHeight","paraSin","paraAngles"],["rectArea","rectSides","rectDiagonal"],["rhombSides","rhombHeight","rhombDiagonal"],["squareSides","squareArea","squareDiagonal","squareDiagonal"],["trapMid","trapHeight","trapMidHeight"]],
   18:[["gridDistance","grid345"],["gridRect","gridTriangle","gridTrap"],["gridTrig","gridTrig","gridTrig"],["gridScaleLength","gridScaleArea"]],
   19:[["adjacentAngles"],["triAngles","similarArea"],["quadAngles"],["tangent","inscribed"],[]]
@@ -594,6 +594,12 @@ const makeGeometry=(kind)=>{
       if(kind==="circLength")circle(O,R,"accent thick");
       if(kind==="circArea")txt([150,125],"S","accentLabel");
     }
+  }else if(kind==="centralOnly"||kind==="inscribedOnly"){
+    const O=[150,88],R=65,A=polar(O,R,-150),B=polar(O,R,-30),C=polar(O,R,90);circle(O,R);
+    path("M "+pt(A)+" A "+R+" "+R+" 0 0 1 "+pt(B),"accent thick");
+    if(kind==="centralOnly"){line(O,A);line(O,B);angle(O,A,B,20);dot(O);txt(add(O,[0,15]),"O");}
+    else{line(C,A);line(C,B);angle(C,A,B,22);dot(C);txt(add(C,[0,16]),"C");}
+    dot(A);dot(B);txt(add(A,[-12,-5]),"A");txt(add(B,[12,-5]),"B");
   }else if(kind==="inscribed"||kind==="diameterAngle"||kind==="circRight"||kind==="sineCircle"){
     const O=[150,88],R=65;
     const P=polar(O,R,kind==="inscribed"?-158:180),Q=polar(O,R,kind==="inscribed"?-22:kind==="sineCircle"?32:0),T=polar(O,R,kind==="inscribed"?92:kind==="sineCircle"?-75:-80);
@@ -1017,6 +1023,7 @@ function renderTheory(container,n,heading){
             if(j===3){const second=element("div","theory-formula");second.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'+formulas[4]+'</math>';card.append(second);formulaResize?.observe(second);}
           }
           else if(n===15&&i===4){card.append(figure,element("div","theory-geometry-title",["Медиана","Биссектриса","Высота"][j]),cell);}
+          else if(n===16&&i===1){card.append(figure,element("div","theory-geometry-title",j===0?"Центральный угол":"Вписанный угол"),cell);}
           else if(n===16&&i===0){card.append(figure,element("div","theory-geometry-title",["Диаметр","Длина окружности","Площадь круга","Длина дуги окружности","Площадь сектора"][j]),cell);}
           else card.append(figure,cell);grid.append(card);
           grid.classList.add("theory-geometry-grid");
