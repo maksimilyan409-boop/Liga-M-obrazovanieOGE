@@ -191,6 +191,30 @@ html[data-theme=dark] .practice-theory summary,html[data-theme=dark] .theory-rul
 html[data-theme=dark] .theory-rules li{border-color:#48638a}
 html[data-theme=dark] .theory-note{background:#263e62;color:#c2d7ff}
 @media(max-width:720px){.theory-number-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.theory-card{padding:17px}.practice-theory{padding:0 16px}.theory-controls>.primary{order:-1;width:100%}.theory-controls>.secondary{flex:1;font-size:13px}}
+
+/* Readable typography for the revised theory only. */
+.theory-card:has(.theory-rich-rule){padding:30px}
+.theory-card:has(.theory-rich-rule)>h3{font-size:29px;line-height:1.28;margin:0 0 24px;font-weight:800;letter-spacing:-.3px}
+.theory-rules:has(.theory-rich-rule){gap:22px}
+.theory-rules:has(.theory-rich-rule)>li{padding:9px 0 16px 19px;border-left-width:4px;line-height:1.65}
+.theory-rules:has(.theory-rich-rule)>li>strong{font-size:22px;font-weight:750;line-height:1.35;margin:0 0 9px}
+.theory-rules:has(.theory-rich-rule)>li>p{font-size:19px;font-weight:400;line-height:1.65;overflow-wrap:break-word}
+.theory-rules:has(.theory-rich-rule)~.theory-note{font-size:18px;line-height:1.65;margin-top:24px;padding:17px 19px}
+.theory-rules:has(.theory-rich-rule) .theory-math-grid{margin-top:16px;gap:10px}
+.practice-theory:has(.theory-rich-rule) summary{font-size:19px;min-height:56px}
+.practice-theory:has(.theory-rich-rule) .theory-rules{gap:20px}
+.practice-theory:has(.theory-rich-rule) .theory-rules li{padding:9px 0 14px 17px}
+@media(max-width:720px){
+  .theory-card:has(.theory-rich-rule){padding:18px}
+  .theory-card:has(.theory-rich-rule)>h3{font-size:25px;margin-bottom:20px}
+  .theory-rules:has(.theory-rich-rule){gap:20px}
+  .theory-rules:has(.theory-rich-rule)>li,.practice-theory:has(.theory-rich-rule) .theory-rules li{padding:5px 0 11px 12px}
+  .theory-rules:has(.theory-rich-rule)>li>strong{font-size:21px;line-height:1.35;margin-bottom:8px}
+  .theory-rules:has(.theory-rich-rule)>li>p{font-size:18px;line-height:1.6}
+  .theory-rules:has(.theory-rich-rule)~.theory-note{font-size:17px;padding:15px;line-height:1.6}
+  .practice-theory:has(.theory-rich-rule) summary{font-size:18px}
+}
+
 </style></head>
 <body>
 <header><div class="shell header">
