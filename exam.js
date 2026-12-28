@@ -85,7 +85,7 @@ async function fastQuestion(n,id){
   try{
     if(!filename)throw Error("Блок не найден");
     if(!fastPacks.has(filename)){
-      const p=window.OGEReadPack(filename).then(data=>{
+      const p=fetch(filename,{cache:"force-cache"}).then(r=>{if(!r.ok)throw Error("Блок недоступен");return r.json();}).then(data=>{
         for(const [number,q] of data.entries){fastTasks.set(number+":"+String(q.id),q);fastImages.set(q,data.images);}
       });
       fastPacks.set(filename,p);p.catch(()=>{if(fastPacks.get(filename)===p)fastPacks.delete(filename);});
@@ -94,7 +94,7 @@ async function fastQuestion(n,id){
     if(fastTasks.has(key))return fastTasks.get(key);
   }catch(e){console.warn("Переходим к резервной загрузке задания",n);}
   // Old bank is kept as a fallback if a deployment is incomplete or a file is missing.
-  await loadSection(n);const q=getBank[n]?.().find(item=>String(item.id)===String(id));if(!q)throw Error("Задание не найдено");return q;
+  const q=await fastQuestion(n,id);return q;
 }
 
 const storageKey="oge-mock-exam-v1", duration=235*60*1000;
@@ -256,9 +256,22 @@ function review(q,n){
   else {const value=el("div","");if(n===20||n===22)value.append(renderMath8(solutionTokens20(q.answer)));else if(n===23||n===25)(n===23?renderParts23:renderParts25)(value,q.answer);else value.textContent=q.answer;box.append(el("span","","Ответ:"),value);}
   const label=el("label","","Балл за оформление и решение"),select=el("select");for(const [v,t] of [["","Не проверено"],["0","0 баллов"],["1","1 балл"],["2","2 балла"]]){const o=el("option","",t);o.value=v;select.append(o);}select.value=state.scores[n]===undefined?"":String(state.scores[n]);select.onchange=()=>{if(select.value==="")delete state.scores[n];else state.scores[n]=Number(select.value);saveExam();renderResult();};label.append(select);box.append(label,el("span","muted","Сверка ответа не заменяет оценку полного решения."));
 }
+function examGrade(total,geometry){
+  if(total<8||geometry<2)return 2;
+  if(total<=14)return 3;
+  if(total<=21)return 4;
+  return 5;
+}
 function renderResult(){
   const box=$("examResult"),first=Object.values(state.grades).filter(r=>r.correct).length,second=Object.values(state.scores).reduce((a,b)=>a+Number(b),0),checked=Object.keys(state.scores).length;
   box.replaceChildren(el("h3","","Результаты пробного ОГЭ"));
+  const total=first+second,geometry=[15,16,17,18,19].reduce((sum,n)=>sum+(state.grades[n]?.correct?1:0),0)+[23,24,25].reduce((sum,n)=>sum+Number(state.scores[n]||0),0),mark=examGrade(total,geometry),complete=checked===6;
+  const gradeCard=el("div","exam-grade-summary");gradeCard.setAttribute("data-grade",String(mark));gradeCard.setAttribute("aria-live","polite");
+  const number=el("strong","exam-grade-number",mark);number.setAttribute("aria-label","Оценка "+mark);
+  const content=el("div","exam-grade-content"),geom=el("span","exam-geometry-check","Геометрия: "+geometry+" из 11 "+(geometry>=2?"· минимум выполнен":"· нужно минимум 2"));geom.setAttribute("data-passed",String(geometry>=2));
+  let explanation=geometry<2&&total>=8?"По общим баллам оценка выше, но без 2 баллов по геометрии ставится только «2».":total<8?"Для оценки «3» нужно не менее 8 баллов и минимум 2 по геометрии.":"Оценка рассчитана по общему баллу и результату по геометрии.";
+  if(!complete)explanation+=" Оценка предварительная: проверь задания второй части.";
+  content.append(el("h4","",complete?"Итоговая оценка (самопроверка)":"Предварительная оценка"),geom,el("p","",explanation));gradeCard.append(number,content);box.append(gradeCard);
   const m=el("div","exam-result-metrics");for(const [a,b] of [[first+" / 19","Первая часть"],[second+" / 12","Самооценка второй части"],[(first+second)+" / 31",checked===6?"Итог (самооценка)":"Предварительный итог"]]){const d=el("div");d.append(el("strong","",a),el("span","",b));m.append(d);}box.append(m,el("p","muted","Проверено заданий второй части: "+checked+" из 6. Результат сохранён в этом браузере."));
   const details=el("details"),summary=el("summary","","Ответы первой части");details.append(summary);const table=el("table","exam-result-table"),head=el("tr");for(const s of ["№","Твой ответ","Результат"])head.append(el("th","",s));table.append(head);
   for(let n=1;n<=19;n++){const r=el("tr"),a=el("td");a.append(button("","№"+n,()=>showQuestion(n)));r.append(a,el("td","",state.answers[n]||"—"),el("td","",state.grades[n]?.correct?"Верно":state.grades[n]?.blank?"Нет ответа":"Неверно"));table.append(r);}details.append(table);box.append(details);
