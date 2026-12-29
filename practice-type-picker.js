@@ -94,6 +94,24 @@
    const box=el("div","practice-topic-example");box.append(rendered);host.append(box);return true;
   }catch{return false;}
  }
+ function themeGroups(p,themes){
+  const isRoot=o=>/(кор[не]|иррацион|радикал)/i.test(o.name);
+  return p.n===8?[["Степени",themes.filter(o=>!isRoot(o))],["Квадратные корни",themes.filter(isRoot)]]:[["",themes]];
+ }
+ function nextTheme(n){
+  const p=panels.get(n);if(!p||n<6||p.type.disabled||p.workspace.hidden||p.workspace.classList.contains("mistake-review-workspace"))return null;
+  const themes=themeGroups(p,options(p).filter(o=>o.value&&o.count>0)).flatMap(g=>g[1]);
+  if(!themes.length)return null;
+  const i=themes.findIndex(o=>o.value===p.type.value),item=i>=0?themes[i+1]:null;
+  if(item)return {label:"Следующая тема",name:item.name,item};
+  if(themes.length>1||i<0)return {label:"Выбрать тему",name:"",item:null};
+  return null;
+ }
+ window.OGEPracticeThemes={next:nextTheme,advance(n){
+  const p=panels.get(n),target=nextTheme(n);if(!target)return;
+  if(!target.item){openTopics(n,true);return;}
+  setType(p,target.item);p.workspace.scrollIntoView({block:"start",behavior:"instant"});
+ }};
  function renderTopics(){
   const p=topicPanel;if(!p)return;
   topicList.replaceChildren();const all=options(p),q=topicSearch.value.trim().toLocaleLowerCase("ru"),filtered=all.filter(o=>!q||o.name.toLocaleLowerCase("ru").includes(q));
@@ -103,7 +121,7 @@
    const b=el("button","practice-topic-all"),copy=el("span","practice-topic-copy");copy.append(el("strong","","Решать все темы"),el("small","",plural(everything.count)));b.type="button";b.append(copy,el("span","practice-topic-chevron","→"));b.onclick=()=>enterTopic(p,everything);topicList.append(b);
   }
   const themes=filtered.filter(o=>o.value);
-  const groups=p.n===8?[["Степени",themes.filter(o=>!/(кор[не]|иррацион|радикал)/i.test(o.name))],["Квадратные корни",themes.filter(o=>/(кор[не]|иррацион|радикал)/i.test(o.name))]]:[["",themes]];
+  const groups=themeGroups(p,themes);
   if(p.n===8&&!q){
    const jumps=el("div","practice-topic-jumps");
    for(const [title,items] of groups){if(!items.length)continue;const b=el("button","secondary",title+" · "+items.length);b.type="button";b.onclick=()=>[...topicList.querySelectorAll(".practice-topic-group-title")].find(h=>h.textContent===title)?.scrollIntoView({block:"start",behavior:"instant"});jumps.append(b);}

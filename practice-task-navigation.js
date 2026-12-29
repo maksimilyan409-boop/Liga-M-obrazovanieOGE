@@ -10,9 +10,17 @@
     backTop.type=nextTop.type="button";
     row.classList.add("task-switch-row");bottom.classList.add("task-switch-bottom");
     meta.append(label,counter);row.append(backTop,meta,nextTop);
+    const nextTheme=el("button","primary task-switch-next-theme"),themeHint=el("div","task-switch-theme-hint");
+    nextTheme.type="button";nextTheme.hidden=true;themeHint.hidden=true;bottom.append(nextTheme,themeHint);
+    function endTarget(){return !next.disabled&&next.textContent.trim()==="Начать заново"?window.OGEPracticeThemes?.next(n):null;}
     function sync(){
       backTop.disabled=previous.disabled;nextTop.disabled=next.disabled;
-      backTop.textContent="Предыдущее задание";nextTop.textContent=next.textContent.trim()||"Следующее задание";
+      const target=endTarget();
+      backTop.textContent="Предыдущее задание";nextTop.textContent=target?.label||next.textContent.trim()||"Следующее задание";
+      nextTop.classList.toggle("task-switch-theme-primary",!!target);bottom.classList.toggle("task-switch-theme-end",!!target);
+      nextTheme.hidden=!target;nextTheme.textContent=target?target.label+" →":"";
+      themeHint.hidden=!target?.name;themeHint.textContent=target?.name||"";
+      if(target?.name){nextTop.title=target.name;nextTheme.setAttribute("aria-label",target.label+": "+target.name);}else{nextTop.removeAttribute("title");nextTheme.removeAttribute("aria-label");}
     }
     function revealTask(){
       requestAnimationFrame(()=>{
@@ -22,11 +30,16 @@
       });
     }
     backTop.onclick=()=>{if(!previous.disabled)previous.click();};
-    nextTop.onclick=()=>{if(!next.disabled)next.click();};
+    const changeTheme=()=>{if(endTarget())window.OGEPracticeThemes.advance(n);};
+    nextTheme.onclick=changeTheme;
+    nextTop.onclick=()=>{if(endTarget())changeTheme();else if(!next.disabled)next.click();};
     previous.addEventListener("click",revealTask);next.addEventListener("click",revealTask);
     const observer=new MutationObserver(sync);
     observer.observe(previous,{attributes:true,attributeFilter:["disabled"],childList:true});
     observer.observe(next,{attributes:true,attributeFilter:["disabled"],childList:true});
+    observer.observe(workspace,{attributes:true,attributeFilter:["hidden","class"]});
+    document.getElementById("type"+n)?.addEventListener("change",sync);
+    const type=document.getElementById("type"+n);if(type)observer.observe(type,{childList:true,subtree:true});
     sync();
   }
 })();

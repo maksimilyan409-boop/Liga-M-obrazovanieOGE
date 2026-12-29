@@ -1573,6 +1573,15 @@ html[data-theme=dark] .task6-help-primary,html[data-theme=dark] .task6-hint{back
  .task-switch-prev{grid-column:1}.task-switch-next{grid-column:2}
  #practiceView .workspace:not(.mistake-review-workspace) .task-switch-bottom button{font-size:12px;min-height:44px;padding:7px}
 }
+
+#practiceView .task-switch-next-theme[hidden],#practiceView .task-switch-theme-hint[hidden]{display:none!important}
+#practiceView .task-switch-button.task-switch-theme-primary,#practiceView .task-switch-next-theme{color:#fff;background:var(--blue);border:1px solid var(--blue);font-weight:700}
+#practiceView .task-switch-button.task-switch-theme-primary:hover:not(:disabled),#practiceView .task-switch-next-theme:hover{color:#fff;filter:brightness(.93)}
+#practiceView .workspace:not(.mistake-review-workspace) .task-switch-bottom.task-switch-theme-end .task-switch-next-theme{grid-column:2;grid-row:2;margin:0;width:100%;min-height:42px}
+#practiceView .workspace:not(.mistake-review-workspace) .task-switch-bottom.task-switch-theme-end:not(:has(button[id^="check"])) .task-switch-next-theme{grid-row:1}
+#practiceView .workspace:not(.mistake-review-workspace) .task-switch-bottom.task-switch-theme-end button[id^="next"]{grid-column:1/-1!important;grid-row:4!important;justify-self:center;width:auto!important;background:transparent!important;color:var(--muted);border:0!important;box-shadow:none;font-size:13px;font-weight:600;min-height:34px;padding:4px 12px}
+#practiceView .task-switch-theme-hint{grid-column:1/-1;grid-row:3;text-align:center;color:var(--muted);font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+#practiceView .mistake-review-workspace .task-switch-next-theme,#practiceView .mistake-review-workspace .task-switch-theme-hint{display:none!important}
 </style><style id="practice-resume-style">
 #practiceView .practice-resume-card{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 17px;border:1px solid var(--line);border-radius:12px;background:var(--white);margin:0 0 16px}
 #practiceView .practice-resume-card[hidden]{display:none!important}
@@ -2293,7 +2302,7 @@ window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OG
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory-prototypes.js?v=20261228-carddesign1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-topics3"></script><script src="homework-notifications.js?v=20261229-mobile-top1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="practice-task-navigation.js?v=20261229-tasknav1"></script></body></html>
+</script><script src="theory-prototypes.js?v=20261228-carddesign1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-topics4"></script><script src="homework-notifications.js?v=20261229-mobile-top1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script></body></html>
 
 
 
