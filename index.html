@@ -1960,6 +1960,56 @@ html[data-theme=dark] .hd-filter.hd-assigned{color:#ffdc91}html[data-theme=dark]
 }
 </style>
 <link rel="stylesheet" href="academic-theme.css?v=20261229-academic1">
+
+<style>
+.hw-bank-row{border-left-color:var(--line,#d5dce5);padding:8px 10px;align-items:center}
+.hw-bank-row.is-fixed{border-left-color:#27895b}
+.hw-bank-row-text{min-width:0;overflow-wrap:anywhere;font-size:12px}
+.hw-bank-row-buttons{display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap}
+.hw-bank-row .hw-bank-open{color:var(--blue,#245bc3);border:1px solid #9db5da;background:var(--white,#fff)}
+.hw-bank-row-buttons button[hidden]{display:none!important}
+.hw-bank-dialog{box-sizing:border-box;width:min(960px,calc(100% - 32px));max-width:none;max-height:calc(100dvh - 40px);padding:0;border:1px solid var(--line,#dce1e8);border-radius:12px;background:var(--white,#fff);color:var(--ink,#15253c);overflow:hidden;box-shadow:0 12px 48px #13233e26}
+.hw-bank-dialog[open]{display:flex;flex-direction:column}
+.hw-bank-dialog::backdrop{background:#14263f88}
+.hw-bank-header,.hw-bank-controls,.hw-bank-footer{padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0}
+.hw-bank-header{border-bottom:1px solid var(--line,#dce1e8)}
+.hw-bank-header h2{margin:0;font-size:21px}
+.hw-bank-subtitle{margin:5px 0 0;color:var(--muted,#64748b);font-size:13px}
+.hw-bank-close{width:38px;min-width:38px;font-size:22px}
+.hw-bank-controls{padding-top:12px;padding-bottom:12px}
+.hw-bank-search{min-width:0;flex:1}
+.hw-bank-only[aria-pressed=true]{border-color:#245bc3;color:#245bc3;background:#e8effb}
+.hw-bank-content{overflow:auto;min-height:120px;padding:0 20px 16px;flex:1;overscroll-behavior:contain}
+.hw-bank-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.hw-bank-card{border:1px solid var(--line,#dce1e8);padding:12px;border-radius:8px;min-width:0;overflow:hidden}
+.hw-bank-card.is-selected{border-color:#3370cb;box-shadow:inset 0 0 0 1px #3370cb}
+.hw-bank-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line,#dce1e8);padding-bottom:10px}
+.hw-bank-card-top strong,.hw-bank-card-top small{display:block}
+.hw-bank-card-top small{font-size:11px;color:var(--muted,#64748b);margin-top:3px}
+.hw-bank-check{display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer;flex-shrink:0}
+.hw-bank-check input{width:18px;height:18px;accent-color:#245bc3}
+.hw-bank-question{min-width:0;overflow-x:auto;padding:12px 0 4px;font-size:14px}
+.hw-bank-question h3{margin:0 0 12px;font-size:14px}
+.hw-bank-question img{max-width:100%;height:auto}
+.hw-bank-question .math-stage,.hw-bank-question .formula6,.hw-bank-question .formula8{margin:8px auto;font-size:20px;max-width:100%}
+.hw-bank-question .math-stage{min-height:84px;padding:12px 6px;background:var(--bg);border:0}.hw-bank-question .diagram7{max-width:100%}
+.hw-bank-loading,.hw-bank-empty{font-size:13px;color:var(--muted,#64748b)}
+.hw-bank-footer{border-top:1px solid var(--line,#dce1e8)}
+.hw-bank-pagination,.hw-bank-actions{display:flex;align-items:center;gap:9px}
+.hw-bank-pagination button{min-width:35px;padding:7px}
+.hw-bank-page,.hw-bank-summary{font-size:12px;white-space:nowrap;color:var(--muted,#64748b)}
+.hw-bank-apply{background:#245bc3;color:white;border:1px solid #245bc3;padding:10px 15px;border-radius:6px;font-weight:650}
+.hw-bank-apply:disabled{opacity:.5}
+@media(max-width:600px){
+.hw-bank-row{flex-wrap:wrap}.hw-bank-row-buttons{flex-shrink:1;width:100%}
+.hw-bank-dialog{width:calc(100% - 12px);max-height:calc(100dvh - 16px)}
+.hw-bank-header,.hw-bank-controls,.hw-bank-footer{padding:10px 12px;gap:8px}
+.hw-bank-controls{flex-wrap:wrap}.hw-bank-only{font-size:12px}.hw-bank-search{width:100%;min-width:100%}
+.hw-bank-content{padding:0 12px 10px}.hw-bank-grid{grid-template-columns:1fr}
+.hw-bank-footer{flex-wrap:wrap}.hw-bank-pagination{justify-content:center;width:100%}
+.hw-bank-actions{width:100%;justify-content:space-between}.hw-bank-apply{font-size:12px;padding:10px}
+}
+</style>
 </head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -2585,7 +2635,7 @@ try{
   if(reload&&old?.scope===accountScope&&["practice","account","homework","exam","mistakes","theory","challenge"].includes(old.view))savedPagePosition=old;
 }catch{}
 window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OGEFinishPageRestore?.();</script><script src="data6.js"></script><script src="data8.js"></script><script src="app.js?v=20261229-mastery1"></script><script src="trainer6.js"></script><script src="task6-solutions.js?v=20261229-complex3"></script><script src="trainer8.js?v=20261229-format2"></script><script src="task8-solutions.js?v=20261229-rootpower3"></script>
-<script src="cloud-config.js?v=20261229-cloudflare1"></script><script src="accounts-smooth.js?v=20261229-teacherdash1"></script><script src="lazy-sections.js?v=20261229-root4"></script><script src="mistakes.js?v=20261228-navigation1"></script><script src="exam.js?v=20261228-grades1"></script><script src="homework-custom.js?v=20261229-builderdraft1"></script><script src="homework-student-names.js?v=20261229-homeworkdash1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
+<script src="cloud-config.js?v=20261229-cloudflare1"></script><script src="accounts-smooth.js?v=20261229-teacherdash1"></script><script src="lazy-sections.js?v=20261229-root4"></script><script src="mistakes.js?v=20261228-navigation1"></script><script src="exam.js?v=20261228-grades1"></script><script src="homework-custom.js?v=20261229-builderdraft1"></script><script src="homework-student-names.js?v=20261229-bankpicker1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
 (function(){
   const menu=document.getElementById('trainerMenu');
   const trigger=document.getElementById('trainerTrigger');
