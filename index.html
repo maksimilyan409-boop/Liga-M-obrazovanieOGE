@@ -2389,6 +2389,19 @@ html[data-theme=dark] .sheet-picker-item-mark{color:#a7c7f5}
 @media(min-width:851px){.flash-picker-dialog{inset:0;margin:auto;max-width:560px;height:fit-content;max-height:min(85dvh,670px);border-radius:15px;box-shadow:0 12px 45px #18283a22}.flash-picker-dialog .sheet-picker-body{max-height:min(85dvh,670px);padding:20px}}
 @media(max-width:720px){.flash-settings{grid-row:1}.flash-overview{grid-row:2}.flash-topic-count{font-size:11px}.flash-topic-label strong{font-size:14px}.flash-picker-item{gap:7px}.flash-picker-item-count{font-size:11px}}
 </style>
+<style id="oge-desktop-readable-scale">
+/* Desktop readability: scale the full interface while retaining the browser's own zoom.
+   Touch devices and narrow viewports keep their original layout. */
+@media(min-width:1050px) and (hover:hover) and (pointer:fine){
+ html{zoom:1.08}
+}
+@media(min-width:1280px) and (hover:hover) and (pointer:fine){
+ html{zoom:1.15}
+}
+@media(min-width:1600px) and (hover:hover) and (pointer:fine){
+ html{zoom:1.18}
+}
+</style>
 </head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
