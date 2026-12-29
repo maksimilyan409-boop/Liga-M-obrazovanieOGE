@@ -13,14 +13,23 @@
  function setIndex(n,index){switch(n){case 1:index1=index;renderTask1();break;case 2:index2=index;renderTask2();break;case 3:index3=index;renderTask3();break;case 4:index4=index;renderTask4();break;case 5:index5=index;renderTask5();break;}}
  function make(n){switch(n){case 1:makeSequence1();break;case 2:makeSequence2();break;case 3:makeSequence3();break;case 4:makeSequence4();break;case 5:makeSequence5();break;}}
  function countLabel(n){return n+" "+(n%10===1&&n%100!==11?"задача":n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?"задачи":"задач");}
- const grid=$("practicalPrototypeCards");
+ const grid=$("practicalPrototypeCards"),progressBadges=new Map();
  for(const p of prototypes){
   const card=el("button","task prototype-card"),top=el("div","prototype-card-top"),title=el("strong","prototype-card-title",p.name),count=el("span","task-signal",countLabel(p.variants*5));
-  card.type="button";top.append(title,count);card.append(top,el("span","prototype-card-subtitle","№1–5"));card.setAttribute("aria-label",p.name+": задания №1–5");card.onclick=()=>openPrototype(p.name,1);grid.append(card);
+  progressBadges.set(p.name,{card,count});card.type="button";top.append(title,count);card.append(top,el("span","prototype-card-subtitle","№1–5"));card.setAttribute("aria-label",p.name+": задания №1–5");card.onclick=()=>openPrototype(p.name,1);grid.append(card);
  }
  topics[16]="Четырёхугольники";
  const originalRender=renderCards;
- renderCards=function(){originalRender();const bank=$("partOne");for(let i=0;i<5;i++)bank.firstElementChild?.remove();};
+ renderCards=function(){
+  originalRender();const bank=$("partOne");for(let i=0;i<5;i++)bank.firstElementChild?.remove();
+  const solved=window.OGEPracticeMastery.solved();
+  for(const [name,{card,count}] of progressBadges){
+   const progress=window.OGEPracticeMastery.prototype(name,solved);window.OGEPracticeMastery.badge(count,progress);
+   card.classList.toggle("mastery-complete-card",progress.complete);
+   card.setAttribute("aria-label",name+": задания №1–5. Решено "+progress.correct+" из "+progress.total+(progress.complete?". Пройдено":""));
+   const sub=card.querySelector(".prototype-card-subtitle");sub.textContent=progress.complete?"№1–5 · ✓ Пройдено":"№1–5";
+  }
+ };
  renderCards();
  for(let n=1;n<=5;n++){
   const workspace=$("fipi"+n+"Workspace"),head=workspace.querySelector(".workspace-head"),title=head.querySelector("h2"),baseTitle=title.textContent;

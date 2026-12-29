@@ -1416,6 +1416,16 @@ html[data-theme=dark] .hw-notify-icon{background:#213e33;color:#8ce4ad}
  .diagram7.diagram1:not(.zoomed){width:100%;padding:6px;margin:9px auto 12px}
  .diagram7.diagram1:not(.zoomed) .diagram-scroll>img{max-width:100%;max-height:min(230px,36svh)}
 }
+</style><style id="practice-mastery-style">
+#practiceView .task-signal.practice-mastery-count{color:var(--muted);background:var(--bg);border:1px solid var(--line);font-variant-numeric:tabular-nums}
+#practiceView .task-signal.practice-mastery-count.mastery-complete{color:#176a49;background:#dff4e8;border-color:#a6d9bb}
+html[data-theme=dark] #practiceView .task-signal.practice-mastery-count.mastery-complete{color:#9be0b6;background:#1b3d33;border-color:#3e745a}
+#practiceView .task.mastery-complete-card{border-color:#64ab86}
+.practice-selfcheck{margin:12px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--bg)}
+.practice-selfcheck[hidden]{display:none!important}.practice-selfcheck button{min-height:40px}.practice-selfcheck .muted6{margin:0;flex:1;min-width:140px}
+.practice-selfcheck .mastery-checked{color:#26805a;font-weight:650}
+html[data-theme=dark] .practice-selfcheck .mastery-checked{color:#9be0b6}
+@media(max-width:600px){.practice-selfcheck button{width:100%}}
 </style></head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -2040,7 +2050,7 @@ try{
   const old=JSON.parse(sessionStorage.getItem(pagePositionKey)||"null");
   if(reload&&old?.scope===accountScope&&["practice","account","homework","exam","mistakes","theory","challenge"].includes(old.view))savedPagePosition=old;
 }catch{}
-window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OGEFinishPageRestore?.();</script><script src="data6.js"></script><script src="data8.js"></script><script src="app.js"></script><script src="trainer6.js"></script><script src="trainer8.js"></script>
+window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OGEFinishPageRestore?.();</script><script src="data6.js"></script><script src="data8.js"></script><script src="app.js?v=20261229-mastery1"></script><script src="trainer6.js"></script><script src="trainer8.js"></script>
 <script src="cloud-config.js"></script><script src="accounts-smooth.js?v=20261229-reloadfix1"></script><script src="lazy-sections.js?v=20261228-practicefast1"></script><script src="mistakes.js?v=20261228-navigation1"></script><script src="exam.js?v=20261228-grades1"></script><script src="homework-custom.js?v=20261229-custom1"></script><script src="homework-student-names.js?v=20261229-custom1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
 (function(){
   const menu=document.getElementById('trainerMenu');
@@ -2079,7 +2089,7 @@ window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OG
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory-prototypes.js?v=20261228-carddesign1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261228-bankreadable1"></script><script src="practice-type-picker.js?v=20261228-examples1"></script><script src="homework-notifications.js?v=20261229-mobile-top1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script></body></html>
+</script><script src="theory-prototypes.js?v=20261228-carddesign1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261228-examples1"></script><script src="homework-notifications.js?v=20261229-mobile-top1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script></body></html>
 
 
 
