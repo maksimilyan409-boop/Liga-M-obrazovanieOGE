@@ -2461,6 +2461,52 @@ html[data-theme=dark] .home-activity-day[data-level="3"]{background:#75c596;bord
  .home-activity-day{max-height:21px}
 }
 </style>
+<style id="hw-unified-picker">
+.hw-unified-dialog{width:min(1120px,calc(100% - 24px));max-height:calc(100dvh - 24px);margin:auto}
+.hw-unified-dialog .hw-bank-header{padding:10px 16px}
+.hw-unified-dialog .hw-bank-header h2{font-size:19px}
+.hw-unified-dialog .hw-bank-subtitle{margin-top:3px}
+.hw-unified-nav{padding:10px 16px 0;display:grid;gap:8px;flex-shrink:0}
+.hw-unified-numbers{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:4px}
+.hw-unified-number{display:flex;align-items:center;justify-content:center;position:relative;min-width:0;min-height:31px;border:1px solid var(--line);border-radius:6px;color:var(--ink);background:var(--white);font:600 12px/1.2 system-ui;cursor:pointer;padding:5px 3px}
+.hw-unified-number.active{border-color:var(--l-accent);background:var(--l-accent);color:#fff}
+.hw-unified-number.has-selection:not(.active){border-color:var(--l-success);background:var(--l-success-soft);color:var(--l-success)}
+.hw-unified-number-count{font-size:10px;font-weight:750;margin-left:3px}
+.hw-unified-number-count:empty{display:none}
+.hw-unified-group{display:grid;grid-template-columns:max-content 34px minmax(0,1fr) 34px;gap:5px;align-items:center}
+.hw-unified-group label{font-size:12px;font-weight:650;margin:0 6px 0 0}
+.hw-unified-group select{width:100%;min-width:0;min-height:34px;padding:5px 9px;border:1px solid var(--line);background:var(--white);color:var(--ink);font-size:13px;border-radius:6px}
+.hw-unified-group-arrow{height:34px;padding:4px!important;min-width:0;font-size:20px!important}
+.hw-unified-dialog .hw-bank-controls{padding:8px 16px}
+.hw-unified-dialog .hw-bank-search{min-height:36px;font-size:14px;padding:6px 10px}
+.hw-unified-dialog .hw-bank-only{min-height:36px;padding:6px 10px;font-size:13px}
+.hw-unified-dialog .hw-bank-footer{padding:10px 16px}
+.hw-unified-dialog .hw-bank-content{padding:0 16px 12px}
+.hw-unified-dialog .hw-bank-card-top strong{font-size:14px}
+.hw-unified-dialog .hw-bank-footer .hw-bank-apply{background:var(--l-accent);border-color:var(--l-accent)}
+@media(min-width:1050px) and (hover:hover) and (pointer:fine){.hw-unified-dialog{max-height:calc(100dvh / 1.08 - 24px)}}
+@media(min-width:1280px) and (hover:hover) and (pointer:fine){.hw-unified-dialog{max-height:calc(100dvh / 1.15 - 24px)}}
+@media(min-width:1600px) and (hover:hover) and (pointer:fine){.hw-unified-dialog{max-height:calc(100dvh / 1.18 - 24px)}}
+@media(max-width:600px){
+ .hw-unified-dialog{width:calc(100% - 10px);max-height:calc(100dvh - 10px)}
+ .hw-unified-dialog .hw-bank-header{padding:8px 10px}.hw-unified-dialog .hw-bank-header h2{font-size:16px}
+ .hw-unified-dialog .hw-bank-subtitle{font-size:11px}
+ .hw-unified-nav{padding:7px 10px 0;gap:6px}
+ .hw-unified-numbers{grid-template-columns:repeat(9,minmax(0,1fr));gap:3px}
+ .hw-unified-number{min-height:28px;padding:4px 1px;font-size:11px}
+ .hw-unified-number-count{font-size:9px;margin-left:2px}
+ .hw-unified-group{grid-template-columns:30px minmax(0,1fr) 30px}
+ .hw-unified-group label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .hw-unified-group select{font-size:12px}
+ .hw-unified-dialog .hw-bank-controls{padding:7px 10px;display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:5px}
+ .hw-unified-dialog .hw-bank-search{font-size:12px;min-width:0;width:100%}
+ .hw-unified-dialog .hw-bank-only{font-size:11px;padding:5px 7px}
+ .hw-unified-dialog .hw-bank-content{padding:0 10px 8px;min-height:60px}
+ .hw-unified-dialog .hw-bank-footer{padding:6px 10px;gap:5px}
+ .hw-unified-dialog .hw-bank-pagination{gap:7px}.hw-unified-dialog .hw-bank-pagination button{min-height:28px;padding:3px 8px}
+ .hw-unified-dialog .hw-bank-apply{min-height:36px;padding:6px 10px}
+}
+</style>
 </head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -3020,7 +3066,7 @@ html[data-theme=dark] .home-activity-day[data-level="3"]{background:#75c596;bord
 <div id="hwTeacher" hidden>
   <div class="exam-card"><label for="hwStudent">Ученик</label><div class="hw-line"><select id="hwStudent"><option value="">Выберите ученика</option></select><button id="hwRefreshTeacher" class="secondary">Обновить</button></div></div>
   <details class="exam-card hw-template-library" id="hwTemplateLibrary"><summary>Шаблоны домашних работ <span id="hwTemplateCount" class="hw-template-count"></span></summary><div class="hw-template-body"><div class="hw-template-toolbar"><span class="hw-template-hint">Выберите ученика, затем откройте нужный шаблон.</span><button type="button" class="secondary" id="hwTemplateRefresh">Обновить</button></div><p id="hwTemplateStatus" role="status" aria-live="polite"></p><div id="hwTemplateList"></div></div></details><section id="hwBuilderDraft" class="exam-card hw-builder-draft" hidden><div class="hw-draft-main"><span class="hw-draft-icon" aria-hidden="true">▤</span><div class="hw-draft-details"><h3 id="hwDraftTitle">Незавершённая домашняя работа</h3><p id="hwDraftInfo" class="muted"></p><p id="hwDraftStatus" role="status" aria-live="polite"></p></div></div><div class="hw-draft-actions"><button type="button" class="primary" id="hwDraftResume">Продолжить создание</button><button type="button" class="secondary" id="hwDraftTransfer">Перенести к выбранному ученику</button><button type="button" class="secondary hw-draft-delete" id="hwDraftDelete">Удалить черновик</button></div></section><div id="hwBuilder" class="exam-card" hidden><h3>Назначить домашнюю работу</h3><div class="hw-form"><label>Название<input id="hwTitle" maxlength="100" placeholder="Например, уравнения и дроби"></label><label>Срок сдачи (необязательно)<input type="date" id="hwDue"></label></div>
-    <div id="hwPlan"></div><div id="hwCustomPlan"></div><div class="hw-line hw-custom-actions"><button class="secondary" id="hwAdd">+ Из банка заданий</button><button class="secondary" id="hwCustomAdd">+ Своё задание</button><strong id="hwTotal">0 / 30 заданий</strong></div><p id="hwCustomValidation" class="muted" role="status"></p><div class="hw-builder-submit"><button type="button" class="secondary" id="hwTemplateSave">Сохранить как шаблон</button><button class="primary hw-send" id="hwAssign">Назначить выбранному ученику</button></div>
+    <div id="hwPlan"></div><div id="hwCustomPlan"></div><div class="hw-line hw-custom-actions"><button class="secondary" id="hwAdd">+ Из банка заданий</button><button type="button" class="secondary" id="hwRandomAdd">Случайный подбор</button><button class="secondary" id="hwCustomAdd">+ Своё задание</button><strong id="hwTotal">0 / 30 заданий</strong></div><p id="hwCustomValidation" class="muted" role="status"></p><div class="hw-builder-submit"><button type="button" class="secondary" id="hwTemplateSave">Сохранить как шаблон</button><button class="primary hw-send" id="hwAssign">Назначить выбранному ученику</button></div>
   </div>
 </div>
 <div id="hwStudentView" hidden><div class="hw-line hw-section"><button class="secondary" id="hwRefresh">Обновить задания</button></div></div>
@@ -3126,7 +3172,7 @@ try{
   if(reload&&old?.scope===accountScope&&["practice","account","homework","exam","mistakes","theory","challenge"].includes(old.view))savedPagePosition=old;
 }catch{}
 window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OGEFinishPageRestore?.();</script><script src="data6.js"></script><script src="data8.js"></script><script src="app.js?v=20261229-mastery1"></script><script src="trainer6.js"></script><script src="task6-solutions.js?v=20261229-complex3"></script><script src="trainer8.js?v=20261229-format2"></script><script src="task8-solutions.js?v=20261229-rootpower3"></script>
-<script src="cloud-config.js?v=20261229-cloudflare1"></script><script src="accounts-smooth.js?v=20261229-teacherdash1"></script><script src="lazy-sections.js?v=20261229-root4"></script><script src="mistakes.js?v=20261229-comfort1"></script><script src="exam.js?v=20261228-grades1"></script><script src="homework-custom.js?v=20261229-builderdraft1"></script><script src="homework-student-names.js?v=20261229-bankpicker1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
+<script src="cloud-config.js?v=20261229-cloudflare1"></script><script src="accounts-smooth.js?v=20261229-teacherdash1"></script><script src="lazy-sections.js?v=20261229-root4"></script><script src="mistakes.js?v=20261229-comfort1"></script><script src="exam.js?v=20261228-grades1"></script><script src="homework-custom.js?v=20261229-builderdraft1"></script><script src="homework-student-names.js?v=20261229-unifiedpicker1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
 (function(){
   const trigger=document.getElementById('trainerTrigger');
   const account=document.getElementById('accountNav');
