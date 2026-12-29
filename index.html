@@ -2157,6 +2157,11 @@ main>.hero.catalog-intro{gap:20px}
  #practiceView .task-grid .task .catalog-card-track{margin-top:3px}
  #practicalPrototypeCards .prototype-card{min-height:110px;gap:7px}
 }
+</style><style id="catalog-return-style">
+.catalog-return-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.catalog-return-heading .catalog-return-button{flex:0 0 auto;min-height:40px;padding:8px 13px;font-size:13px;font-weight:650;line-height:1.3;color:var(--blue);background:var(--white);border:1px solid var(--line);border-radius:7px;white-space:nowrap}
+.catalog-return-button:hover{border-color:var(--l-focus);background:var(--l-hover)}
+@media(max-width:600px){.catalog-return-heading{gap:9px;align-items:flex-start}.catalog-return-heading .catalog-return-button{min-height:36px;font-size:12px;padding:8px 11px}}
 </style></head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -2711,7 +2716,7 @@ main>.hero.catalog-intro{gap:20px}
  <div class="exam-card" id="hwSubmitCard"><p class="muted" id="hwSubmitNote">Ответы сохраняются в браузере до отправки. После отправки изменять их нельзя.</p><button class="primary" id="hwSubmit">Отправить преподавателю</button></div>
 </div></section>
 <section id="examView" hidden>
-  <div class="section-head"><div><h2>Пробный ОГЭ</h2><p>Математика · экзаменационный режим</p></div><span class="part-tag">№1–25</span></div>
+  <div class="section-head catalog-return-heading"><div><h2>Пробный ОГЭ</h2><p>Математика · экзаменационный режим</p></div><button type="button" class="secondary catalog-return-button" id="examCatalogReturn">← Вернуться к каталогу</button></div>
   <div class="exam-card" id="examIntro">
     <h3>Готов проверить свои знания?</h3>
     <div class="exam-metrics"><div><strong>25</strong><span>заданий</span></div><div><strong>3 ч 55 мин</strong><span>на выполнение</span></div><div><strong>31</strong><span>максимум баллов</span></div></div>
@@ -2740,7 +2745,7 @@ main>.hero.catalog-intro{gap:20px}
   </div>
 </section>
 <section id="mistakesView" hidden>
-  <div class="section-head mistake-heading"><div><h2>Работа над ошибками</h2><p>Задания исчезают из списка после правильного ответа.</p></div></div>
+  <div class="section-head mistake-heading catalog-return-heading"><div><h2>Работа над ошибками</h2><p>Задания исчезают из списка после правильного ответа.</p></div><button type="button" class="secondary catalog-return-button" id="mistakesCatalogReturn">← Вернуться к каталогу</button></div>
   <div class="mistakes-dashboard">
     <aside class="mistakes-sidebar">
       <div class="mistake-overview"><div class="mistake-summary-main"><div><span class="mistake-caption">Осталось повторить</span><div class="mistake-count" id="mistakeCount">0</div><span id="mistakeNumberCount" class="mistake-caption"></span></div></div><button class="primary" id="mistakeStart">Начать повторение</button></div>
@@ -2873,6 +2878,8 @@ document.getElementById("catalogMistakes").addEventListener("click",()=>document
   for(const id of ["partOne","partTwo","practicalPrototypeCards"]){const list=document.getElementById(id);if(list)watcher.observe(list,{childList:true});}
   syncProgress();
 })();
+</script><script>
+for(const id of ["examCatalogReturn","mistakesCatalogReturn"])document.getElementById(id).addEventListener("click",()=>{document.getElementById("practiceNav").click();window.scrollTo({top:0,behavior:"instant"});});
 </script></body></html>
 
 
