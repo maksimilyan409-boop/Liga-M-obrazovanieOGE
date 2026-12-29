@@ -80,8 +80,6 @@
   }
   get("homeActivityCount").textContent=active+" "+dayWord(active);get("homeActivityStart").textContent=dateShort(first);
  }
- get("homeNewsTheory").onclick=()=>get("theoryNav").click();
- get("homeNewsTrainer").onclick=()=>get("theoryTrainerNav").click();
  function refresh(){renderResume();renderDaily();renderActivity();}
  refresh();
  const obs=new MutationObserver(refresh);

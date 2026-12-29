@@ -2460,6 +2460,8 @@ html[data-theme=dark] .home-activity-day[data-level="3"]{background:#75c596;bord
  .home-activity-grid{gap:4px}
  .home-activity-day{max-height:21px}
 }
+
+@media(min-width:601px) and (max-width:1279px){.catalog-home{grid-template-columns:repeat(2,minmax(0,1fr))}.home-activity{grid-column:1/-1}.home-activity-grid{grid-template-columns:repeat(30,minmax(0,1fr))}}
 </style>
 <style id="hw-unified-picker">
 .hw-unified-dialog{width:min(1120px,calc(100% - 24px));max-height:calc(100dvh - 24px);margin:auto}
@@ -2605,7 +2607,7 @@ html[data-theme=dark] .home-activity-day[data-level="3"]{background:#75c596;bord
  <article class="home-card home-resume"><div class="home-card-head"><h2 id="homeResumeHeading">Продолжить подготовку</h2><button type="button" class="home-jump" id="homeJumpCatalog">Все задания ↓</button></div><div class="home-resume-copy"><strong id="homeResumeTitle"></strong><p id="homeResumeDetail"></p></div><div class="home-resume-track" id="homeResumeTrack" hidden><span></span></div><button type="button" class="primary home-card-action" id="homeResumeButton">Продолжить →</button></article>
  <article class="home-card home-daily"><div class="home-card-head"><h2>Задача дня</h2><span id="homeDailyDate" class="home-day-date"></span></div><div class="home-daily-preview"><span id="homeDailyTopic"></span><strong id="homeDailyQuestion"></strong></div><button type="button" class="primary home-card-action" id="homeDailyButton">Решить задачу →</button></article>
  <article class="home-card home-activity"><div class="home-card-head"><h2>Активность за 30 дней</h2><span class="home-activity-count" id="homeActivityCount"></span></div><div class="home-activity-grid" id="homeActivityGrid"></div><div class="home-activity-labels"><span id="homeActivityStart"></span><span>Сегодня</span></div><p class="home-activity-note">Дни, в которые ты отвечал на задания в этом браузере.</p></article>
- <article class="home-card home-news"><div class="home-card-head"><h2>Новости ЛИГА М</h2></div><div class="home-news-item"><div><strong>Удобнее выбирать темы</strong><p>Быстрый поиск в шпаргалках и карточках формул.</p></div><button type="button" class="home-news-link" id="homeNewsTheory" aria-label="Открыть шпаргалки">→</button></div><div class="home-news-item"><div><strong>Новый формат тренировки теории</strong><p>Выбор раздела, ошибки и зачёт.</p></div><button type="button" class="home-news-link" id="homeNewsTrainer" aria-label="Открыть тренажёр по теории">→</button></div></article>
+ 
 </section>
 
     <div class="section-head"><div><h2>Часть 1</h2><p>19 заданий с кратким ответом</p></div><span class="part-tag">№1–19</span></div>
@@ -3243,7 +3245,7 @@ document.getElementById("catalogMistakes").addEventListener("click",()=>document
 })();
 </script><script>
 for(const id of ["examCatalogReturn","mistakesCatalogReturn"])document.getElementById(id).addEventListener("click",()=>{document.getElementById("practiceNav").click();for(const workspace of document.querySelectorAll('#practiceView > section[id^="fipi"][id$="Workspace"]:not([hidden])'))workspace.querySelector(".workspace-head .close")?.click();window.OGEPracticeTopicNavigation?.close(false);window.scrollTo({top:0,behavior:"instant"});});
-</script><script src="catalog-home.js?v=20261229-home1"></script></body></html>
+</script><script src="catalog-home.js?v=20261229-nonews1"></script></body></html>
 
 
 
