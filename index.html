@@ -1438,6 +1438,25 @@ html[data-theme=dark] #hwDraftStatus{color:#8fdbb0}html[data-theme=dark] #hwDraf
 .hw-draft-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .hw-draft-actions button{min-height:40px;font-size:13px}.hw-draft-delete{color:var(--muted)}
 @media(max-width:600px){#hwBuilderDraft{padding:12px;gap:9px}.hw-draft-main{flex-basis:100%}.hw-draft-actions{width:100%;display:grid;grid-template-columns:1fr}.hw-draft-actions button{width:100%}}
+</style><style id="hw-template-style">
+.hw-template-library{padding:0!important;overflow:hidden}
+.hw-template-library summary{display:flex;align-items:center;gap:12px;padding:17px 20px;cursor:pointer;font-size:17px;font-weight:750;color:var(--ink);list-style:none}
+.hw-template-library summary::-webkit-details-marker{display:none}
+.hw-template-library summary::after{content:"＋";margin-left:auto;color:var(--muted);font-weight:500;font-size:20px}
+.hw-template-library[open] summary::after{content:"−"}
+.hw-template-count:not(:empty){border-radius:20px;padding:2px 8px;font-size:12px;background:var(--bg);color:var(--muted)}
+.hw-template-body{border-top:1px solid var(--line);padding:15px 20px}
+.hw-template-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.hw-template-hint,.hw-template-empty{font-size:13px;color:var(--muted)}
+#hwTemplateStatus{margin:8px 0;color:var(--muted);font-size:14px}#hwTemplateStatus:empty{display:none}
+#hwTemplateList{display:grid;gap:8px}
+.hw-template-card{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0;background:var(--bg)}
+.hw-template-info{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}.hw-template-info span{font-size:13px;color:var(--muted)}
+.hw-template-actions{display:flex;gap:8px;flex-shrink:0}.hw-template-actions button,.hw-template-toolbar button{min-height:37px;font-size:13px;padding:8px 12px}
+.hw-builder-submit{display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}.hw-builder-submit .hw-send{margin:0}
+.hw-fixed-note{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 8px;border-left:3px solid #27895b;background:var(--white);border-radius:6px;color:var(--muted);font-size:13px}
+.hw-fixed-note[hidden]{display:none!important}.hw-fixed-note button.hw-fixed-release{grid-column:auto;grid-row:auto;height:auto;min-height:32px;padding:5px 8px;font-size:12px;font-weight:650}
+@media(max-width:600px){.hw-template-body{padding:12px}.hw-template-toolbar{flex-wrap:wrap}.hw-template-card{display:grid;gap:8px}.hw-template-actions{display:grid;grid-template-columns:1fr auto}.hw-builder-submit{display:grid;grid-template-columns:1fr;width:100%}.hw-builder-submit button{width:100%}.hw-template-library summary{font-size:16px;padding:14px}}
 </style></head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -1956,8 +1975,8 @@ html[data-theme=dark] #hwDraftStatus{color:#8fdbb0}html[data-theme=dark] #hwDraf
 <div class="exam-card" id="hwGuest" hidden><p>Войдите по своему коду, чтобы получать и назначать домашние задания.</p><button class="primary" id="hwLogin">Войти в кабинет</button></div>
 <div id="hwTeacher" hidden>
   <div class="exam-card"><label for="hwStudent">Ученик</label><div class="hw-line"><select id="hwStudent"><option value="">Выберите ученика</option></select><button id="hwRefreshTeacher" class="secondary">Обновить</button></div></div>
-  <section id="hwBuilderDraft" class="exam-card hw-builder-draft" hidden><div class="hw-draft-main"><span class="hw-draft-icon" aria-hidden="true">▤</span><div class="hw-draft-details"><h3 id="hwDraftTitle">Незавершённая домашняя работа</h3><p id="hwDraftInfo" class="muted"></p><p id="hwDraftStatus" role="status" aria-live="polite"></p></div></div><div class="hw-draft-actions"><button type="button" class="primary" id="hwDraftResume">Продолжить создание</button><button type="button" class="secondary" id="hwDraftTransfer">Перенести к выбранному ученику</button><button type="button" class="secondary hw-draft-delete" id="hwDraftDelete">Удалить черновик</button></div></section><div id="hwBuilder" class="exam-card" hidden><h3>Назначить домашнюю работу</h3><div class="hw-form"><label>Название<input id="hwTitle" maxlength="100" placeholder="Например, уравнения и дроби"></label><label>Срок сдачи (необязательно)<input type="date" id="hwDue"></label></div>
-    <div id="hwPlan"></div><div id="hwCustomPlan"></div><div class="hw-line hw-custom-actions"><button class="secondary" id="hwAdd">+ Из банка заданий</button><button class="secondary" id="hwCustomAdd">+ Своё задание</button><strong id="hwTotal">0 / 30 заданий</strong></div><p id="hwCustomValidation" class="muted" role="status"></p><button class="primary hw-send" id="hwAssign">Назначить выбранному ученику</button>
+  <details class="exam-card hw-template-library" id="hwTemplateLibrary"><summary>Шаблоны домашних работ <span id="hwTemplateCount" class="hw-template-count"></span></summary><div class="hw-template-body"><div class="hw-template-toolbar"><span class="hw-template-hint">Выберите ученика, затем откройте нужный шаблон.</span><button type="button" class="secondary" id="hwTemplateRefresh">Обновить</button></div><p id="hwTemplateStatus" role="status" aria-live="polite"></p><div id="hwTemplateList"></div></div></details><section id="hwBuilderDraft" class="exam-card hw-builder-draft" hidden><div class="hw-draft-main"><span class="hw-draft-icon" aria-hidden="true">▤</span><div class="hw-draft-details"><h3 id="hwDraftTitle">Незавершённая домашняя работа</h3><p id="hwDraftInfo" class="muted"></p><p id="hwDraftStatus" role="status" aria-live="polite"></p></div></div><div class="hw-draft-actions"><button type="button" class="primary" id="hwDraftResume">Продолжить создание</button><button type="button" class="secondary" id="hwDraftTransfer">Перенести к выбранному ученику</button><button type="button" class="secondary hw-draft-delete" id="hwDraftDelete">Удалить черновик</button></div></section><div id="hwBuilder" class="exam-card" hidden><h3>Назначить домашнюю работу</h3><div class="hw-form"><label>Название<input id="hwTitle" maxlength="100" placeholder="Например, уравнения и дроби"></label><label>Срок сдачи (необязательно)<input type="date" id="hwDue"></label></div>
+    <div id="hwPlan"></div><div id="hwCustomPlan"></div><div class="hw-line hw-custom-actions"><button class="secondary" id="hwAdd">+ Из банка заданий</button><button class="secondary" id="hwCustomAdd">+ Своё задание</button><strong id="hwTotal">0 / 30 заданий</strong></div><p id="hwCustomValidation" class="muted" role="status"></p><div class="hw-builder-submit"><button type="button" class="secondary" id="hwTemplateSave">Сохранить как шаблон</button><button class="primary hw-send" id="hwAssign">Назначить выбранному ученику</button></div>
   </div>
 </div>
 <div id="hwStudentView" hidden><div class="hw-line hw-section"><button class="secondary" id="hwRefresh">Обновить задания</button></div></div>
@@ -2063,7 +2082,7 @@ try{
   if(reload&&old?.scope===accountScope&&["practice","account","homework","exam","mistakes","theory","challenge"].includes(old.view))savedPagePosition=old;
 }catch{}
 window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OGEFinishPageRestore?.();</script><script src="data6.js"></script><script src="data8.js"></script><script src="app.js?v=20261229-mastery1"></script><script src="trainer6.js"></script><script src="trainer8.js"></script>
-<script src="cloud-config.js"></script><script src="accounts-smooth.js?v=20261229-reloadfix1"></script><script src="lazy-sections.js?v=20261228-practicefast1"></script><script src="mistakes.js?v=20261228-navigation1"></script><script src="exam.js?v=20261228-grades1"></script><script src="homework-custom.js?v=20261229-builderdraft1"></script><script src="homework-student-names.js?v=20261229-builderdraft1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
+<script src="cloud-config.js"></script><script src="accounts-smooth.js?v=20261229-reloadfix1"></script><script src="lazy-sections.js?v=20261228-practicefast1"></script><script src="mistakes.js?v=20261228-navigation1"></script><script src="exam.js?v=20261228-grades1"></script><script src="homework-custom.js?v=20261229-builderdraft1"></script><script src="homework-student-names.js?v=20261229-templates1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
 (function(){
   const menu=document.getElementById('trainerMenu');
   const trigger=document.getElementById('trainerTrigger');
