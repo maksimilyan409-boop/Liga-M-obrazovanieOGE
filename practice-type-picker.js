@@ -46,7 +46,7 @@
  function paintProgress(host,progress,item){
   const label=host.querySelector(".practice-topic-progress-label"),bar=host.querySelector(".practice-topic-progress-track"),fill=bar.firstElementChild;
   label.textContent=progress?progressText(progress):plural(item.count);
-  bar.hidden=!progress;host.classList.toggle("practice-topic-progress-complete",!!progress?.complete);
+  bar.hidden=!progress;host.classList.toggle("practice-topic-progress-complete",!!progress?.complete);host.closest(".practice-topic-card")?.classList.toggle("practice-topic-card-complete",!!progress?.complete);
   if(progress){fill.style.width=(100*progress.correct/progress.total)+"%";bar.setAttribute("aria-valuemin","0");bar.setAttribute("aria-valuemax",String(progress.total));bar.setAttribute("aria-valuenow",String(progress.correct));bar.setAttribute("aria-label","Решено верно");}
  }
  function addTopicProgress(copy,p,item,solved){
@@ -113,8 +113,8 @@
  dialog.addEventListener("close",()=>{const p=picker;picker=null;previewing=false;previousItem=null;previewContent.replaceChildren();if(p&&topicPanel===p){topicScreen.querySelector(".practice-topic-select")?.focus({preventScroll:true});}else if(p&&!p.workspace.hidden)p.choice.focus({preventScroll:true});});
 
  // Topic screen: opening a number from the bank does not start a training session.
- const topicScreen=el("section","practice-topic-screen"),topicHead=el("header","practice-topic-head"),topicTitle=el("h2",""),topicBack=el("button","secondary practice-topic-back"),topicHeading=el("h3","","Выбери тему"),topicSearch=el("input","practice-topic-search"),topicList=el("div","practice-topic-list"),topicStatus=el("p","practice-topic-status");
- topicScreen.id="practiceTopicScreen";topicScreen.hidden=true;topicBack.type="button";topicSearch.type="search";topicSearch.placeholder="Найти тему";topicSearch.setAttribute("aria-label","Найти тему");topicHead.append(topicTitle,topicBack);topicScreen.append(topicHead,topicHeading,topicSearch,topicStatus,topicList);$("practicalPrototypeBank").before(topicScreen);
+ const topicScreen=el("section","practice-topic-screen"),topicHead=el("header","practice-topic-head"),topicTitle=el("h2",""),topicBack=el("button","secondary practice-topic-back"),topicHeading=el("h3","","Выбери тему"),topicSummary=el("p","practice-topic-summary"),topicSearch=el("input","practice-topic-search"),topicList=el("div","practice-topic-list"),topicStatus=el("p","practice-topic-status");
+ topicScreen.id="practiceTopicScreen";topicScreen.hidden=true;topicBack.type="button";topicSearch.type="search";topicSearch.placeholder="Найти тему или номер";topicSearch.setAttribute("aria-label","Найти тему или номер");topicSummary.hidden=true;topicHead.append(topicTitle,topicBack);topicScreen.append(topicHead,topicHeading,topicSummary,topicSearch,topicStatus,topicList);$("practicalPrototypeBank").before(topicScreen);
  let topicPanel=null,topicFromExercise=false,topicTicket=0;
  function closeTopics(scroll=false){
   const was=topicFromExercise;topicTicket++;topicPanel=null;topicFromExercise=false;topicScreen.hidden=true;$("practiceView").classList.remove("practice-topic-picking");
@@ -223,7 +223,11 @@
  }};
  function renderTopics(){
   const p=topicPanel;if(!p)return;
-  topicList.replaceChildren();const solved=window.OGEPracticeMastery?.solved(),all=options(p),q=topicSearch.value.trim().toLocaleLowerCase("ru"),filtered=all.filter(o=>!q||o.name.toLocaleLowerCase("ru").includes(q));
+  topicList.replaceChildren();const solved=window.OGEPracticeMastery?.solved(),all=options(p),q=topicSearch.value.trim().toLocaleLowerCase("ru");
+  const ordered=themeGroups(p,all.filter(o=>o.value)).flatMap(g=>g[1]),numbers=new Map(ordered.map((o,i)=>[o.value,i+1]));
+  const filtered=all.filter(o=>!q||o.name.toLocaleLowerCase("ru").includes(q)||q===String(numbers.get(o.value)));
+  const n=ordered.length,ending=n%10===1&&n%100!==11?"тема":n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?"темы":"тем";
+  topicSummary.textContent=n+" "+ending+" · "+plural(all.find(o=>!o.value)?.count||ordered.reduce((sum,o)=>sum+o.count,0));topicSummary.hidden=false;
   topicSearch.hidden=all.length<9;
   const everything=all.find(o=>!o.value);
   if(everything&&!q){
@@ -240,10 +244,11 @@
    if(title)topicList.append(el("h4","practice-topic-group-title",title));
    const grid=el("div","practice-topic-grid");
    for(const item of items){
-    const card=el("div","practice-topic-card"),b=el("button","practice-topic-select"),copy=el("span","practice-topic-copy");
-    b.type="button";b.dataset.value=item.value;copy.append(el("strong","",item.name));addTopicProgress(copy,p,item,solved);b.append(copy,el("span","practice-topic-chevron","→"));
+    const card=el("div","practice-topic-card"),b=el("button","practice-topic-select"),heading=el("span","practice-topic-card-heading"),number=el("span","practice-topic-number",String(numbers.get(item.value))),body=el("div","practice-topic-card-body");
+    b.type="button";b.dataset.value=item.value;heading.append(number,el("strong","",item.name),el("span","practice-topic-chevron","→"));b.append(heading,body);
     b.onclick=()=>enterTopic(p,item);card.append(b);
-    if(!sample(p,item,b)){const ex=el("button","practice-topic-example-link","Пример");ex.type="button";ex.setAttribute("aria-label","Пример: "+item.name);ex.onclick=()=>{openPicker(p);showExample(p,item,ex);};card.append(ex);}
+    const hasExample=sample(p,item,body);addTopicProgress(body,p,item,solved);
+    if(!hasExample){const ex=el("button","practice-topic-example-link","Пример");ex.type="button";ex.setAttribute("aria-label","Пример: "+item.name);ex.onclick=()=>{openPicker(p);showExample(p,item,ex);};card.append(ex);}
     grid.append(card);
    }
    topicList.append(grid);
@@ -254,7 +259,7 @@
   const p=panels.get(n);if(!p||n<6)return;
   if($("practiceView").hidden)return;
   const ticket=++topicTicket;topicPanel=p;topicFromExercise=fromExercise;topicTitle.textContent="№"+n+" · "+topics[n-1];topicBack.textContent=fromExercise?"← К заданию":"← К списку заданий";
-  topicSearch.value="";topicSearch.hidden=true;topicList.replaceChildren();topicStatus.textContent="Загружаем темы…";topicStatus.hidden=false;topicScreen.hidden=false;$("practiceView").classList.add("practice-topic-picking");
+  topicSearch.value="";topicSearch.hidden=true;topicSummary.hidden=true;topicList.replaceChildren();topicStatus.textContent="Загружаем темы…";topicStatus.hidden=false;topicScreen.hidden=false;$("practiceView").classList.add("practice-topic-picking");
   window.scrollTo({top:0,behavior:"instant"});
   try{await loadSection(n);if(ticket!==topicTicket||$("practiceView").hidden)return;topicStatus.hidden=true;renderTopics();}
   catch{if(ticket===topicTicket)topicStatus.textContent="Не удалось загрузить темы. Вернись к списку и попробуй снова.";}
