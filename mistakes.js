@@ -3,7 +3,7 @@
   const versions={2:2,3:3,4:4,6:2};
   const keyOf=(n,id)=>n+":"+String(id);
   const recent=new Map();
-  let cloudHistory=[], cloudLoaded=false, cloudRequest=null, review=null, queue=[], ticket=0, reviewTotal=0;
+  let cloudHistory=[], cloudLoaded=false, cloudRequest=null, review=null, queue=[], ticket=0, reviewTotal=0, previewKey="";
   const isStudent=()=>typeof signedIn!=="undefined"&&signedIn?.role==="student";
   const localRows=n=>{try{const rows=JSON.parse(practiceStorage.getItem("oge-fipi"+n+"-answers-v"+(versions[n]||1))||"[]");return Array.isArray(rows)?rows:[];}catch{return [];}};
   function collect(){
@@ -30,7 +30,7 @@
     for(const n of numbers){const option=element("option","","№"+n+" · "+(counts.get(n)||0));option.value=String(n);filter.append(option);}
     filter.value=selectedFilter;
     const nav=$("mistakeNumberNav"),activeNav=document.activeElement?.dataset?.filter,scrollLeft=nav.scrollLeft;nav.replaceChildren();
-    for(const n of ["",...numbers.map(String)]){const btn=element("button","mistake-nav-button"),content=element("span","mistake-nav-text",n?"№"+n:"Все номера"),count=element("span","mistake-nav-count",String(n?(counts.get(Number(n))||0):all.length));if(n)content.append(element("small","",numberNames[n]||""));btn.type="button";btn.dataset.filter=n;btn.setAttribute("aria-pressed",String(n===selectedFilter));btn.append(content,count);btn.onclick=()=>{filter.value=n;render();};nav.append(btn);if(activeNav===n)btn.focus({preventScroll:true});}nav.scrollLeft=scrollLeft;
+    for(const n of ["",...numbers.map(String)]){const btn=element("button","mistake-nav-button"),content=element("span","mistake-nav-text",n?"№"+n:"Все номера"),count=element("span","mistake-nav-count",String(n?(counts.get(Number(n))||0):all.length));if(n)content.append(element("small","",numberNames[n]||""));btn.type="button";btn.dataset.filter=n;btn.title=n?"№"+n+" · "+numberNames[n]:"Все номера";btn.setAttribute("aria-label",btn.title+" · "+count.textContent);btn.setAttribute("aria-pressed",String(n===selectedFilter));btn.append(content,count);btn.onclick=()=>{filter.value=n;render();};nav.append(btn);if(activeNav===n)btn.focus({preventScroll:true});}nav.scrollLeft=scrollLeft;
     const shown=visibleErrors(),list=$("mistakeList");
     $("mistakeCount").textContent=String(all.length);
     $("mistakeNumberCount").textContent=all.length?"В "+plural(counts.size,"номере","номерах","номерах"):"Нет заданий для повторения";
@@ -42,9 +42,40 @@
       if(all.length){const reset=element("button","secondary","Показать все задания");reset.onclick=()=>{filter.value="";render();};empty.append(reset);}list.append(empty);return;}
     let current=null,rows=null;
     for(const r of shown){
-      if(current!==r.exam){current=r.exam;const group=element("section","mistake-group"),head=element("div","mistake-group-head");head.append(element("h4","","№"+current+" · "+numberNames[current]),element("span","mistake-group-count",plural(counts.get(current),"ошибка","ошибки","ошибок")));rows=element("div","mistake-group-rows");group.append(head,rows);list.append(group);}
-      const item=element("div","mistake-row"),info=element("div","mistake-info");info.append(element("strong","","Задача "+r.task));if(r.group)info.append(element("span","muted",r.group));
-      const button=element("button","secondary mistake-repeat","Повторить →");button.type="button";button.setAttribute("aria-label","Повторить №"+r.exam+", задача "+r.task);button.onclick=()=>begin([r]);item.append(info,button);rows.append(item);
+      if(current!==r.exam){
+        current=r.exam;
+        const n=current,group=element("section","mistake-group"),head=element("div","mistake-group-head"),groupLabel=element("div","mistake-group-label"),groupButton=element("button","secondary mistake-group-repeat","Повторить номер →");
+        groupLabel.append(element("h4","","№"+n+" · "+numberNames[n]),element("span","mistake-group-count",plural(counts.get(n),"ошибка","ошибки","ошибок")));
+        groupButton.type="button";groupButton.setAttribute("aria-label","Повторить все ошибки номера "+n);groupButton.onclick=()=>begin(shown.filter(q=>q.exam===n));
+        head.append(groupLabel,groupButton);rows=element("div","mistake-group-rows");group.append(head,rows);list.append(group);
+      }
+      const item=element("div","mistake-row"),info=element("div","mistake-info"),actions=element("div","mistake-row-actions"),key=keyOf(r.exam,r.task);
+      info.append(element("strong","","Задача "+r.task));if(r.group)info.append(element("span","muted",r.group));
+      const peek=element("button","secondary mistake-preview-toggle","Условие"),button=element("button","secondary mistake-repeat","Повторить →"),preview=element("div","mistake-preview");
+      preview.hidden=true;preview.id="mistakePreview"+r.exam+"-"+String(r.task).replace(/[^a-zA-Z0-9_-]/g,"_");
+      peek.type="button";peek.setAttribute("aria-expanded","false");peek.setAttribute("aria-controls",preview.id);
+      peek.setAttribute("aria-label","Посмотреть условие №"+r.exam+", задача "+r.task);
+      async function loadPreview(){
+        preview.replaceChildren(element("p","muted","Загрузка задания…"));
+        try{
+          const q=await window.OGEQuestionUI.load(r.exam,r.task);
+          if(!preview.isConnected||preview.hidden)return;
+          if(!q)throw Error("Задание недоступно");
+          const body=element("div","mistake-preview-body");window.OGEQuestionUI.draw(body,q,r.exam,{editable:false});preview.replaceChildren(body);
+        }catch(error){
+          if(!preview.isConnected||preview.hidden)return;
+          const retry=element("button","secondary","Повторить загрузку");retry.type="button";retry.onclick=loadPreview;
+          preview.replaceChildren(element("p","muted","Не удалось загрузить условие."),retry);
+        }
+      }
+      function expand(){
+        for(const other of list.querySelectorAll(".mistake-preview:not([hidden])"))if(other!==preview){other.hidden=true;const p=other.parentElement.querySelector(".mistake-preview-toggle");p.textContent="Условие";p.setAttribute("aria-expanded","false");}
+        previewKey=key;preview.hidden=false;peek.textContent="Скрыть";peek.setAttribute("aria-expanded","true");loadPreview();
+      }
+      peek.onclick=()=>{if(preview.hidden)expand();else{previewKey="";preview.hidden=true;peek.textContent="Условие";peek.setAttribute("aria-expanded","false");}};
+      button.type="button";button.setAttribute("aria-label","Повторить №"+r.exam+", задача "+r.task);button.onclick=()=>begin([r]);
+      actions.append(peek,button);item.append(info,actions,preview);rows.append(item);
+      if(previewKey===key)expand();
     }
   }
   function sync(force=false){

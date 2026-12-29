@@ -2162,6 +2162,76 @@ main>.hero.catalog-intro{gap:20px}
 .catalog-return-heading .catalog-return-button{flex:0 0 auto;min-height:40px;padding:8px 13px;font-size:13px;font-weight:650;line-height:1.3;color:var(--blue);background:var(--white);border:1px solid var(--line);border-radius:7px;white-space:nowrap}
 .catalog-return-button:hover{border-color:var(--l-focus);background:var(--l-hover)}
 @media(max-width:600px){.catalog-return-heading{gap:9px;align-items:flex-start}.catalog-return-heading .catalog-return-button{min-height:36px;font-size:12px;padding:8px 11px}}
+</style><style id="mistakes-comfort-style">
+#mistakesView{max-width:980px}
+#mistakesView .mistake-heading{margin-bottom:20px}
+#mistakesView .mistake-heading p{font-size:13px;margin:5px 0 0}
+#mistakesView .mistakes-dashboard{display:flex;flex-direction:column;gap:14px;align-items:stretch}
+#mistakesView .mistakes-sidebar{position:static;display:flex;flex-direction:column;gap:10px}
+#mistakesView .mistake-overview{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:14px;padding:12px 16px;border:1px solid var(--line);border-radius:8px;background:var(--white)}
+#mistakesView .mistake-overview .mistake-summary-main>div{display:grid;grid-template-columns:auto auto;column-gap:11px;row-gap:0;align-items:center;justify-content:start;width:auto}
+#mistakesView .mistake-overview .mistake-count{grid-column:1;grid-row:1/3;font-size:30px;font-weight:700;color:var(--navy);margin:0;line-height:1.15}
+#mistakesView .mistake-overview .mistake-caption{font-size:12px;line-height:1.4;color:var(--muted)}
+#mistakesView .mistake-overview .mistake-caption:first-child{grid-column:2;grid-row:1;font-weight:650;color:var(--ink)}
+#mistakesView .mistake-overview #mistakeNumberCount{grid-column:2;grid-row:2}
+#mistakesView #mistakeStart{width:auto;margin:0;min-height:40px;padding:9px 16px;background:var(--l-accent);border-color:var(--l-accent)}
+#mistakesView #mistakeStart:hover:not(:disabled){background:var(--l-accent-hover)}
+#mistakesView .mistakes-nav-card{background:transparent;border:0;border-radius:0;padding:0;display:flex;gap:12px;align-items:center}
+#mistakesView .mistakes-nav-card h3{margin:0;white-space:nowrap;font-size:12px;color:var(--muted);font-weight:600}
+#mistakesView #mistakeNumberNav{display:flex;flex-wrap:wrap;gap:5px;max-height:none;overflow:visible;padding:0}
+#mistakesView .mistake-nav-button{width:auto;flex:none;gap:6px;min-height:36px;padding:6px 11px;background:var(--white);border-color:var(--line);border-radius:6px}
+#mistakesView .mistake-nav-button[aria-pressed=true]{background:var(--l-accent-soft);color:var(--blue);border-color:var(--l-focus)}
+#mistakesView .mistake-nav-text{font-size:13px;white-space:nowrap}
+#mistakesView .mistake-nav-text small{display:none}
+#mistakesView .mistake-nav-count{min-width:16px;text-align:center;font-size:11px;border-radius:4px;padding:1px 3px;background:var(--bg);color:var(--muted)}
+#mistakesView .mistake-panel{background:transparent;border:0;padding:0;border-radius:0;overflow:visible}
+#mistakesView .mistake-list-header{padding:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+#mistakesView .mistake-list-header>div{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+#mistakesView .mistake-list-header h3{font-size:17px;margin:0}
+#mistakesView .mistake-list-header #mistakeRefresh{font-size:12px;min-height:34px;padding:5px 10px;background:var(--white)}
+#mistakesView #mistakeList{display:grid;gap:10px}
+#mistakesView .mistake-group,#mistakesView #mistakeList[data-filtered=true] .mistake-group{padding:0;background:var(--white);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+#mistakesView .mistake-group-head{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:0;background:var(--l-surface);border-bottom:1px solid var(--line);padding:10px 13px}
+#mistakesView .mistake-group-label{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+#mistakesView .mistake-group-head h4{font-size:14px;font-weight:650}
+#mistakesView .mistake-group-count{font-size:11px;border:0;border-radius:0;padding:0;background:transparent;color:var(--muted);font-weight:500}
+#mistakesView .mistake-group-repeat{font-size:12px;min-height:30px;padding:4px 8px;white-space:nowrap;color:var(--blue);background:var(--white)}
+#mistakesView .mistake-group-rows{display:block}
+#mistakesView .mistake-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 13px;align-items:center;padding:11px 13px;background:var(--white);border:0;border-radius:0}
+#mistakesView .mistake-row+.mistake-row{border-top:1px solid var(--line)}
+#mistakesView .mistake-row .mistake-info{gap:2px}
+#mistakesView .mistake-row .mistake-info strong{font-size:14px;font-weight:650}
+#mistakesView .mistake-row .mistake-info .muted{font-size:13px}
+#mistakesView .mistake-row-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+#mistakesView .mistake-row .mistake-repeat,#mistakesView .mistake-preview-toggle{min-height:34px;font-size:12px;padding:6px 11px;border-radius:6px;white-space:nowrap}
+#mistakesView .mistake-row .mistake-repeat{color:#fff;background:var(--l-accent);border-color:var(--l-accent)}
+#mistakesView .mistake-row .mistake-repeat:hover{background:var(--l-accent-hover)}
+#mistakesView .mistake-preview-toggle[aria-expanded=true]{background:var(--l-accent-soft);border-color:var(--l-focus);color:var(--blue)}
+#mistakesView .mistake-preview{grid-column:1/-1;background:var(--l-surface);border:1px solid var(--line);padding:12px;border-radius:6px;margin-top:3px;min-width:0;overflow:auto}
+#mistakesView .mistake-preview[hidden]{display:none}
+#mistakesView .mistake-preview-body{min-width:0;max-width:100%;font-size:14px}
+#mistakesView .mistake-preview-body h3{font-size:15px;margin:0 0 8px}
+#mistakesView .mistake-preview-body .math-stage{background:transparent;border:0;min-height:74px;padding:12px 5px;margin:0}
+#mistakesView .mistake-preview-body img{max-width:100%;height:auto}
+#mistakesView #mistakeStatus{padding:10px 0;border:0;font-size:11px}
+@media(max-width:600px){
+ #mistakesView .mistakes-dashboard{gap:10px}
+ #mistakesView .mistake-overview{padding:10px;gap:7px;flex-wrap:wrap}
+ #mistakesView .mistake-overview .mistake-count{font-size:26px}
+ #mistakesView #mistakeStart{font-size:12px;min-height:38px;padding:8px 11px}
+ #mistakesView .mistakes-nav-card{display:block}
+ #mistakesView .mistakes-nav-card h3{margin:0 0 5px}
+ #mistakesView #mistakeNumberNav{flex-wrap:nowrap;overflow-x:auto;padding-bottom:3px}
+ #mistakesView .mistake-nav-button{min-height:36px;padding:5px 8px}
+ #mistakesView .mistake-group-head{padding:9px 10px}
+ #mistakesView .mistake-group-head h4{font-size:13px}
+ #mistakesView .mistake-group-repeat{font-size:11px;padding:4px 6px}
+ #mistakesView .mistake-group-label{gap:2px 6px}
+ #mistakesView .mistake-row{grid-template-columns:minmax(0,1fr);padding:9px 10px;gap:8px}
+ #mistakesView .mistake-row-actions{justify-content:flex-end}
+ #mistakesView .mistake-preview{grid-column:1;padding:8px}
+ #mistakesView .mistake-row .mistake-repeat,#mistakesView .mistake-preview-toggle{min-height:36px}
+}
 </style></head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -2750,7 +2820,7 @@ main>.hero.catalog-intro{gap:20px}
     <aside class="mistakes-sidebar">
       <div class="mistake-overview"><div class="mistake-summary-main"><div><span class="mistake-caption">Осталось повторить</span><div class="mistake-count" id="mistakeCount">0</div><span id="mistakeNumberCount" class="mistake-caption"></span></div></div><button class="primary" id="mistakeStart">Начать повторение</button></div>
       <div class="mistakes-nav-card">
-        <h3>Номера заданий</h3>
+        <h3>Фильтр по номерам</h3>
         <select id="mistakeFilter" hidden aria-label="Номер задания"><option value="">Все номера</option></select>
         <div id="mistakeNumberNav" role="group" aria-label="Фильтр по номерам"></div>
       </div>
@@ -2809,7 +2879,7 @@ try{
   if(reload&&old?.scope===accountScope&&["practice","account","homework","exam","mistakes","theory","challenge"].includes(old.view))savedPagePosition=old;
 }catch{}
 window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OGEFinishPageRestore?.();</script><script src="data6.js"></script><script src="data8.js"></script><script src="app.js?v=20261229-mastery1"></script><script src="trainer6.js"></script><script src="task6-solutions.js?v=20261229-complex3"></script><script src="trainer8.js?v=20261229-format2"></script><script src="task8-solutions.js?v=20261229-rootpower3"></script>
-<script src="cloud-config.js?v=20261229-cloudflare1"></script><script src="accounts-smooth.js?v=20261229-teacherdash1"></script><script src="lazy-sections.js?v=20261229-root4"></script><script src="mistakes.js?v=20261228-navigation1"></script><script src="exam.js?v=20261228-grades1"></script><script src="homework-custom.js?v=20261229-builderdraft1"></script><script src="homework-student-names.js?v=20261229-bankpicker1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
+<script src="cloud-config.js?v=20261229-cloudflare1"></script><script src="accounts-smooth.js?v=20261229-teacherdash1"></script><script src="lazy-sections.js?v=20261229-root4"></script><script src="mistakes.js?v=20261229-comfort1"></script><script src="exam.js?v=20261228-grades1"></script><script src="homework-custom.js?v=20261229-builderdraft1"></script><script src="homework-student-names.js?v=20261229-bankpicker1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
 (function(){
   const trigger=document.getElementById('trainerTrigger');
   const account=document.getElementById('accountNav');
@@ -2879,7 +2949,7 @@ document.getElementById("catalogMistakes").addEventListener("click",()=>document
   syncProgress();
 })();
 </script><script>
-for(const id of ["examCatalogReturn","mistakesCatalogReturn"])document.getElementById(id).addEventListener("click",()=>{document.getElementById("practiceNav").click();window.scrollTo({top:0,behavior:"instant"});});
+for(const id of ["examCatalogReturn","mistakesCatalogReturn"])document.getElementById(id).addEventListener("click",()=>{document.getElementById("practiceNav").click();for(const workspace of document.querySelectorAll('#practiceView > section[id^="fipi"][id$="Workspace"]:not([hidden])'))workspace.querySelector(".workspace-head .close")?.click();window.OGEPracticeTopicNavigation?.close(false);window.scrollTo({top:0,behavior:"instant"});});
 </script></body></html>
 
 
