@@ -1573,6 +1573,14 @@ html[data-theme=dark] .task6-help-primary,html[data-theme=dark] .task6-hint{back
  .task-switch-prev{grid-column:1}.task-switch-next{grid-column:2}
  #practiceView .workspace:not(.mistake-review-workspace) .task-switch-bottom button{font-size:12px;min-height:44px;padding:7px}
 }
+</style><style id="practice-resume-style">
+#practiceView .practice-resume-card{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 17px;border:1px solid var(--line);border-radius:12px;background:var(--white);margin:0 0 16px}
+#practiceView .practice-resume-card[hidden]{display:none!important}
+.practice-resume-card>div{min-width:0;display:grid;gap:5px}
+.practice-resume-title{font-size:16px;line-height:1.35;color:var(--ink);overflow-wrap:anywhere}
+.practice-resume-detail{font-size:13px;line-height:1.4;color:var(--muted);overflow-wrap:anywhere}
+.practice-resume-card button{flex:none;min-height:42px}
+@media(max-width:600px){#practiceView .practice-resume-card{align-items:stretch;flex-direction:column;gap:11px;padding:13px}.practice-resume-card button{width:100%}}
 </style></head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -2236,7 +2244,7 @@ window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OG
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory-prototypes.js?v=20261228-carddesign1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-compactnav2"></script><script src="homework-notifications.js?v=20261229-mobile-top1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="practice-task-navigation.js?v=20261229-tasknav1"></script></body></html>
+</script><script src="theory-prototypes.js?v=20261228-carddesign1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-compactnav2"></script><script src="homework-notifications.js?v=20261229-mobile-top1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="practice-task-navigation.js?v=20261229-tasknav1"></script></body></html>
 
 
 
