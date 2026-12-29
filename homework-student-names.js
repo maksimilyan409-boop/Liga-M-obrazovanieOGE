@@ -9,20 +9,81 @@ const teacher=()=>signedIn?.role==="teacher";
 const student=()=>signedIn?.role==="student";
 let active=false,epoch=0,taskEpoch=0,studentId="",works=[],work=null,draft=[],current=0,busy=false,scoreDraft={};
 let pupilRows=[],listReady=false;
+const builderKey="oge-homework-builder-draft-v1";
+let builderOwner="",builderLoaded=false,builderRestoring=false,builderDirty=false,builderTimer=0,builderSaveState="";
+function bankRows(raw=false){return [...$("hwPlan").children].map(r=>({exam:Number(r.children[0].children[0].value),group:r.children[1].children[0].value,count:raw?r.children[2].children[0].value:Number(r.children[2].children[0].value)}));}
+function builderSnapshot(){return {version:1,studentId:builderOwner,title:$("hwTitle").value,due:$("hwDue").value,plan:bankRows(true),customTasks:window.OGECustomHomework.snapshot(),savedAt:Date.now()};}
+function updateBuilderUI(){
+ if(!teacher())return;
+ const matching=!!studentId&&(!builderOwner||builderOwner===studentId);
+ $("hwBuilder").hidden=!matching||!!work;
+ const banner=$("hwBuilderDraft");banner.hidden=!builderOwner||!!work;
+ if(!builderOwner)return;
+ const owner=pupilRows.find(p=>p.id===builderOwner),label=owner?teacherStudentLabel(owner):"Ученик недоступен";
+ const total=bankRows().reduce((sum,r)=>sum+Math.max(0,Number(r.count)||0),0)+window.OGECustomHomework.count();
+ $("hwDraftTitle").textContent=$("hwTitle").value.trim()||"Незавершённая домашняя работа";
+ $("hwDraftInfo").textContent=label+" · "+total+" заданий";
+ $("hwDraftStatus").textContent=builderSaveState||(window.OGECustomHomework.pending()?"Обрабатываем изображение…":"Черновик сохранён в этом браузере");
+ $("hwDraftStatus").classList.toggle("hw-draft-error",builderSaveState.startsWith("Не удалось"));
+ $("hwDraftResume").hidden=matching;$("hwDraftResume").disabled=busy||!owner;
+ $("hwDraftTransfer").hidden=matching||!studentId;$("hwDraftTransfer").disabled=busy||!pupilRows.some(p=>p.id===studentId);
+ $("hwDraftDelete").disabled=busy;
+}
+function saveBuilderNow(){
+ clearTimeout(builderTimer);builderTimer=0;
+ if(!teacher()||!builderOwner||!builderDirty||builderRestoring)return true;
+ try{
+  practiceStorage.setItem(builderKey,JSON.stringify(builderSnapshot()));
+  builderDirty=false;builderSaveState=window.OGECustomHomework.pending()?"Черновик сохранён; скриншот ещё обрабатывается…":"Черновик сохранён в этом браузере";
+  updateBuilderUI();return true;
+ }catch{
+  builderSaveState="Не удалось сохранить черновик. Освободите место в хранилище браузера и не закрывайте страницу.";updateBuilderUI();return false;
+ }
+}
+function touchBuilder(){
+ if(!teacher()||builderRestoring||busy||(!builderOwner&&(!active||!studentId)))return;
+ if(!builderOwner)builderOwner=studentId;builderDirty=true;builderSaveState=window.OGECustomHomework.pending()?"Обрабатываем скриншот…":"Сохраняем изменения…";
+ updateBuilderUI();clearTimeout(builderTimer);builderTimer=setTimeout(saveBuilderNow,180);
+}
+function hydrateBuilder(){
+ if(!teacher()||builderLoaded)return;builderLoaded=true;
+ try{
+  const saved=JSON.parse(practiceStorage.getItem(builderKey)||"null");
+  if(!saved||saved.version!==1||!/^[a-f0-9]{64}$/.test(saved.studentId)||!Array.isArray(saved.plan)||!Array.isArray(saved.customTasks))return;
+  builderRestoring=true;builderOwner=saved.studentId;
+  $("hwTitle").value=typeof saved.title==="string"?saved.title.slice(0,100):"";
+  $("hwDue").value=typeof saved.due==="string"?saved.due:"";
+  $("hwPlan").replaceChildren();
+  for(const row of saved.plan.slice(0,30)){if(Number.isInteger(row?.exam)&&row.exam>=1&&row.exam<=25)addPlan(row.exam,row);}
+  window.OGECustomHomework.restore(saved.customTasks);
+  builderSaveState="Черновик восстановлен";
+ }catch{builderSaveState="Не удалось прочитать черновик.";}
+ finally{builderRestoring=false;builderDirty=false;planTotal();updateBuilderUI();}
+}
+function resetBuilder(){
+ clearTimeout(builderTimer);builderTimer=0;builderRestoring=true;builderDirty=false;
+ try{practiceStorage.removeItem(builderKey);}catch{return false;}finally{builderRestoring=false;}
+ builderOwner="";builderSaveState="";builderRestoring=true;
+ $("hwTitle").value="";$("hwDue").value="";$("hwPlan").replaceChildren();window.OGECustomHomework.restore([]);addPlan();
+ builderRestoring=false;planTotal();updateBuilderUI();return true;
+}
+function lockBuilder(on){$("hwBuilder").inert=on;$("hwBuilder").setAttribute("aria-busy",String(on));updateBuilderUI();}
+
 const custom=t=>t.kind==="custom",maxPoints=t=>custom(t)?t.points:t.exam<=19?1:2,manual=t=>custom(t)?!t.auto:t.exam>19,longAnswer=t=>custom(t)||t.exam>19;
 const totalOf=h=>h.tasks.reduce((s,t)=>s+maxPoints(t),0);
 const points=h=>h.results?.reduce((s,r)=>s+(r.score??0),0)||0;
 const waiting=h=>h.results?.some(r=>r.score===null);
 function date(t){return new Date(t).toLocaleDateString("ru-RU");}
 function dueText(s){return s?s.split("-").reverse().join("."):"без срока";}
-function hideWork(){work=null;taskEpoch++;$("hwWork").hidden=true;$("hwList").hidden=false;if(teacher()){$("hwTeacher").hidden=false;$("hwBuilder").hidden=!studentId;}if(student())$("hwStudentView").hidden=false;}
-function leave(){active=false;epoch++;taskEpoch++;$("homeworkView").hidden=true;$("homeworkNav").classList.remove("active");}
+function hideWork(){work=null;taskEpoch++;$("hwWork").hidden=true;$("hwList").hidden=false;if(teacher()){$("hwTeacher").hidden=false;updateBuilderUI();}if(student())$("hwStudentView").hidden=false;}
+function leave(){saveBuilderNow();active=false;epoch++;taskEpoch++;$("homeworkView").hidden=true;$("homeworkNav").classList.remove("active");}
 function open(){
   active=true;epoch++;sectionRequest++;lazyStatus("");show(false);
   for(const id of ["practiceView","progressView","teacherView","cloudView","mistakesView","examView"])$(id).hidden=true;
   for(const id of ["practiceNav","progressNav","teacherNav","accountNav","mistakesNav","examNav"])$(id).classList.remove("active");
   $("homeworkView").hidden=false;$("homeworkNav").classList.add("active");$("hwGuest").hidden=teacher()||student();$("hwTeacher").hidden=!teacher();$("hwStudentView").hidden=!student();$("hwWork").hidden=true;$("hwList").hidden=false;work=null;listReady=false;status("");$("hwList").replaceChildren();
   $("hwSubtitle").textContent=teacher()?"Назначение работ отдельным ученикам":student()?"Твои персональные домашние работы":"Персональные работы";
+  if(teacher()){hydrateBuilder();if(!studentId&&builderOwner)studentId=builderOwner;updateBuilderUI();}
   const pending=teacher()?loadPupils():student()?loadList():Promise.resolve();
   window.scrollTo({top:0,behavior:"smooth"});return pending;
 }
@@ -34,7 +95,7 @@ async function loadPupils(){
     pupilRows.forEach(p=>select.append(opt(p.id,teacherStudentLabel(p))));
     if(!studentId&&typeof selectedStudentId!=="undefined")studentId=selectedStudentId;
     if(!pupilRows.some(p=>p.id===studentId))studentId="";
-    select.value=studentId;$("hwBuilder").hidden=!studentId;status(pupilRows.length?"":"Сначала создайте ученика в кабинете преподавателя.");
+    select.value=studentId;updateBuilderUI();status(pupilRows.length?"":"Сначала создайте ученика в кабинете преподавателя.");
     if(studentId)await loadList();else{$("hwList").replaceChildren();works=[];}
   }catch(err){if(active&&t===epoch)status(err.message);}
 }
@@ -77,31 +138,31 @@ async function deleteWorks(items,all){
 }
 function planTotal(){
   const sum=[...$("hwPlan").children].reduce((s,r)=>s+Math.max(0,Number(r.children[2].children[0].value)||0),0)+window.OGECustomHomework.count();
-  $("hwTotal").textContent=sum+" / 30 заданий";$("hwCustomValidation").textContent=window.OGECustomHomework.validate();$("hwAssign").disabled=busy||sum<1||sum>30||!!window.OGECustomHomework.validate()||(teacher()&&(!studentId||!listReady||works.length>=40));
+  $("hwTotal").textContent=sum+" / 30 заданий";$("hwCustomValidation").textContent=window.OGECustomHomework.validate();$("hwAssign").disabled=busy||(builderOwner&&builderOwner!==studentId)||sum<1||sum>30||!!window.OGECustomHomework.validate()||(teacher()&&(!studentId||!listReady||works.length>=40));
   return sum;
 }
-function addPlan(n=6){
+function addPlan(n=6,initial=null){
   if($("hwPlan").children.length>=30)return;
   const row=e("div","hw-plan-row"),a=e("label","","Номер"),b=e("label","","Прототип"),c=e("label","","Кол-во"),exam=e("select"),group=e("select"),count=e("input");
   for(let i=1;i<=25;i++)exam.append(opt(i,"№"+i));exam.value=String(n);
-  count.type="number";count.min="1";count.max="30";count.value="5";
+  count.type="number";count.min="1";count.max="30";count.value=initial&&typeof initial.count==="string"?initial.count.slice(0,3):initial&&Number.isFinite(initial.count)?String(initial.count):"5";
   function groups(){const entries=catalog[exam.value];group.replaceChildren(opt("","Все прототипы"));for(const [g,num] of Object.entries(entries))group.append(opt(g,g+" ("+num+")"));group.value="";planTotal();}
-  exam.onchange=groups;group.onchange=planTotal;count.oninput=planTotal;
+  exam.onchange=()=>{groups();touchBuilder();};group.onchange=count.oninput=()=>{planTotal();touchBuilder();};
   a.append(exam);b.append(group);c.append(count);
-  row.append(a,b,c,btn("secondary","×",()=>{row.remove();planTotal();}));$("hwPlan").append(row);groups();
+  row.append(a,b,c,btn("secondary","×",()=>{row.remove();planTotal();touchBuilder();}));$("hwPlan").append(row);groups();if(initial&&[...group.options].some(o=>o.value===initial.group))group.value=initial.group;planTotal();
 }
 async function assign(){
-  if(busy||!studentId)return;
+  if(busy||!studentId||(builderOwner&&builderOwner!==studentId))return;
   const title=$("hwTitle").value.trim()||"Домашняя работа",due=$("hwDue").value;
-  const plan=[...$("hwPlan").children].map(r=>({exam:Number(r.children[0].children[0].value),group:r.children[1].children[0].value,count:Number(r.children[2].children[0].value)}));
+  const plan=bankRows();
   const customTasks=window.OGECustomHomework.collect(),validation=window.OGECustomHomework.validate();
   if(validation){status(validation);return;}
   if((!plan.length&&!customTasks.length)||plan.some(r=>!Number.isInteger(r.count)||r.count<1)||planTotal()>30){status("Выберите от 1 до 30 заданий.");return;}
   const who=studentId,pupil=teacherStudentLabel(pupilRows.find(p=>p.id===who))||"ученику";
   if(!confirm("Назначить «"+title+"» только ученику "+pupil+"?"))return;
-  busy=true;$("hwAssign").disabled=true;status("Назначаем работу…");
-  try{const d=await api(customTasks.length?"homework-create-custom":"homework-create",{studentId:who,title,due,plan,...(customTasks.length?{customTasks}:{})});if(active&&studentId===who){works.unshift(d.homework);listReady=true;renderList();status("Работа назначена: "+pupil+".");$("hwTitle").value="";}}
-  catch(err){if(active)status(customTasks.length&&err.status===404?"Сервер ещё не поддерживает свои задания. Обновите серверную часть.":err.message);}finally{busy=false;planTotal();if(active&&teacher())renderList();}
+  saveBuilderNow();busy=true;lockBuilder(true);$("hwAssign").disabled=true;status("Назначаем работу…");
+  try{const d=await api(customTasks.length?"homework-create-custom":"homework-create",{studentId:who,title,due,plan,...(customTasks.length?{customTasks}:{})});const cleared=resetBuilder();if(active&&studentId===who){works.unshift(d.homework);listReady=true;renderList();status("Работа назначена: "+pupil+"."+(cleared?"":" Черновик не удалось удалить из браузера."));}}
+  catch(err){if(active)status(customTasks.length&&err.status===404?"Сервер ещё не поддерживает свои задания. Обновите серверную часть.":err.message);}finally{busy=false;lockBuilder(false);planTotal();if(active&&teacher())renderList();}
 }
 function draftKey(h){return "oge-homework-draft-"+h.id;}
 function saveDraft(){if(!work||!student()||work.status==="submitted")return;try{practiceStorage.setItem(draftKey(work),JSON.stringify(draft));}catch{status("Не удалось сохранить черновик в браузере.");}}
@@ -170,9 +231,14 @@ async function send(){
 let navigationPromise=null;
 $("homeworkNav").onclick=()=>{navigationPromise=open();return navigationPromise;};
 $("hwLogin").onclick=()=>{$("accountNav").click();};
-$("hwStudent").onchange=()=>{studentId=$("hwStudent").value;$("hwBuilder").hidden=!studentId;works=[];listReady=false;renderList();loadList();};
+$("hwStudent").onchange=()=>{saveBuilderNow();studentId=$("hwStudent").value;updateBuilderUI();works=[];listReady=false;renderList();loadList();};
+$("hwDraftResume").onclick=()=>{if(!teacher()||busy||!pupilRows.some(p=>p.id===builderOwner))return;studentId=builderOwner;$("hwStudent").value=studentId;updateBuilderUI();loadList();$("hwBuilder").scrollIntoView({behavior:"smooth",block:"start"});};
+$("hwDraftTransfer").onclick=()=>{if(!teacher()||busy||!studentId||!builderOwner||!pupilRows.some(p=>p.id===studentId))return;const who=teacherStudentLabel(pupilRows.find(p=>p.id===studentId));if(!confirm("Перенести черновик к ученику "+who+"? Работа не будет назначена автоматически."))return;builderOwner=studentId;builderDirty=true;saveBuilderNow();updateBuilderUI();planTotal();};
+$("hwDraftDelete").onclick=()=>{if(!teacher()||busy||!builderOwner||!confirm("Удалить незавершённый черновик? Уже назначенные работы останутся без изменений."))return;if(!resetBuilder()){builderSaveState="Не удалось удалить черновик из браузера.";updateBuilderUI();}};
+$("hwTitle").oninput=$("hwDue").oninput=$("hwDue").onchange=touchBuilder;
+window.addEventListener("pagehide",saveBuilderNow);document.addEventListener("visibilitychange",()=>{if(document.hidden)saveBuilderNow();});
 $("hwRefreshTeacher").onclick=loadPupils;$("hwRefresh").onclick=loadList;
-$("hwAdd").onclick=()=>addPlan();$("hwAssign").onclick=assign;
+$("hwAdd").onclick=()=>{addPlan();touchBuilder();};$("hwAssign").onclick=assign;
 $("hwBack").onclick=()=>{hideWork();renderList();status("");};
 $("hwPrev").onclick=()=>showTask(current-1);$("hwNext").onclick=()=>showTask(current+1);
 $("hwAnswer").oninput=()=>setAnswer($("hwAnswer").value);
@@ -204,6 +270,7 @@ window.OGEHomeworkNavigation={
     if(h)await openWork(h,saved.current);
   }
 };
-window.OGECustomHomework.mount(planTotal);
+window.OGECustomHomework.mount(()=>{planTotal();touchBuilder();});
 addPlan();
 })();
+

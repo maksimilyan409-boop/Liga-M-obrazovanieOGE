@@ -64,7 +64,7 @@
    throw Error("Скриншот слишком большой. Попробуйте обрезать его.");
   }finally{URL.revokeObjectURL(url);}
  }
- function add(){
+ function add(initial=null,focus=true){
   if(cards.length>=30)return;
   const card=E("section","hw-custom-card"),head=E("div","hw-custom-head"),caption=E("strong","","Своё задание"),condition=field("textarea","hw-custom-condition","Например: Найдите значение выражения.",2000),math=field("textarea","hw-custom-formula","Введите выражение или используйте кнопки выше",3000);
   condition.rows=2;math.rows=3;math.spellcheck=false;
@@ -76,7 +76,7 @@
   const item={card,condition,math,preview,image:"",pending:false,points:null,expected:null};cards.push(item);
   const removeImg=B("Удалить скриншот",()=>{item.image="";imgPreview.removeAttribute("src");imgPreview.hidden=true;removeImg.hidden=true;file.value="";imageStatus.textContent="";onChange();});removeImg.hidden=true;
   async function load(fileObj){if(!fileObj||item.pending)return;item.pending=true;onChange();imageStatus.textContent="Обрабатываем изображение…";
-   try{item.image=await encode(fileObj);imgPreview.src=item.image;imgPreview.hidden=false;removeImg.hidden=false;imageStatus.textContent="Скриншот добавлен.";}catch(err){imageStatus.textContent=err.message||"Не удалось загрузить изображение.";}finally{item.pending=false;onChange();}
+   try{item.image=await encode(fileObj);imgPreview.src=item.image;imgPreview.hidden=false;removeImg.hidden=false;imageStatus.textContent="Скриншот добавлен.";}catch(err){imageStatus.textContent=err.message||"Не удалось загрузить изображение.";}finally{item.pending=false;if(cards.includes(item))onChange();}
   }
   file.onchange=()=>load(file.files[0]);drop.tabIndex=0;
   card.addEventListener("paste",ev=>{const f=[...ev.clipboardData.items].find(x=>x.type.startsWith("image/"))?.getAsFile();if(f){ev.preventDefault();load(f);}});
@@ -91,9 +91,20 @@
   card.append(head,label("Условие задания",condition),E("div","hw-custom-label","Математическое выражение"),toolbar,math,E("div","hw-custom-image-status","Заполняйте поля внутри фигурных скобок. Tab между пустыми полями дроби переводит курсор в знаменатель."),previewTitle,preview,drop,settings);
   math.oninput=()=>{renderMath(preview,math.value);onChange();};
   math.addEventListener("keydown",ev=>{if(ev.key!=="Tab"||ev.shiftKey)return;const pos=math.selectionStart;if(math.value.slice(pos,pos+2)==="}{"){ev.preventDefault();math.setSelectionRange(pos+2,pos+2);}});condition.oninput=expected.oninput=points.onchange=onChange;
-  renderMath(preview,"");document.getElementById("hwCustomPlan").append(card);onChange();condition.focus();
+  if(initial&&typeof initial==="object"){
+   condition.value=typeof initial.prompt==="string"?initial.prompt.slice(0,2000):"";
+   math.value=typeof initial.math==="string"?initial.math.slice(0,3000):"";
+   expected.value=typeof initial.expected==="string"?initial.expected.slice(0,80):"";
+   points.value=initial.points===2?"2":"1";
+   if(typeof initial.image==="string"&&initial.image.length<=420000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(initial.image)){
+    item.image=initial.image;imgPreview.src=item.image;imgPreview.hidden=false;removeImg.hidden=false;imageStatus.textContent="Скриншот восстановлен из черновика.";
+   }
+  }
+  renderMath(preview,math.value);document.getElementById("hwCustomPlan").append(card);onChange();if(focus)condition.focus();
  }
  function collect(){return cards.map(c=>({prompt:c.condition.value.trim(),math:c.math.value.trim(),image:c.image,points:Number(c.points.value),expected:c.expected.value.trim()}));}
+ function snapshot(){return cards.map(c=>({prompt:c.condition.value,math:c.math.value,image:c.image,points:Number(c.points.value),expected:c.expected.value}));}
+ function restore(items){cards.splice(0);document.getElementById("hwCustomPlan").replaceChildren();for(const item of Array.isArray(items)?items.slice(0,30):[])add(item,false);onChange();}
  function validate(){if(cards.some(c=>c.pending))return "Дождитесь загрузки скриншота.";const tasks=collect();if(tasks.some(t=>!t.prompt&&!t.math&&!t.image))return "Заполните условие, формулу или прикрепите скриншот в каждом своём задании.";if(tasks.reduce((n,t)=>n+t.image.length,0)>2400000)return "Слишком много изображений в одной работе. Разделите её на две части.";return "";}
  async function draw(box,item,homeworkId,index,studentId){
   if(item.prompt)box.append(E("div","hw-custom-prompt",item.prompt));
@@ -103,5 +114,5 @@
    try{const d=await api("homework-image?id="+encodeURIComponent(homeworkId)+"&index="+index+(studentId?"&studentId="+encodeURIComponent(studentId):""));if(!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d.image))throw Error("Invalid image");const img=E("img","hw-custom-image");img.alt="Условие задачи";img.src=d.image;holder.replaceChildren(img);}catch{holder.replaceChildren(E("span","","Не удалось загрузить скриншот."),B("Повторить",()=>{holder.remove();const only={hasImage:true};draw(box,only,homeworkId,index,studentId);}));}
   }
  }
- window.OGECustomHomework={mount(fn){onChange=fn;document.getElementById("hwCustomAdd").onclick=add;},count:()=>cards.length,collect,validate,draw,renderMath};
+ window.OGECustomHomework={mount(fn){onChange=fn;document.getElementById("hwCustomAdd").onclick=()=>add();},count:()=>cards.length,pending:()=>cards.some(c=>c.pending),snapshot,restore,collect,validate,draw,renderMath};
 })();
