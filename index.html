@@ -2041,14 +2041,14 @@ main:has(>#practiceView.practice-topic-picking)>.hero.catalog-intro{display:none
  .catalog-meta{gap:9px;font-size:11px}.catalog-progress{gap:6px;font-size:11px}
  main>.hero.catalog-intro .catalog-progress .bar{width:42px}
 }
-</style></head>
+</style><style>#trainerDropdown{display:none!important}</style></head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
 <header><div class="shell header">
   <a class="brand" href="./"><span class="logo">М</span><span>ЛИГА М</span></a>
   <nav aria-label="Основная навигация">
     <div class="trainer-menu" id="trainerMenu">
-      <button type="button" class="trainer-trigger" id="trainerTrigger" aria-expanded="false" aria-controls="trainerDropdown" aria-label="Банк заданий"><span class="nav-label-desktop">Банк заданий</span><span class="nav-label-mobile">Задания</span> <span class="trainer-chevron" aria-hidden="true"></span></button>
+      <button type="button" class="trainer-trigger" id="trainerTrigger" aria-label="Банк заданий"><span class="nav-label-desktop">Банк заданий</span><span class="nav-label-mobile">Задания</span></button>
       <div class="trainer-dropdown" id="trainerDropdown" hidden>
         <button type="button" class="nav active" id="practiceNav">Задания №1–25</button>
         <button type="button" class="nav" id="examNav">Пробный ОГЭ</button>
@@ -2680,20 +2680,9 @@ try{
 window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OGEFinishPageRestore?.();</script><script src="data6.js"></script><script src="data8.js"></script><script src="app.js?v=20261229-mastery1"></script><script src="trainer6.js"></script><script src="task6-solutions.js?v=20261229-complex3"></script><script src="trainer8.js?v=20261229-format2"></script><script src="task8-solutions.js?v=20261229-rootpower3"></script>
 <script src="cloud-config.js?v=20261229-cloudflare1"></script><script src="accounts-smooth.js?v=20261229-teacherdash1"></script><script src="lazy-sections.js?v=20261229-root4"></script><script src="mistakes.js?v=20261228-navigation1"></script><script src="exam.js?v=20261228-grades1"></script><script src="homework-custom.js?v=20261229-builderdraft1"></script><script src="homework-student-names.js?v=20261229-bankpicker1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
 (function(){
-  const menu=document.getElementById('trainerMenu');
   const trigger=document.getElementById('trainerTrigger');
-  const dropdown=document.getElementById('trainerDropdown');
   const account=document.getElementById('accountNav');
-  function setOpen(open,focusTrigger=false){
-    dropdown.hidden=!open;
-    trigger.setAttribute('aria-expanded',String(open));
-    if(focusTrigger)trigger.focus();
-  }
-  trigger.addEventListener('click',()=>setOpen(dropdown.hidden));
-  dropdown.addEventListener('click',event=>{if(event.target.closest('button'))setOpen(false,true);});
-  document.addEventListener('click',event=>{if(!menu.contains(event.target)&&!dropdown.hidden)setOpen(false);});
-  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
-  menu.addEventListener('focusout',event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
+  trigger.addEventListener('click',()=>document.getElementById('practiceNav').click());
   function accountLabel(){account.title=account.textContent.trim();}
   accountLabel();
   new MutationObserver(accountLabel).observe(account,{childList:true,characterData:true,subtree:true});
