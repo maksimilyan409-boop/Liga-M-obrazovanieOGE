@@ -1676,6 +1676,23 @@ html[data-theme=dark] .practice-topic-card-heading{background:#263b60;color:#e3e
 /* Keep panning and pinch-to-zoom; disable double-tap zoom. */
 :where(html,body,body *){touch-action:manipulation;}
 </style>
+<style id="lesson-note-styles">
+.notes-panel{border:1px solid var(--line);border-radius:13px;background:var(--white);padding:16px;margin:17px 0;min-width:0}
+.notes-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.notes-head h3{margin:0;font-size:19px}.notes-head p{margin:3px 0 0;font-size:13px;color:var(--muted)}
+.notes-list{display:grid;gap:8px}.notes-row{display:flex;align-items:center;gap:12px;min-width:0;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--white)}
+.notes-file-icon{width:37px;height:44px;flex:0 0 auto;display:grid;place-items:center;background:#fbeaec;color:#9e293a;border-radius:7px;font-size:11px;font-weight:800;letter-spacing:.3px}
+.notes-copy{min-width:0;flex:1;overflow-wrap:anywhere}.notes-copy strong{display:block;font-size:14px;line-height:1.35}.notes-copy small{color:var(--muted);font-size:12px;display:block;margin-top:3px}
+.notes-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.notes-actions button,.notes-head button{font-size:12px;min-height:36px;padding:7px 10px}
+.notes-delete{color:#a12635!important}.notes-status{color:var(--muted);font-size:13px;margin:8px 0;overflow-wrap:anywhere}.notes-status:empty{display:none}.notes-status.error{color:#b03436}
+.notes-empty{padding:10px 0;color:var(--muted);font-size:14px}
+.notes-form{margin-top:14px;display:grid;gap:10px;padding:14px;border:1px dashed #9bb4e1;background:var(--bg);border-radius:11px}
+.notes-form label{display:grid;gap:5px;font-weight:650;font-size:13px;min-width:0}.notes-form input{width:100%;min-width:0;border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:var(--white);color:var(--ink);font-size:16px}
+.notes-form input[type=file]{font-size:13px;padding:8px}
+.notes-form p{margin:0;font-size:12px;color:var(--muted)}.notes-form button{justify-self:start}
+html[data-theme=dark] .notes-file-icon{background:#522d36;color:#ffdce4}html[data-theme=dark] .notes-delete,html[data-theme=dark] .notes-status.error{color:#ffb6bf!important}
+@media(max-width:600px){.notes-panel{padding:13px}.notes-row{display:grid;grid-template-columns:37px minmax(0,1fr);gap:10px}.notes-actions{grid-column:1/-1;justify-content:flex-start}.notes-actions button{flex:1;min-width:0}.notes-form button{justify-self:stretch}}
+</style>
 </head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -2301,7 +2318,7 @@ try{
   if(reload&&old?.scope===accountScope&&["practice","account","homework","exam","mistakes","theory","challenge"].includes(old.view))savedPagePosition=old;
 }catch{}
 window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OGEFinishPageRestore?.();</script><script src="data6.js"></script><script src="data8.js"></script><script src="app.js?v=20261229-mastery1"></script><script src="trainer6.js"></script><script src="task6-solutions.js?v=20261229-complex3"></script><script src="trainer8.js?v=20261229-format2"></script><script src="task8-solutions.js?v=20261229-rootpower3"></script>
-<script src="cloud-config.js?v=20261229-cloudflare1"></script><script src="accounts-smooth.js?v=20261229-reloadfix1"></script><script src="lazy-sections.js?v=20261229-root4"></script><script src="mistakes.js?v=20261228-navigation1"></script><script src="exam.js?v=20261228-grades1"></script><script src="homework-custom.js?v=20261229-builderdraft1"></script><script src="homework-student-names.js?v=20261229-templates1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
+<script src="cloud-config.js?v=20261229-cloudflare1"></script><script src="accounts-smooth.js?v=20261229-noteskv2"></script><script src="lazy-sections.js?v=20261229-root4"></script><script src="mistakes.js?v=20261228-navigation1"></script><script src="exam.js?v=20261228-grades1"></script><script src="homework-custom.js?v=20261229-builderdraft1"></script><script src="homework-student-names.js?v=20261229-templates1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
 (function(){
   const menu=document.getElementById('trainerMenu');
   const trigger=document.getElementById('trainerTrigger');
@@ -2340,6 +2357,7 @@ window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OG
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
 </script><script src="theory-prototypes.js?v=20261228-carddesign1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-history1"></script><script src="homework-notifications.js?v=20261229-mobile-top1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script><script src="student-activity.js?v=20261229-activity1"></script><script src="back-navigation.js?v=20261229-history1"></script>
+<script src="lesson-notes.js?v=20261229-noteskv2"></script>
 </body></html>
 
 
