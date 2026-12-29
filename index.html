@@ -1547,6 +1547,32 @@ html[data-theme=dark] .task6-help-primary,html[data-theme=dark] .task6-hint{back
 #task8-help .task8-math math{font-family:math,"Cambria Math",serif}
 #task8-help .task6-step:first-child{border-top:0;padding-top:0}
 @media(max-width:600px){#task8-help .task8-equation-chain{font-size:20px;gap:10px 6px}}
+</style><style id="practice-task-navigation-style">
+#practiceView .workspace:not(.mistake-review-workspace) .task-switch-row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;padding:0 0 14px;border-bottom:1px solid var(--line);margin:0 0 17px;scroll-margin-top:94px}
+.task-switch-meta{min-width:0;display:grid;justify-items:center;gap:3px;text-align:center}
+.task-switch-meta .muted6{font-weight:650;white-space:nowrap}
+#practiceView .task-switch-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:39px;border-radius:8px;border:1px solid var(--line);background:var(--white);color:var(--ink);font:inherit;font-size:13px;font-weight:650;padding:7px 12px;line-height:1.25;cursor:pointer;text-align:center}
+.task-switch-prev{justify-self:end}
+.task-switch-next{justify-self:start}
+.task-switch-prev::before{content:"←";font-size:16px}
+.task-switch-next::after{content:"→";font-size:16px}
+#practiceView .task-switch-button:hover:not(:disabled){color:var(--blue);border-color:var(--blue)}
+#practiceView .task-switch-button:disabled{opacity:.42}
+#practiceView .workspace:not(.mistake-review-workspace) .task-switch-bottom{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:500px;margin:18px auto 0}
+#practiceView .workspace:not(.mistake-review-workspace) .task-switch-bottom button[id^="skip"]{display:none!important}
+#practiceView .workspace:not(.mistake-review-workspace) .task-switch-bottom button[id^="previous"]{grid-column:1;grid-row:2;margin:0;width:100%}
+#practiceView .workspace:not(.mistake-review-workspace) .task-switch-bottom button[id^="next"]{grid-column:2;grid-row:2;margin:0;width:100%}
+#practiceView .workspace:not(.mistake-review-workspace) .task-switch-bottom button[id^="check"]{grid-column:1/-1;grid-row:1;margin:0;width:100%}
+#practiceView .workspace:not(.mistake-review-workspace) .task-switch-bottom:not(:has(button[id^="check"])) button[id^="previous"],#practiceView .workspace:not(.mistake-review-workspace) .task-switch-bottom:not(:has(button[id^="check"])) button[id^="next"]{grid-row:1}
+#practiceView .mistake-review-workspace .task-switch-button{display:none!important}
+#practiceView .mistake-review-workspace .task-switch-meta{display:contents}
+@media(max-width:600px){
+ #practiceView .workspace:not(.mistake-review-workspace) .task-switch-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding-bottom:12px;margin-bottom:12px;scroll-margin-top:130px}
+ .task-switch-meta{grid-column:1/-1;grid-row:1;justify-items:center}
+ #practiceView .task-switch-button{grid-row:2;width:100%;min-height:42px;font-size:12px;padding:6px;gap:5px}
+ .task-switch-prev{grid-column:1}.task-switch-next{grid-column:2}
+ #practiceView .workspace:not(.mistake-review-workspace) .task-switch-bottom button{font-size:12px;min-height:44px;padding:7px}
+}
 </style></head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -1625,7 +1651,7 @@ html[data-theme=dark] .task6-help-primary,html[data-theme=dark] .task6-hint{back
     <div class="problem1" id="problem1"></div>
     <form id="form1"><label for="answer1">Ответ</label><div class="fipi-answer-row"><input id="answer1" placeholder="Введите ответ" inputmode="numeric" maxlength="16" autocomplete="off" required><button class="primary" id="check1" type="submit">Проверить</button></div></form>
     <div role="status" id="feedback1" class="feedback6"></div>
-    <div class="fipi-controls"><button class="secondary" id="previous1">Назад</button><button class="secondary" id="skip1">Пропустить</button><button class="primary" id="next1">Следующее задание</button></div>
+    <div class="fipi-controls"><button class="secondary" id="previous1">Предыдущее задание</button><button class="secondary" id="skip1">Пропустить</button><button class="primary" id="next1">Следующее задание</button></div>
     <div class="exercise-summary"><span>Решено: <b id="attempted1">0</b></span><span>Верно: <b id="right1">0</b></span><span>Точность: <b id="percent1">—</b></span></div>
   </div>
   <div class="workspace-foot"><button id="export1" class="secondary">Скачать результаты для преподавателя</button><button id="close1Bottom" class="secondary">← К списку заданий</button></div>
@@ -1642,7 +1668,7 @@ html[data-theme=dark] .task6-help-primary,html[data-theme=dark] .task6-hint{back
     <div class="problem1" id="problem2"></div>
     <form id="form2"><label for="answer2">Ответ</label><div class="fipi-answer-row"><input id="answer2" placeholder="Например, 4,8" inputmode="decimal" maxlength="16" autocomplete="off" required><button class="primary" id="check2" type="submit">Проверить</button></div></form>
     <div role="status" id="feedback2" class="feedback6"></div>
-    <div class="fipi-controls"><button class="secondary" id="previous2">Назад</button><button class="secondary" id="skip2">Пропустить</button><button class="primary" id="next2">Следующее задание</button></div>
+    <div class="fipi-controls"><button class="secondary" id="previous2">Предыдущее задание</button><button class="secondary" id="skip2">Пропустить</button><button class="primary" id="next2">Следующее задание</button></div>
     <div class="exercise-summary"><span>Решено: <b id="attempted2">0</b></span><span>Верно: <b id="right2">0</b></span><span>Точность: <b id="percent2">—</b></span></div>
   </div>
   <div class="workspace-foot"><button id="export2" class="secondary">Скачать результаты для преподавателя</button><button id="close2Bottom" class="secondary">← К списку заданий</button></div>
@@ -1659,7 +1685,7 @@ html[data-theme=dark] .task6-help-primary,html[data-theme=dark] .task6-hint{back
     <div class="problem1" id="problem3"></div>
     <form id="form3"><label for="answer3">Ответ</label><div class="fipi-answer-row"><input id="answer3" placeholder="Например, 4,8" inputmode="decimal" maxlength="16" autocomplete="off" required><button class="primary" id="check3" type="submit">Проверить</button></div></form>
     <div role="status" id="feedback3" class="feedback6"></div>
-    <div class="fipi-controls"><button class="secondary" id="previous3">Назад</button><button class="secondary" id="skip3">Пропустить</button><button class="primary" id="next3">Следующее задание</button></div>
+    <div class="fipi-controls"><button class="secondary" id="previous3">Предыдущее задание</button><button class="secondary" id="skip3">Пропустить</button><button class="primary" id="next3">Следующее задание</button></div>
     <div class="exercise-summary"><span>Решено: <b id="attempted3">0</b></span><span>Верно: <b id="right3">0</b></span><span>Точность: <b id="percent3">—</b></span></div>
   </div>
   <div class="workspace-foot"><button id="export3" class="secondary">Скачать результаты для преподавателя</button><button id="close3Bottom" class="secondary">← К списку заданий</button></div>
@@ -1676,7 +1702,7 @@ html[data-theme=dark] .task6-help-primary,html[data-theme=dark] .task6-hint{back
     <div class="problem1" id="problem4"></div>
     <form id="form4"><label for="answer4">Ответ</label><div class="fipi-answer-row"><input id="answer4" placeholder="Например, 4,8" inputmode="decimal" maxlength="16" autocomplete="off" required><button class="primary" id="check4" type="submit">Проверить</button></div></form>
     <div role="status" id="feedback4" class="feedback6"></div>
-    <div class="fipi-controls"><button class="secondary" id="previous4">Назад</button><button class="secondary" id="skip4">Пропустить</button><button class="primary" id="next4">Следующее задание</button></div>
+    <div class="fipi-controls"><button class="secondary" id="previous4">Предыдущее задание</button><button class="secondary" id="skip4">Пропустить</button><button class="primary" id="next4">Следующее задание</button></div>
     <div class="exercise-summary"><span>Решено: <b id="attempted4">0</b></span><span>Верно: <b id="right4">0</b></span><span>Точность: <b id="percent4">—</b></span></div>
   </div>
   <div class="workspace-foot"><button id="export4" class="secondary">Скачать результаты для преподавателя</button><button id="close4Bottom" class="secondary">← К списку заданий</button></div>
@@ -1693,7 +1719,7 @@ html[data-theme=dark] .task6-help-primary,html[data-theme=dark] .task6-hint{back
     <div class="problem1" id="problem5"></div>
     <form id="form5"><label for="answer5">Ответ</label><div class="fipi-answer-row"><input id="answer5" placeholder="Например, 4,8" inputmode="decimal" maxlength="16" autocomplete="off" required><button class="primary" id="check5" type="submit">Проверить</button></div></form>
     <div role="status" id="feedback5" class="feedback6"></div>
-    <div class="fipi-controls"><button class="secondary" id="previous5">Назад</button><button class="secondary" id="skip5">Пропустить</button><button class="primary" id="next5">Следующее задание</button></div>
+    <div class="fipi-controls"><button class="secondary" id="previous5">Предыдущее задание</button><button class="secondary" id="skip5">Пропустить</button><button class="primary" id="next5">Следующее задание</button></div>
     <div class="exercise-summary"><span>Решено: <b id="attempted5">0</b></span><span>Верно: <b id="right5">0</b></span><span>Точность: <b id="percent5">—</b></span></div>
   </div>
   <div class="workspace-foot"><button id="export5" class="secondary">Скачать результаты для преподавателя</button><button id="close5Bottom" class="secondary">← К списку заданий</button></div>
@@ -1711,7 +1737,7 @@ html[data-theme=dark] .task6-help-primary,html[data-theme=dark] .task6-hint{back
     <div class="math-stage"><div id="formula6" class="formula6" aria-label="Математическое выражение"></div></div>
     <form id="form6"><label for="answer6">Ответ</label><div class="fipi-answer-row"><input id="answer6" placeholder="Введи число" inputmode="decimal" autocomplete="off" required><button class="primary" id="check6" type="submit">Проверить</button></div></form>
     <div role="status" id="feedback6" class="feedback6"></div>
-    <div class="fipi-controls"><button class="secondary" id="previous6">Назад</button><button class="secondary" id="skip6">Пропустить</button><button class="primary" id="next6">Следующее задание</button></div>
+    <div class="fipi-controls"><button class="secondary" id="previous6">Предыдущее задание</button><button class="secondary" id="skip6">Пропустить</button><button class="primary" id="next6">Следующее задание</button></div>
     <div class="exercise-summary"><span>Решено: <b id="attempted6">0</b></span><span>Верно: <b id="right6">0</b></span><span>Точность: <b id="percent6">—</b></span></div>
   </div>
   <div class="workspace-foot"><button id="export6" class="secondary">Скачать результаты для преподавателя</button><button id="close6Bottom" class="secondary">← К списку заданий</button></div>
@@ -1730,7 +1756,7 @@ html[data-theme=dark] .task6-help-primary,html[data-theme=dark] .task6-hint{back
     <div class="diagram7" id="diagram7" hidden><div class="diagram-scroll"><img id="image7" alt="Координатная прямая из задания"></div><button class="secondary diagram-zoom" id="zoom7">Увеличить рисунок</button></div>
     <div role="group" aria-label="Варианты ответа" class="options7" id="options7"></div>
     <div role="status" id="feedback7" class="feedback6"></div>
-    <div class="fipi-controls"><button class="secondary" id="previous7">Назад</button><button class="secondary" id="skip7">Пропустить</button><button class="primary" id="check7" disabled>Проверить ответ</button><button class="primary" id="next7">Следующее задание</button></div>
+    <div class="fipi-controls"><button class="secondary" id="previous7">Предыдущее задание</button><button class="secondary" id="skip7">Пропустить</button><button class="primary" id="check7" disabled>Проверить ответ</button><button class="primary" id="next7">Следующее задание</button></div>
     <div class="exercise-summary"><span>Решено: <b id="attempted7">0</b></span><span>Верно: <b id="right7">0</b></span><span>Точность: <b id="percent7">—</b></span></div>
   </div>
   <div class="workspace-foot"><button id="export7" class="secondary">Скачать результаты для преподавателя</button><button id="close7Bottom" class="secondary">← К списку заданий</button></div>
@@ -1749,7 +1775,7 @@ html[data-theme=dark] .task6-help-primary,html[data-theme=dark] .task6-hint{back
     <div id="condition8" class="condition8" hidden><span>При</span><div id="variables8" class="formula8"></div></div>
     <form id="form8"><label for="answer8">Ответ</label><div class="fipi-answer-row"><input id="answer8" placeholder="Введи число" inputmode="decimal" autocomplete="off" required><button class="primary" id="check8" type="submit">Проверить</button></div></form>
     <div role="status" id="feedback8" class="feedback6"></div>
-    <div class="fipi-controls"><button class="secondary" id="previous8">Назад</button><button class="secondary" id="skip8">Пропустить</button><button class="primary" id="next8">Следующее задание</button></div>
+    <div class="fipi-controls"><button class="secondary" id="previous8">Предыдущее задание</button><button class="secondary" id="skip8">Пропустить</button><button class="primary" id="next8">Следующее задание</button></div>
     <div class="exercise-summary"><span>Решено: <b id="attempted8">0</b></span><span>Верно: <b id="right8">0</b></span><span>Точность: <b id="percent8">—</b></span></div>
   </div>
   <div class="workspace-foot"><button id="export8" class="secondary">Скачать результаты для преподавателя</button><button id="close8Bottom" class="secondary">← К списку заданий</button></div>
@@ -1767,7 +1793,7 @@ html[data-theme=dark] .task6-help-primary,html[data-theme=dark] .task6-hint{back
     <div class="math-stage stage8"><div id="formula9" class="formula8" aria-label="Уравнение"></div></div>
     <form id="form9"><label for="answer9">Ответ</label><div class="fipi-answer-row"><input id="answer9" placeholder="Введите корень" inputmode="decimal" autocomplete="off" required><button class="primary" id="check9" type="submit">Проверить</button></div></form>
     <div role="status" id="feedback9" class="feedback6"></div>
-    <div class="fipi-controls"><button class="secondary" id="previous9">Назад</button><button class="secondary" id="skip9">Пропустить</button><button class="primary" id="next9">Следующее задание</button></div>
+    <div class="fipi-controls"><button class="secondary" id="previous9">Предыдущее задание</button><button class="secondary" id="skip9">Пропустить</button><button class="primary" id="next9">Следующее задание</button></div>
     <div class="exercise-summary"><span>Решено: <b id="attempted9">0</b></span><span>Верно: <b id="right9">0</b></span><span>Точность: <b id="percent9">—</b></span></div>
   </div>
   <div class="workspace-foot"><button id="export9" class="secondary">Скачать результаты для преподавателя</button><button id="close9Bottom" class="secondary">← К списку заданий</button></div>
@@ -1784,7 +1810,7 @@ html[data-theme=dark] .task6-help-primary,html[data-theme=dark] .task6-hint{back
     <div class="problem10" id="problem10"></div><div class="diagram7 diagram10" id="diagram10" hidden><div class="diagram-scroll"><img id="image10" alt="Схема к заданию"></div><button class="secondary diagram-zoom" id="zoom10">Увеличить схему</button></div>
     <form id="form10"><label for="answer10">Ответ</label><div class="fipi-answer-row"><input id="answer10" placeholder="Введите вероятность" inputmode="decimal" autocomplete="off" required><button class="primary" id="check10" type="submit">Проверить</button></div></form>
     <div role="status" id="feedback10" class="feedback6"></div>
-    <div class="fipi-controls"><button class="secondary" id="previous10">Назад</button><button class="secondary" id="skip10">Пропустить</button><button class="primary" id="next10">Следующее задание</button></div>
+    <div class="fipi-controls"><button class="secondary" id="previous10">Предыдущее задание</button><button class="secondary" id="skip10">Пропустить</button><button class="primary" id="next10">Следующее задание</button></div>
     <div class="exercise-summary"><span>Решено: <b id="attempted10">0</b></span><span>Верно: <b id="right10">0</b></span><span>Точность: <b id="percent10">—</b></span></div>
   </div>
   <div class="workspace-foot"><button id="export10" class="secondary">Скачать результаты для преподавателя</button><button id="close10Bottom" class="secondary">← К списку заданий</button></div>
@@ -1801,7 +1827,7 @@ html[data-theme=dark] .task6-help-primary,html[data-theme=dark] .task6-hint{back
     <div class="problem11" id="problem11"></div><div class="diagram7 diagram11" id="diagram11"><div class="diagram-scroll full11"><img id="image11" alt="Графики А, Б, В и варианты соответствия 1, 2, 3"></div><div class="mobile11"><p class="muted6">Прокручивайте графики вправо. Варианты 1–3 находятся ниже.</p><div class="graph-scroll11"><div id="graphCrop11" class="graph-crop11"><img id="graphImage11" alt="Графики А, Б, В"></div></div><div id="choiceCrop11" class="choice-crop11"><img id="choiceImage11" alt="Варианты 1, 2, 3"></div></div><button class="secondary diagram-zoom" id="zoom11">Увеличить графики</button></div>
     <form id="form11"><label for="answer11">Ответ в порядке А, Б, В (три цифры)</label><div class="fipi-answer-row"><input id="answer11" placeholder="Например, 213" inputmode="numeric" maxlength="3" pattern="[123]{3}" autocomplete="off" required><button class="primary" id="check11" type="submit">Проверить</button></div></form>
     <div role="status" id="feedback11" class="feedback6"></div>
-    <div class="fipi-controls"><button class="secondary" id="previous11">Назад</button><button class="secondary" id="skip11">Пропустить</button><button class="primary" id="next11">Следующее задание</button></div>
+    <div class="fipi-controls"><button class="secondary" id="previous11">Предыдущее задание</button><button class="secondary" id="skip11">Пропустить</button><button class="primary" id="next11">Следующее задание</button></div>
     <div class="exercise-summary"><span>Решено: <b id="attempted11">0</b></span><span>Верно: <b id="right11">0</b></span><span>Точность: <b id="percent11">—</b></span></div>
   </div>
   <div class="workspace-foot"><button id="export11" class="secondary">Скачать результаты для преподавателя</button><button id="close11Bottom" class="secondary">← К списку заданий</button></div>
@@ -1818,7 +1844,7 @@ html[data-theme=dark] .task6-help-primary,html[data-theme=dark] .task6-hint{back
     <div class="problem12" id="intro12"></div><div class="math-stage stage12"><div class="formula8 formula12" id="formula12"></div></div><div class="problem12" id="question12"></div><div id="condition12" class="condition12" hidden><div class="formula8 formula12" id="values12"></div></div>
     <form id="form12"><label for="answer12">Ответ</label><div class="fipi-answer-row"><input id="answer12" placeholder="Введите число" inputmode="decimal" autocomplete="off" required><button class="primary" id="check12" type="submit">Проверить</button></div></form>
     <div role="status" id="feedback12" class="feedback6"></div>
-    <div class="fipi-controls"><button class="secondary" id="previous12">Назад</button><button class="secondary" id="skip12">Пропустить</button><button class="primary" id="next12">Следующее задание</button></div>
+    <div class="fipi-controls"><button class="secondary" id="previous12">Предыдущее задание</button><button class="secondary" id="skip12">Пропустить</button><button class="primary" id="next12">Следующее задание</button></div>
     <div class="exercise-summary"><span>Решено: <b id="attempted12">0</b></span><span>Верно: <b id="right12">0</b></span><span>Точность: <b id="percent12">—</b></span></div>
   </div>
   <div class="workspace-foot"><button id="export12" class="secondary">Скачать результаты для преподавателя</button><button id="close12Bottom" class="secondary">← К списку заданий</button></div>
@@ -1837,7 +1863,7 @@ html[data-theme=dark] .task6-help-primary,html[data-theme=dark] .task6-hint{back
     <div class="diagram7 diagram13" id="diagram13" hidden><div class="diagram-scroll"><img id="image13" alt="Координатная прямая из задания"></div><button class="secondary diagram-zoom" id="zoom13">Увеличить рисунок</button></div>
     <div role="group" aria-label="Варианты ответа" class="options7 options13" id="options13"></div>
     <div role="status" id="feedback13" class="feedback6"></div>
-    <div class="fipi-controls"><button class="secondary" id="previous13">Назад</button><button class="secondary" id="skip13">Пропустить</button><button class="primary" id="check13" disabled>Проверить ответ</button><button class="primary" id="next13">Следующее задание</button></div>
+    <div class="fipi-controls"><button class="secondary" id="previous13">Предыдущее задание</button><button class="secondary" id="skip13">Пропустить</button><button class="primary" id="check13" disabled>Проверить ответ</button><button class="primary" id="next13">Следующее задание</button></div>
     <div class="exercise-summary"><span>Решено: <b id="attempted13">0</b></span><span>Верно: <b id="right13">0</b></span><span>Точность: <b id="percent13">—</b></span></div>
   </div>
   <div class="workspace-foot"><button id="export13" class="secondary">Скачать результаты для преподавателя</button><button id="close13Bottom" class="secondary">← К списку заданий</button></div>
@@ -1854,7 +1880,7 @@ html[data-theme=dark] .task6-help-primary,html[data-theme=dark] .task6-hint{back
     <div class="problem14" id="problem14"></div>
     <form id="form14"><label for="answer14">Ответ</label><div class="fipi-answer-row"><input id="answer14" placeholder="Введите число" inputmode="decimal" autocomplete="off" required><button class="primary" id="check14" type="submit">Проверить</button></div></form>
     <div role="status" id="feedback14" class="feedback6"></div>
-    <div class="fipi-controls"><button class="secondary" id="previous14">Назад</button><button class="secondary" id="skip14">Пропустить</button><button class="primary" id="next14">Следующее задание</button></div>
+    <div class="fipi-controls"><button class="secondary" id="previous14">Предыдущее задание</button><button class="secondary" id="skip14">Пропустить</button><button class="primary" id="next14">Следующее задание</button></div>
     <div class="exercise-summary"><span>Решено: <b id="attempted14">0</b></span><span>Верно: <b id="right14">0</b></span><span>Точность: <b id="percent14">—</b></span></div>
   </div>
   <div class="workspace-foot"><button id="export14" class="secondary">Скачать результаты для преподавателя</button><button id="close14Bottom" class="secondary">← К списку заданий</button></div>
@@ -1871,7 +1897,7 @@ html[data-theme=dark] .task6-help-primary,html[data-theme=dark] .task6-hint{back
     <div class="problem15" id="problem15"></div><div class="diagram7 diagram15" id="diagram15" hidden><div class="diagram-scroll"><img id="image15" alt="Чертёж к задаче"></div><button class="secondary diagram-zoom" id="zoom15">Увеличить чертёж</button></div>
     <form id="form15"><label for="answer15">Ответ</label><div class="fipi-answer-row"><input id="answer15" placeholder="Введите число" inputmode="decimal" autocomplete="off" required><button class="primary" id="check15" type="submit">Проверить</button></div></form>
     <div role="status" id="feedback15" class="feedback6"></div>
-    <div class="fipi-controls"><button class="secondary" id="previous15">Назад</button><button class="secondary" id="skip15">Пропустить</button><button class="primary" id="next15">Следующее задание</button></div>
+    <div class="fipi-controls"><button class="secondary" id="previous15">Предыдущее задание</button><button class="secondary" id="skip15">Пропустить</button><button class="primary" id="next15">Следующее задание</button></div>
     <div class="exercise-summary"><span>Решено: <b id="attempted15">0</b></span><span>Верно: <b id="right15">0</b></span><span>Точность: <b id="percent15">—</b></span></div>
   </div>
   <div class="workspace-foot"><button id="export15" class="secondary">Скачать результаты для преподавателя</button><button id="close15Bottom" class="secondary">← К списку заданий</button></div>
@@ -1888,7 +1914,7 @@ html[data-theme=dark] .task6-help-primary,html[data-theme=dark] .task6-hint{back
     <div class="problem16" id="problem16"></div><div class="diagram7 diagram16" id="diagram16" hidden><div class="diagram-scroll"><img id="image16" alt="Чертёж к задаче"></div><button class="secondary diagram-zoom" id="zoom16">Увеличить чертёж</button></div>
     <form id="form16"><label for="answer16">Ответ</label><div class="fipi-answer-row"><input id="answer16" placeholder="Введите число" inputmode="decimal" autocomplete="off" required><button class="primary" id="check16" type="submit">Проверить</button></div></form>
     <div role="status" id="feedback16" class="feedback6"></div>
-    <div class="fipi-controls"><button class="secondary" id="previous16">Назад</button><button class="secondary" id="skip16">Пропустить</button><button class="primary" id="next16">Следующее задание</button></div>
+    <div class="fipi-controls"><button class="secondary" id="previous16">Предыдущее задание</button><button class="secondary" id="skip16">Пропустить</button><button class="primary" id="next16">Следующее задание</button></div>
     <div class="exercise-summary"><span>Решено: <b id="attempted16">0</b></span><span>Верно: <b id="right16">0</b></span><span>Точность: <b id="percent16">—</b></span></div>
   </div>
   <div class="workspace-foot"><button id="export16" class="secondary">Скачать результаты для преподавателя</button><button id="close16Bottom" class="secondary">← К списку заданий</button></div>
@@ -1905,7 +1931,7 @@ html[data-theme=dark] .task6-help-primary,html[data-theme=dark] .task6-hint{back
     <div class="problem17" id="problem17"></div><div class="diagram7 diagram17" id="diagram17" hidden><div class="diagram-scroll"><img id="image17" alt="Чертёж к задаче"></div><button class="secondary diagram-zoom" id="zoom17">Увеличить чертёж</button></div>
     <form id="form17"><label for="answer17">Ответ</label><div class="fipi-answer-row"><input id="answer17" placeholder="Введите число" inputmode="decimal" autocomplete="off" required><button class="primary" id="check17" type="submit">Проверить</button></div></form>
     <div role="status" id="feedback17" class="feedback6"></div>
-    <div class="fipi-controls"><button class="secondary" id="previous17">Назад</button><button class="secondary" id="skip17">Пропустить</button><button class="primary" id="next17">Следующее задание</button></div>
+    <div class="fipi-controls"><button class="secondary" id="previous17">Предыдущее задание</button><button class="secondary" id="skip17">Пропустить</button><button class="primary" id="next17">Следующее задание</button></div>
     <div class="exercise-summary"><span>Решено: <b id="attempted17">0</b></span><span>Верно: <b id="right17">0</b></span><span>Точность: <b id="percent17">—</b></span></div>
   </div>
   <div class="workspace-foot"><button id="export17" class="secondary">Скачать результаты для преподавателя</button><button id="close17Bottom" class="secondary">← К списку заданий</button></div>
@@ -1922,7 +1948,7 @@ html[data-theme=dark] .task6-help-primary,html[data-theme=dark] .task6-hint{back
     <div class="problem18" id="problem18"></div><div class="diagram7 diagram18" id="diagram18" hidden><div class="diagram-scroll"><img id="image18" alt="Чертёж к задаче"></div><button class="secondary diagram-zoom" id="zoom18">Увеличить чертёж</button></div>
     <form id="form18"><label for="answer18">Ответ</label><div class="fipi-answer-row"><input id="answer18" placeholder="Введите число" inputmode="decimal" autocomplete="off" required><button class="primary" id="check18" type="submit">Проверить</button></div></form>
     <div role="status" id="feedback18" class="feedback6"></div>
-    <div class="fipi-controls"><button class="secondary" id="previous18">Назад</button><button class="secondary" id="skip18">Пропустить</button><button class="primary" id="next18">Следующее задание</button></div>
+    <div class="fipi-controls"><button class="secondary" id="previous18">Предыдущее задание</button><button class="secondary" id="skip18">Пропустить</button><button class="primary" id="next18">Следующее задание</button></div>
     <div class="exercise-summary"><span>Решено: <b id="attempted18">0</b></span><span>Верно: <b id="right18">0</b></span><span>Точность: <b id="percent18">—</b></span></div>
   </div>
   <div class="workspace-foot"><button id="export18" class="secondary">Скачать результаты для преподавателя</button><button id="close18Bottom" class="secondary">← К списку заданий</button></div>
@@ -1939,7 +1965,7 @@ html[data-theme=dark] .task6-help-primary,html[data-theme=dark] .task6-hint{back
     <div class="problem19" id="problem19"></div>
     <form id="form19"><label for="answer19">Ответ</label><div class="fipi-answer-row"><input id="answer19" placeholder="Например, 12" inputmode="numeric" maxlength="3" autocomplete="off" required><button class="primary" id="check19" type="submit">Проверить</button></div></form>
     <div role="status" id="feedback19" class="feedback6"></div>
-    <div class="fipi-controls"><button class="secondary" id="previous19">Назад</button><button class="secondary" id="skip19">Пропустить</button><button class="primary" id="next19">Следующее задание</button></div>
+    <div class="fipi-controls"><button class="secondary" id="previous19">Предыдущее задание</button><button class="secondary" id="skip19">Пропустить</button><button class="primary" id="next19">Следующее задание</button></div>
     <div class="exercise-summary"><span>Решено: <b id="attempted19">0</b></span><span>Верно: <b id="right19">0</b></span><span>Точность: <b id="percent19">—</b></span></div>
   </div>
   <div class="workspace-foot"><button id="export19" class="secondary">Скачать результаты для преподавателя</button><button id="close19Bottom" class="secondary">← К списку заданий</button></div>
@@ -1955,7 +1981,7 @@ html[data-theme=dark] .task6-help-primary,html[data-theme=dark] .task6-hint{back
     <h3 id="prompt20">Решите уравнение.</h3>
     <div class="math-stage stage8"><div id="formula20" class="formula8" aria-label="Уравнение"></div></div>
     <button type="button" class="primary" id="showAnswer20" aria-expanded="false" aria-controls="revealAnswer20">Показать ответ</button><div class="reveal-answer20" id="revealAnswer20" hidden></div>
-    <div class="fipi-controls"><button class="secondary" id="previous20">Назад</button><button class="secondary" id="skip20">Пропустить</button><button class="primary" id="next20">Следующее задание</button></div>
+    <div class="fipi-controls"><button class="secondary" id="previous20">Предыдущее задание</button><button class="secondary" id="skip20">Пропустить</button><button class="primary" id="next20">Следующее задание</button></div>
     
   </div>
   <div class="workspace-foot"><button id="close20Bottom" class="secondary">← К списку заданий</button></div>
@@ -1971,7 +1997,7 @@ html[data-theme=dark] .task6-help-primary,html[data-theme=dark] .task6-hint{back
     <h3 id="prompt22">Решите уравнение.</h3>
     <div class="math-stage stage8 stage22"><div id="formula22" class="formula8 formula22" aria-label="Уравнение"></div></div>
     <button type="button" class="primary" id="showAnswer22" aria-expanded="false" aria-controls="revealAnswer22">Показать ответ</button><div class="reveal-answer22" id="revealAnswer22" hidden></div>
-    <div class="fipi-controls"><button class="secondary" id="previous22">Назад</button><button class="secondary" id="skip22">Пропустить</button><button class="primary" id="next22">Следующее задание</button></div>
+    <div class="fipi-controls"><button class="secondary" id="previous22">Предыдущее задание</button><button class="secondary" id="skip22">Пропустить</button><button class="primary" id="next22">Следующее задание</button></div>
     
   </div>
   <div class="workspace-foot"><button id="close22Bottom" class="secondary">← К списку заданий</button></div>
@@ -1986,7 +2012,7 @@ html[data-theme=dark] .task6-help-primary,html[data-theme=dark] .task6-hint{back
     <div class="row6"><span id="label21" class="part-tag">Задание</span><span class="muted6" id="counter21"></span></div>
     <div id="problem21" class="problem21"></div>
     <button type="button" class="primary" id="showAnswer21" aria-expanded="false" aria-controls="revealAnswer21">Показать ответ</button><div class="reveal-answer21" id="revealAnswer21" hidden></div>
-    <div class="fipi-controls"><button class="secondary" id="previous21">Назад</button><button class="secondary" id="skip21">Пропустить</button><button class="primary" id="next21">Следующее задание</button></div>
+    <div class="fipi-controls"><button class="secondary" id="previous21">Предыдущее задание</button><button class="secondary" id="skip21">Пропустить</button><button class="primary" id="next21">Следующее задание</button></div>
     
   </div>
   <div class="workspace-foot"><button id="close21Bottom" class="secondary">← К списку заданий</button></div>
@@ -2001,7 +2027,7 @@ html[data-theme=dark] .task6-help-primary,html[data-theme=dark] .task6-hint{back
     <div class="row6"><span id="label24" class="part-tag">Задание</span><span class="muted6" id="counter24"></span></div>
     <div id="problem24" class="problem24"></div>
     <p class="muted6 proof-note24">Докажите утверждение самостоятельно. В исходном сборнике готовые доказательства не приведены.</p>
-    <div class="fipi-controls"><button class="secondary" id="previous24">Назад</button><button class="secondary" id="skip24">Пропустить</button><button class="primary" id="next24">Следующее задание</button></div>
+    <div class="fipi-controls"><button class="secondary" id="previous24">Предыдущее задание</button><button class="secondary" id="skip24">Пропустить</button><button class="primary" id="next24">Следующее задание</button></div>
     
   </div>
   <div class="workspace-foot"><button id="close24Bottom" class="secondary">← К списку заданий</button></div>
@@ -2016,7 +2042,7 @@ html[data-theme=dark] .task6-help-primary,html[data-theme=dark] .task6-hint{back
     <div class="row6"><span id="label23" class="part-tag">Задание</span><span class="muted6" id="counter23"></span></div>
     <div id="problem23" class="problem23"></div>
     <button type="button" class="primary" id="showAnswer23" aria-expanded="false" aria-controls="revealAnswer23">Показать ответ</button><div class="reveal-answer23" id="revealAnswer23" hidden></div>
-    <div class="fipi-controls"><button class="secondary" id="previous23">Назад</button><button class="secondary" id="skip23">Пропустить</button><button class="primary" id="next23">Следующее задание</button></div>
+    <div class="fipi-controls"><button class="secondary" id="previous23">Предыдущее задание</button><button class="secondary" id="skip23">Пропустить</button><button class="primary" id="next23">Следующее задание</button></div>
     
   </div>
   <div class="workspace-foot"><button id="close23Bottom" class="secondary">← К списку заданий</button></div>
@@ -2031,7 +2057,7 @@ html[data-theme=dark] .task6-help-primary,html[data-theme=dark] .task6-hint{back
     <div class="row6"><span id="label25" class="part-tag">Задание</span><span class="muted6" id="counter25"></span></div>
     <div id="problem25" class="problem25"></div>
     <button type="button" class="primary" id="showAnswer25" aria-expanded="false" aria-controls="revealAnswer25">Показать ответ</button><div class="reveal-answer25" id="revealAnswer25" hidden></div>
-    <div class="fipi-controls"><button class="secondary" id="previous25">Назад</button><button class="secondary" id="skip25">Пропустить</button><button class="primary" id="next25">Следующее задание</button></div>
+    <div class="fipi-controls"><button class="secondary" id="previous25">Предыдущее задание</button><button class="secondary" id="skip25">Пропустить</button><button class="primary" id="next25">Следующее задание</button></div>
     
   </div>
   <div class="workspace-foot"><button id="close25Bottom" class="secondary">← К списку заданий</button></div>
@@ -2210,7 +2236,7 @@ window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OG
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory-prototypes.js?v=20261228-carddesign1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-compactnav2"></script><script src="homework-notifications.js?v=20261229-mobile-top1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script></body></html>
+</script><script src="theory-prototypes.js?v=20261228-carddesign1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-compactnav2"></script><script src="homework-notifications.js?v=20261229-mobile-top1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="practice-task-navigation.js?v=20261229-tasknav1"></script></body></html>
 
 
 
