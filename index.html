@@ -1488,7 +1488,23 @@ html[data-theme=dark] #practiceView .workspace[id^="fipi"][id$="Workspace"] .wor
  }
  #practiceView .workspace[id^="fipi"][id$="Workspace"] > .workspace-foot button[id$="Bottom"]:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 }
-</style></head>
+</style><style id="task6-help-styles">
+#task6-help{margin:16px 0 0;min-width:0;color:var(--ink)}
+#task6-help [hidden],#task6-help[hidden]{display:none!important}
+.task6-help-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.task6-help-btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;font:inherit;font-size:14px;font-weight:650;line-height:1.35;color:var(--ink);background:var(--white);border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.task6-help-btn.task6-help-primary{color:#2456ad;border-color:#96b3e8;background:#eef4ff}
+.task6-help-btn:hover{border-color:#2456ad}.task6-help-btn:focus-visible{outline:2px solid #477ee4;outline-offset:3px}
+.task6-hint,.task6-solution{margin-top:12px;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--white);overflow-wrap:anywhere;line-height:1.6}
+.task6-hint{background:#f2f6ff;border-color:#d6e2fc}.task6-hint strong{font-size:15px;color:#2456ad}
+.task6-solution h3{margin:0 0 12px;font-size:19px;line-height:1.3}.task6-step{padding:12px 0 15px;border-top:1px solid var(--line)}
+.task6-step h4{margin:0 0 6px;font-size:16px;line-height:1.4}.task6-step p,.task6-hint p{margin:4px 0 8px;font-size:15px;line-height:1.6}
+.task6-math{font-family:Cambria,'Times New Roman',serif;font-size:22px;line-height:1.5;padding:7px 2px;max-width:100%;overflow-x:auto;overflow-y:hidden;text-align:left;overscroll-behavior-inline:contain}
+.task6-math .math-row{display:inline-flex;align-items:center;gap:.18em;white-space:nowrap;flex-wrap:nowrap;justify-content:flex-start}.task6-math .fraction{display:inline-flex;flex-direction:column;align-items:stretch;text-align:center;vertical-align:middle;line-height:1.12}.task6-math .numerator,.task6-math .denominator{display:flex;justify-content:center}.task6-math .numerator{border-bottom:1.5px solid currentColor}.task6-final{padding:10px 14px;border:1px solid #c6e7d0;background:#eaf7ed;color:#176c3c;border-radius:8px;font-size:18px;font-weight:700}
+html[data-theme=dark] .task6-help-primary,html[data-theme=dark] .task6-hint{background:#263b61;color:#b9d1ff;border-color:#405e95}html[data-theme=dark] .task6-hint strong{color:#b9d1ff}html[data-theme=dark] .task6-final{background:#173e30;color:#a8e9be;border-color:#38684c}
+@media(max-width:600px){.task6-help-controls{gap:8px}.task6-help-btn{flex:1;padding:10px 8px;font-size:13px}.task6-hint,.task6-solution{padding:12px}.task6-math{font-size:20px}.task6-step p,.task6-hint p{font-size:15px}.task6-solution h3{font-size:18px}}
+</style>
+</head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
 <header><div class="shell header">
@@ -2112,7 +2128,7 @@ try{
   const old=JSON.parse(sessionStorage.getItem(pagePositionKey)||"null");
   if(reload&&old?.scope===accountScope&&["practice","account","homework","exam","mistakes","theory","challenge"].includes(old.view))savedPagePosition=old;
 }catch{}
-window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OGEFinishPageRestore?.();</script><script src="data6.js"></script><script src="data8.js"></script><script src="app.js?v=20261229-mastery1"></script><script src="trainer6.js"></script><script src="trainer8.js"></script>
+window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OGEFinishPageRestore?.();</script><script src="data6.js"></script><script src="data8.js"></script><script src="app.js?v=20261229-mastery1"></script><script src="trainer6.js"></script><script src="task6-solutions.js?v=20261229-solutions1"></script><script src="trainer8.js"></script>
 <script src="cloud-config.js?v=20261229-cloudflare1"></script><script src="accounts-smooth.js?v=20261229-reloadfix1"></script><script src="lazy-sections.js?v=20261228-practicefast1"></script><script src="mistakes.js?v=20261228-navigation1"></script><script src="exam.js?v=20261228-grades1"></script><script src="homework-custom.js?v=20261229-builderdraft1"></script><script src="homework-student-names.js?v=20261229-templates1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
 (function(){
   const menu=document.getElementById('trainerMenu');
