@@ -1594,7 +1594,7 @@ html[data-theme=dark] .task6-help-primary,html[data-theme=dark] .task6-hint{back
 #practiceView.practice-topic-picking>:not(#practiceTopicScreen){display:none!important}
 main:has(>#practiceView.practice-topic-picking)>.hero{display:none!important}
 #practiceView .practice-topic-screen[hidden]{display:none!important}
-#practiceView .practice-topic-screen{display:block;max-width:1000px;margin:0 auto 22px;padding:4px 0}
+#practiceView .practice-topic-screen{display:block;scroll-margin-top:94px;max-width:1000px;margin:0 auto 22px;padding:4px 0}
 .practice-topic-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 17px}
 .practice-topic-head h2{margin:0;color:var(--ink);font-size:clamp(20px,2.4vw,27px);line-height:1.28;letter-spacing:-.02em}
 .practice-topic-back{white-space:nowrap;min-height:40px;font-size:13px;font-weight:650}
@@ -1607,13 +1607,13 @@ main:has(>#practiceView.practice-topic-picking)>.hero{display:none!important}
 .practice-topic-jumps{display:flex;gap:8px;flex-wrap:wrap}.practice-topic-jumps button{min-height:36px;font-size:13px;font-weight:650;padding:7px 12px}.practice-topic-group-title{scroll-margin-top:130px;margin:8px 0 0;font-size:15px;color:var(--muted);font-weight:700}
 .practice-topic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .practice-topic-card{display:flex;flex-direction:column;min-width:0;background:var(--white);border:1px solid var(--line);border-radius:11px;overflow:hidden}
-.practice-topic-select{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;width:100%;min-height:70px;padding:12px 14px;color:var(--ink);background:transparent;border:0;border-radius:0;font:inherit;cursor:pointer;flex:1}
+.practice-topic-select{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-content:start;align-items:start;text-align:left;width:100%;min-height:70px;padding:12px 14px;color:var(--ink);background:transparent;border:0;border-radius:0;font:inherit;cursor:pointer;flex:1}
 .practice-topic-copy{display:grid;gap:4px;min-width:0}
 .practice-topic-copy strong{font-size:15px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
 .practice-topic-progress{display:grid;gap:6px;min-width:0;margin-top:1px}.practice-topic-progress-track{display:block;width:100%;height:5px;border-radius:20px;overflow:hidden;background:var(--line)}.practice-topic-progress-track[hidden]{display:none!important}.practice-topic-progress-fill{display:block;height:100%;width:0;border-radius:inherit;background:var(--blue)}.practice-topic-progress-complete .practice-topic-progress-fill{background:var(--green,#18814e)}.practice-topic-progress-complete .practice-topic-progress-label,.practice-topic-current-complete{color:var(--green,#18814e)!important;font-weight:650}.practice-topic-all .practice-topic-copy{width:min(100%,520px);margin-right:16px}.practice-topic-copy small{color:var(--muted);font-size:12px;font-weight:500;line-height:1.3}
-.practice-topic-chevron{font-size:18px;color:var(--blue);font-weight:650}
+.practice-topic-chevron{align-self:center;font-size:18px;color:var(--blue);font-weight:650}
 .practice-topic-example{grid-column:1/-1;min-width:0;font-size:20px;line-height:1.2;color:var(--ink);padding:6px 0 1px;overflow:hidden;pointer-events:none}
-.practice-topic-example math{font-family:math,"Cambria Math",serif;font-size:1em;max-width:100%}
+.practice-topic-example{display:grid;gap:7px;justify-items:center;align-content:center}.practice-topic-formula{max-width:100%;min-width:0;display:flex;justify-content:center;overflow-x:auto}.practice-topic-example-text{margin:0;color:var(--ink);font:500 13px/1.48 system-ui,sans-serif;text-align:left;width:100%;overflow-wrap:break-word;white-space:normal}.practice-topic-example-image{display:block;width:auto;max-width:100%;height:auto;object-fit:contain;max-height:140px;border-radius:4px;background:#fff}.practice-topic-example-image.graphs{max-height:170px}.practice-topic-example-image.numberline{max-height:70px}.practice-topic-example-image.optionline{max-width:min(100%,300px);max-height:45px}.practice-topic-choice-preview{display:flex;justify-content:center;gap:13px;flex-wrap:wrap;font-size:15px;width:100%}.practice-topic-choice-preview>*{min-width:0}.practice-topic-example math{font-family:math,"Cambria Math",serif;font-size:1em;max-width:100%}
 .practice-topic-example .math-row{font-size:1em}
 .practice-topic-example-link{align-self:flex-start;border:0;background:none;color:var(--blue);font-size:13px;font-weight:600;cursor:pointer;padding:0 14px 12px}
 .practice-topic-card:has(.practice-topic-select:hover),.practice-topic-all:hover{border-color:var(--blue)}
@@ -1629,7 +1629,7 @@ main:has(>#practiceView.practice-topic-picking)>.hero{display:none!important}
 .practice-theme-shuffle{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);white-space:nowrap;cursor:pointer}
 .practice-theme-shuffle input{width:17px;height:17px;accent-color:var(--blue);margin:0}
 @media(max-width:600px){
- #practiceView .practice-topic-screen{padding:0}
+ #practiceView .practice-topic-screen{padding:0;scroll-margin-top:120px}
  .practice-topic-head{align-items:flex-start;flex-direction:column-reverse;gap:10px;margin-bottom:14px}
  .practice-topic-grid{grid-template-columns:minmax(0,1fr);gap:8px}
  .practice-topic-select{min-height:64px;padding:11px 12px}
@@ -2302,7 +2302,7 @@ window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OG
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory-prototypes.js?v=20261228-carddesign1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-topics5"></script><script src="homework-notifications.js?v=20261229-mobile-top1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script></body></html>
+</script><script src="theory-prototypes.js?v=20261228-carddesign1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-topics6"></script><script src="homework-notifications.js?v=20261229-mobile-top1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script></body></html>
 
 
 
