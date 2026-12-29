@@ -30,16 +30,11 @@
   sync(p);
  }
  function syncQuick(p,items,active){
-  const types=items.filter(o=>o.value),idx=types.findIndex(o=>o.value===active?.value);
-  p.position.textContent=idx>=0?"Прототип "+(idx+1)+" из "+types.length:types.length+" "+(types.length%10===1&&types.length%100!==11?"прототип":types.length%10>=2&&types.length%10<=4&&(types.length%100<12||types.length%100>14)?"прототипа":"прототипов");
-  p.name.textContent=active?.value?active.name:"Все задания";
+  p.name.textContent=active?.value?active.name:"Все темы";
   p.count.textContent=active?plural(active.count):"";
-  p.prev.disabled=p.type.disabled||idx<=0;
-  p.next.disabled=p.type.disabled||idx>=types.length-1||types.length===0;
-  p.prev.onclick=()=>setType(p,types[idx-1]);p.next.onclick=()=>setType(p,types[idx+1]);
+  p.shuffle.checked=p.mode.value==="random";p.shuffle.disabled=p.mode.disabled;
  }
- 
- function chooseType(p,item){setType(p,item);dialog.close();}
+ function chooseType(p,item){dialog.close();if(topicPanel===p)enterTopic(p,item);else setType(p,item);}
  function listHeader(p){
   title.textContent=p.n>=6?"Прототипы задания №"+p.n:"Выбери тип заданий №"+p.n;
   desc.textContent=options(p).some(o=>!o.value)?"Можно решать все задания или тренировать один конкретный тип.":"Выбери нужный тип практических задач.";
@@ -76,7 +71,85 @@
  back.onclick=backToList;close.onclick=()=>dialog.close();search.oninput=renderChoices;
  dialog.addEventListener("cancel",e=>{if(previewing){e.preventDefault();backToList();}});
  dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close();});
- dialog.addEventListener("close",()=>{const p=picker;picker=null;previewing=false;previousItem=null;previewContent.replaceChildren();if(p&&!p.workspace.hidden)p.choice.focus({preventScroll:true});});
+ dialog.addEventListener("close",()=>{const p=picker;picker=null;previewing=false;previousItem=null;previewContent.replaceChildren();if(p&&topicPanel===p){topicScreen.querySelector(".practice-topic-select")?.focus({preventScroll:true});}else if(p&&!p.workspace.hidden)p.choice.focus({preventScroll:true});});
+
+ // Topic screen: opening a number from the bank does not start a training session.
+ const topicScreen=el("section","practice-topic-screen"),topicHead=el("header","practice-topic-head"),topicTitle=el("h2",""),topicBack=el("button","secondary practice-topic-back"),topicHeading=el("h3","","Выбери тему"),topicSearch=el("input","practice-topic-search"),topicList=el("div","practice-topic-list"),topicStatus=el("p","practice-topic-status");
+ topicScreen.id="practiceTopicScreen";topicScreen.hidden=true;topicBack.type="button";topicSearch.type="search";topicSearch.placeholder="Найти тему";topicSearch.setAttribute("aria-label","Найти тему");topicHead.append(topicTitle,topicBack);topicScreen.append(topicHead,topicHeading,topicSearch,topicStatus,topicList);$("practicalPrototypeBank").before(topicScreen);
+ let topicPanel=null,topicFromExercise=false,topicTicket=0;
+ function closeTopics(scroll=false){
+  const was=topicFromExercise;topicTicket++;topicPanel=null;topicFromExercise=false;topicScreen.hidden=true;$("practiceView").classList.remove("practice-topic-picking");
+  if(scroll){if(was){const w=$("fipi"+selected+"Workspace");if(w&&!w.hidden)w.scrollIntoView({block:"start",behavior:"instant"});}else window.scrollTo({top:0,behavior:"instant"});}
+ }
+ topicBack.onclick=()=>closeTopics(true);
+ topicSearch.oninput=()=>renderTopics();
+ function sample(p,item,host){
+  try{
+   const q=banks[p.n]().find(q=>q.group===item.value);if(!q)return false;
+   let rendered;
+   if(p.n===8)rendered=renderMath8(split8(q.tokens).expr);
+   else if(p.n===6)rendered=mathRow(q.tokens);
+   else if(p.n===7&&q.question?.length)rendered=mathRow7(q.question);
+   if(!rendered)return false;
+   const box=el("div","practice-topic-example");box.append(rendered);host.append(box);return true;
+  }catch{return false;}
+ }
+ function renderTopics(){
+  const p=topicPanel;if(!p)return;
+  topicList.replaceChildren();const all=options(p),q=topicSearch.value.trim().toLocaleLowerCase("ru"),filtered=all.filter(o=>!q||o.name.toLocaleLowerCase("ru").includes(q));
+  topicSearch.hidden=all.length<9;
+  const everything=all.find(o=>!o.value);
+  if(everything&&!q){
+   const b=el("button","practice-topic-all"),copy=el("span","practice-topic-copy");copy.append(el("strong","","Решать все темы"),el("small","",plural(everything.count)));b.type="button";b.append(copy,el("span","practice-topic-chevron","→"));b.onclick=()=>enterTopic(p,everything);topicList.append(b);
+  }
+  const themes=filtered.filter(o=>o.value);
+  const groups=p.n===8?[["Степени",themes.filter(o=>!/(кор[не]|иррацион|радикал)/i.test(o.name))],["Квадратные корни",themes.filter(o=>/(кор[не]|иррацион|радикал)/i.test(o.name))]]:[["",themes]];
+  if(p.n===8&&!q){
+   const jumps=el("div","practice-topic-jumps");
+   for(const [title,items] of groups){if(!items.length)continue;const b=el("button","secondary",title+" · "+items.length);b.type="button";b.onclick=()=>[...topicList.querySelectorAll(".practice-topic-group-title")].find(h=>h.textContent===title)?.scrollIntoView({block:"start",behavior:"instant"});jumps.append(b);}
+   topicList.append(jumps);
+  }
+  for(const [title,items] of groups){if(!items.length)continue;
+   if(title)topicList.append(el("h4","practice-topic-group-title",title));
+   const grid=el("div","practice-topic-grid");
+   for(const item of items){
+    const card=el("div","practice-topic-card"),b=el("button","practice-topic-select"),copy=el("span","practice-topic-copy");
+    b.type="button";b.dataset.value=item.value;b.setAttribute("aria-label","Решать: "+item.name);copy.append(el("strong","",item.name),el("small","",plural(item.count)));b.append(copy,el("span","practice-topic-chevron","→"));
+    b.onclick=()=>enterTopic(p,item);card.append(b);
+    if(!sample(p,item,b)){const ex=el("button","practice-topic-example-link","Пример");ex.type="button";ex.setAttribute("aria-label","Пример: "+item.name);ex.onclick=()=>{openPicker(p);showExample(p,item,ex);};card.append(ex);}
+    grid.append(card);
+   }
+   topicList.append(grid);
+  }
+  if(!themes.length&&q)topicList.append(el("p","practice-dialog-empty","Темы не найдены"));
+ }
+ async function openTopics(n,fromExercise=false){
+  const p=panels.get(n);if(!p||n<6)return;
+  if($("practiceView").hidden)return;
+  const ticket=++topicTicket;topicPanel=p;topicFromExercise=fromExercise;topicTitle.textContent="№"+n+" · "+topics[n-1];topicBack.textContent=fromExercise?"← К заданию":"← К списку заданий";
+  topicSearch.value="";topicSearch.hidden=true;topicList.replaceChildren();topicStatus.textContent="Загружаем темы…";topicStatus.hidden=false;topicScreen.hidden=false;$("practiceView").classList.add("practice-topic-picking");
+  window.scrollTo({top:0,behavior:"instant"});
+  try{await loadSection(n);if(ticket!==topicTicket||$("practiceView").hidden)return;topicStatus.hidden=true;renderTopics();}
+  catch{if(ticket===topicTicket)topicStatus.textContent="Не удалось загрузить темы. Вернись к списку и попробуй снова.";}
+ }
+ async function enterTopic(p,item){
+  if(topicPanel!==p)return;
+  const was=topicFromExercise;
+  closeTopics(false);
+  if(was&&p.type.value===item.value){p.workspace.scrollIntoView({block:"start",behavior:"instant"});return;}
+  if(p.type.value!==item.value)setType(p,item);
+  else if(p.workspace.hidden)window["makeSequence"+p.n]?.();
+  await selectTask(p.n);
+ }
+ // Intercept only bank-card navigation. Resume, page restoration and other flows still open the saved exercise.
+ for(const id of ["partOne","partTwo"]){$(id).addEventListener("click",e=>{
+  const card=e.target.closest("button.task");if(!card||!$(id).contains(card))return;
+  const n=Number(card.querySelector(".num")?.textContent.replace(/\D/g,""));
+  if(n>=6&&n<=25){e.preventDefault();e.stopImmediatePropagation();openTopics(n,false);}
+ },true);}
+ $("practiceNav").addEventListener("click",()=>{if(topicPanel)closeTopics(false);},true);
+ new MutationObserver(()=>{if($("practiceView").hidden&&topicPanel)closeTopics(false);}).observe($("practiceView"),{attributes:true,attributeFilter:["hidden"]});
+
  for(let n=1;n<=25;n++){
   const workspace=$("fipi"+n+"Workspace"),type=$("type"+n),mode=$("mode"+n),legacy=workspace.querySelector(".practice-settings");
   if(!workspace||!type||!mode||!legacy)continue;
@@ -86,13 +159,14 @@
   second.append(modeLabel,modeBox);panel.append(first,second);
   const p={n,workspace,type,mode,choice,name,count,modes};panels.set(n,p);choice.onclick=()=>openPicker(p);
   if(n>=6){
-   panel.classList.add("practice-compact-controls");first.classList.add("practice-compact-main");second.classList.add("practice-compact-order");
-   const meta=el("div","prototype-compact-meta"),position=el("span","prototype-compact-position"),nav=el("div","prototype-compact-nav"),prev=el("button","prototype-arrow","←"),next=el("button","prototype-arrow","→");
-   first.replaceChildren();meta.append(position,count);first.append(meta,name,nav);
-   choice.replaceChildren(el("span","","Все прототипы"),el("span","prototype-compact-chevron","▾"));choice.setAttribute("aria-label","Все прототипы");
-   nav.append(prev,choice,next);nav.setAttribute("role","group");nav.setAttribute("aria-label","Переключение прототипов");
-   prev.type=next.type="button";prev.title="Предыдущий прототип";next.title="Следующий прототип";prev.setAttribute("aria-label",prev.title);next.setAttribute("aria-label",next.title);
-   Object.assign(p,{quick:nav,position,prev,next});
+   panel.classList.add("practice-simple-theme");first.classList.add("practice-theme-current");
+   const meta=el("div","practice-theme-meta"),sub=el("span","practice-control-label","Текущая тема"),shuffle=el("input"),shuffleLabel=el("label","practice-theme-shuffle");
+   first.replaceChildren();meta.append(sub,name);first.append(meta,count);
+   choice.replaceChildren(el("span","","Сменить тему"),el("span",""," →"));choice.removeAttribute("aria-haspopup");choice.setAttribute("aria-label","Сменить тему");
+   choice.onclick=()=>openTopics(n,true);
+   shuffle.type="checkbox";shuffle.setAttribute("aria-label","Решать вперемешку");shuffleLabel.append(shuffle,el("span","","Вперемешку"));shuffle.onchange=()=>{mode.value=shuffle.checked?"random":"order";mode.dispatchEvent(new Event("change",{bubbles:true}));sync(p);};
+   second.replaceChildren(choice,shuffleLabel);second.className="practice-theme-actions";
+   Object.assign(p,{quick:true,shuffle});
    const label=$("label"+n),counter=$("counter"+n);
    if(label&&counter&&label.parentElement===counter.parentElement){label.parentElement.classList.add("prototype-compact-counter");}
   }
