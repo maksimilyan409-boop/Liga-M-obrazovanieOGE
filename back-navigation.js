@@ -6,7 +6,7 @@
  const navs={challenge:"challengeNav",homework:"homeworkNav",exam:"examNav",mistakes:"mistakesNav",account:"accountNav",theory:"theoryNav",trainer:"theoryTrainerNav",flashcards:"theoryFlashcardsNav",progress:"progressNav",teacher:"teacherNav"};
  const visible=id=>{const el=get(id);return !!el&&!el.hidden;};
  const workspaces=()=>[...document.querySelectorAll('#practiceView>section[id^="fipi"][id$="Workspace"]:not([hidden])')];
- const key=r=>r?JSON.stringify([r.kind,r.number||0,r.group||""]):"";
+ const key=r=>r?JSON.stringify(r.kind==="teacher-student"?[r.kind,r.student]:[r.kind,r.number||0,r.group||""]):"";
  function snapshot(){
   if(visible("practiceView")){
    const p=window.OGEPracticeTopicNavigation?.snapshot();if(p)return {kind:"topics",number:p.number};
@@ -14,6 +14,7 @@
    if(w){const n=Number(w.id.match(/\d+/)?.[0]);return {kind:"exercise",number:n,group:get("type"+n)?.value||"",mode:get("mode"+n)?.value||"order"};}
    return {kind:"bank"};
   }
+  if(visible("cloudView")){const teacherRoute=window.OGETeacherDashboard?.route();if(teacherRoute)return teacherRoute;}
   if(visible("theoryView"))return {kind:visible("theoryTrainerView")?"trainer":visible("theoryFlashcardsView")?"flashcards":"theory"};
   for(const [kind,id] of [["challenge","challengeView"],["homework","homeworkView"],["exam","examView"],["mistakes","mistakesView"],["account","cloudView"],["progress","progressView"],["teacher","teacherView"]])if(visible(id))return {kind};
   return null;
@@ -83,7 +84,10 @@
     if(changed)t.dispatchEvent(new Event("change",{bubbles:true}));
    }
    await selectTask(r.number);
-  }else if(navs[r.kind]){p?.close(false);get(navs[r.kind])?.click();window.scrollTo({top:0,behavior:"instant"});}
+  }else if(r.kind==="teacher-student"){
+   if(!visible("cloudView")){get("accountNav")?.click();await window.OGEAccountViewReady;}
+   if(serial===popSerial)await window.OGETeacherDashboard?.openStudent(r.student);
+  }else if(navs[r.kind]){p?.close(false);if(r.kind==="account"&&visible("cloudView"))window.OGETeacherDashboard?.showList(false);else get(navs[r.kind])?.click();window.scrollTo({top:0,behavior:"instant"});}
  }
  window.addEventListener("popstate",e=>{
   requested=false;clearTimeout(timer);const next=e.state?.[NS];if(!next){return;}
@@ -101,7 +105,7 @@
  for(const id of ["practiceView","challengeView","homeworkView","theoryView","theoryTrainerView","theoryFlashcardsView","examView","mistakesView","cloudView","progressView","teacherView","practiceTopicScreen",...Array.from({length:25},(_,i)=>"fipi"+(i+1)+"Workspace")]){
   const el=get(id);if(el)watcher.observe(el,{attributes:true,attributeFilter:["hidden"]});
  }
- document.addEventListener("change",schedule);window.addEventListener("oge-topic-settled",schedule);
+ document.addEventListener("change",schedule);window.addEventListener("oge-topic-settled",schedule);window.addEventListener("oge-teacher-screen",schedule);
  const initTimer=setInterval(()=>{init();if(initialized)clearInterval(initTimer);},50);
  // Only a deliberate horizontal gesture near the left edge, never a vertical scroll,
  // form interaction or an overflowing math/table section. Native browser Back is also supported.

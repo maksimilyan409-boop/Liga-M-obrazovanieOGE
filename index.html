@@ -1693,6 +1693,97 @@ html[data-theme=dark] .practice-topic-card-heading{background:#263b60;color:#e3e
 html[data-theme=dark] .notes-file-icon{background:#522d36;color:#ffdce4}html[data-theme=dark] .notes-delete,html[data-theme=dark] .notes-status.error{color:#ffb6bf!important}
 @media(max-width:600px){.notes-panel{padding:13px}.notes-row{display:grid;grid-template-columns:37px minmax(0,1fr);gap:10px}.notes-actions{grid-column:1/-1;justify-content:flex-start}.notes-actions button{flex:1;min-width:0}.notes-form button{justify-self:stretch}}
 </style>
+<style id="teacher-dashboard-styles">
+#cloudView.teacher-dashboard-view .cloud-panel{background:transparent!important;border:0;padding:0;box-shadow:none}
+#cloudView.teacher-dashboard-view #accountNote{display:none}
+#cloudView.teacher-dashboard-view>.cloud-panel>.cloud-top{margin-bottom:6px;padding:4px 0}
+#cloudView.teacher-dashboard-view #accountTitle{font-size:clamp(23px,3vw,30px);margin:0}
+#cloudView.teacher-dashboard-view #accountStatus{font-size:12px;margin:0 0 15px;color:var(--muted)}
+#cloudView.teacher-dashboard-view #accountMessage:empty{display:none}
+.td-layout{display:grid;grid-template-columns: minmax(245px,275px) minmax(0,1fr);gap:20px;align-items:start}
+.td-sidebar,.td-detail{background:var(--white);border:1px solid var(--line);border-radius:16px;min-width:0;padding:17px}
+.td-sidebar{position:sticky;top:88px;max-height:calc(100dvh - 106px);overflow-y:auto;scrollbar-width:thin}
+.td-sidebar-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.td-sidebar-heading h3{margin:0;font-size:17px}.td-sidebar-heading button{padding:7px 10px;font-size:12px}
+.td-count{color:var(--muted);font-size:12px;font-weight:600;margin-left:5px}
+.td-search{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;min-height:40px;padding:9px 11px;font-size:15px;margin-bottom:9px}
+.td-sidebar #studentList{display:grid;gap:5px}
+.td-sidebar .cloud-student{display:flex;align-items:center;flex-direction:row;gap:10px;justify-content:flex-start;padding:10px 9px;margin:0;border:1px solid transparent;border-radius:10px;background:transparent!important;text-align:left;min-width:0}
+.td-sidebar .cloud-student:hover{background:var(--bg)!important}
+.td-sidebar .cloud-student[aria-current=true]{border-color:#b6cdfa;background:#edf3ff!important}
+.td-avatar{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:0 0 auto;color:#2752a8;background:#e8effc;font-size:13px;font-weight:750}
+.td-sidebar .cloud-student[aria-current=true] .td-avatar{background:#2455be;color:white}
+.td-student-copy{display:grid;gap:3px;min-width:0;flex:1}
+.td-student-copy strong{font-size:13px;font-weight:750;line-height:1.3;overflow-wrap:anywhere}
+.td-student-copy .student-code{font-size:11px;color:var(--muted);opacity:1}.td-student-name{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap}
+.td-student-summary{font-size:12px;color:var(--muted);line-height:1.3}
+.td-arrow{color:#2752a8;font-size:15px;margin-left:auto}
+.td-add{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.td-add summary{display:block;color:#2455b7;font-weight:700;cursor:pointer;font-size:14px;padding:9px;border-radius:8px;text-align:center;background:var(--bg);list-style:none}
+.td-add summary::-webkit-details-marker{display:none}.td-add #studentForm{display:grid;gap:8px;margin:11px 0}
+.td-add #studentForm label{min-width:0;width:100%;font-size:12px}.td-add #studentForm input{padding:9px;font-size:16px}.td-add #studentForm button{padding:9px;font-size:13px}
+.td-add .muted{font-size:12px;margin:8px 0;color:var(--muted)}
+.td-add #issuedCode{padding:10px;font-size:12px}.td-add #issuedCode code{font-size:12px;white-space:normal;overflow-wrap:anywhere}
+.td-detail{padding:20px;min-height:370px}
+.td-empty{display:grid;place-items:center;min-height:320px;text-align:center;color:var(--muted);padding:24px}
+.td-empty strong{display:block;font-size:18px;color:var(--ink);margin-bottom:6px}
+.td-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 15px;flex-wrap:wrap}
+.td-header h2{margin:0;font-size:23px;overflow-wrap:anywhere}
+.td-mobile-back{display:none}
+.td-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;background:var(--bg);padding:5px;border:1px solid var(--line);border-radius:12px;margin-bottom:18px}
+.td-tabs button{min-width:0;border:1px solid transparent;background:transparent;color:var(--muted);border-radius:8px;font-weight:660;font-size:13px;padding:10px 4px;overflow-wrap:anywhere;cursor:pointer}
+.td-tabs button[aria-selected=true]{background:var(--white);border-color:#c3d3f0;color:#204fae;box-shadow:0 1px 3px #18335814}
+.td-pane{min-width:0}.td-pane h3{margin:13px 0 8px;font-size:16px}
+.td-detail .cloud-summary{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 15px}
+.td-detail .cloud-metric{border:1px solid var(--line);border-radius:10px;padding:11px;gap:5px}
+.td-detail .cloud-metric span{font-size:12px;color:var(--muted);line-height:1.3}.td-detail .cloud-metric strong{font-size:23px;line-height:1.1}
+.td-number-legend{font-size:12px;color:var(--muted);margin:3px 0 9px}
+.td-detail .cloud-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:0}
+.td-detail .cloud-number{border:1px solid var(--line);padding:10px 8px;gap:3px;border-radius:9px;min-width:0}
+.td-detail .cloud-number strong{font-size:14px}.td-detail .cloud-number span{font-size:12px;overflow-wrap:anywhere}
+.td-detail .cloud-number.td-correct{background:#eaf7ed;border-color:#c7e7cf;color:#226337}
+.td-detail .cloud-number.td-partial{background:#fff5e3;border-color:#f1d8a3;color:#8a5a16}
+.td-detail .cloud-number.td-incorrect{background:#fceced;border-color:#f1c8cc;color:#9b3340}
+.td-detail .cloud-number.td-viewed{background:#eaf1ff;border-color:#c9daf8;color:#2856ae}
+.td-detail .cloud-number:not(.td-correct):not(.td-incorrect):not(.td-partial):not(.td-viewed){opacity:.82}
+.td-detail .activity-panel,.td-detail .notes-panel{margin:0;border:0;padding:0;background:transparent;color:var(--ink)}
+.td-detail .activity-panel-head h3,.td-detail .notes-head h3{margin:0}
+.td-detail .activity-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+.td-detail .notes-form{max-width:620px}
+.td-history-toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:12px}
+.td-history-toolbar label{font-size:12px;color:var(--muted);display:grid;gap:3px;flex:1;min-width:130px}
+.td-history-toolbar select{border:1px solid var(--line);background:var(--white);color:var(--ink);border-radius:8px;padding:8px;min-height:38px;font-size:15px;width:100%}
+.td-history-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(74px,110px) minmax(85px,135px);gap:8px;align-items:center;padding:11px 2px;border-bottom:1px solid var(--line);font-size:13px}
+.td-history-row small{color:var(--muted);text-align:right;font-size:11px;line-height:1.4}.td-history-row strong{font-weight:600;overflow-wrap:anywhere}
+.td-history-result{font-size:12px;font-weight:650}.td-history-result.good{color:#247445}.td-history-result.bad{color:#ab3744}.td-history-result.view{color:var(--muted)}
+.td-history-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;color:var(--muted);font-size:12px}
+.td-history-footer button{font-size:13px;padding:7px 10px}
+.td-settings-card{border:1px solid var(--line);border-radius:11px;padding:14px;margin-bottom:12px}
+.td-settings-card h3{margin:0 0 7px}.td-settings-card p{color:var(--muted);font-size:13px;margin:4px 0 10px}
+.td-danger{border-color:#e4b7bc}.td-danger button{color:#a12739!important}
+html[data-theme=dark] .td-sidebar .cloud-student[aria-current=true]{background:#263e63!important;border-color:#46659a}
+html[data-theme=dark] .td-avatar{background:#2b4061;color:#c5d9ff}
+html[data-theme=dark] .td-tabs button[aria-selected=true]{color:#ccddff;border-color:#456190}
+html[data-theme=dark] .td-detail .cloud-number.td-correct{background:#203d30;border-color:#3a7250;color:#bbe5c9}
+html[data-theme=dark] .td-detail .cloud-number.td-partial{background:#443b27;border-color:#796539;color:#ffdc91}
+html[data-theme=dark] .td-detail .cloud-number.td-incorrect{background:#4b2d33;border-color:#78444f;color:#ffd2d8}
+html[data-theme=dark] .td-detail .cloud-number.td-viewed{background:#263d60;border-color:#4c6996;color:#cddfff}
+html[data-theme=dark] .td-add summary,html[data-theme=dark] .td-arrow{color:#b4ceff}
+html[data-theme=dark] .td-danger button{color:#ffb6bf!important}
+html[data-theme=dark] .td-history-result.good{color:#9ed8b2}html[data-theme=dark] .td-history-result.bad{color:#ffb4bc}
+@media(min-width:1200px){.td-detail .cloud-grid{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media(max-width:900px){.td-layout{display:block}.td-sidebar{position:static;max-height:none;overflow:visible}.td-layout:not(.td-show-detail) .td-detail{display:none}.td-layout.td-show-detail .td-sidebar{display:none}.td-detail{padding:13px;min-height:0}.td-mobile-back{display:inline-flex!important;padding:8px 10px;font-size:13px}.td-header{gap:7px;justify-content:flex-start;align-items:center;margin-bottom:12px}.td-header h2{font-size:19px}.td-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;margin-bottom:13px}.td-tabs button{font-size:12px;padding:9px 4px}.td-detail .cloud-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.td-detail .cloud-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.td-sidebar .cloud-student{padding:12px 10px}.td-student-copy strong{font-size:15px}.td-history-row{grid-template-columns:minmax(0,1fr) minmax(60px,90px) minmax(75px,90px);font-size:12px}.td-history-row small{font-size:10px}}
+</style>
+<style>
+@media(max-width:900px){
+#cloudView.teacher-dashboard-view>.cloud-panel>.cloud-top{display:flex;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:8px}
+#cloudView.teacher-dashboard-view #accountTitle{font-size:clamp(16px,5vw,20px)}
+#cloudView.teacher-dashboard-view #logoutBtn{padding:9px 13px;font-size:13px;flex-shrink:0}
+#cloudView.teacher-dashboard-view.td-mobile-profile>.cloud-panel>.cloud-top,
+#cloudView.teacher-dashboard-view.td-mobile-profile #accountStatus{display:none!important}
+#cloudView.teacher-dashboard-view.td-mobile-profile .cloud-panel{margin-top:8px}
+}
+</style>
 </head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -2318,7 +2409,7 @@ try{
   if(reload&&old?.scope===accountScope&&["practice","account","homework","exam","mistakes","theory","challenge"].includes(old.view))savedPagePosition=old;
 }catch{}
 window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OGEFinishPageRestore?.();</script><script src="data6.js"></script><script src="data8.js"></script><script src="app.js?v=20261229-mastery1"></script><script src="trainer6.js"></script><script src="task6-solutions.js?v=20261229-complex3"></script><script src="trainer8.js?v=20261229-format2"></script><script src="task8-solutions.js?v=20261229-rootpower3"></script>
-<script src="cloud-config.js?v=20261229-cloudflare1"></script><script src="accounts-smooth.js?v=20261229-noteskv2"></script><script src="lazy-sections.js?v=20261229-root4"></script><script src="mistakes.js?v=20261228-navigation1"></script><script src="exam.js?v=20261228-grades1"></script><script src="homework-custom.js?v=20261229-builderdraft1"></script><script src="homework-student-names.js?v=20261229-templates1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
+<script src="cloud-config.js?v=20261229-cloudflare1"></script><script src="accounts-smooth.js?v=20261229-teacherdash1"></script><script src="lazy-sections.js?v=20261229-root4"></script><script src="mistakes.js?v=20261228-navigation1"></script><script src="exam.js?v=20261228-grades1"></script><script src="homework-custom.js?v=20261229-builderdraft1"></script><script src="homework-student-names.js?v=20261229-templates1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
 (function(){
   const menu=document.getElementById('trainerMenu');
   const trigger=document.getElementById('trainerTrigger');
@@ -2356,8 +2447,9 @@ window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OG
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory-prototypes.js?v=20261228-carddesign1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-history1"></script><script src="homework-notifications.js?v=20261229-mobile-top1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script><script src="student-activity.js?v=20261229-activity1"></script><script src="back-navigation.js?v=20261229-history1"></script>
+</script><script src="theory-prototypes.js?v=20261228-carddesign1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-history1"></script><script src="homework-notifications.js?v=20261229-mobile-top1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script><script src="student-activity.js?v=20261229-activity1"></script><script src="back-navigation.js?v=20261229-teacherdash1"></script>
 <script src="lesson-notes.js?v=20261229-noteskv2"></script>
+<script src="teacher-dashboard.js?v=20261229-teacherdash1"></script>
 </body></html>
 
 
