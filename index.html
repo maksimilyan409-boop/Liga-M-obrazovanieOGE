@@ -2373,6 +2373,22 @@ html[data-theme=dark] .sheet-picker-item-mark{color:#a7c7f5}
 }
 @media(min-width:851px){.sheet-picker-dialog{max-width:500px;bottom:20px;border-radius:16px}}
 </style>
+<style id="flash-topic-picker-style">
+#theoryFlashcardsCard .flash-topic-picker{display:flex;align-items:center;text-align:left;width:100%;min-width:0;gap:12px;padding:10px 13px;border:1px solid var(--line);border-radius:9px;min-height:59px;background:var(--white);color:var(--ink);font:inherit;cursor:pointer}
+#theoryFlashcardsCard .flash-topic-picker:hover{border-color:#507aaa}
+.flash-topic-label{display:grid;gap:3px;flex:1;min-width:0}
+.flash-topic-label small{font-size:12px;color:var(--muted)}
+.flash-topic-label strong{font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.flash-topic-count{font-size:12px;color:var(--muted);white-space:nowrap;flex-shrink:0}
+.flash-picker-item{display:grid;grid-template-columns:minmax(0,1fr) max-content 13px;gap:10px}
+.flash-picker-item-count{font-size:12px;color:var(--muted);font-weight:500;white-space:nowrap}
+.flash-picker-all{min-height:46px;border:1px solid var(--line);border-radius:9px;padding:10px 11px;text-align:left}
+.flash-picker-all[hidden]{display:none!important}
+.flash-picker-whole{font-weight:700}
+.flash-picker-dialog .sheet-picker-list{border-top:1px solid var(--line)}
+@media(min-width:851px){.flash-picker-dialog{inset:0;margin:auto;max-width:560px;height:fit-content;max-height:min(85dvh,670px);border-radius:15px;box-shadow:0 12px 45px #18283a22}.flash-picker-dialog .sheet-picker-body{max-height:min(85dvh,670px);padding:20px}}
+@media(max-width:720px){.flash-settings{grid-row:1}.flash-overview{grid-row:2}.flash-topic-count{font-size:11px}.flash-topic-label strong{font-size:14px}.flash-picker-item{gap:7px}.flash-picker-item-count{font-size:11px}}
+</style>
 </head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -3058,7 +3074,7 @@ window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OG
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory-prototypes.js?v=20261229-sheetpicker1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-history1"></script><script src="homework-notifications.js?v=20261229-noticedismiss1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script><script src="student-activity.js?v=20261229-activity1"></script><script src="back-navigation.js?v=20261229-teacherdash1"></script>
+</script><script src="theory-prototypes.js?v=20261229-flashpicker1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-history1"></script><script src="homework-notifications.js?v=20261229-noticedismiss1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script><script src="student-activity.js?v=20261229-activity1"></script><script src="back-navigation.js?v=20261229-teacherdash1"></script>
 <script src="lesson-notes.js?v=20261229-notenotice1"></script>
 <script src="teacher-dashboard.js?v=20261229-weaktopics1"></script>
 <script src="student-dashboard.js?v=20261229-notenotice1"></script>

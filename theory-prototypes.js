@@ -1773,7 +1773,46 @@ const flashKey="oge-formula-cards-v1";
 function readFlashProgress(){try{const data=JSON.parse(practiceStorage.getItem(flashKey)||"{}");return Object.fromEntries(Object.entries(data).filter(([id,v])=>flashMap.has(id)&&["known","repeat"].includes(v)));}catch{return {};}}
 let flashConfig={group:"all",mode:"all",shuffle:true,limit:"all"};
 let flashState={phase:"setup",queue:[],index:0,revealed:false,repeated:[],known:0,repeat:0};
-function flashAvailable(progress){return formulaCards.filter(c=>(flashConfig.group==="all"||String(c.n)===flashConfig.group)&&(flashConfig.mode==="all"||flashConfig.mode==="repeat"&&progress[c.id]==="repeat"||flashConfig.mode==="new"&&!progress[c.id]));}
+function flashGroupCards(group=flashConfig.group){return formulaCards.filter(c=>group==="all"||String(c.n)===group||group==="topic:"+groups[c.n][1]);}
+function flashGroupLabel(group=flashConfig.group){return group==="all"?"Все разделы":group.startsWith("topic:")?group.slice(6):groups[Number(group)]?.[0]||"Все разделы";}
+function flashAvailable(progress){return flashGroupCards().filter(c=>flashConfig.mode==="all"||flashConfig.mode==="repeat"&&progress[c.id]==="repeat"||flashConfig.mode==="new"&&!progress[c.id]);}
+function showFlashPicker(trigger){
+ const dialog=element("dialog","sheet-picker-dialog flash-picker-dialog");dialog.setAttribute("aria-labelledby","flashPickerHeading");
+ const body=element("div","sheet-picker-body"),heading=element("div","sheet-picker-heading"),title=element("h2","","Выбрать тему");title.id="flashPickerHeading";
+ const close=navButton("×","sheet-picker-close",()=>dialog.close());close.setAttribute("aria-label","Закрыть");
+ heading.append(title,close);
+ const search=element("input","sheet-picker-search");search.type="search";search.placeholder="Поиск темы или номера";search.setAttribute("aria-label","Поиск темы");
+ const categories=element("div","sheet-picker-categories"),list=element("div","sheet-picker-list");
+ let category=flashConfig.group.startsWith("topic:")?flashConfig.group.slice(6):groups[Number(flashConfig.group)]?.[1]||topics[0],chosen=false;
+ const normalize=s=>String(s).toLowerCase().replace(/ё/g,"е").replace(/№/g,"").trim();
+ const go=group=>{chosen=true;flashConfig.group=group;dialog.close();renderFlashcards();};
+ const row=(group,label,cls="")=>{
+   const count=flashGroupCards(group).length,active=flashConfig.group===group;
+   const btn=navButton("","sheet-picker-item flash-picker-item "+cls+(active?" active":""),()=>go(group));
+   btn.append(element("span","",label),element("span","flash-picker-item-count",flashPlural(count)),element("span","sheet-picker-item-mark",active?"✓":"›"));
+   if(active)btn.setAttribute("aria-current","true");return btn;
+ };
+ const all=row("all","Все разделы","flash-picker-all");
+ function renderPicker(){
+  const query=normalize(search.value);categories.replaceChildren();list.replaceChildren();all.hidden=!!query;categories.hidden=!!query;
+  for(const name of topics){
+   const b=navButton(name,"sheet-picker-category"+(category===name?" active":""),()=>{category=name;search.value="";renderPicker();});b.setAttribute("aria-pressed",String(name===category));categories.append(b);
+  }
+  const nums=query?groupOrder.filter(n=>{
+    const label=normalize(groups[n][0]),kind=normalize(groups[n][1]),number=[1,2,3,26,4,27].includes(n)?"1 2 3 4 5":String(n);
+    return label.includes(query)||kind.includes(query)||(/^[0-9]+$/.test(query)&&number.split(" ").includes(query));
+  }):groupOrder.filter(n=>groups[n][1]===category);
+  if(!query)list.append(row("topic:"+category,"Весь раздел: "+category,"flash-picker-whole"));
+  for(const n of nums)list.append(row(String(n),groups[n][0]));
+  if(!nums.length&&query)list.append(element("p","sheet-picker-empty","Ничего не найдено"));
+  list.scrollTop=0;
+ }
+ search.addEventListener("input",renderPicker);body.append(heading,search,all,categories,list);dialog.append(body);document.body.append(dialog);
+ dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close();});
+ dialog.addEventListener("close",()=>{document.documentElement.classList.remove("sheet-picker-open");dialog.remove();if(!chosen)trigger.focus({preventScroll:true});else $t("flashTopicPicker")?.focus({preventScroll:true});});
+ renderPicker();dialog.showModal();document.documentElement.classList.add("sheet-picker-open");close.focus({preventScroll:true});
+}
+
 function beginFlash(){let ids=flashAvailable(readFlashProgress()).map(c=>c.id);if(!ids.length)return;if(flashConfig.shuffle)ids=shuffleQuiz(ids);if(flashConfig.limit!=="all")ids=ids.slice(0,Number(flashConfig.limit));flashState={phase:"card",queue:ids,index:0,revealed:false,repeated:[],known:0,repeat:0};renderFlashcards();}
 function rateFlash(status){if(flashState.phase!=="card"||!flashState.revealed)return;const id=flashState.queue[flashState.index],progress=readFlashProgress();progress[id]=status;try{practiceStorage.setItem(flashKey,JSON.stringify(progress));}catch{}if(status==="known")flashState.known++;else{flashState.repeat++;if(!flashState.repeated.includes(id)){flashState.repeated.push(id);flashState.queue.push(id);}}flashState.index++;flashState.revealed=false;if(flashState.index>=flashState.queue.length)flashState.phase="done";renderFlashcards();}
 function flashSetup(){flashState={phase:"setup",queue:[],index:0,revealed:false,repeated:[],known:0,repeat:0};renderFlashcards();}
@@ -1788,8 +1827,10 @@ function renderFlashcards(){
   const overall=element("div","flash-overall-rail"),green=element("span","flash-segment-known"),amber=element("span","flash-segment-repeat");green.style.width=100*known/total+"%";amber.style.width=100*repeat/total+"%";overall.append(green,amber);overall.setAttribute("role","progressbar");overall.setAttribute("aria-label","Изучено карточек");overall.setAttribute("aria-valuemin","0");overall.setAttribute("aria-valuemax",String(total));overall.setAttribute("aria-valuenow",String(known));overview.append(overall,element("p","flash-overall-caption","Изучено "+known+" из "+total));
   const stats=element("div","flash-stats");for(const [v,t,kind] of [[known,"Знаю","known"],[repeat,"На повторение","repeat"],[fresh,"Не изучены","new"]]){const cell=element("div","flash-stat flash-stat-"+kind);cell.append(element("span","flash-stat-label",t),element("strong","",String(v)));stats.append(cell);}overview.append(stats,element("p","flash-note","Отметки хранятся в этом браузере и не видны преподавателю."));
   settings.append(element("h3","","Настройка тренировки"));
-  const section=element("div","flash-section-field");flashSelect(section,"Раздел",[["all","Все разделы"],...groupOrder.map(n=>[String(n),groups[n][0]])],flashConfig.group,v=>flashConfig.group=v);settings.append(section);
-  const availableGroup=formulaCards.filter(c=>flashConfig.group==="all"||String(c.n)===flashConfig.group);
+  const section=element("div","flash-section-field"),selectTopic=navButton("","flash-topic-picker",()=>showFlashPicker(selectTopic));selectTopic.id="flashTopicPicker";selectTopic.setAttribute("aria-haspopup","dialog");
+  const topicLabel=element("span","flash-topic-label");topicLabel.append(element("small","","Раздел формул"),element("strong","",flashGroupLabel()));
+  selectTopic.append(topicLabel,element("span","flash-topic-count",flashPlural(flashGroupCards().length)),element("span","sheet-sidebar-chevron"));section.append(selectTopic);settings.append(section);
+  const availableGroup=flashGroupCards();
   const modeBox=element("div","flash-mode-box");modeBox.append(element("div","flash-field-title","Что повторяем?"));
   const modes=element("div","flash-mode-grid");modes.setAttribute("role","group");modes.setAttribute("aria-label","Режим тренировки");
   for(const [id,title,desc,count] of [["all","Все","Все карточки раздела",availableGroup.length],["repeat","Повторение","Сложные формулы",availableGroup.filter(c=>progress[c.id]==="repeat").length],["new","Новые","Ещё не изучены",availableGroup.filter(c=>!progress[c.id]).length]]){
@@ -1820,7 +1861,7 @@ function renderFlashcards(){
  if(flashState.revealed)panel.append(element("p","flash-note flash-run-note","«Повторить» — карточка появится ещё раз в конце тренировки."));
 }
 function restoreFlash(snapshot,config){
- if(config&&typeof config==="object"){flashConfig={group:groupOrder.map(String).includes(config.group)?config.group:"all",mode:["all","repeat","new"].includes(config.mode)?config.mode:"all",shuffle:config.shuffle!==false,limit:["10","20","all"].includes(config.limit)?config.limit:"all"};}
+ if(config&&typeof config==="object"){flashConfig={group:[...groupOrder.map(String),...topics.map(t=>"topic:"+t)].includes(config.group)?config.group:"all",mode:["all","repeat","new"].includes(config.mode)?config.mode:"all",shuffle:config.shuffle!==false,limit:["10","20","all"].includes(config.limit)?config.limit:"all"};}
  if(!snapshot||!["setup","card","done"].includes(snapshot.phase)||!Array.isArray(snapshot.queue))return;
  const queue=snapshot.queue.filter(id=>flashMap.has(id));if(queue.length!==snapshot.queue.length||queue.length>formulaCards.length*2||!Number.isInteger(snapshot.index)||snapshot.index<0||snapshot.index>queue.length)return;
  if(snapshot.phase==="card"&&snapshot.index===queue.length||snapshot.phase==="done"&&snapshot.index!==queue.length)return;
