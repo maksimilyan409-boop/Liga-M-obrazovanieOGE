@@ -15,7 +15,7 @@
  title.setAttribute("aria-live","polite");header.append(back,title);
  const tabs=el("nav","td-tabs");tabs.setAttribute("role","tablist");tabs.setAttribute("aria-label","Разделы ученика");
  const paneHost=el("div","td-pane-host"),panes=new Map(),tabButtons=new Map();
- for(const [id,label] of [["results","Результаты"],["time","Время занятий"],["notes","Конспекты"],["history","История"],["settings","Настройки"]]){
+ for(const [id,label] of [["notes","Конспекты"],["results","Результаты"],["time","Время занятий"],["history","История"],["settings","Настройки"]]){
   const b=makeButton(label,"td-tab");b.id="td-tab-"+id;b.setAttribute("role","tab");b.setAttribute("aria-controls","td-pane-"+id);b.onclick=()=>activate(id);
   const p=el("section","td-pane");p.id="td-pane-"+id;p.setAttribute("role","tabpanel");p.setAttribute("aria-labelledby",b.id);panes.set(id,p);tabButtons.set(id,b);tabs.append(b);paneHost.append(p);
  }
@@ -30,7 +30,7 @@
  {const op=el("option","","Все номера");op.value="";number.append(op);for(let n=1;n<=25;n++){const o=el("option","","№"+n);o.value=String(n);number.append(o);}}
  filterLabel.append(filter);numberLabel.append(number);toolbar.append(filterLabel,numberLabel);footer.append(prev,historyCount,next);history.append(toolbar,historyList,footer);
  listHead.remove();oldHead.remove();root.append(layout);
- let activeTab="results",shown="",rawHistory=[],historyPage=0,lastData="",mobileDetail=history.state?.ogeScreenHistoryV1?.route?.kind==="teacher-student",loadingStudent=false;
+ let activeTab="notes",shown="",rawHistory=[],historyPage=0,lastData="",mobileDetail=history.state?.ogeScreenHistoryV1?.route?.kind==="teacher-student",loadingStudent=false;
  const mobile=()=>matchMedia("(max-width:900px)").matches;
  function notify(){window.dispatchEvent(new Event("oge-teacher-screen"));}
  function activate(id){
@@ -53,7 +53,7 @@
  }
  function selectStart(id){
   if(!id)return;
-  if(shown!==id){if(activeTab==="settings")activate("results");shown="";loadingStudent=true;lastData="";title.textContent="Загрузка…";rawHistory=[];historyPage=0;filter.value="all";number.value="";deleteSlot.replaceChildren();}
+  if(shown!==id){if(activeTab==="settings")activate("notes");shown="";loadingStudent=true;lastData="";title.textContent="Загрузка…";rawHistory=[];historyPage=0;filter.value="all";number.value="";deleteSlot.replaceChildren();}
   mobileDetail=true;syncLayout();notify();if(mobile())window.scrollTo({top:0,behavior:"instant"});
  }
  function showList(scroll=true){mobileDetail=false;syncLayout();notify();if(scroll)window.scrollTo({top:0,behavior:"instant"});}

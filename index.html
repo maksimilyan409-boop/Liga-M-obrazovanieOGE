@@ -1784,6 +1784,74 @@ html[data-theme=dark] .td-history-result.good{color:#9ed8b2}html[data-theme=dark
 #cloudView.teacher-dashboard-view.td-mobile-profile .cloud-panel{margin-top:8px}
 }
 </style>
+<style>
+#cloudView.student-dashboard-view{max-width:980px;margin-inline:auto}
+#cloudView.student-dashboard-view>.cloud-panel{background:transparent!important;border:0;padding:0;box-shadow:none}
+#cloudView.student-dashboard-view>.cloud-panel>.cloud-top{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;flex-wrap:nowrap}
+#cloudView.student-dashboard-view #accountTitle{font-size:clamp(20px,3vw,29px);margin:0}
+#cloudView.student-dashboard-view #accountNote,#cloudView.student-dashboard-view #accountMessage:empty,#cloudView.student-dashboard-view #accountStatus:empty{display:none}
+#cloudView.student-dashboard-view #accountStatus{font-size:12px;margin:0 0 12px;color:var(--muted)}
+.sd-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;border:1px solid var(--line);border-radius:13px;padding:5px;margin-bottom:12px;background:var(--white)}
+.sd-tabs .sd-tab{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;padding:13px 8px;border:1px solid transparent;border-radius:8px;font-size:15px;font-weight:650;color:var(--muted);background:transparent;box-shadow:none}
+.sd-tabs .sd-tab[aria-selected=true]{background:#e8efff;border-color:#c4d6fa;color:#214eaa}
+.sd-tab-count{display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;min-width:21px;height:21px;padding:0 5px;border-radius:6px;background:#dce7fa;color:#224e9b}
+.sd-pane{border:1px solid var(--line);border-radius:13px;padding:22px;background:var(--white);min-width:0}
+.sd-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.sd-head h3{margin:0;font-size:19px}
+.sd-head button,.sd-pane .notes-head button{font-size:12px;padding:8px 12px}
+.sd-pane .cloud-summary{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 22px}
+.sd-pane .cloud-metric{padding:12px;border:1px solid var(--line);border-radius:9px;min-width:0}
+.sd-pane .cloud-metric strong{font-size:24px}.sd-pane .cloud-metric span{font-size:12px;line-height:1.35}
+.sd-group{font-size:15px;margin:18px 0 8px}.sd-legend{font-size:12px;color:var(--muted);margin:0 0 9px}
+.sd-pane .cloud-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:7px}
+.sd-pane .cloud-number{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;text-align:center;padding:11px 5px;min-height:62px;border:1px solid var(--line);border-radius:8px;font-size:14px;color:var(--ink)}
+.sd-pane .cloud-number span{font-size:13px;color:inherit}
+.sd-pane .cloud-number.sd-correct{background:#e9f6ec;border-color:#b9dfc6;color:#226543}
+.sd-pane .cloud-number.sd-partial{background:#fff5da;border-color:#f1db9e;color:#8b621c}
+.sd-pane .cloud-number.sd-incorrect{background:#fceced;border-color:#edc8cd;color:#a33e49}
+.sd-pane .cloud-number.sd-viewed{background:#eaf1ff;border-color:#c4d7fb;color:#2853a3}
+.sd-pane .notes-panel{border:0;padding:0;margin:0;background:transparent}
+.sd-pane .notes-head{margin-bottom:10px}.sd-pane .notes-head h3{font-size:19px;margin:0}.sd-pane .notes-head p{margin:3px 0 0}
+.sd-note-tools,.sd-filters{display:flex;gap:8px;align-items:center;margin:0 0 12px}
+.sd-note-tools input,.sd-note-tools select,.sd-filters select{display:block;width:100%;min-width:0;min-height:42px;padding:9px 11px;font-size:14px;border:1px solid var(--line);border-radius:8px;background:var(--white);color:var(--ink)}
+.sd-note-tools input{flex:1}.sd-note-tools select{width:auto;max-width:45%}
+.sd-pane .notes-list{display:grid;gap:7px}
+.sd-pane .notes-row{display:grid;grid-template-columns:39px minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:9px;padding:11px 12px}
+.sd-pane .notes-copy{min-width:0}.sd-pane .notes-copy strong{overflow-wrap:anywhere;font-size:15px}.sd-pane .notes-copy small{color:var(--muted);font-size:12px}
+.sd-pane .notes-actions{display:flex;gap:6px}.sd-pane .notes-actions button{padding:9px 12px;font-size:13px}
+.sd-pane .notes-actions button:first-child{color:#2453af;background:#ebf1ff;border-color:#c7d7fa}
+.sd-pager{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;font-size:12px;color:var(--muted)}
+.sd-pager button{padding:8px 12px;font-size:13px}
+.sd-history-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(75px,110px) minmax(85px,135px);align-items:center;gap:10px;padding:12px 3px;border-bottom:1px solid var(--line);font-size:13px}
+.sd-history-row strong{font-weight:600;overflow-wrap:anywhere}.sd-history-row small{color:var(--muted);text-align:right;font-size:11px}.sd-history-result{font-size:12px;font-weight:650}.sd-history-result.good{color:#247445}.sd-history-result.bad{color:#ab3744}.sd-history-result.view{color:var(--muted)}
+.sd-tabs [hidden],.sd-pane[hidden],.sd-pane [hidden]{display:none!important}
+html[data-theme=dark] .sd-tabs .sd-tab[aria-selected=true],html[data-theme=dark] .sd-pane .notes-actions button:first-child{background:#263e63;border-color:#456190;color:#ccddff}
+html[data-theme=dark] .sd-tab-count{background:#334c73;color:#d4e4ff}
+html[data-theme=dark] .sd-pane .cloud-number.sd-correct{background:#203d30;border-color:#3a7250;color:#bbe5c9}
+html[data-theme=dark] .sd-pane .cloud-number.sd-partial{background:#443b27;border-color:#796539;color:#ffdc91}
+html[data-theme=dark] .sd-pane .cloud-number.sd-incorrect{background:#4b2d33;border-color:#78444f;color:#ffd2d8}
+html[data-theme=dark] .sd-pane .cloud-number.sd-viewed{background:#263d60;border-color:#4c6996;color:#cddfff}
+html[data-theme=dark] .sd-history-result.good{color:#9ed8b2}html[data-theme=dark] .sd-history-result.bad{color:#ffb4bc}
+@media(max-width:680px){
+#cloudView.student-dashboard-view #accountTitle{font-size:19px}#cloudView.student-dashboard-view #logoutBtn{padding:8px 11px;font-size:12px;flex-shrink:0}
+.sd-tabs{gap:3px;padding:4px}.sd-tabs .sd-tab{font-size:13px;padding:11px 3px;gap:4px}.sd-tab-count{font-size:10px;min-width:18px;height:18px;padding:0 4px}
+.sd-pane{padding:12px}.sd-head h3,.sd-pane .notes-head h3{font-size:17px}
+.sd-pane .cloud-summary{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:14px}
+.sd-pane .cloud-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.sd-pane .cloud-number{min-height:55px;padding:8px 3px;font-size:13px}
+.sd-note-tools input,.sd-note-tools select,.sd-filters select{font-size:16px;padding:8px}.sd-note-tools select{max-width:48%}
+.sd-pane .notes-row{grid-template-columns:34px minmax(0,1fr);gap:7px 10px;padding:10px}
+.sd-pane .notes-actions{grid-column:2;justify-content:stretch;gap:6px}.sd-pane .notes-actions button{flex:1;padding:8px 7px;font-size:12px;min-width:0}
+.sd-pane .notes-copy strong{font-size:14px}.sd-pane .notes-file-icon{width:34px;height:38px}
+.sd-history-row{grid-template-columns:minmax(0,1fr) minmax(65px,90px) minmax(80px,90px);gap:5px;font-size:12px}.sd-history-row small{font-size:10px}
+}
+</style>
+<style>
+.td-tabs #td-tab-notes,.sd-tabs #sd-tab-notes{background:#e5f4ed;color:#146144;border-color:#b9dfcd;font-weight:750}
+.td-tabs #td-tab-notes[aria-selected=true],.sd-tabs #sd-tab-notes[aria-selected=true]{background:#19724f;color:#fff;border-color:#19724f;box-shadow:none}
+.sd-tabs #sd-tab-notes .sd-tab-count{background:#c9e8d9;color:#12583d}
+.sd-tabs #sd-tab-notes[aria-selected=true] .sd-tab-count{background:#effaf4;color:#12583d}
+html[data-theme=dark] .td-tabs #td-tab-notes,html[data-theme=dark] .sd-tabs #sd-tab-notes{background:#203d30;border-color:#3a7250;color:#bbe5c9}
+html[data-theme=dark] .td-tabs #td-tab-notes[aria-selected=true],html[data-theme=dark] .sd-tabs #sd-tab-notes[aria-selected=true]{background:#267752;color:#fff;border-color:#448c68}
+</style>
 </head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -2448,8 +2516,9 @@ window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OG
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
 </script><script src="theory-prototypes.js?v=20261228-carddesign1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-history1"></script><script src="homework-notifications.js?v=20261229-mobile-top1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script><script src="student-activity.js?v=20261229-activity1"></script><script src="back-navigation.js?v=20261229-teacherdash1"></script>
-<script src="lesson-notes.js?v=20261229-noteskv2"></script>
-<script src="teacher-dashboard.js?v=20261229-teacherdash1"></script>
+<script src="lesson-notes.js?v=20261229-studentdash1"></script>
+<script src="teacher-dashboard.js?v=20261229-studentdash2"></script>
+<script src="student-dashboard.js?v=20261229-studentdash2"></script>
 </body></html>
 
 

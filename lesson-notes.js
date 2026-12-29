@@ -27,6 +27,7 @@
    file.onchange=()=>{const f=file.files[0];if(f)name.value=f.name.replace(/\.pdf$/i,"").slice(0,100);};
    form.onsubmit=e=>{e.preventDefault();upload(p);};
   }
+  if(!isTeacher)studentControls(p);
   return p;
  }
  const tp=makePanel(true),sp=makePanel(false);$("studentDetails").before(tp.panel);$("studentPanel").prepend(sp.panel);
@@ -34,10 +35,28 @@
  function size(n){return n>=1024*1024?(n/(1024*1024)).toLocaleString("ru-RU",{maximumFractionDigits:1})+" МБ":Math.max(1,Math.ceil(n/1024))+" КБ";}
  function plural(n){return n+" "+(n%10===1&&n%100!==11?"конспект":n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?"конспекта":"конспектов");}
  function date(raw){try{return new Date(raw).toLocaleDateString("ru-RU",{timeZone:"Europe/Kaliningrad"});}catch{return "";}}
+ function studentControls(p){
+  const tools=el("div","sd-note-tools"),search=el("input"),sort=el("select"),footer=el("div","sd-pager"),prev=button("← Назад"),next=button("Вперёд →"),info=el("span");
+  search.type="search";search.placeholder="Найти конспект";search.setAttribute("aria-label","Поиск конспектов");sort.setAttribute("aria-label","Сортировка конспектов");
+  for(const [v,t] of [["new","Сначала новые"],["old","Сначала старые"],["title","По названию"]]){const o=el("option","",t);o.value=v;sort.append(o);}
+  info.setAttribute("aria-live","polite");tools.append(search,sort);footer.append(prev,info,next);p.list.before(tools);p.list.after(footer);
+  p.controls={tools,search,sort,footer,prev,next,info,page:0};tools.hidden=footer.hidden=true;
+  search.oninput=sort.onchange=()=>{p.controls.page=0;render(p);};prev.onclick=()=>{if(p.controls.page>0)p.controls.page--;render(p);};next.onclick=()=>{p.controls.page++;render(p);};
+ }
  function render(p){
   p.list.replaceChildren();p.summary.textContent=plural(p.rows.length);
+  let items=p.rows;
+  if(!p.teacher){
+   const c=p.controls;p.panel.dataset.noteCount=String(p.rows.length);c.tools.hidden=!p.rows.length;
+   const q=c.search.value.trim().toLocaleLowerCase("ru");items=p.rows.filter(x=>String(x.title).toLocaleLowerCase("ru").includes(q));
+   items.sort((a,b)=>c.sort.value==="title"?String(a.title).localeCompare(String(b.title),"ru",{numeric:true}):c.sort.value==="old"?new Date(a.created)-new Date(b.created):new Date(b.created)-new Date(a.created));
+   const limit=8,pages=Math.max(1,Math.ceil(items.length/limit));c.page=Math.min(c.page,pages-1);c.footer.hidden=items.length<=limit;c.prev.disabled=c.page===0;c.next.disabled=c.page>=pages-1;c.info.textContent=(c.page*limit+1)+"–"+Math.min(items.length,(c.page+1)*limit)+" из "+items.length;
+   if(p.rows.length&&!items.length){p.list.append(el("p","notes-empty","По запросу ничего не найдено."));return;}
+   if(q)p.summary.textContent="Найдено "+items.length+" из "+p.rows.length;
+   items=items.slice(c.page*limit,(c.page+1)*limit);
+  }
   if(!p.rows.length){p.list.append(el("p","notes-empty",p.teacher?"Конспектов пока нет. Загрузите первый PDF.":"Преподаватель ещё не добавил конспекты."));return;}
-  for(const item of p.rows){
+  for(const item of items){
    const row=el("div","notes-row"),icon=el("span","notes-file-icon","PDF"),copy=el("div","notes-copy"),actions=el("div","notes-actions"),open=button("Открыть"),download=button("Скачать");
    icon.setAttribute("aria-hidden","true");copy.append(el("strong","",item.title),el("small","",date(item.created)+" · "+size(item.size)));if(!item.state||item.state==="ready"){actions.append(open,download);}else{copy.append(el("small","",item.state==="deleting"?"Удаление не завершено. Повторите.":"Загрузка не завершена. Удалите и загрузите снова."));}
    open.onclick=()=>getFile(p,item,true);download.onclick=()=>getFile(p,item,false);
@@ -48,6 +67,7 @@
  function select(p,id){
   if(p.id===id){p.panel.hidden=!id;return;}
   p.ticket++;p.id=id;p.rows=[];p.loaded=false;p.busy=false;p.panel.hidden=!id;p.list.replaceChildren();p.summary.textContent="";status(p,"");p.refresh.disabled=false;
+  if(!p.teacher){delete p.panel.dataset.noteCount;p.controls.page=0;p.controls.search.value="";p.controls.sort.value="new";p.controls.tools.hidden=true;p.controls.footer.hidden=true;}
   if(p.teacher){p.form.reset();p.submit.disabled=false;p.file.disabled=false;p.name.disabled=false;}
   if(id)load(p);
  }
