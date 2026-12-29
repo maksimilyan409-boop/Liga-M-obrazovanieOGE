@@ -1339,6 +1339,7 @@ function setNumber(n){
   for(const [number,b] of sheetButtons){const selected=number===current;b.classList.toggle("active",selected);b.setAttribute("aria-pressed",String(selected));if(selected)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");}
   for(const [topic,d] of sheetCategories)d.open=topic===sheetGroupFor(current);
   $t("theorySectionSelect").value=String(current);
+  const pickerLabel=$t("sheetPickerCurrent");if(pickerLabel)pickerLabel.textContent=groups[current][0];
   fill($t("theoryCard"),current,true);$t("theoryPractice").textContent="Решать №"+current;$t("theoryPractice").hidden=current===1||current===2||current===3||current===26||current===4||current===27||current===5||current===7||current===12||current===19;$t("theoryPrev").disabled=current===1;$t("theoryNext").disabled=current===22;
 }
 let theoryMode="sheets";
@@ -1881,5 +1882,57 @@ function buildSheetNavigation(){
  select.onchange=()=>setNumber(Number(select.value));
 }
 buildSheetNavigation();
+function buildMobileSheetPicker(){
+ const trigger=$t("sheetPickerTrigger"), wrapper=trigger.parentElement;
+ const dialog=element("dialog","sheet-picker-dialog");dialog.id="sheetPickerDialog";dialog.setAttribute("aria-labelledby","sheetPickerHeading");
+ const body=element("div","sheet-picker-body"),heading=element("div","sheet-picker-heading"),title=element("h2","","Выбрать шпаргалку");
+ title.id="sheetPickerHeading";
+ const close=navButton("×","sheet-picker-close",()=>dialog.close());close.setAttribute("aria-label","Закрыть");
+ heading.append(title,close);
+ const search=element("input","sheet-picker-search");search.type="search";search.placeholder="Поиск темы или номера";search.setAttribute("aria-label","Поиск шпаргалки");
+ const categories=element("div","sheet-picker-categories"),list=element("div","sheet-picker-list");
+ const names=["Практические задачи · №1–5","Алгебра","Вероятность · №10","Геометрия · №15–19","Вторая часть · №20–22"];
+ let category=0,chosen=false;
+ const normalize=s=>String(s).toLowerCase().replace(/ё/g,"е").replace(/№/g,"").trim();
+ const go=n=>{
+  chosen=true;dialog.close();setNumber(n);
+  requestAnimationFrame(()=>wrapper.scrollIntoView({block:"start",behavior:"instant"}));
+ };
+ function renderPicker(){
+  const query=normalize(search.value);categories.replaceChildren();list.replaceChildren();
+  categories.hidden=!!query;
+  for(let i=0;i<sheetGroups.length;i++){
+   const btn=navButton(names[i],"sheet-picker-category"+(category===i?" active":""),()=>{category=i;search.value="";renderPicker();});btn.setAttribute("aria-pressed",String(category===i));categories.append(btn);
+  }
+  const nums=query?sheetGroups.flatMap(([,sections])=>sections).filter(n=>{
+   const label=normalize(groups[n][0]),kind=normalize(groups[n][1]),number=[1,2,3,26,4,27].includes(n)?"1 2 3 4 5":String(n);
+   return label.includes(query)||kind.includes(query)||(/^[0-9]+$/.test(query)&&number.split(" ").includes(query));
+  }):sheetGroups[category][1];
+  for(const n of nums){
+   const btn=navButton("","sheet-picker-item"+(current===n?" active":""),()=>go(n));btn.append(element("span","",groups[n][0]),element("span","sheet-picker-item-mark",current===n?"✓":"›"));
+   if(n===current)btn.setAttribute("aria-current","page");list.append(btn);
+  }
+  if(!nums.length)list.append(element("p","sheet-picker-empty","Ничего не найдено"));
+  list.scrollTop=0;
+ }
+ search.addEventListener("input",renderPicker);
+ body.append(heading,search,categories,list);dialog.append(body);document.body.append(dialog);
+ trigger.addEventListener("click",()=>{
+  chosen=false;category=Math.max(0,sheetGroups.findIndex(([,ns])=>ns.includes(current)));search.value="";renderPicker();
+  if(!dialog.open){dialog.showModal();document.documentElement.classList.add("sheet-picker-open");close.focus({preventScroll:true});}
+ });
+ dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close();});
+ dialog.addEventListener("close",()=>{document.documentElement.classList.remove("sheet-picker-open");if(!chosen)trigger.focus({preventScroll:true});});
+ const media=matchMedia("(max-width:850px)");media.addEventListener("change",()=>{if(!media.matches&&dialog.open)dialog.close();});
+ const header=document.querySelector("header");
+ function updateTop(){
+  if(!header)return;
+  const pos=getComputedStyle(header).position;
+  wrapper.style.setProperty("--sheet-picker-top",(pos==="sticky"||pos==="fixed"?header.getBoundingClientRect().height:0)+"px");
+ }
+ if(header&&typeof ResizeObserver!=="undefined")new ResizeObserver(updateTop).observe(header);
+ window.addEventListener("resize",updateTop,{passive:true});updateTop();
+}
+buildMobileSheetPicker();
 setNumber(1);
 })();
