@@ -1801,7 +1801,25 @@ function openTheoryTrainer(){
   theoryMode="trainer";$t("theoryFlashcardsView").hidden=true;$t("theorySheetsView").hidden=true;$t("theoryTrainerView").hidden=false;$t("theoryView").hidden=false;renderTheoryQuiz();window.scrollTo({top:0,behavior:"smooth"});
 }
 $t("theoryTrainerNav").onclick=openTheoryTrainer;
-(function(){const menu=$t("theoryMenu"),trigger=$t("theoryTrigger"),dropdown=$t("theoryDropdown");function setOpen(open,focus=false){dropdown.hidden=!open;trigger.setAttribute("aria-expanded",String(open));if(focus)trigger.focus();}trigger.addEventListener("click",()=>setOpen(dropdown.hidden));dropdown.addEventListener("click",event=>{if(event.target.closest("button"))setOpen(false,true);});document.addEventListener("click",event=>{if(!menu.contains(event.target)&&!dropdown.hidden)setOpen(false);});document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});})();
+(function(){
+ const trigger=$t("theoryTrigger"),tabs=[
+   ["theoryTabSheets","theoryNav","theorySheetsView"],
+   ["theoryTabTrainer","theoryTrainerNav","theoryTrainerView"],
+   ["theoryTabFlashcards","theoryFlashcardsNav","theoryFlashcardsView"]
+ ];
+ trigger.addEventListener("click",()=>$t("theoryNav").click());
+ for(const [tab,nav] of tabs)$t(tab).addEventListener("click",()=>{if(!$t(nav).classList.contains("active"))$t(nav).click();});
+ function syncTabs(){
+   for(const [tab,nav,view] of tabs){
+     const b=$t(tab),active=!$t("theoryView").hidden&&!$t(view).hidden;
+     b.classList.toggle("current",active);
+     if(active)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");
+   }
+ }
+ const observer=new MutationObserver(syncTabs);
+ for(const id of ["theoryView",...tabs.map(x=>x[2])])observer.observe($t(id),{attributes:true,attributeFilter:["hidden"]});
+ syncTabs();
+})();
 $t("theoryPrev").onclick=()=>setNumber(theoryOrder[theoryOrder.indexOf(current)-1]??current);
 $t("theoryNext").onclick=()=>setNumber(theoryOrder[theoryOrder.indexOf(current)+1]??current);
 $t("theoryPractice").onclick=()=>{const n=current;if(n===26||n===27)return;$t("practiceNav").click();selectTask(n);};

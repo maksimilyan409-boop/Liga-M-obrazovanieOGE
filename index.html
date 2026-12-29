@@ -2232,6 +2232,15 @@ main>.hero.catalog-intro{gap:20px}
  #mistakesView .mistake-preview{grid-column:1;padding:8px}
  #mistakesView .mistake-row .mistake-repeat,#mistakesView .mistake-preview-toggle{min-height:36px}
 }
+</style><style id="theory-catalog-nav-style">
+#theoryDropdown{display:none!important}
+#theoryView .theory-catalog-intro{display:flex;flex-direction:column;align-items:center;text-align:center;gap:20px;margin:0 0 23px;padding:35px 0 22px;border-bottom:1px solid var(--line)}
+#theoryView .theory-catalog-intro h1{font-size:clamp(29px,3.35vw,48px);font-weight:730;line-height:1.16;letter-spacing:-.037em;margin:0;color:var(--navy);max-width:100%;text-wrap:balance}
+#theoryView #theorySheetsView>.section-head,#theoryView #theoryTrainerView>.section-head,#theoryView #theoryFlashcardsView>.section-head{display:none}
+@media(max-width:600px){
+ #theoryView .theory-catalog-intro{padding:22px 0 17px;gap:15px;margin-bottom:16px}
+ #theoryView .theory-catalog-intro h1{font-size:clamp(25px,6.6vw,34px);line-height:1.19}
+}
 </style></head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -2247,7 +2256,7 @@ main>.hero.catalog-intro{gap:20px}
       </div>
     </div>
     <div class="trainer-menu theory-menu" id="theoryMenu">
-      <button type="button" class="trainer-trigger" id="theoryTrigger" aria-expanded="false" aria-controls="theoryDropdown" aria-label="Теория ОГЭ"><span class="nav-label-desktop">Теория ОГЭ</span><span class="nav-label-mobile">Теория</span> <span class="trainer-chevron" aria-hidden="true"></span></button>
+      <button type="button" class="trainer-trigger" id="theoryTrigger" aria-label="Теория ОГЭ"><span class="nav-label-desktop">Теория ОГЭ</span><span class="nav-label-mobile">Теория</span></button>
       <div class="trainer-dropdown" id="theoryDropdown" hidden>
         <button type="button" class="nav" id="theoryNav">Шпаргалки ОГЭ</button>
         <button type="button" class="nav" id="theoryTrainerNav">Тренажёр по теории</button>
@@ -2302,6 +2311,14 @@ main>.hero.catalog-intro{gap:20px}
   </div>
 </section>
   <section id="theoryView" hidden>
+  <div class="theory-catalog-intro">
+    <h1>Теория ОГЭ по математике</h1>
+    <div class="catalog-nav theory-catalog-nav" role="group" aria-label="Разделы теории">
+      <button type="button" class="catalog-nav-item current" id="theoryTabSheets" aria-current="page">Шпаргалки ОГЭ</button>
+      <button type="button" class="catalog-nav-item" id="theoryTabTrainer">Тренажёр по теории</button>
+      <button type="button" class="catalog-nav-item" id="theoryTabFlashcards">Карточки формул</button>
+    </div>
+  </div>
   <div id="theorySheetsView"><div class="section-head"><div><h2>Шпаргалки ОГЭ</h2><p>Выбери номер, чтобы повторить основные правила и формулы.</p></div></div>
   <div class="theory-sheets-layout">
     <aside class="sheet-sidebar"><h3>Разделы</h3><div class="theory-number-grid" id="theoryNumbers" aria-label="Разделы шпаргалок"></div></aside>
@@ -2906,7 +2923,7 @@ window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OG
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory-prototypes.js?v=20261228-carddesign1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-history1"></script><script src="homework-notifications.js?v=20261229-noticedismiss1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script><script src="student-activity.js?v=20261229-activity1"></script><script src="back-navigation.js?v=20261229-teacherdash1"></script>
+</script><script src="theory-prototypes.js?v=20261229-catalognav1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-history1"></script><script src="homework-notifications.js?v=20261229-noticedismiss1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script><script src="student-activity.js?v=20261229-activity1"></script><script src="back-navigation.js?v=20261229-teacherdash1"></script>
 <script src="lesson-notes.js?v=20261229-notenotice1"></script>
 <script src="teacher-dashboard.js?v=20261229-weaktopics1"></script>
 <script src="student-dashboard.js?v=20261229-notenotice1"></script>
