@@ -63,6 +63,10 @@
   const progress=active&&!p.workspace.hidden?topicProgress(p,active,solved):null;
   p.count.textContent=progress?progressText(progress):active?plural(active.count):"";
   p.count.classList.toggle("practice-topic-current-complete",!!progress?.complete);
+  if(p.progressTrack){
+   p.progressTrack.hidden=!progress;p.progressWrap.classList.toggle("practice-topic-progress-complete",!!progress?.complete);
+   if(progress){p.progressFill.style.width=(100*progress.correct/progress.total)+"%";p.progressTrack.setAttribute("aria-valuemin","0");p.progressTrack.setAttribute("aria-valuemax",String(progress.total));p.progressTrack.setAttribute("aria-valuenow",String(progress.correct));}
+  }
  }
  function syncQuick(p,items,active){
   p.name.textContent=active?.value?active.name:"Все темы";
@@ -286,12 +290,14 @@
   if(n>=6){
    panel.classList.add("practice-simple-theme");first.classList.add("practice-theme-current");
    const meta=el("div","practice-theme-meta"),sub=el("span","practice-control-label","Текущая тема"),shuffle=el("input"),shuffleLabel=el("label","practice-theme-shuffle");
-   first.replaceChildren();meta.append(sub,name);first.append(meta,count);
+   const progressWrap=el("div","practice-workspace-progress"),progressTrack=el("span","practice-topic-progress-track"),progressFill=el("span","practice-topic-progress-fill");
+   progressTrack.setAttribute("role","progressbar");progressTrack.setAttribute("aria-label","Прогресс текущей темы");progressTrack.hidden=true;progressTrack.append(progressFill);progressWrap.append(count,progressTrack);
+   first.replaceChildren();meta.append(sub,name);first.append(meta,progressWrap);
    choice.replaceChildren(el("span","","Сменить тему"),el("span",""," →"));choice.removeAttribute("aria-haspopup");choice.setAttribute("aria-label","Сменить тему");
    choice.onclick=()=>openTopics(n,true);
    shuffle.type="checkbox";shuffle.setAttribute("aria-label","Решать вперемешку");shuffleLabel.append(shuffle,el("span","","Вперемешку"));shuffle.onchange=()=>{mode.value=shuffle.checked?"random":"order";mode.dispatchEvent(new Event("change",{bubbles:true}));sync(p);};
    second.replaceChildren(choice,shuffleLabel);second.className="practice-theme-actions";
-   Object.assign(p,{quick:true,shuffle});
+   Object.assign(p,{quick:true,shuffle,progressWrap,progressTrack,progressFill});
    const label=$("label"+n),counter=$("counter"+n);
    if(label&&counter&&label.parentElement===counter.parentElement){label.parentElement.classList.add("prototype-compact-counter");}
   }
