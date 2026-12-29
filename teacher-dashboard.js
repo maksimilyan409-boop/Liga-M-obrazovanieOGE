@@ -74,10 +74,33 @@
   prev.disabled=historyPage===0;next.disabled=historyPage>=pages-1;historyCount.textContent=filtered.length?((historyPage*limit+1)+"–"+Math.min(filtered.length,(historyPage+1)*limit)+" из "+filtered.length):"0 действий";
  }
  filter.onchange=number.onchange=()=>{historyPage=0;renderHistory();};prev.onclick=()=>{if(historyPage>0){historyPage--;renderHistory();}};next.onclick=()=>{historyPage++;renderHistory();};
+ const weakTopicNames={"1":"Практические задачи","2":"Практические задачи","3":"Практические задачи","4":"Практические задачи","5":"Практические задачи","6":"Числа и вычисления","7":"Координатная прямая","8":"Алгебраические выражения","9":"Уравнения","10":"Теория вероятностей","11":"Графики функций","12":"Формулы","13":"Неравенства и системы","14":"Последовательности и прогрессии","15":"Треугольники","16":"Окружности","17":"Четырёхугольники","18":"Геометрия на клетках","19":"Геометрические утверждения"},MIN_ATTEMPTS=3,WEAK_ACCURACY=.6;
+ let weakExpanded=false;
+ function weakTopics(stats){
+  const tested=stats.filter(x=>Number.isInteger(x.exam)&&x.exam>=1&&x.exam<=19&&Number.isFinite(x.attempts)&&x.attempts>=MIN_ATTEMPTS&&Number.isFinite(x.right)&&x.right>=0&&x.right<=x.attempts);
+  const weak=tested.filter(x=>x.right/x.attempts<WEAK_ACCURACY).sort((a,b)=>a.right/a.attempts-b.right/b.attempts||b.attempts-a.attempts||a.exam-b.exam);
+  const section=el("section","td-weak"+(weak.length?" td-weak-found":"")),heading=el("div","td-weak-heading"),title=el("h3","","Темы, требующие повторения");
+  heading.append(title);if(weak.length){heading.append(el("span","td-weak-count",String(weak.length)));}section.append(heading);
+  if(!tested.length){section.append(el("p","td-weak-empty","Для оценки нужно не менее 3 попыток по номеру."));return section;}
+  if(!weak.length){section.append(el("p","td-weak-empty","По номерам с достаточным количеством попыток слабых тем пока не выявлено."));return section;}
+  section.append(el("p","td-weak-criterion","От 3 попыток · точность ниже 60%"));
+  const list=el("div","td-weak-list"),more=makeButton("","td-weak-more");more.setAttribute("aria-controls","td-weak-list");list.id="td-weak-list";
+  function display(){
+   list.replaceChildren();
+   for(const x of (weakExpanded?weak:weak.slice(0,3))){
+    const row=el("div","td-weak-row"),subject=el("div","td-weak-subject"),score=el("div","td-weak-score"),pct=Math.round(x.right/x.attempts*100);
+    subject.append(el("strong","","№"+x.exam+" · "+weakTopicNames[x.exam]));
+    score.append(el("strong","td-weak-pct",pct+"%"),el("small","",x.right+" из "+x.attempts));
+    row.append(subject,score);list.append(row);
+   }
+   more.textContent=weakExpanded?"Свернуть":"Показать ещё "+(weak.length-3);more.setAttribute("aria-expanded",String(weakExpanded));more.hidden=weak.length<=3;
+  }
+  more.onclick=()=>{weakExpanded=!weakExpanded;display();};section.append(list,more);display();return section;
+ }
  function tidyResults(stats){
   const grid=details.querySelector(".cloud-grid");if(!grid)return;
   const summary=details.querySelector(".cloud-summary");
-  if(summary){const label=summary.querySelector(".cloud-metric span");if(label)label.textContent="Попытки";}
+  if(summary){const label=summary.querySelector(".cloud-metric span");if(label)label.textContent="Попытки";summary.after(weakTopics(stats));}
   const boxes=[...grid.querySelectorAll(".cloud-number")];
   const second=el("div","cloud-grid"),group1=el("h3","","Первая часть"),group2=el("h3","","Вторая часть — просмотры"),legend=el("p","td-number-legend","Верно / попытки · — нет ответов");
   for(let i=0;i<boxes.length;i++){const n=i+1,s=stats.find(x=>x.exam===n),b=boxes[i];
@@ -93,7 +116,7 @@
  renderStudentDetail=function(d){
   oldRender(d);if(!d?.student||d.student.id!==selectedStudentId||signedIn?.role!=="teacher")return;
   const changed=shown!==d.student.id,newData=JSON.stringify(d);
-  if(changed){historyPage=0;filter.value="all";number.value="";}
+  if(changed){historyPage=0;filter.value="all";number.value="";weakExpanded=false;}
   if(newData!==lastData||changed||details.querySelector(".cloud-history")){
    if(details.querySelector(".cloud-grid")&&[...details.children].some(e=>e.tagName==="H3"&&e.textContent==="Последние действия"))tidyResults(d.stats||[]);
    rawHistory=Array.isArray(d.history)?d.history:[];renderHistory();lastData=newData;

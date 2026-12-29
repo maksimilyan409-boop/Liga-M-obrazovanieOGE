@@ -1881,6 +1881,26 @@ html[data-theme=dark] .hw-notify-behind{background:#364152;color:#e3eaf5}
 @media(max-width:720px) and (hover:hover) and (pointer:fine){.hw-notify-front{grid-template-columns:minmax(0,1fr) 37px}.hw-notify-dismiss{display:grid}}
 @media(prefers-reduced-motion:reduce){.hw-notify-front{transition:none}}
 </style>
+<style>
+.td-weak{border:1px solid var(--line);border-radius:11px;padding:13px 15px;margin:0 0 17px;background:var(--bg)}
+.td-weak.td-weak-found{border-color:#edc8cd;background:#fff6f5}
+.td-weak-heading{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.td-weak-heading h3{margin:0;color:var(--ink);font-size:15px;line-height:1.4}
+.td-weak-found .td-weak-heading h3{color:#943744}
+.td-weak-count{display:inline-grid;place-items:center;min-width:23px;height:23px;border-radius:7px;background:#f7dce0;color:#9b3340;font-size:12px;font-weight:750}
+.td-weak-criterion,.td-weak-empty{color:var(--muted);font-size:12px;margin:4px 0 0;line-height:1.45}
+.td-weak-list{margin-top:7px}.td-weak-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid #f0d8da}
+.td-weak-subject{min-width:0;font-size:13px;overflow-wrap:anywhere;line-height:1.4}.td-weak-subject strong{font-weight:600}
+.td-weak-score{display:flex;align-items:center;gap:12px;flex-shrink:0;text-align:right}
+.td-weak-score .td-weak-pct{color:#a63643;font-size:15px;font-variant-numeric:tabular-nums}.td-weak-score small{font-size:11px;color:var(--muted);min-width:50px}
+.td-weak-more{background:transparent;color:#9b3340;border:0;padding:5px 0;font-size:12px;box-shadow:none;font-weight:650;cursor:pointer}
+.td-weak-more[hidden]{display:none!important}
+html[data-theme=dark] .td-weak.td-weak-found{background:#39282d;border-color:#70444f}
+html[data-theme=dark] .td-weak-found .td-weak-heading h3,html[data-theme=dark] .td-weak-score .td-weak-pct,html[data-theme=dark] .td-weak-more{color:#ffbfc7}
+html[data-theme=dark] .td-weak-count{background:#623b46;color:#ffdce0}
+html[data-theme=dark] .td-weak-row{border-color:#5b3b44}
+@media(max-width:600px){.td-weak{padding:10px 11px;margin-bottom:12px}.td-weak-heading h3{font-size:14px}.td-weak-score{flex-direction:column;align-items:flex-end;gap:2px}.td-weak-score small{min-width:0}.td-weak-row{gap:7px;padding:7px 0}.td-weak-subject{font-size:12px}}
+</style>
 </head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -2546,7 +2566,7 @@ window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OG
 })();
 </script><script src="theory-prototypes.js?v=20261228-carddesign1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-history1"></script><script src="homework-notifications.js?v=20261229-noticedismiss1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script><script src="student-activity.js?v=20261229-activity1"></script><script src="back-navigation.js?v=20261229-teacherdash1"></script>
 <script src="lesson-notes.js?v=20261229-notenotice1"></script>
-<script src="teacher-dashboard.js?v=20261229-studentdash2"></script>
+<script src="teacher-dashboard.js?v=20261229-weaktopics1"></script>
 <script src="student-dashboard.js?v=20261229-notenotice1"></script>
 </body></html>
 
