@@ -1504,7 +1504,11 @@ html[data-theme=dark] #practiceView .workspace[id^="fipi"][id$="Workspace"] .wor
 html[data-theme=dark] .task6-help-primary,html[data-theme=dark] .task6-hint{background:#263b61;color:#b9d1ff;border-color:#405e95}html[data-theme=dark] .task6-hint strong{color:#b9d1ff}html[data-theme=dark] .task6-final{background:#173e30;color:#a8e9be;border-color:#38684c}
 @media(max-width:600px){.task6-help-controls{gap:8px}.task6-help-btn{flex:1;padding:10px 8px;font-size:13px}.task6-hint,.task6-solution{padding:12px}.task6-math{font-size:20px}.task6-step p,.task6-hint p{font-size:15px}.task6-solution h3{font-size:18px}}
 </style>
-</head>
+<style id="task6-column-style">
+.task6-column{display:inline-block;vertical-align:top;padding:12px 18px;border:1px solid var(--line);border-radius:8px;background:var(--white);font-family:Consolas,"Courier New",monospace;font-variant-numeric:tabular-nums;font-size:26px;line-height:1.55;letter-spacing:.035em;text-align:right;white-space:pre}
+.task6-column-row{white-space:pre;display:block;padding:0 4px;line-height:1.55}.task6-column-rule{border-bottom:2px solid currentColor}.task6-column-result{font-weight:700;color:#2456ad}html[data-theme=dark] .task6-column-result{color:#b9d1ff}
+@media(max-width:600px){.task6-column{font-size:23px;padding:8px 14px}}
+</style></head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
 <header><div class="shell header">
@@ -2128,7 +2132,7 @@ try{
   const old=JSON.parse(sessionStorage.getItem(pagePositionKey)||"null");
   if(reload&&old?.scope===accountScope&&["practice","account","homework","exam","mistakes","theory","challenge"].includes(old.view))savedPagePosition=old;
 }catch{}
-window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OGEFinishPageRestore?.();</script><script src="data6.js"></script><script src="data8.js"></script><script src="app.js?v=20261229-mastery1"></script><script src="trainer6.js"></script><script src="task6-solutions.js?v=20261229-solutions1"></script><script src="trainer8.js"></script>
+window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OGEFinishPageRestore?.();</script><script src="data6.js"></script><script src="data8.js"></script><script src="app.js?v=20261229-mastery1"></script><script src="trainer6.js"></script><script src="task6-solutions.js?v=20261229-columns2"></script><script src="trainer8.js"></script>
 <script src="cloud-config.js?v=20261229-cloudflare1"></script><script src="accounts-smooth.js?v=20261229-reloadfix1"></script><script src="lazy-sections.js?v=20261228-practicefast1"></script><script src="mistakes.js?v=20261228-navigation1"></script><script src="exam.js?v=20261228-grades1"></script><script src="homework-custom.js?v=20261229-builderdraft1"></script><script src="homework-student-names.js?v=20261229-templates1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
 (function(){
   const menu=document.getElementById('trainerMenu');
