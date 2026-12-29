@@ -1672,7 +1672,11 @@ html[data-theme=dark] .practice-topic-card-heading{background:#263b60;color:#e3e
 <style id="oge-back-nav-style">
 .oge-screen-back{display:none}
 @media(min-width:761px){.oge-screen-back:not([hidden]){display:inline-flex;align-items:center;gap:6px;margin:0 0 12px;border:1px solid var(--line);border-radius:8px;padding:8px 14px;background:var(--white);color:var(--ink);font-weight:700;font-size:13px}}
-</style></head>
+</style><style id="oge-mobile-zoom-fix">
+/* Keep panning and pinch-to-zoom; disable double-tap zoom. */
+:where(html,body,body *){touch-action:manipulation;}
+</style>
+</head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
 <header><div class="shell header">
