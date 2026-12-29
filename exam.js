@@ -105,7 +105,7 @@ const button=(cls,text,fn)=>{const a=el("button",cls,text);a.type="button";a.onc
 function saveExam(){try{practiceStorage.setItem(storageKey,JSON.stringify(state));}catch{$("examNotice").textContent="Не удалось сохранить пробник в браузере.";}}
 function readExam(){try{const x=JSON.parse(practiceStorage.getItem(storageKey)||"null");if(x&&Array.isArray(x.tasks)&&x.tasks.length===25&&x.tasks.every((id,i)=>ids[i].some(k=>String(k)===String(id)))&&["running","grading","finished"].includes(x.status)&&Number.isFinite(x.deadline)&&x.answers&&x.paper&&x.scores)return x;}catch{}return null;}
 state=readExam();
-function ensureExtras(){if(!state)return;state.flags=state.flags&&typeof state.flags==="object"?state.flags:{};state.retrySolved=state.retrySolved&&typeof state.retrySolved==="object"?state.retrySolved:{};state.spent=state.spent&&typeof state.spent==="object"?state.spent:{};}
+function ensureExtras(){if(!state)return;state.flags=state.flags&&typeof state.flags==="object"?state.flags:{};state.spent=state.spent&&typeof state.spent==="object"?state.spent:{};}
 ensureExtras();
 let timerHidden=false,focusStart=0;
 try{timerHidden=practiceStorage.getItem("oge-exam-timer-hidden-v1")==="true";}catch{}
@@ -117,9 +117,6 @@ function accountTime(){
 function timeLabel(n){const sec=Math.floor((Number(state.spent?.[n])||0)/1000);return sec?Math.floor(sec/60)+" мин "+sec%60+" с":"—";}
 function timerUI(){const running=state?.status==="running";$("examTimer").hidden=running&&timerHidden;$("examTimerToggle").hidden=!running;$("examTimerToggle").textContent=timerHidden?"Показать таймер":"Скрыть таймер";$("examTimerToggle").setAttribute("aria-pressed",String(timerHidden));}
 $("examTimerToggle").onclick=()=>{timerHidden=!timerHidden;try{practiceStorage.setItem("oge-exam-timer-hidden-v1",String(timerHidden));}catch{}timerUI();};
-const header=document.querySelector("header");
-function stickyTop(){const p=header&&getComputedStyle(header).position;$("examView").style.setProperty("--exam-sticky-top",((p==="sticky"||p==="fixed")?header.getBoundingClientRect().height:0)+"px");}
-if(header&&typeof ResizeObserver==="function")new ResizeObserver(stickyTop).observe(header);stickyTop();
 document.addEventListener("visibilitychange",()=>{accountTime();if(state?.status==="running")saveExam();});
 window.addEventListener("pagehide",()=>{accountTime();if(state?.status==="running")saveExam();});
 
@@ -292,19 +289,10 @@ function renderResult(){
   const content=el("div","exam-grade-content"),geom=el("span","exam-geometry-check","Геометрия: "+geometry+" из 11 "+(geometry>=2?"· минимум выполнен":"· нужно минимум 2"));geom.setAttribute("data-passed",String(geometry>=2));
   let explanation=geometry<2&&total>=8?"По общим баллам оценка выше, но без 2 баллов по геометрии ставится только «2».":total<8?"Для оценки «3» нужно не менее 8 баллов и минимум 2 по геометрии.":"Оценка рассчитана по общему баллу и результату по геометрии.";
   if(!complete)explanation+=" Оценка предварительная: проверь задания второй части.";
-  content.append(el("h4","",complete?"Итоговая оценка (самопроверка)":"Предварительная оценка"),geom,el("p","",explanation));gradeCard.append(number,content);box.append(gradeCard);box.append(scoreScale(total,geometry,mark));
+  content.append(el("h4","",complete?"Итоговая оценка (самопроверка)":"Предварительная оценка"),geom,el("p","",explanation));gradeCard.append(number,content);box.append(gradeCard);
   const m=el("div","exam-result-metrics");for(const [a,b] of [[first+" / 19","Первая часть"],[second+" / 12","Самооценка второй части"],[(first+second)+" / 31",checked===6?"Итог (самооценка)":"Предварительный итог"]]){const d=el("div");d.append(el("strong","",a),el("span","",b));m.append(d);}box.append(m,el("p","muted","Проверено заданий второй части: "+checked+" из 6. Результат сохранён в этом браузере."));
-  const actions=el("div","exam-result-actions"),remaining=retryNumbers();if(remaining.length)actions.append(button("primary","Повторить ошибки и пропуски · "+remaining.length,openRetry),el("small","","Первая часть · исходный результат не изменится"));else if(Object.values(state.grades).some(r=>!r.correct))actions.append(el("small","","Ошибки и пропуски первой части отработаны."));if(actions.childNodes.length)box.append(actions);
   const details=el("details"),summary=el("summary","","Ответы первой части");details.append(summary);const table=el("table","exam-result-table"),head=el("tr");for(const s of ["№","Твой ответ","Результат","Время"])head.append(el("th","",s));table.append(head);
   for(let n=1;n<=19;n++){const r=el("tr"),a=el("td");a.append(button("","№"+n,()=>showQuestion(n)));r.append(a,el("td","",state.answers[n]||"—"),el("td","",state.grades[n]?.correct?"Верно":state.grades[n]?.blank?"Нет ответа":"Неверно"),el("td","",timeLabel(n)));table.append(r);}details.append(table);box.append(details);
-}
-function scoreScale(total,geometry,mark){
- const section=el("div","exam-score-scale"),head=el("div","exam-score-scale-head");
- const threshold={2:8,3:15,4:22}[mark],missing=Math.max(0,threshold-total),word=n=>n%10===1&&n%100!==11?"балл":n%10>=2&&n%10<=4&&!(n%100>=12&&n%100<=14)?"балла":"баллов",next=mark===5?"Максимальная оценка":((missing>0?"До «"+(mark+1)+"»: "+missing+" "+word(missing):"Баллов для «"+(mark+1)+"» достаточно")+(geometry<2?" · по геометрии не хватает "+(2-geometry)+" "+word(2-geometry):""));
- head.append(el("strong","",total+" из 31 балла"),el("span","",next));
- const segments=el("div","exam-score-segments");segments.setAttribute("role","img");segments.setAttribute("aria-label",total+" из 31 балла");
- for(let i=1;i<=31;i++){const item=el("span",i<=total?"earned":"");item.title=String(i);segments.append(item);}
- const labels=el("div","exam-score-labels");for(const n of [8,15,22,31])labels.append(el("span","",n));section.append(head,segments,labels);return section;
 }
 function updateFlags(){
  const marks=Object.keys(state.flags).filter(n=>state.flags[n]).map(Number).filter(n=>n>=1&&n<=25);
@@ -329,24 +317,6 @@ $("examSheet").onclick=()=>{
   const b=button("exam-sheet-item","",()=>{d.close();showQuestion(n);});b.append(el("strong","","№"+n+(state.flags[n]?" ⚑":"")),el("span","",n<=19?(state.answers[n]||"—"):(state.paper[n]?"На бумаге":"—")));list.append(b);
  }d.append(list);d.showModal();
 };
-function retryNumbers(){return Array.from({length:19},(_,i)=>i+1).filter(n=>state.grades[n]&&!state.grades[n].correct&&!state.retrySolved[n]);}
-function openRetry(){
- const nums=retryNumbers();if(!nums.length||state.status!=="finished")return;
- const d=makeExamDialog("Повторение ошибок");let index=0,token=0;
- const sub=el("p","muted"),box=el("div","exam-retry-question"),form=el("form","exam-retry-input"),input=el("input"),check=button("primary","Проверить",()=>{}),feedback=el("p","exam-retry-feedback"),controls=el("div","exam-retry-controls"),prev=button("secondary","← Предыдущее",()=>{index--;render();}),next=button("primary","Следующее →",()=>{index++;render();});
- input.setAttribute("aria-label","Ответ");input.placeholder="Введите ответ";input.autocomplete="off";check.type="submit";form.append(input,check);feedback.setAttribute("role","status");controls.append(prev,next);d.append(sub,box,form,feedback,controls);
- async function render(){
-  const n=nums[index],t=++token;sub.textContent="Задание №"+n+" · "+(index+1)+" из "+nums.length+" · отработано "+nums.filter(x=>state.retrySolved[x]).length;
-  prev.disabled=index===0;next.textContent=index===nums.length-1?"Завершить":"Следующее →";next.onclick=()=>{if(index===nums.length-1)d.close();else{index++;render();}};
-  input.value="";input.disabled=true;check.disabled=true;feedback.textContent="";feedback.className="exam-retry-feedback";box.textContent="Загружаем задание…";
-  try{
-   const q=await question(n);if(t!==token||!d.open)return;box.replaceChildren();drawQuestion(box,q,n,{editable:true,value:"",onChoose:v=>{input.value=v;}});input.disabled=false;check.disabled=false;
-   if(state.retrySolved[n]){feedback.textContent="Уже решено верно";feedback.classList.add("good");}
-   form.onsubmit=e=>{e.preventDefault();if(!input.value.trim())return;const good=grade(n,q,input.value);feedback.textContent=good?"Верно!":"Пока неверно. Попробуй ещё раз.";feedback.className="exam-retry-feedback "+(good?"good":"bad");if(good){state.retrySolved[n]=true;saveExam();sub.textContent="Задание №"+n+" · "+(index+1)+" из "+nums.length+" · отработано "+nums.filter(x=>state.retrySolved[x]).length;}};
-  }catch{if(t===token&&d.open){box.textContent="Не удалось загрузить задание.";box.append(button("secondary","Повторить загрузку",render));}}
- }
- d.addEventListener("close",()=>{token++;if(state?.status==="finished"&&active)renderResult();},{once:true});d.showModal();render();
-}
 const numberButtons={};
 for(let n=1;n<=25;n++){const b=button("exam-number",n,()=>showQuestion(n));numberButtons[n]=b;$(n<=19?"examNumbersOne":"examNumbersTwo").append(b);}
 $("examNav").onclick=openExam;
