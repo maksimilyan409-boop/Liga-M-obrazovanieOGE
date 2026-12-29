@@ -1476,6 +1476,18 @@ html[data-theme=dark] #practiceView .workspace[id^="fipi"][id$="Workspace"] .wor
  #practiceView .workspace[id^="fipi"][id$="Workspace"] .workspace-head{flex-direction:column;align-items:flex-start;gap:12px;padding-bottom:8px}
  #practiceView .workspace[id^="fipi"][id$="Workspace"] .workspace-head .close{order:-1;min-height:44px;padding:10px 15px}
 }
+</style><style id="practice-mobile-bottom-back-style">
+@media(max-width:600px){
+ #practiceView .workspace[id^="fipi"][id$="Workspace"]:not(.mistake-review-workspace) > .workspace-foot{
+   display:flex!important;justify-content:center;align-items:center;padding:4px 0 10px;margin:0;
+ }
+ #practiceView .workspace[id^="fipi"][id$="Workspace"] > .workspace-foot button[id^="export"]{display:none!important}
+ #practiceView .workspace[id^="fipi"][id$="Workspace"] > .workspace-foot button[id$="Bottom"]{
+   flex:1 1 auto;min-height:44px;padding:10px 16px;border:1px solid var(--line);border-radius:10px;
+   background:var(--white)!important;color:var(--blue);font:600 14px/1.35 system-ui,sans-serif;box-shadow:none;
+ }
+ #practiceView .workspace[id^="fipi"][id$="Workspace"] > .workspace-foot button[id$="Bottom"]:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+}
 </style></head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -1557,7 +1569,7 @@ html[data-theme=dark] #practiceView .workspace[id^="fipi"][id$="Workspace"] .wor
     <div class="fipi-controls"><button class="secondary" id="previous1">Назад</button><button class="secondary" id="skip1">Пропустить</button><button class="primary" id="next1">Следующее задание</button></div>
     <div class="exercise-summary"><span>Решено: <b id="attempted1">0</b></span><span>Верно: <b id="right1">0</b></span><span>Точность: <b id="percent1">—</b></span></div>
   </div>
-  <div class="workspace-foot"><button id="export1" class="secondary">Скачать результаты для преподавателя</button><button id="close1Bottom" class="secondary">К списку номеров</button></div>
+  <div class="workspace-foot"><button id="export1" class="secondary">Скачать результаты для преподавателя</button><button id="close1Bottom" class="secondary">← К списку заданий</button></div>
 </section>
 <section id="fipi2Workspace" class="workspace" hidden>
   <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№2 · Практические задачи</h2><p class="fipi-count">79 заданий из загруженного файла</p></div><button class="close" id="close2" aria-label="К списку заданий">← К списку заданий</button></div>
@@ -1574,7 +1586,7 @@ html[data-theme=dark] #practiceView .workspace[id^="fipi"][id$="Workspace"] .wor
     <div class="fipi-controls"><button class="secondary" id="previous2">Назад</button><button class="secondary" id="skip2">Пропустить</button><button class="primary" id="next2">Следующее задание</button></div>
     <div class="exercise-summary"><span>Решено: <b id="attempted2">0</b></span><span>Верно: <b id="right2">0</b></span><span>Точность: <b id="percent2">—</b></span></div>
   </div>
-  <div class="workspace-foot"><button id="export2" class="secondary">Скачать результаты для преподавателя</button><button id="close2Bottom" class="secondary">К списку номеров</button></div>
+  <div class="workspace-foot"><button id="export2" class="secondary">Скачать результаты для преподавателя</button><button id="close2Bottom" class="secondary">← К списку заданий</button></div>
 </section>
 <section id="fipi3Workspace" class="workspace" hidden>
   <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№3 · Практические задачи</h2><p class="fipi-count">79 заданий из загруженного файла</p></div><button class="close" id="close3" aria-label="К списку заданий">← К списку заданий</button></div>
@@ -1591,7 +1603,7 @@ html[data-theme=dark] #practiceView .workspace[id^="fipi"][id$="Workspace"] .wor
     <div class="fipi-controls"><button class="secondary" id="previous3">Назад</button><button class="secondary" id="skip3">Пропустить</button><button class="primary" id="next3">Следующее задание</button></div>
     <div class="exercise-summary"><span>Решено: <b id="attempted3">0</b></span><span>Верно: <b id="right3">0</b></span><span>Точность: <b id="percent3">—</b></span></div>
   </div>
-  <div class="workspace-foot"><button id="export3" class="secondary">Скачать результаты для преподавателя</button><button id="close3Bottom" class="secondary">К списку номеров</button></div>
+  <div class="workspace-foot"><button id="export3" class="secondary">Скачать результаты для преподавателя</button><button id="close3Bottom" class="secondary">← К списку заданий</button></div>
 </section>
 <section id="fipi4Workspace" class="workspace" hidden>
   <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№4 · Практические задачи</h2><p class="fipi-count">79 заданий из загруженного файла</p></div><button class="close" id="close4" aria-label="К списку заданий">← К списку заданий</button></div>
@@ -1608,7 +1620,7 @@ html[data-theme=dark] #practiceView .workspace[id^="fipi"][id$="Workspace"] .wor
     <div class="fipi-controls"><button class="secondary" id="previous4">Назад</button><button class="secondary" id="skip4">Пропустить</button><button class="primary" id="next4">Следующее задание</button></div>
     <div class="exercise-summary"><span>Решено: <b id="attempted4">0</b></span><span>Верно: <b id="right4">0</b></span><span>Точность: <b id="percent4">—</b></span></div>
   </div>
-  <div class="workspace-foot"><button id="export4" class="secondary">Скачать результаты для преподавателя</button><button id="close4Bottom" class="secondary">К списку номеров</button></div>
+  <div class="workspace-foot"><button id="export4" class="secondary">Скачать результаты для преподавателя</button><button id="close4Bottom" class="secondary">← К списку заданий</button></div>
 </section>
 <section id="fipi5Workspace" class="workspace" hidden>
   <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№5 · Практические задачи</h2><p class="fipi-count">79 заданий из загруженного файла</p></div><button class="close" id="close5" aria-label="К списку заданий">← К списку заданий</button></div>
@@ -1625,7 +1637,7 @@ html[data-theme=dark] #practiceView .workspace[id^="fipi"][id$="Workspace"] .wor
     <div class="fipi-controls"><button class="secondary" id="previous5">Назад</button><button class="secondary" id="skip5">Пропустить</button><button class="primary" id="next5">Следующее задание</button></div>
     <div class="exercise-summary"><span>Решено: <b id="attempted5">0</b></span><span>Верно: <b id="right5">0</b></span><span>Точность: <b id="percent5">—</b></span></div>
   </div>
-  <div class="workspace-foot"><button id="export5" class="secondary">Скачать результаты для преподавателя</button><button id="close5Bottom" class="secondary">К списку номеров</button></div>
+  <div class="workspace-foot"><button id="export5" class="secondary">Скачать результаты для преподавателя</button><button id="close5Bottom" class="secondary">← К списку заданий</button></div>
 </section>
 <section id="fipi6Workspace" class="workspace" hidden>
   <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№6 · Числа и вычисления</h2><p class="fipi-count">95 заданий из загруженного файла</p></div><button class="close" id="close6" aria-label="К списку заданий">← К списку заданий</button></div>
@@ -1643,7 +1655,7 @@ html[data-theme=dark] #practiceView .workspace[id^="fipi"][id$="Workspace"] .wor
     <div class="fipi-controls"><button class="secondary" id="previous6">Назад</button><button class="secondary" id="skip6">Пропустить</button><button class="primary" id="next6">Следующее задание</button></div>
     <div class="exercise-summary"><span>Решено: <b id="attempted6">0</b></span><span>Верно: <b id="right6">0</b></span><span>Точность: <b id="percent6">—</b></span></div>
   </div>
-  <div class="workspace-foot"><button id="export6" class="secondary">Скачать результаты для преподавателя</button><button id="close6Bottom" class="secondary">К списку номеров</button></div>
+  <div class="workspace-foot"><button id="export6" class="secondary">Скачать результаты для преподавателя</button><button id="close6Bottom" class="secondary">← К списку заданий</button></div>
 </section>
 <section id="fipi7Workspace" class="workspace" hidden>
   <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№7 · Координатная прямая</h2><p class="fipi-count">173 задания из загруженного файла</p></div><button class="close" id="close7" aria-label="К списку заданий">← К списку заданий</button></div>
@@ -1662,7 +1674,7 @@ html[data-theme=dark] #practiceView .workspace[id^="fipi"][id$="Workspace"] .wor
     <div class="fipi-controls"><button class="secondary" id="previous7">Назад</button><button class="secondary" id="skip7">Пропустить</button><button class="primary" id="check7" disabled>Проверить ответ</button><button class="primary" id="next7">Следующее задание</button></div>
     <div class="exercise-summary"><span>Решено: <b id="attempted7">0</b></span><span>Верно: <b id="right7">0</b></span><span>Точность: <b id="percent7">—</b></span></div>
   </div>
-  <div class="workspace-foot"><button id="export7" class="secondary">Скачать результаты для преподавателя</button><button id="close7Bottom" class="secondary">К списку номеров</button></div>
+  <div class="workspace-foot"><button id="export7" class="secondary">Скачать результаты для преподавателя</button><button id="close7Bottom" class="secondary">← К списку заданий</button></div>
 </section>
 <section id="fipi8Workspace" class="workspace" hidden>
   <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№8 · Алгебраические выражения</h2><p class="fipi-count">267 заданий из загруженного файла</p></div><button class="close" id="close8" aria-label="К списку заданий">← К списку заданий</button></div>
@@ -1681,7 +1693,7 @@ html[data-theme=dark] #practiceView .workspace[id^="fipi"][id$="Workspace"] .wor
     <div class="fipi-controls"><button class="secondary" id="previous8">Назад</button><button class="secondary" id="skip8">Пропустить</button><button class="primary" id="next8">Следующее задание</button></div>
     <div class="exercise-summary"><span>Решено: <b id="attempted8">0</b></span><span>Верно: <b id="right8">0</b></span><span>Точность: <b id="percent8">—</b></span></div>
   </div>
-  <div class="workspace-foot"><button id="export8" class="secondary">Скачать результаты для преподавателя</button><button id="close8Bottom" class="secondary">К списку номеров</button></div>
+  <div class="workspace-foot"><button id="export8" class="secondary">Скачать результаты для преподавателя</button><button id="close8Bottom" class="secondary">← К списку заданий</button></div>
 </section>
 <section id="fipi9Workspace" class="workspace" hidden>
   <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№9 · Уравнения</h2><p class="fipi-count">111 заданий из загруженного файла</p></div><button class="close" id="close9" aria-label="К списку заданий">← К списку заданий</button></div>
@@ -1699,7 +1711,7 @@ html[data-theme=dark] #practiceView .workspace[id^="fipi"][id$="Workspace"] .wor
     <div class="fipi-controls"><button class="secondary" id="previous9">Назад</button><button class="secondary" id="skip9">Пропустить</button><button class="primary" id="next9">Следующее задание</button></div>
     <div class="exercise-summary"><span>Решено: <b id="attempted9">0</b></span><span>Верно: <b id="right9">0</b></span><span>Точность: <b id="percent9">—</b></span></div>
   </div>
-  <div class="workspace-foot"><button id="export9" class="secondary">Скачать результаты для преподавателя</button><button id="close9Bottom" class="secondary">К списку номеров</button></div>
+  <div class="workspace-foot"><button id="export9" class="secondary">Скачать результаты для преподавателя</button><button id="close9Bottom" class="secondary">← К списку заданий</button></div>
 </section>
 <section id="fipi10Workspace" class="workspace" hidden>
   <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№10 · Теория вероятностей</h2><p class="fipi-count">228 заданий из загруженного файла</p></div><button class="close" id="close10" aria-label="К списку заданий">← К списку заданий</button></div>
@@ -1716,7 +1728,7 @@ html[data-theme=dark] #practiceView .workspace[id^="fipi"][id$="Workspace"] .wor
     <div class="fipi-controls"><button class="secondary" id="previous10">Назад</button><button class="secondary" id="skip10">Пропустить</button><button class="primary" id="next10">Следующее задание</button></div>
     <div class="exercise-summary"><span>Решено: <b id="attempted10">0</b></span><span>Верно: <b id="right10">0</b></span><span>Точность: <b id="percent10">—</b></span></div>
   </div>
-  <div class="workspace-foot"><button id="export10" class="secondary">Скачать результаты для преподавателя</button><button id="close10Bottom" class="secondary">К списку номеров</button></div>
+  <div class="workspace-foot"><button id="export10" class="secondary">Скачать результаты для преподавателя</button><button id="close10Bottom" class="secondary">← К списку заданий</button></div>
 </section>
 <section id="fipi11Workspace" class="workspace" hidden>
   <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№11 · Графики функций</h2><p class="fipi-count">102 задания из загруженного файла</p></div><button class="close" id="close11" aria-label="К списку заданий">← К списку заданий</button></div>
@@ -1733,7 +1745,7 @@ html[data-theme=dark] #practiceView .workspace[id^="fipi"][id$="Workspace"] .wor
     <div class="fipi-controls"><button class="secondary" id="previous11">Назад</button><button class="secondary" id="skip11">Пропустить</button><button class="primary" id="next11">Следующее задание</button></div>
     <div class="exercise-summary"><span>Решено: <b id="attempted11">0</b></span><span>Верно: <b id="right11">0</b></span><span>Точность: <b id="percent11">—</b></span></div>
   </div>
-  <div class="workspace-foot"><button id="export11" class="secondary">Скачать результаты для преподавателя</button><button id="close11Bottom" class="secondary">К списку номеров</button></div>
+  <div class="workspace-foot"><button id="export11" class="secondary">Скачать результаты для преподавателя</button><button id="close11Bottom" class="secondary">← К списку заданий</button></div>
 </section>
 <section id="fipi12Workspace" class="workspace" hidden>
   <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№12 · Формулы</h2><p class="fipi-count">166 заданий из загруженного файла</p></div><button class="close" id="close12" aria-label="К списку заданий">← К списку заданий</button></div>
@@ -1750,7 +1762,7 @@ html[data-theme=dark] #practiceView .workspace[id^="fipi"][id$="Workspace"] .wor
     <div class="fipi-controls"><button class="secondary" id="previous12">Назад</button><button class="secondary" id="skip12">Пропустить</button><button class="primary" id="next12">Следующее задание</button></div>
     <div class="exercise-summary"><span>Решено: <b id="attempted12">0</b></span><span>Верно: <b id="right12">0</b></span><span>Точность: <b id="percent12">—</b></span></div>
   </div>
-  <div class="workspace-foot"><button id="export12" class="secondary">Скачать результаты для преподавателя</button><button id="close12Bottom" class="secondary">К списку номеров</button></div>
+  <div class="workspace-foot"><button id="export12" class="secondary">Скачать результаты для преподавателя</button><button id="close12Bottom" class="secondary">← К списку заданий</button></div>
 </section>
 <section id="fipi13Workspace" class="workspace" hidden>
   <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№13 · Неравенства и системы</h2><p class="fipi-count">150 заданий из загруженного файла</p></div><button class="close" id="close13" aria-label="К списку заданий">← К списку заданий</button></div>
@@ -1769,7 +1781,7 @@ html[data-theme=dark] #practiceView .workspace[id^="fipi"][id$="Workspace"] .wor
     <div class="fipi-controls"><button class="secondary" id="previous13">Назад</button><button class="secondary" id="skip13">Пропустить</button><button class="primary" id="check13" disabled>Проверить ответ</button><button class="primary" id="next13">Следующее задание</button></div>
     <div class="exercise-summary"><span>Решено: <b id="attempted13">0</b></span><span>Верно: <b id="right13">0</b></span><span>Точность: <b id="percent13">—</b></span></div>
   </div>
-  <div class="workspace-foot"><button id="export13" class="secondary">Скачать результаты для преподавателя</button><button id="close13Bottom" class="secondary">К списку номеров</button></div>
+  <div class="workspace-foot"><button id="export13" class="secondary">Скачать результаты для преподавателя</button><button id="close13Bottom" class="secondary">← К списку заданий</button></div>
 </section>
 <section id="fipi14Workspace" class="workspace" hidden>
   <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№14 · Последовательности и прогрессии</h2><p class="fipi-count">124 задания из загруженного файла</p></div><button class="close" id="close14" aria-label="К списку заданий">← К списку заданий</button></div>
@@ -1786,7 +1798,7 @@ html[data-theme=dark] #practiceView .workspace[id^="fipi"][id$="Workspace"] .wor
     <div class="fipi-controls"><button class="secondary" id="previous14">Назад</button><button class="secondary" id="skip14">Пропустить</button><button class="primary" id="next14">Следующее задание</button></div>
     <div class="exercise-summary"><span>Решено: <b id="attempted14">0</b></span><span>Верно: <b id="right14">0</b></span><span>Точность: <b id="percent14">—</b></span></div>
   </div>
-  <div class="workspace-foot"><button id="export14" class="secondary">Скачать результаты для преподавателя</button><button id="close14Bottom" class="secondary">К списку номеров</button></div>
+  <div class="workspace-foot"><button id="export14" class="secondary">Скачать результаты для преподавателя</button><button id="close14Bottom" class="secondary">← К списку заданий</button></div>
 </section>
 <section id="fipi15Workspace" class="workspace" hidden>
   <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№15 · Треугольники</h2><p class="fipi-count">252 задания из загруженного файла</p></div><button class="close" id="close15" aria-label="К списку заданий">← К списку заданий</button></div>
@@ -1803,7 +1815,7 @@ html[data-theme=dark] #practiceView .workspace[id^="fipi"][id$="Workspace"] .wor
     <div class="fipi-controls"><button class="secondary" id="previous15">Назад</button><button class="secondary" id="skip15">Пропустить</button><button class="primary" id="next15">Следующее задание</button></div>
     <div class="exercise-summary"><span>Решено: <b id="attempted15">0</b></span><span>Верно: <b id="right15">0</b></span><span>Точность: <b id="percent15">—</b></span></div>
   </div>
-  <div class="workspace-foot"><button id="export15" class="secondary">Скачать результаты для преподавателя</button><button id="close15Bottom" class="secondary">К списку номеров</button></div>
+  <div class="workspace-foot"><button id="export15" class="secondary">Скачать результаты для преподавателя</button><button id="close15Bottom" class="secondary">← К списку заданий</button></div>
 </section>
 <section id="fipi16Workspace" class="workspace" hidden>
   <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№16 · Окружности</h2><p class="fipi-count">380 заданий из загруженного файла</p></div><button class="close" id="close16" aria-label="К списку заданий">← К списку заданий</button></div>
@@ -1820,7 +1832,7 @@ html[data-theme=dark] #practiceView .workspace[id^="fipi"][id$="Workspace"] .wor
     <div class="fipi-controls"><button class="secondary" id="previous16">Назад</button><button class="secondary" id="skip16">Пропустить</button><button class="primary" id="next16">Следующее задание</button></div>
     <div class="exercise-summary"><span>Решено: <b id="attempted16">0</b></span><span>Верно: <b id="right16">0</b></span><span>Точность: <b id="percent16">—</b></span></div>
   </div>
-  <div class="workspace-foot"><button id="export16" class="secondary">Скачать результаты для преподавателя</button><button id="close16Bottom" class="secondary">К списку номеров</button></div>
+  <div class="workspace-foot"><button id="export16" class="secondary">Скачать результаты для преподавателя</button><button id="close16Bottom" class="secondary">← К списку заданий</button></div>
 </section>
 <section id="fipi17Workspace" class="workspace" hidden>
   <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№17 · Четырёхугольники</h2><p class="fipi-count">259 заданий из загруженного файла</p></div><button class="close" id="close17" aria-label="К списку заданий">← К списку заданий</button></div>
@@ -1837,7 +1849,7 @@ html[data-theme=dark] #practiceView .workspace[id^="fipi"][id$="Workspace"] .wor
     <div class="fipi-controls"><button class="secondary" id="previous17">Назад</button><button class="secondary" id="skip17">Пропустить</button><button class="primary" id="next17">Следующее задание</button></div>
     <div class="exercise-summary"><span>Решено: <b id="attempted17">0</b></span><span>Верно: <b id="right17">0</b></span><span>Точность: <b id="percent17">—</b></span></div>
   </div>
-  <div class="workspace-foot"><button id="export17" class="secondary">Скачать результаты для преподавателя</button><button id="close17Bottom" class="secondary">К списку номеров</button></div>
+  <div class="workspace-foot"><button id="export17" class="secondary">Скачать результаты для преподавателя</button><button id="close17Bottom" class="secondary">← К списку заданий</button></div>
 </section>
 <section id="fipi18Workspace" class="workspace" hidden>
   <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№18 · Геометрия на клетках</h2><p class="fipi-count">69 заданий из загруженного файла</p></div><button class="close" id="close18" aria-label="К списку заданий">← К списку заданий</button></div>
@@ -1854,7 +1866,7 @@ html[data-theme=dark] #practiceView .workspace[id^="fipi"][id$="Workspace"] .wor
     <div class="fipi-controls"><button class="secondary" id="previous18">Назад</button><button class="secondary" id="skip18">Пропустить</button><button class="primary" id="next18">Следующее задание</button></div>
     <div class="exercise-summary"><span>Решено: <b id="attempted18">0</b></span><span>Верно: <b id="right18">0</b></span><span>Точность: <b id="percent18">—</b></span></div>
   </div>
-  <div class="workspace-foot"><button id="export18" class="secondary">Скачать результаты для преподавателя</button><button id="close18Bottom" class="secondary">К списку номеров</button></div>
+  <div class="workspace-foot"><button id="export18" class="secondary">Скачать результаты для преподавателя</button><button id="close18Bottom" class="secondary">← К списку заданий</button></div>
 </section>
 <section id="fipi19Workspace" class="workspace" hidden>
   <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№19 · Геометрические утверждения</h2><p class="fipi-count">151 задание из загруженного файла</p></div><button class="close" id="close19" aria-label="К списку заданий">← К списку заданий</button></div>
@@ -1871,7 +1883,7 @@ html[data-theme=dark] #practiceView .workspace[id^="fipi"][id$="Workspace"] .wor
     <div class="fipi-controls"><button class="secondary" id="previous19">Назад</button><button class="secondary" id="skip19">Пропустить</button><button class="primary" id="next19">Следующее задание</button></div>
     <div class="exercise-summary"><span>Решено: <b id="attempted19">0</b></span><span>Верно: <b id="right19">0</b></span><span>Точность: <b id="percent19">—</b></span></div>
   </div>
-  <div class="workspace-foot"><button id="export19" class="secondary">Скачать результаты для преподавателя</button><button id="close19Bottom" class="secondary">К списку номеров</button></div>
+  <div class="workspace-foot"><button id="export19" class="secondary">Скачать результаты для преподавателя</button><button id="close19Bottom" class="secondary">← К списку заданий</button></div>
 </section>
 <section id="fipi20Workspace" class="workspace" hidden>
   <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 2 · ФИПИ</div><h2>№20 · Алгебра · развёрнутый ответ</h2><p class="fipi-count">227 заданий из загруженного файла</p></div><button class="close" id="close20" aria-label="К списку заданий">← К списку заданий</button></div>
@@ -1887,7 +1899,7 @@ html[data-theme=dark] #practiceView .workspace[id^="fipi"][id$="Workspace"] .wor
     <div class="fipi-controls"><button class="secondary" id="previous20">Назад</button><button class="secondary" id="skip20">Пропустить</button><button class="primary" id="next20">Следующее задание</button></div>
     
   </div>
-  <div class="workspace-foot"><button id="close20Bottom" class="secondary">К списку номеров</button></div>
+  <div class="workspace-foot"><button id="close20Bottom" class="secondary">← К списку заданий</button></div>
 </section>
 <section id="fipi22Workspace" class="workspace" hidden>
   <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 2 · ФИПИ</div><h2>№22 · Построение графиков</h2><p class="fipi-count">157 заданий из загруженного файла</p></div><button class="close" id="close22" aria-label="К списку заданий">← К списку заданий</button></div>
@@ -1903,7 +1915,7 @@ html[data-theme=dark] #practiceView .workspace[id^="fipi"][id$="Workspace"] .wor
     <div class="fipi-controls"><button class="secondary" id="previous22">Назад</button><button class="secondary" id="skip22">Пропустить</button><button class="primary" id="next22">Следующее задание</button></div>
     
   </div>
-  <div class="workspace-foot"><button id="close22Bottom" class="secondary">К списку номеров</button></div>
+  <div class="workspace-foot"><button id="close22Bottom" class="secondary">← К списку заданий</button></div>
 </section>
 <section id="fipi21Workspace" class="workspace" hidden>
   <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 2 · ФИПИ</div><h2>№21 · Текстовые задачи</h2><p class="fipi-count">178 заданий из загруженного файла</p></div><button class="close" id="close21" aria-label="К списку заданий">← К списку заданий</button></div>
@@ -1918,7 +1930,7 @@ html[data-theme=dark] #practiceView .workspace[id^="fipi"][id$="Workspace"] .wor
     <div class="fipi-controls"><button class="secondary" id="previous21">Назад</button><button class="secondary" id="skip21">Пропустить</button><button class="primary" id="next21">Следующее задание</button></div>
     
   </div>
-  <div class="workspace-foot"><button id="close21Bottom" class="secondary">К списку номеров</button></div>
+  <div class="workspace-foot"><button id="close21Bottom" class="secondary">← К списку заданий</button></div>
 </section>
 <section id="fipi24Workspace" class="workspace" hidden>
   <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 2 · ФИПИ</div><h2>№24 · Геометрические доказательства</h2><p class="fipi-count">60 заданий из загруженного файла</p></div><button class="close" id="close24" aria-label="К списку заданий">← К списку заданий</button></div>
@@ -1933,7 +1945,7 @@ html[data-theme=dark] #practiceView .workspace[id^="fipi"][id$="Workspace"] .wor
     <div class="fipi-controls"><button class="secondary" id="previous24">Назад</button><button class="secondary" id="skip24">Пропустить</button><button class="primary" id="next24">Следующее задание</button></div>
     
   </div>
-  <div class="workspace-foot"><button id="close24Bottom" class="secondary">К списку номеров</button></div>
+  <div class="workspace-foot"><button id="close24Bottom" class="secondary">← К списку заданий</button></div>
 </section>
 <section id="fipi23Workspace" class="workspace" hidden>
   <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 2 · ФИПИ</div><h2>№23 · Геометрические задачи</h2><p class="fipi-count">152 задания из загруженного файла</p></div><button class="close" id="close23" aria-label="К списку заданий">← К списку заданий</button></div>
@@ -1948,7 +1960,7 @@ html[data-theme=dark] #practiceView .workspace[id^="fipi"][id$="Workspace"] .wor
     <div class="fipi-controls"><button class="secondary" id="previous23">Назад</button><button class="secondary" id="skip23">Пропустить</button><button class="primary" id="next23">Следующее задание</button></div>
     
   </div>
-  <div class="workspace-foot"><button id="close23Bottom" class="secondary">К списку номеров</button></div>
+  <div class="workspace-foot"><button id="close23Bottom" class="secondary">← К списку заданий</button></div>
 </section>
 <section id="fipi25Workspace" class="workspace" hidden>
   <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 2 · ФИПИ</div><h2>№25 · Сложные геометрические задачи</h2><p class="fipi-count">152 задания из загруженного файла</p></div><button class="close" id="close25" aria-label="К списку заданий">← К списку заданий</button></div>
@@ -1963,7 +1975,7 @@ html[data-theme=dark] #practiceView .workspace[id^="fipi"][id$="Workspace"] .wor
     <div class="fipi-controls"><button class="secondary" id="previous25">Назад</button><button class="secondary" id="skip25">Пропустить</button><button class="primary" id="next25">Следующее задание</button></div>
     
   </div>
-  <div class="workspace-foot"><button id="close25Bottom" class="secondary">К списку номеров</button></div>
+  <div class="workspace-foot"><button id="close25Bottom" class="secondary">← К списку заданий</button></div>
 </section>
 <section class="workspace" id="workspace" hidden>
       <div class="workspace-head"><div><div class="eyebrow" id="workspacePart"></div><h2 id="workspaceTitle"></h2></div><button class="close" id="closePractice" aria-label="Закрыть">×</button></div>
