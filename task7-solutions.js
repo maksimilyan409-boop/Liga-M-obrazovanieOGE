@@ -33,7 +33,7 @@
   }
 
   const radical=n=>({rad:[fmt(n,5)]});
-  const underRoot=n=>[fmt(n,5),"=",{rad:[fmt(n,5)+"²"]},"=",radical(n*n)];
+  const underRoot=n=>Number.isInteger(n)?[fmt(n,5),"=",{rad:[fmt(n,5)+"²"]},"=",radical(n*n)]:[fmt(n,5),"=",radical(n*n)];
   // Standard long division: process the dividend from left to right, then bring down zeros.
   // A finite prefix followed by an ellipsis is not rounded and never pretends to be exact.
   function longDivision(t,precision=3){
@@ -63,7 +63,7 @@
   }
   function divisionText(t){
     const a=longDivision(t);
-    return a.finished?"Деление закончилось: остаток равен нулю.":"После целой части ставим запятую в частном и приписываем нули к остатку. Трёх знаков после запятой достаточно для сравнения; многоточие означает, что деление можно продолжить.";
+    return a.finished?"Деление закончилось: остаток равен нулю.":"Ставим запятую, приписываем нули. Достаточно трёх знаков после запятой.";
   }
 
   function build(q){
@@ -76,33 +76,33 @@
       answer=pick(x=>{const a=range(x);return a[0]===l&&a[1]===r;});
       if(q.g===1){
         hint="Переведи обыкновенную дробь в десятичную: раздели числитель на знаменатель уголком. Затем посмотри на целую часть.";
-        add("Переводим обыкновенную дробь в десятичную","Чтобы понять, между какими целыми числами находится дробь, удобно представить её десятичной дробью. Дробная черта означает деление: числитель делим на знаменатель.",[t,"=",t.num[0],":",t.den[0]]);
+        add("Переводим обыкновенную дробь в десятичную","Переводим дробь в десятичную: числитель делим на знаменатель.",[t,"=",t.num[0],":",t.den[0]]);
         add("Делим уголком",divisionText(t),...divisionFormula(t));
-        add("Определяем соседние целые числа","Целая часть равна "+l+", а дробная часть больше нуля. Значит, число больше "+l+" и меньше следующего целого числа "+r+".",[fmt(l),"<",longDivision(t).quotient,"<",fmt(r)]);
+        add("Определяем соседние целые числа","Целая часть: "+l+".",[fmt(l),"<",longDivision(t).quotient,"<",fmt(r)]);
       }else{
-        hint="Занеси целые числа под квадратный корень: положительное число n = √(n²). Затем сравни подкоренные числа.";
-        add("Вносим целые числа под корень","Чтобы сравнить целые числа с квадратным корнем, представим целые числа в виде корней. Для неотрицательного числа n верно: n = √(n²).",underRoot(l),underRoot(r));
-        add("Сравниваем подкоренные числа","Чем больше неотрицательное подкоренное число, тем больше квадратный корень. Число "+t.rad[0]+" находится между "+l*l+" и "+r*r+".",[fmt(l*l),"<",t.rad[0],"<",fmt(r*r)],[radical(l*l),"<",t,"<",radical(r*r)]);
-        add("Возвращаем целые числа","Заменяем крайние корни на соответствующие целые числа.",[fmt(l),"<",t,"<",fmt(r)]);
+        hint="Внеси соседние целые числа под корень и сравни подкоренные числа.";
+        add("Вносим числа под корень","Возводим число в квадрат под корнем.",underRoot(l),underRoot(r));
+        add("Сравниваем корни","",[fmt(l*l),"<",t.rad[0],"<",fmt(r*r)],[radical(l*l),"<",t,"<",radical(r*r)]);
+        add("Получаем ответ","",[fmt(l),"<",t,"<",fmt(r)]);
       }
     }else if(q.g===3){
       const [l,r]=range(t),root=!!opts[0].rad;
       answer=pick(x=>value(x)>=l&&value(x)<=r);
       if(root){
         hint="Занеси обе границы отрезка под квадратный корень и сравни подкоренные числа всех вариантов.";
-        add("Вносим границы отрезка под корень","Представляем обе границы в виде квадратных корней. Квадратный корень из большего неотрицательного числа больше.",underRoot(l),underRoot(r),[radical(l*l),"≤","x","≤",radical(r*r)]);
-        opts.forEach((x,i)=>{const n=num(x.rad[0]),ok=i+1===answer;add("Проверяем вариант "+(i+1),ok?"Подкоренное число входит в нужный промежуток. Значит, сам корень принадлежит отрезку.":n<l*l?"Подкоренное число меньше левой границы.":"Подкоренное число больше правой границы.",n<l*l?[x,"<",radical(l*l)]:n>r*r?[x,">",radical(r*r)]:[radical(l*l),"≤",x,"≤",radical(r*r)]);});
+        add("Вносим границы под корень","",underRoot(l),underRoot(r),[radical(l*l),"≤","x","≤",radical(r*r)]);
+        add("Сравниваем варианты","",...opts.map((x,i)=>{const n=num(x.rad[0]),ok=i+1===answer;const comparison=n<l*l?[x,"<",radical(l*l)]:n>r*r?[x,">",radical(r*r)]:[radical(l*l),"≤",x,"≤",radical(r*r)];return [(i+1)+")",...comparison,ok?" — подходит":" — нет"];}));
       }else{
         hint="Каждую обыкновенную дробь переведи в десятичную делением уголком. Затем сравни результаты с границами отрезка.";
-        add("Определяем, какие числа подходят","Отрезок от "+l+" до "+r+" включает все числа между этими границами и сами границы. Чтобы сравнить дроби с целыми числами, переведём каждую обыкновенную дробь в десятичную: разделим числитель на знаменатель.",[fmt(l),"≤","x","≤",fmt(r)]);
-        opts.forEach((x,i)=>{const v=value(x),ok=i+1===answer,decimal=longDivision(x).quotient;add("Вариант "+(i+1)+" — делим уголком",(i===0?divisionText(x)+" ":"")+(ok?"Полученное число входит в отрезок.":v<l?"Полученное число меньше "+l+", поэтому не подходит.":"Полученное число больше "+r+", поэтому не подходит."),...divisionFormula(x),ok?[fmt(l),"≤",decimal,"≤",fmt(r)]:v<l?[decimal,"<",fmt(l)]:[decimal,">",fmt(r)]);});
+        add("Определяем, какие числа подходят","Переводим каждую дробь в десятичную и сравниваем с границами.",[fmt(l),"≤","x","≤",fmt(r)]);
+        opts.forEach((x,i)=>{const v=value(x),ok=i+1===answer,decimal=longDivision(x).quotient;add("Вариант "+(i+1)+" — делим уголком",(i===0?divisionText(x)+" ":"")+(ok?"Подходит.":v<l?"Меньше "+l+" — не подходит.":"Больше "+r+" — не подходит."),...divisionFormula(x),ok?[fmt(l),"≤",decimal,"≤",fmt(r)]:v<l?[decimal,"<",fmt(l)]:[decimal,">",fmt(r)]);});
       }
-      add("Выбираем ответ","Только вариант "+answer+" принадлежит указанному отрезку.",[opts[answer-1]]);
+      if(!root)add("Выбираем ответ","",[opts[answer-1]]);
     }else if(q.g===4){
       const v=value(t);answer=pick(x=>{const [l,r]=range(x);return l<=v&&v<=r;});const [l,r]=range(opts[answer-1]);
       hint="Переведи обыкновенную дробь в десятичную делением уголком и найди промежуток, в который она попадает.";
-      add("Переводим дробь в десятичную","Чтобы сравнивать дробь с десятичными границами, делим числитель на знаменатель уголком. "+divisionText(t),...divisionFormula(t));
-      add("Выбираем промежуток","По полученной десятичной дроби видно, что число больше "+fmt(l)+" и меньше "+fmt(r)+".",[fmt(l),"<",longDivision(t).quotient,"<",fmt(r)]);
+      add("Переводим дробь в десятичную","Делим числитель на знаменатель. "+divisionText(t),...divisionFormula(t));
+      add("Выбираем промежуток","",[fmt(l),"<",longDivision(t).quotient,"<",fmt(r)]);
     }else if(q.g===5){
       const a=q.question[0],b=q.question[2],v=value(a),w=value(b),lo=Math.min(v,w),hi=Math.max(v,w);
       hint="Переведи обе обыкновенные дроби в десятичные делением уголком, затем выбери число строго между ними.";
@@ -112,26 +112,26 @@
     }else if(q.g===6){
       const l=first[k-1],r=l+1,a=l+.5,vars={a};
       hint="Посчитай единичные отрезки и найди два целых числа, между которыми расположено a. Возьми для проверки конкретное число внутри этого промежутка.";
-      add("Определяем границы для a","Расстояние от 0 до 1 — единичный отрезок. Считаем деления и видим, что a находится между "+l+" и "+r+".",[fmt(l),"<","a","<",fmt(r)]);
-      add("Берём конкретное число","Точное значение a неизвестно. Для проверки возьмём a = "+fmt(a)+" — число внутри найденного промежутка. Во всех вариантах a сравнивается только с целыми числами, поэтому знак разности одинаков для любого a между "+l+" и "+r+".",["a","=",fmt(a),"(для проверки)"]);
+      add("Определяем границы для a","Считаем единичные отрезки.",[fmt(l),"<","a","<",fmt(r)]);
+      add("Берём конкретное число","Берём число внутри промежутка. Знаки разностей здесь не меняются.",["a","=",fmt(a),"(для проверки)"]);
       answer=pick(x=>{const expr=x.split(/[<>]/)[0];return signOf(expr,vars)===(x.includes(">")?1:-1);});
       opts.forEach((x,i)=>{
         const m=x.match(/(\w+)\s+−\s+(\w+)\s*([<>])/);const A=m[1]==="a"?a:num(m[1]),B=m[2]==="a"?a:num(m[2]),n=A-B;
         const ok=i+1===answer,actual=n>0?">":"<";
-        add("Проверяем вариант "+(i+1),"Подставляем "+fmt(a)+" вместо a, выполняем вычитание. Получаем "+(n>0?"положительное":"отрицательное")+" число. "+(ok?"Неравенство верно.":"Неравенство неверно."),[fmt(A),"−",fmt(B),"=",fmt(n)],[fmt(n),actual,"0"]);
+        add("Вариант "+(i+1)+" — "+(ok?"верно":"неверно"),"",[fmt(A),"−",fmt(B),"=",fmt(n)],[fmt(n),actual,"0"]);
       });
     }else if(q.g===7||q.g===8){
       const v=value(t),arr=points[k-13],i=closest(v,arr),l=Math.floor(v),r=l+1;answer=pick(x=>x===letters[i]);
       if(q.g===7){
         hint="Переведи обыкновенную дробь в десятичную делением уголком и сравни её положение с точками.";
-        add("Переводим дробь в десятичную","Чтобы определить положение дроби на координатной прямой, разделим числитель на знаменатель уголком. "+divisionText(t),...divisionFormula(t));
+        add("Переводим дробь в десятичную","Делим уголком. "+divisionText(t),...divisionFormula(t));
       }else{
-        hint="Внеси соседние целые числа под корень, затем уточни положение с помощью десятых, также внося их под корень.";
+        hint="Внеси под корень целые числа, затем соседние десятые.";
         const low=Math.floor(v*10)/10,high=low+.1;
-        add("Вносим соседние целые числа под корень","Неотрицательное число n можно записать как √(n²). Сравниваем подкоренные числа и определяем целые границы.",underRoot(l),underRoot(r),[radical(l*l),"<",t,"<",radical(r*r)]);
-        add("Уточняем положение корня","Представляем соседние десятые в виде корней, чтобы точнее найти положение на прямой.",underRoot(low),underRoot(high),[radical(low*low),"<",t,"<",radical(high*high)],[fmt(low),"<",t,"<",fmt(high)]);
+        add("Вносим целые числа под корень","",underRoot(l),underRoot(r),[radical(l*l),"<",t,"<",radical(r*r)]);
+        add("Уточняем до десятых","",underRoot(low),underRoot(high),[radical(low*low),"<",t,"<",radical(high*high)],[fmt(low),"<",t,"<",fmt(high)]);
       }
-      add("Находим точку","Число находится между "+l+" и "+r+". По рисунку ближе всего точка "+letters[i]+": её координата примерно "+fmt(arr[i],2)+".",[fmt(l),"<",t,"<",fmt(r)],[letters[i],"≈",fmt(arr[i],2)]);
+      add("Находим точку "+letters[i],"По рисунку её координата примерно "+fmt(arr[i],2)+".",[letters[i],"≈",fmt(arr[i],2)]);
     }else if(q.g===9||q.g===10){
       const s=order[k-32],vars=Object.fromEntries([...s].map((x,i)=>[x,i])),wanted=q.g===9?-1:1;
       hint="На координатной прямой левее расположено меньшее число. Сравни первое и второе число в каждой разности.";
@@ -168,8 +168,41 @@
     const d=tasks.find(x=>x.id==="5.7");if(d&&d.options[3][0]===d.options[4][0])d.options[4]=["0,9"];
   }
   if(typeof module!=="undefined"&&module.exports){module.exports={build,repair};return;}
+  
+  const mathNS="http://www.w3.org/1998/Math/MathML";
+  const mathNode=(tag,children=[])=>{const e=document.createElementNS(mathNS,tag);for(const child of children)e.append(child);return e;};
+  const hasRoot=tokens=>tokens.some(t=>t&&typeof t==="object"&&(t.rad||t.num&&hasRoot(t.num)||t.den&&hasRoot(t.den)));
+  function mathToken(t){
+    if(typeof t==="object"){
+      if(t.rad)return mathNode("msqrt",[mathNode("mrow",t.rad.map(mathToken))]);
+      if(t.num&&t.den)return mathNode("mfrac",[mathNode("mrow",t.num.map(mathToken)),mathNode("mrow",t.den.map(mathToken))]);
+    }
+    const text=String(t).trim(),power=text.match(/^([−-]?\d+(?:,\d+)?|[a-zA-Z])²$/);
+    if(/^\d+\)$/.test(text)||text.startsWith("—")){
+      const gap=mathNode("mspace");gap.setAttribute("width",".3em");
+      return mathNode("mrow",text.startsWith("—")?[gap,mathNode("mtext",[text])]:[mathNode("mtext",[text]),gap]);
+    }
+    if(power)return mathNode("msup",[mathToken(power[1]),mathNode("mn",["2"])]);
+    const tag=/^[−-]?\d+(?:,\d+)?$/.test(text)?"mn":/^[a-zA-Z]$/.test(text)?"mi":/^[=<>≤≥+−·×:≈?]$/.test(text)?"mo":"mtext";
+    return mathNode(tag,[text]);
+  }
+  function nativeRow(tokens){
+    const math=mathNode("math",[mathNode("mrow",tokens.map(mathToken))]);
+    math.classList.add("task7-native-math");math.setAttribute("display","inline");
+    const span=document.createElement("span");span.className="math-row task7-native-row";span.append(math);return span;
+  }
+  let mathPatched=false;
   const previousLoad=loadSection;
-  loadSection=async function(n){const result=await previousLoad(n);if(n===7)repair(FIPI7);return result;};
+  loadSection=async function(n){
+    const result=await previousLoad(n);
+    if(n===7){
+      repair(FIPI7);
+      if(!mathPatched&&typeof mathRow7==="function"){
+        const previousMath=mathRow7;mathRow7=function(tokens){return hasRoot(tokens)?nativeRow(tokens):previousMath(tokens);};mathPatched=true;
+      }
+    }
+    return result;
+  };
   const feedback=document.getElementById("feedback7"),label=document.getElementById("label7");
   if(!feedback||!label)return;
   const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;};
@@ -186,7 +219,7 @@
     try{
       const s=build(q);if(s.answer!==q.answer)throw Error("Answer mismatch "+q.id);
       hintPanel.append(el("strong","","С чего начать"),el("p","",s.hint));solPanel.append(el("h3","","Пошаговое решение"));
-      s.steps.forEach((step,i)=>{const article=el("article","task6-step");article.append(el("h4","",`${i+1}. ${step.title}`),el("p","",step.explanation));for(const formula of step.formulas){const line=el("div","task6-math");if(formula.division){const d=formula.division,box=el("div","task7-division"),left=el("div","task7-div-left"),right=el("div","task7-div-right");box.setAttribute("role","img");box.setAttribute("aria-label","Деление уголком. "+d.rows[0].text+" разделить на "+d.divisor+", частное "+d.quotient);for(const row of d.rows){const wrap=el("div","task7-div-row"),span=el("span",row.rule?"task7-div-rule":"",row.text);wrap.style.paddingLeft=row.offset+"ch";wrap.append(span);left.append(wrap);}right.append(el("div","task7-divisor",d.divisor),el("div","task7-quotient",d.quotient));box.append(left,right);line.append(box);}else line.append(mathRow7(formula));article.append(line);}solPanel.append(article);});
+      s.steps.forEach((step,i)=>{const article=el("article","task6-step");article.append(el("h4","",`${i+1}. ${step.title}`));if(step.explanation)article.append(el("p","",step.explanation));for(const formula of step.formulas){const line=el("div","task6-math");if(formula.division){const d=formula.division,box=el("div","task7-division"),left=el("div","task7-div-left"),right=el("div","task7-div-right");box.setAttribute("role","img");box.setAttribute("aria-label","Деление уголком. "+d.rows[0].text+" разделить на "+d.divisor+", частное "+d.quotient);for(const row of d.rows){const wrap=el("div","task7-div-row"),span=el("span",row.rule?"task7-div-rule":"",row.text);wrap.style.paddingLeft=row.offset+"ch";wrap.append(span);left.append(wrap);}right.append(el("div","task7-divisor",d.divisor),el("div","task7-quotient",d.quotient));box.append(left,right);line.append(box);}else line.append(mathRow7(formula));article.append(line);}solPanel.append(article);});
       const final=el("div","task6-final","Ответ: вариант "+s.answer);const line=el("div","task6-math");line.append(mathRow7(q.options[s.answer]));final.append(line);solPanel.append(final);root.hidden=false;
     }catch(error){console.warn("Task 7 solution unavailable",error.message);}
   }
