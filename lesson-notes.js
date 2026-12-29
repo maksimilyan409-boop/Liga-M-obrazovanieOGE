@@ -58,7 +58,7 @@
   if(!p.rows.length){p.list.append(el("p","notes-empty",p.teacher?"Конспектов пока нет. Загрузите первый PDF.":"Преподаватель ещё не добавил конспекты."));return;}
   for(const item of items){
    const row=el("div","notes-row"),icon=el("span","notes-file-icon","PDF"),copy=el("div","notes-copy"),actions=el("div","notes-actions"),open=button("Открыть"),download=button("Скачать");
-   icon.setAttribute("aria-hidden","true");copy.append(el("strong","",item.title),el("small","",date(item.created)+" · "+size(item.size)));if(!item.state||item.state==="ready"){actions.append(open,download);}else{copy.append(el("small","",item.state==="deleting"?"Удаление не завершено. Повторите.":"Загрузка не завершена. Удалите и загрузите снова."));}
+   if(!p.teacher){row.dataset.noteId=item.id;row.tabIndex=-1;}icon.setAttribute("aria-hidden","true");copy.append(el("strong","",item.title),el("small","",date(item.created)+" · "+size(item.size)));if(!item.state||item.state==="ready"){actions.append(open,download);}else{copy.append(el("small","",item.state==="deleting"?"Удаление не завершено. Повторите.":"Загрузка не завершена. Удалите и загрузите снова."));}
    open.onclick=()=>getFile(p,item,true);download.onclick=()=>getFile(p,item,false);
    if(p.teacher){const del=button("Удалить","secondary notes-delete");del.onclick=()=>remove(p,item);actions.append(del);}
    row.append(icon,copy,actions);p.list.append(row);
@@ -75,7 +75,7 @@
   const id=p.id;if(!id||!roleOK(p,id)||p.busy&&!force)return;
   const mine=++p.ticket;p.refresh.disabled=true;status(p,"Загрузка конспектов…");
   try{
-   const d=await request("list",id);if(mine!==p.ticket||!roleOK(p,id))return;p.rows=Array.isArray(d.notes)?d.notes:[];p.loaded=true;render(p);status(p,"");
+   const d=await request("list",id);if(mine!==p.ticket||!roleOK(p,id))return;p.rows=Array.isArray(d.notes)?d.notes:[];p.loaded=true;render(p);status(p,"");if(!p.teacher)document.dispatchEvent(new CustomEvent("oge-student-notes-loaded",{detail:{id,notes:p.rows}}));return true;
   }catch(e){if(mine!==p.ticket||!roleOK(p,id))return;status(p,e.status===404?"Сервер конспектов ещё не обновлён.":e.message,true);}
   finally{if(mine===p.ticket)p.refresh.disabled=false;}
  }
@@ -111,7 +111,7 @@
    const link=URL.createObjectURL(new Blob([blob],{type:"application/pdf"}));
    if(tab&&!tab.closed){tab.location.replace(link);setTimeout(()=>URL.revokeObjectURL(link),600000);}
    else{const a=el("a");a.href=link;a.download=item.title.replace(/[\\/:*?"<>|]/g,"_")+".pdf";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(link),60000);}
-   status(p,"");
+   status(p,"");if(!p.teacher)document.dispatchEvent(new CustomEvent("oge-student-note-opened",{detail:{id,noteId:item.id}}));
   }catch(e){tab?.close();if(roleOK(p,id))status(p,e.message,true);}
  }
  const oldDetail=renderStudentDetail;renderStudentDetail=function(d){oldDetail(d);if(teacher()&&d?.student?.id===selectedStudentId)select(tp,d.student.id);};
@@ -125,5 +125,17 @@
   if(!teacher())select(tp,"");
  }
  const watcher=new MutationObserver(accountVisibility);for(const id of ["cloudView","studentPanel","teacherPanel"])watcher.observe($(id),{attributes:true,attributeFilter:["hidden"]});
+ window.OGELessonNotes={
+  reveal:async noteId=>{
+   if(!student())return false;const id=signedIn.id;
+   if(sp.id!==id)select(sp,id);
+   const ok=await load(sp,true);
+   if(!ok||!roleOK(sp,id))return false;
+   const ordered=sp.rows.slice().sort((a,b)=>new Date(b.created)-new Date(a.created)),idx=ordered.findIndex(x=>x.id===noteId);
+   if(idx<0)return false;const c=sp.controls;c.search.value="";c.sort.value="new";c.page=Math.floor(idx/8);render(sp);
+   const row=[...sp.list.children].find(r=>r.dataset.noteId===noteId);if(!row)return false;
+   row.classList.add("sd-note-highlight");row.focus({preventScroll:true});row.scrollIntoView({block:"center",behavior:"smooth"});return true;
+  }
+ };
  Promise.resolve(window.OGEAccountReady).then(accountVisibility);
 })();

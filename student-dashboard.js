@@ -50,5 +50,6 @@
  function noteCount(){const v=notes.dataset.noteCount;count.hidden=v===undefined;count.textContent=v??"";}
  new MutationObserver(roleState).observe(root,{attributes:true,attributeFilter:["hidden"]});
  new MutationObserver(noteCount).observe(notes,{attributes:true,attributeFilter:["data-note-count"]});
+ window.OGEStudentDashboard={openNote:async noteId=>{if(signedIn?.role!=="student")return false;const id=signedIn.id;const ready=openAccount();roleState();activate("notes");await ready;if(signedIn?.id!==id)return false;return !!(await window.OGELessonNotes?.reveal(noteId));}};
  Promise.resolve(window.OGEAccountReady).then(roleState);activate(active);renderHistory();noteCount();roleState();
 })();
