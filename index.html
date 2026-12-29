@@ -2129,6 +2129,34 @@ main>.hero.catalog-intro{gap:20px}
  .catalog-progress-bottom{margin-top:8px}
 }
 @media(max-width:360px){.catalog-progress-metrics{display:block}.catalog-progress-head h2{margin-bottom:4px}}
+</style><style id="catalog-inline-progress-style">
+.catalog-summary{display:flex;align-items:stretch;justify-content:center;max-width:100%;margin:1px auto 0}
+.catalog-summary-stat{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0 25px;line-height:1.15}
+.catalog-summary-stat+.catalog-summary-stat{border-left:1px solid var(--line)}
+.catalog-summary-stat>strong{font-variant-numeric:tabular-nums;font-size:26px;font-weight:700;letter-spacing:-.03em;color:var(--navy);white-space:nowrap}
+.catalog-summary-stat>strong small{font-size:15px;letter-spacing:0;font-weight:500;color:var(--muted)}
+.catalog-summary-stat>span{font-size:12px;color:var(--muted);white-space:nowrap}
+.catalog-summary-percent>strong{color:var(--l-success)}
+#practiceView .catalog-card-track{flex:none;display:block;width:100%;height:5px;border-radius:4px;background:var(--line);overflow:hidden}
+#practiceView .catalog-card-track i{height:100%;display:block;background:var(--l-accent);border-radius:4px}
+#practiceView .catalog-card-track.is-complete i{background:var(--l-success)}
+#practiceView .task-grid .task{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:9px}
+#practiceView .task-grid .task .topic{flex:1}
+#practiceView .task-grid .task .catalog-card-track{margin-top:5px}
+#practicalPrototypeCards .prototype-card{grid-template-areas:"title title" "sub count" "track track";grid-template-rows:1fr auto auto;gap:9px;min-height:120px}
+#practicalPrototypeCards .catalog-card-track{grid-area:track}
+#practiceView .task-grid .task.catalog-card-started .task-signal,#practicalPrototypeCards .prototype-card.catalog-card-started .task-signal{color:var(--blue);background:var(--l-accent-soft);border-color:var(--l-active)}
+#practiceView .task-grid .task.catalog-card-complete .task-signal,#practicalPrototypeCards .prototype-card.catalog-card-complete .task-signal{color:var(--l-success);background:var(--l-success-soft);border-color:var(--l-success-border)}
+@media(max-width:600px){
+ .catalog-summary{width:100%}
+ .catalog-summary-stat{flex:1 1 0;padding:0 7px;gap:5px}
+ .catalog-summary-stat>strong{font-size:20px}
+ .catalog-summary-stat>strong small{font-size:11px}
+ .catalog-summary-stat>span{font-size:10px;white-space:normal;text-align:center}
+ #practiceView .task-grid .task{gap:7px}
+ #practiceView .task-grid .task .catalog-card-track{margin-top:3px}
+ #practicalPrototypeCards .prototype-card{min-height:110px;gap:7px}
+}
 </style></head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -2182,18 +2210,18 @@ main>.hero.catalog-intro{gap:20px}
     <button type="button" class="catalog-nav-item" id="catalogExam">Пробный ОГЭ</button>
     <button type="button" class="catalog-nav-item" id="catalogMistakes">Работа над ошибками</button>
   </div>
-  <div class="catalog-progress-card">
-    <div class="catalog-progress-head">
-      <div class="catalog-progress-metrics">
-        <h2>Прогресс подготовки</h2>
-        <div class="catalog-progress-main"><strong><span id="mastered">0</span><span class="catalog-progress-denom"> / 25</span></strong><span>номеров освоено</span></div>
-      </div>
-      <div class="catalog-progress-percent"><strong id="catalogPercent">0%</strong><span>освоено</span></div>
+  <div class="catalog-summary" aria-label="Прогресс подготовки">
+    <div class="catalog-summary-stat">
+      <strong><span id="catalogSolvedCount">0</span><small> / <span id="catalogBankCount">3 848</span></small></strong>
+      <span>Задач решено</span>
     </div>
-    <ol class="catalog-progress-tiles" id="catalogProgressTiles" aria-label="Прогресс по номерам ОГЭ"><li class="catalog-progress-tile" data-number="1" aria-label="Номер 1: не начат"><span>1</span><span class="catalog-tile-track" aria-hidden="true"><i></i></span></li><li class="catalog-progress-tile" data-number="2" aria-label="Номер 2: не начат"><span>2</span><span class="catalog-tile-track" aria-hidden="true"><i></i></span></li><li class="catalog-progress-tile" data-number="3" aria-label="Номер 3: не начат"><span>3</span><span class="catalog-tile-track" aria-hidden="true"><i></i></span></li><li class="catalog-progress-tile" data-number="4" aria-label="Номер 4: не начат"><span>4</span><span class="catalog-tile-track" aria-hidden="true"><i></i></span></li><li class="catalog-progress-tile" data-number="5" aria-label="Номер 5: не начат"><span>5</span><span class="catalog-tile-track" aria-hidden="true"><i></i></span></li><li class="catalog-progress-tile" data-number="6" aria-label="Номер 6: не начат"><span>6</span><span class="catalog-tile-track" aria-hidden="true"><i></i></span></li><li class="catalog-progress-tile" data-number="7" aria-label="Номер 7: не начат"><span>7</span><span class="catalog-tile-track" aria-hidden="true"><i></i></span></li><li class="catalog-progress-tile" data-number="8" aria-label="Номер 8: не начат"><span>8</span><span class="catalog-tile-track" aria-hidden="true"><i></i></span></li><li class="catalog-progress-tile" data-number="9" aria-label="Номер 9: не начат"><span>9</span><span class="catalog-tile-track" aria-hidden="true"><i></i></span></li><li class="catalog-progress-tile" data-number="10" aria-label="Номер 10: не начат"><span>10</span><span class="catalog-tile-track" aria-hidden="true"><i></i></span></li><li class="catalog-progress-tile" data-number="11" aria-label="Номер 11: не начат"><span>11</span><span class="catalog-tile-track" aria-hidden="true"><i></i></span></li><li class="catalog-progress-tile" data-number="12" aria-label="Номер 12: не начат"><span>12</span><span class="catalog-tile-track" aria-hidden="true"><i></i></span></li><li class="catalog-progress-tile" data-number="13" aria-label="Номер 13: не начат"><span>13</span><span class="catalog-tile-track" aria-hidden="true"><i></i></span></li><li class="catalog-progress-tile" data-number="14" aria-label="Номер 14: не начат"><span>14</span><span class="catalog-tile-track" aria-hidden="true"><i></i></span></li><li class="catalog-progress-tile" data-number="15" aria-label="Номер 15: не начат"><span>15</span><span class="catalog-tile-track" aria-hidden="true"><i></i></span></li><li class="catalog-progress-tile" data-number="16" aria-label="Номер 16: не начат"><span>16</span><span class="catalog-tile-track" aria-hidden="true"><i></i></span></li><li class="catalog-progress-tile" data-number="17" aria-label="Номер 17: не начат"><span>17</span><span class="catalog-tile-track" aria-hidden="true"><i></i></span></li><li class="catalog-progress-tile" data-number="18" aria-label="Номер 18: не начат"><span>18</span><span class="catalog-tile-track" aria-hidden="true"><i></i></span></li><li class="catalog-progress-tile" data-number="19" aria-label="Номер 19: не начат"><span>19</span><span class="catalog-tile-track" aria-hidden="true"><i></i></span></li><li class="catalog-progress-tile" data-number="20" aria-label="Номер 20: не начат"><span>20</span><span class="catalog-tile-track" aria-hidden="true"><i></i></span></li><li class="catalog-progress-tile" data-number="21" aria-label="Номер 21: не начат"><span>21</span><span class="catalog-tile-track" aria-hidden="true"><i></i></span></li><li class="catalog-progress-tile" data-number="22" aria-label="Номер 22: не начат"><span>22</span><span class="catalog-tile-track" aria-hidden="true"><i></i></span></li><li class="catalog-progress-tile" data-number="23" aria-label="Номер 23: не начат"><span>23</span><span class="catalog-tile-track" aria-hidden="true"><i></i></span></li><li class="catalog-progress-tile" data-number="24" aria-label="Номер 24: не начат"><span>24</span><span class="catalog-tile-track" aria-hidden="true"><i></i></span></li><li class="catalog-progress-tile" data-number="25" aria-label="Номер 25: не начат"><span>25</span><span class="catalog-tile-track" aria-hidden="true"><i></i></span></li></ol>
-    <div class="catalog-progress-bottom">
-      <div class="catalog-progress-legend"><span><i></i>Не начато</span><span><i class="started"></i>В процессе</span><span><i class="complete"></i>Освоено</span></div>
-      <span class="catalog-progress-total"><b id="catalogSolvedCount">0</b> из <span id="catalogBankCount">3 848</span> задач решено</span>
+    <div class="catalog-summary-stat">
+      <strong><span id="mastered">0</span><small> / 25</small></strong>
+      <span>Номеров освоено</span>
+    </div>
+    <div class="catalog-summary-stat catalog-summary-percent">
+      <strong id="catalogPercent">0%</strong>
+      <span>Прогресс по номерам</span>
     </div>
     <span id="heroBar" hidden></span><span class="catalog-sr-only" id="heroPercent">0% выполнено</span>
   </div>
@@ -2814,23 +2842,35 @@ document.getElementById("catalogMistakes").addEventListener("click",()=>document
 (function(){
   const api=window.OGEPracticeMastery,mastered=document.getElementById("mastered");
   if(!api||!mastered)return;
-  const tiles=[...document.querySelectorAll(".catalog-progress-tile")],num=new Intl.NumberFormat("ru-RU");
+
+  const num=new Intl.NumberFormat("ru-RU");
+  function paintCard(card,p){
+    if(!card||!p)return;
+    let track=card.querySelector(".catalog-card-track");
+    if(!track){track=document.createElement("span");track.className="catalog-card-track";track.setAttribute("aria-hidden","true");track.append(document.createElement("i"));card.append(track);}
+    track.firstElementChild.style.width=(p.total?100*p.correct/p.total:0)+"%";
+    track.classList.toggle("is-complete",p.complete);
+    card.classList.toggle("catalog-card-started",p.correct>0&&!p.complete);
+    card.classList.toggle("catalog-card-complete",p.complete);
+  }
   function syncProgress(){
     const solved=api.solved();let complete=0,correct=0,total=0;
-    for(const tile of tiles){
-      const n=Number(tile.dataset.number),p=api.number(n,"",solved),state=p.complete?"Освоено":p.correct>0?"В процессе":"Не начато";
-      complete+=Number(p.complete);correct+=p.correct;total+=p.total;
-      tile.classList.toggle("is-started",p.correct>0&&!p.complete);
-      tile.classList.toggle("is-complete",p.complete);
-      tile.querySelector("i").style.width=(p.total?p.correct/p.total*100:0)+"%";
-      tile.title="№"+n+" · "+p.correct+" из "+p.total+" · "+state;
-      tile.setAttribute("aria-label",tile.title);
-    }
+    for(let n=1;n<=25;n++){const p=api.number(n,"",solved);complete+=Number(p.complete);correct+=p.correct;total+=p.total;}
     document.getElementById("catalogPercent").textContent=complete*4+"%";
     document.getElementById("catalogSolvedCount").textContent=num.format(correct);
     document.getElementById("catalogBankCount").textContent=num.format(total);
+    for(const card of document.querySelectorAll("#partOne button.task,#partTwo button.task")){
+      const n=Number(card.querySelector(".num")?.textContent.replace(/\D/g,""));
+      if(n)paintCard(card,api.number(n,"",solved));
+    }
+    for(const card of document.querySelectorAll("#practicalPrototypeCards .prototype-card")){
+      const name=card.querySelector(".prototype-card-title")?.textContent.trim();
+      if(name)paintCard(card,api.prototype(name,solved));
+    }
   }
-  new MutationObserver(syncProgress).observe(mastered,{childList:true,characterData:true,subtree:true});
+  const watcher=new MutationObserver(syncProgress);
+  watcher.observe(mastered,{childList:true,characterData:true,subtree:true});
+  for(const id of ["partOne","partTwo","practicalPrototypeCards"]){const list=document.getElementById(id);if(list)watcher.observe(list,{childList:true});}
   syncProgress();
 })();
 </script></body></html>
