@@ -1457,6 +1457,10 @@ html[data-theme=dark] #hwDraftStatus{color:#8fdbb0}html[data-theme=dark] #hwDraf
 .hw-fixed-note{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 8px;border-left:3px solid #27895b;background:var(--white);border-radius:6px;color:var(--muted);font-size:13px}
 .hw-fixed-note[hidden]{display:none!important}.hw-fixed-note button.hw-fixed-release{grid-column:auto;grid-row:auto;height:auto;min-height:32px;padding:5px 8px;font-size:12px;font-weight:650}
 @media(max-width:600px){.hw-template-body{padding:12px}.hw-template-toolbar{flex-wrap:wrap}.hw-template-card{display:grid;gap:8px}.hw-template-actions{display:grid;grid-template-columns:1fr auto}.hw-builder-submit{display:grid;grid-template-columns:1fr;width:100%}.hw-builder-submit button{width:100%}.hw-template-library summary{font-size:16px;padding:14px}}
+</style><style id="practice-clean-controls-style">
+/* Keep legacy inputs and event targets mounted for account sync and reports. */
+#practiceView .workspace[id^="fipi"][id$="Workspace"] > .workspace-foot,
+#practiceView .workspace[id^="fipi"][id$="Workspace"] > .practice-legacy-code{display:none!important}
 </style></head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
