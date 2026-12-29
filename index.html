@@ -2521,6 +2521,11 @@ html[data-theme=dark] .home-activity-day[data-level="3"]{background:#75c596;bord
 #practiceView>#partOne,#practiceView>#partTwo,#practiceView>#practicalPrototypeBank{margin:0 0 18px}
 #practiceView:has(>section[id^="fipi"][id$="Workspace"]:not([hidden]))>.catalog-fold-head,#practiceView:has(>section[id^="fipi"][id$="Workspace"]:not([hidden]))>.catalog-fold-toolbar,#practiceView:has(>#workspace:not([hidden]))>.catalog-fold-head,#practiceView:has(>#workspace:not([hidden]))>.catalog-fold-toolbar{display:none!important}
 @media(max-width:600px){#practiceView>.catalog-fold-toolbar h2{font-size:18px}.catalog-fold-toggle{padding:13px 12px;gap:9px}.catalog-fold-copy strong{font-size:15px}.catalog-fold-copy small,.catalog-fold-range{font-size:11px}#catalogFoldAll{font-size:12px;padding:7px 10px}}
+
+.td-weak-homework{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.td-weak-homework .td-weak-criterion{margin:0;flex:1;min-width:140px}
+.td-weak-create{font-size:13px;min-height:40px}
+@media(max-width:600px){.td-weak-homework{gap:8px}.td-weak-create{width:100%}}
 </style>
 </head>
 <body>
@@ -3189,7 +3194,7 @@ try{
   if(reload&&old?.scope===accountScope&&["practice","account","homework","exam","mistakes","theory","challenge"].includes(old.view))savedPagePosition=old;
 }catch{}
 window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OGEFinishPageRestore?.();</script><script src="data6.js"></script><script src="data8.js"></script><script src="app.js?v=20261229-mastery1"></script><script src="trainer6.js"></script><script src="task6-solutions.js?v=20261229-complex3"></script><script src="trainer8.js?v=20261229-format2"></script><script src="task8-solutions.js?v=20261229-rootpower3"></script>
-<script src="cloud-config.js?v=20261229-cloudflare1"></script><script src="accounts-smooth.js?v=20261229-teacherdash1"></script><script src="lazy-sections.js?v=20261229-root4"></script><script src="mistakes.js?v=20261229-comfort1"></script><script src="exam.js?v=20261228-grades1"></script><script src="homework-custom.js?v=20261229-builderdraft1"></script><script src="homework-student-names.js?v=20261229-unifiedpicker1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
+<script src="cloud-config.js?v=20261229-cloudflare1"></script><script src="accounts-smooth.js?v=20261229-teacherdash1"></script><script src="lazy-sections.js?v=20261229-root4"></script><script src="mistakes.js?v=20261229-comfort1"></script><script src="exam.js?v=20261228-grades1"></script><script src="homework-custom.js?v=20261229-builderdraft1"></script><script src="homework-student-names.js?v=20261230-weakhw1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
 (function(){
   const trigger=document.getElementById('trainerTrigger');
   const account=document.getElementById('accountNav');
@@ -3218,7 +3223,7 @@ window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OG
 })();
 </script><script src="theory-prototypes.js?v=20261229-flashpicker1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-history1"></script><script src="homework-notifications.js?v=20261229-noticedismiss1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script><script src="student-activity.js?v=20261229-activity1"></script><script src="back-navigation.js?v=20261229-teacherdash1"></script>
 <script src="lesson-notes.js?v=20261229-notenotice1"></script>
-<script src="teacher-dashboard.js?v=20261229-weaktopics1"></script>
+<script src="teacher-dashboard.js?v=20261230-weakhw1"></script>
 <script src="student-dashboard.js?v=20261229-notenotice1"></script>
 <script>
 document.getElementById("catalogExam").addEventListener("click",()=>document.getElementById("examNav").click());

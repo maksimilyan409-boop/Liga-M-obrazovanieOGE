@@ -76,7 +76,7 @@
  filter.onchange=number.onchange=()=>{historyPage=0;renderHistory();};prev.onclick=()=>{if(historyPage>0){historyPage--;renderHistory();}};next.onclick=()=>{historyPage++;renderHistory();};
  const weakTopicNames={"1":"Практические задачи","2":"Практические задачи","3":"Практические задачи","4":"Практические задачи","5":"Практические задачи","6":"Числа и вычисления","7":"Координатная прямая","8":"Алгебраические выражения","9":"Уравнения","10":"Теория вероятностей","11":"Графики функций","12":"Формулы","13":"Неравенства и системы","14":"Последовательности и прогрессии","15":"Треугольники","16":"Окружности","17":"Четырёхугольники","18":"Геометрия на клетках","19":"Геометрические утверждения"},MIN_ATTEMPTS=3,WEAK_ACCURACY=.6;
  let weakExpanded=false;
- function weakTopics(stats){
+ function weakTopics(stats,events,studentId){
   const tested=stats.filter(x=>Number.isInteger(x.exam)&&x.exam>=1&&x.exam<=19&&Number.isFinite(x.attempts)&&x.attempts>=MIN_ATTEMPTS&&Number.isFinite(x.right)&&x.right>=0&&x.right<=x.attempts);
   const weak=tested.filter(x=>x.right/x.attempts<WEAK_ACCURACY).sort((a,b)=>a.right/a.attempts-b.right/b.attempts||b.attempts-a.attempts||a.exam-b.exam);
   const section=el("section","td-weak"+(weak.length?" td-weak-found":"")),heading=el("div","td-weak-heading"),title=el("h3","","Темы, требующие повторения");
@@ -95,12 +95,23 @@
    }
    more.textContent=weakExpanded?"Свернуть":"Показать ещё "+(weak.length-3);more.setAttribute("aria-expanded",String(weakExpanded));more.hidden=weak.length<=3;
   }
-  more.onclick=()=>{weakExpanded=!weakExpanded;display();};section.append(list,more);display();return section;
+  more.onclick=()=>{weakExpanded=!weakExpanded;display();};section.append(list,more);display();
+  const action=el("div","td-weak-homework"),copy=el("span","td-weak-criterion","До 12 заданий по трём самым слабым номерам"),create=makeButton("Составить ДЗ по слабым темам","primary td-weak-create"),feedback=el("p","notes-status");
+  feedback.setAttribute("role","status");feedback.hidden=true;
+  create.onclick=async()=>{
+   if(selectedStudentId!==studentId||signedIn?.role!=="teacher"||create.disabled)return;
+   create.disabled=true;feedback.hidden=true;
+   try{if(!window.OGEHomeworkNavigation?.openWeakDraft)throw Error("Конструктор недоступен. Обновите страницу.");
+    await window.OGEHomeworkNavigation.openWeakDraft(studentId,weak.slice(0,3).map(x=>x.exam),events);
+   }catch(error){feedback.textContent=error.message||"Не удалось составить работу.";feedback.hidden=false;}
+   finally{create.disabled=false;}
+  };
+  action.append(copy,create);section.append(action,feedback);return section;
  }
- function tidyResults(stats){
+ function tidyResults(stats,events,studentId){
   const grid=details.querySelector(".cloud-grid");if(!grid)return;
   const summary=details.querySelector(".cloud-summary");
-  if(summary){const label=summary.querySelector(".cloud-metric span");if(label)label.textContent="Попытки";summary.after(weakTopics(stats));}
+  if(summary){const label=summary.querySelector(".cloud-metric span");if(label)label.textContent="Попытки";summary.after(weakTopics(stats,events,studentId));}
   const boxes=[...grid.querySelectorAll(".cloud-number")];
   const second=el("div","cloud-grid"),group1=el("h3","","Первая часть"),group2=el("h3","","Вторая часть — просмотры"),legend=el("p","td-number-legend","Верно / попытки · — нет ответов");
   for(let i=0;i<boxes.length;i++){const n=i+1,s=stats.find(x=>x.exam===n),b=boxes[i];
@@ -118,7 +129,7 @@
   const changed=shown!==d.student.id,newData=JSON.stringify(d);
   if(changed){historyPage=0;filter.value="all";number.value="";weakExpanded=false;}
   if(newData!==lastData||changed||details.querySelector(".cloud-history")){
-   if(details.querySelector(".cloud-grid")&&[...details.children].some(e=>e.tagName==="H3"&&e.textContent==="Последние действия"))tidyResults(d.stats||[]);
+   if(details.querySelector(".cloud-grid")&&[...details.children].some(e=>e.tagName==="H3"&&e.textContent==="Последние действия"))tidyResults(d.stats||[],Array.isArray(d.history)?d.history:[],d.student.id);
    rawHistory=Array.isArray(d.history)?d.history:[];renderHistory();lastData=newData;
   }
   shown=d.student.id;loadingStudent=false;syncLayout();
