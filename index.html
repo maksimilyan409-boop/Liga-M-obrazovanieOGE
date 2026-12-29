@@ -2078,6 +2078,15 @@ main>.hero.catalog-intro{gap:20px}
  .catalog-progress-bottom{gap:8px;margin-top:10px}
  .catalog-progress-legend{gap:9px}
 }
+</style><style id="catalog-compact-nav-style">
+.catalog-nav{gap:7px;padding:0;background:transparent;border:0;border-radius:0}
+.catalog-nav .catalog-nav-item{min-height:36px;padding:7px 15px;font-size:13px;border:1px solid var(--line);border-radius:18px;background:var(--white)}
+.catalog-nav .catalog-nav-item.current{background:var(--l-accent);border-color:var(--l-accent);color:#fff}
+.catalog-nav .catalog-nav-item:not(.current):hover{background:var(--l-hover);border-color:var(--l-focus)}
+@media(max-width:600px){
+ .catalog-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;width:min(100%,390px);padding:0}
+ .catalog-nav .catalog-nav-item{min-height:40px;padding:7px 5px;font-size:11.5px;border-radius:20px;white-space:normal}
+}
 </style></head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
