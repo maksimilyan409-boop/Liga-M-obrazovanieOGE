@@ -1523,7 +1523,23 @@ html[data-theme=dark] .task6-help-primary,html[data-theme=dark] .task6-hint{back
 .task7-native-row{display:inline-flex!important;align-items:center!important;white-space:nowrap}
 #task7-solution .task6-math{padding:5px 2px}
 #task7-solution .task6-step{padding:10px 0 12px}
-</style><style id="task8-solution-styles">#task8-solution .task8-math,#task8-help .task8-math{padding:5px 2px;max-width:100%;overflow-x:auto}#task8-help .task8-math math{font-family:"Cambria Math",math,serif;font-size:1em;line-height:normal;display:inline-block}#task8-help .task6-step{padding:10px 0 12px}#task8-help .task6-step strong{font-size:14px;color:var(--ink)}@media(max-width:600px){#task8-help .task8-math{font-size:20px}}</style></head>
+</style><style id="task8-solution-styles">#task8-solution .task8-math,#task8-help .task8-math{padding:5px 2px;max-width:100%;overflow-x:auto}#task8-help .task8-math math{font-family:"Cambria Math",math,serif;font-size:1em;line-height:normal;display:inline-block}#task8-help .task6-step{padding:10px 0 12px}#task8-help .task6-step strong{font-size:14px;color:var(--ink)}@media(max-width:600px){#task8-help .task8-math{font-size:20px}}</style><style id="prototype-quick-navigation-style">
+#practiceView .prototype-quick-nav{grid-column:1/-1;min-width:0;border-top:1px solid var(--line);padding-top:10px}
+#practiceView .prototype-quick-nav[hidden]{display:none!important}
+.prototype-quick-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;gap:8px}
+.prototype-quick-head .practice-control-label{margin:0}
+.prototype-quick-arrows{display:flex;gap:6px}
+.prototype-quick-grid{display:flex;flex-wrap:wrap;gap:5px}
+.prototype-quick-button,.prototype-arrow{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:34px;padding:0 6px;border:1px solid var(--line);border-radius:7px;background:var(--white);color:var(--ink);font:inherit;font-size:13px;font-weight:650;cursor:pointer;line-height:1}
+.prototype-quick-button.all{padding:0 11px}
+.prototype-quick-button:hover:not(:disabled),.prototype-arrow:hover:not(:disabled){border-color:var(--blue);color:var(--blue)}
+.prototype-quick-button[aria-pressed=true]{background:var(--blue);color:white;border-color:var(--blue)}
+.prototype-quick-button.current-prototype{border-color:var(--blue);color:var(--blue);background:var(--bg)}
+.prototype-arrow{height:30px;min-width:38px;font-size:16px}
+.prototype-arrow:disabled,.prototype-quick-button:disabled{opacity:.42;cursor:default}
+.prototype-quick-button:focus-visible,.prototype-arrow:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media(max-width:600px){.prototype-quick-grid{gap:5px}.prototype-quick-button{min-width:37px;height:39px}.prototype-arrow{height:36px;min-width:42px}.prototype-quick-nav{padding-top:8px}}
+</style></head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
 <header><div class="shell header">
@@ -2186,7 +2202,7 @@ window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OG
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory-prototypes.js?v=20261228-carddesign1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261228-examples1"></script><script src="homework-notifications.js?v=20261229-mobile-top1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script></body></html>
+</script><script src="theory-prototypes.js?v=20261228-carddesign1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-quicknav1"></script><script src="homework-notifications.js?v=20261229-mobile-top1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script></body></html>
 
 
 
