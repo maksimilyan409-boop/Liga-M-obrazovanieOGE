@@ -2526,6 +2526,35 @@ html[data-theme=dark] .home-activity-day[data-level="3"]{background:#75c596;bord
 .td-weak-homework .td-weak-criterion{margin:0;flex:1;min-width:140px}
 .td-weak-create{font-size:13px;min-height:40px}
 @media(max-width:600px){.td-weak-homework{gap:8px}.td-weak-create{width:100%}}
+
+#examView .exam-navigator{position:sticky;top:var(--exam-sticky-top,0px);z-index:20;padding:12px 15px;border-radius:10px;box-shadow:0 3px 8px #1329490b}
+.exam-nav-head,.exam-task-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.exam-nav-head{margin-bottom:7px}.exam-nav-head>div{display:flex;align-items:center;gap:10px}
+.exam-nav-scroll{display:flex;align-items:flex-end;gap:16px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;padding:3px 3px 5px}
+.exam-nav-group{flex:none;display:grid;gap:4px}.exam-nav-group>span{font-size:11px;color:var(--muted)}
+#examView .exam-navigator .exam-grid{flex-wrap:nowrap;gap:5px}
+#examView .exam-navigator .exam-number{min-width:34px;width:34px;height:34px;padding:0;position:relative;font-size:13px;border-radius:6px;flex:none}
+#examView .exam-number.flagged:after{content:"";position:absolute;top:3px;right:3px;background:#d69e3c;width:6px;height:6px;border-radius:50%}
+#examView .exam-number.partial{background:#fff3dc;color:#90651c;border-color:#e4c78c}
+#examView .exam-number.skipped{border-style:dashed;color:var(--muted)}
+html[data-theme=dark] #examView .exam-number.partial{background:#4b3b22;color:#f4ce91;border-color:#886a37}
+.exam-text-button{color:var(--blue);font:inherit;font-size:12px;font-weight:650;background:none;border:0;padding:4px;cursor:pointer;min-height:28px}
+.exam-text-button:hover{text-decoration:underline}
+.exam-task-heading h3{margin:0}.exam-flag{font-size:13px}.exam-flag[aria-pressed=true]{border-color:#d6a64e;color:#936518;background:#fff5df}
+html[data-theme=dark] .exam-flag[aria-pressed=true]{background:#4b3b22;color:#f3ce90;border-color:#886a37}
+.exam-score-scale{margin:14px 0 0;padding:12px 0 2px}
+.exam-score-scale-head{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.exam-score-segments{display:grid;grid-template-columns:repeat(31,minmax(0,1fr));gap:3px;margin:9px 0 3px}.exam-score-segments span{height:11px;background:var(--line);border-radius:2px}.exam-score-segments span.earned{background:#398565}
+.exam-score-labels{display:grid;grid-template-columns:repeat(31,minmax(0,1fr));font-size:11px;color:var(--muted);text-align:right}
+.exam-score-labels span:nth-child(1){grid-column:8}.exam-score-labels span:nth-child(2){grid-column:15}.exam-score-labels span:nth-child(3){grid-column:22}.exam-score-labels span:nth-child(4){grid-column:31}
+.exam-result-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}.exam-result-actions small{color:var(--muted)}
+.exam-practice-dialog{width:min(850px,calc(100% - 24px));max-width:100%;max-height:88dvh;overflow:auto;box-sizing:border-box;background:var(--white);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:18px}
+.exam-practice-dialog::backdrop{background:#14263f88}.exam-practice-dialog .exam-task-heading{border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}
+.exam-retry-input{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}.exam-retry-input input{flex:1;min-width:120px}.exam-retry-feedback{min-height:20px;font-weight:600}.exam-retry-feedback.good{color:var(--l-success)}.exam-retry-feedback.bad{color:var(--l-error)}
+.exam-retry-controls{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.exam-sheet-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.exam-sheet-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px;border:1px solid var(--line);border-radius:7px;background:var(--white);color:var(--ink);cursor:pointer;text-align:left;min-width:0}.exam-sheet-item span:last-child{font-size:12px;overflow-wrap:anywhere;min-width:0;text-align:right}
+#examTimer[hidden],#examTimerToggle[hidden],#examFlag[hidden],#examFlagJump[hidden],#examSheet[hidden]{display:none!important}
+@media(max-width:600px){#examView .exam-navigator{padding:9px 10px}.exam-nav-scroll{gap:12px}.exam-nav-head>div{gap:4px}.exam-nav-head strong{font-size:13px}.exam-text-button{font-size:11px}#examView .exam-navigator .exam-number{width:34px;height:34px}.exam-score-segments{gap:2px}.exam-practice-dialog{padding:12px}.exam-sheet-list{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -3112,14 +3141,14 @@ html[data-theme=dark] .home-activity-day[data-level="3"]{background:#75c596;bord
   </div>
   <div id="examRun" hidden>
     <div class="exam-card exam-top">
-      <div><span class="muted" id="examTimerLabel">Осталось времени</span><strong id="examTimer">03:55:00</strong></div>
+      <div><span class="muted" id="examTimerLabel">Осталось времени</span><strong id="examTimer">03:55:00</strong><button type="button" class="exam-text-button" id="examTimerToggle" aria-pressed="false">Скрыть таймер</button></div>
       <div><span class="muted">Отмечено выполненными</span><strong id="examCompleted">0 / 25</strong></div>
       <button class="primary" id="examFinish">Завершить экзамен</button>
     </div>
     <div id="examResult" class="exam-card" hidden></div>
-    <div class="exam-card exam-navigator"><p class="muted">Часть 1</p><div id="examNumbersOne" class="exam-grid"></div><p class="muted">Часть 2</p><div id="examNumbersTwo" class="exam-grid"></div></div>
+    <div class="exam-card exam-navigator" id="examNavigator"><div class="exam-nav-head"><strong id="examNavTitle">Задания</strong><div><button type="button" class="exam-text-button" id="examSheet">Бланк ответов</button><button type="button" class="exam-text-button" id="examFlagJump" hidden>К отмеченным</button></div></div><div class="exam-nav-scroll" id="examNavScroll"><div class="exam-nav-group"><span>Часть 1</span><div id="examNumbersOne" class="exam-grid"></div></div><div class="exam-nav-group"><span>Часть 2</span><div id="examNumbersTwo" class="exam-grid"></div></div></div></div>
     <div class="exam-card exam-task">
-      <h3 id="examTaskTitle">Задание №1</h3>
+      <div class="exam-task-heading"><h3 id="examTaskTitle">Задание №1</h3><button type="button" class="secondary exam-flag" id="examFlag" aria-pressed="false">⚑ Вернуться позже</button></div>
       <p class="muted" id="examNotice" role="status" aria-live="polite"></p>
       <div id="examQuestion"></div>
       <div id="examAnswerArea"><label for="examAnswer">Ответ</label><input id="examAnswer" autocomplete="off" maxlength="80" inputmode="decimal" placeholder="Введите ответ"></div>
@@ -3194,7 +3223,7 @@ try{
   if(reload&&old?.scope===accountScope&&["practice","account","homework","exam","mistakes","theory","challenge"].includes(old.view))savedPagePosition=old;
 }catch{}
 window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OGEFinishPageRestore?.();</script><script src="data6.js"></script><script src="data8.js"></script><script src="app.js?v=20261229-mastery1"></script><script src="trainer6.js"></script><script src="task6-solutions.js?v=20261229-complex3"></script><script src="trainer8.js?v=20261229-format2"></script><script src="task8-solutions.js?v=20261229-rootpower3"></script>
-<script src="cloud-config.js?v=20261229-cloudflare1"></script><script src="accounts-smooth.js?v=20261229-teacherdash1"></script><script src="lazy-sections.js?v=20261229-root4"></script><script src="mistakes.js?v=20261229-comfort1"></script><script src="exam.js?v=20261228-grades1"></script><script src="homework-custom.js?v=20261229-builderdraft1"></script><script src="homework-student-names.js?v=20261230-weakhw1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
+<script src="cloud-config.js?v=20261229-cloudflare1"></script><script src="accounts-smooth.js?v=20261229-teacherdash1"></script><script src="lazy-sections.js?v=20261229-root4"></script><script src="mistakes.js?v=20261229-comfort1"></script><script src="exam.js?v=20261230-polish1"></script><script src="homework-custom.js?v=20261229-builderdraft1"></script><script src="homework-student-names.js?v=20261230-weakhw1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
 (function(){
   const trigger=document.getElementById('trainerTrigger');
   const account=document.getElementById('accountNav');
