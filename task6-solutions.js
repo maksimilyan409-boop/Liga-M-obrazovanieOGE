@@ -118,22 +118,35 @@
     } else if (t.length === 1 && typeof t[0] === "object") {
       const f=t[0];
       if (f.den.length === 3 && typeof f.den[0] === "object" && typeof f.den[2] === "object" && f.den[1] === "+") {
-        hint = "Большая дробная черта означает деление. Сначала полностью вычисли сумму дробей под чертой, затем раздели числитель на полученную дробь.";
+        hint = "Разложи знаменатели на множители, выдели общий множитель, сложи дроби под большой чертой и сократи результат. Затем переверни полученную дробь.";
         const [a,b]=extract(f.den[0]),[c,d]=extract(f.den[2]),top=Number(f.num[0]);
-        add("Разбираем выражение","Перед нами большая дробь: сверху стоит число "+top+", а снизу — сумма двух обыкновенных дробей. Сначала вычисляем весь знаменатель. Только после этого выполняем деление.",[f]);
-        const D=b/gcd(b,d)*d,k=D/b,l=D/d;
-        const multiples=(n,limit)=>Array.from({length:limit/n},(_,i)=>n*(i+1)).join(", ");
-        add("Находим наименьший общий знаменатель","Складывать числители можно только у дробей с одинаковыми знаменателями. Выпишем кратные "+b+" и "+d+" до первого общего числа. Это "+D+".",[fmt(b)+":",multiples(b,D)],[fmt(d)+":",multiples(d,D)],["НОК("+b+"; "+d+")","=",fmt(D)]);
-        add("Находим дополнительные множители","Общий знаменатель делим на каждый первоначальный знаменатель. Полученные множители используем и для числителя, и для знаменателя.",[fmt(D),":",fmt(b),"=",fmt(k)],[fmt(D),":",fmt(d),"=",fmt(l)]);
-        add("Приводим дроби к общему знаменателю","Умножаем числитель и знаменатель первой дроби на "+k+", а второй — на "+l+". Значения дробей не меняются.",[frac(a,b),"=",frac([fmt(a),"·",fmt(k)],[fmt(b),"·",fmt(k)]),"=",frac(a*k,D)],[frac(c,d),"=",frac([fmt(c),"·",fmt(l)],[fmt(d),"·",fmt(l)]),"=",frac(c*l,D)]);
-        const n=a*k+c*l;
-        add("Складываем дроби в знаменателе","Теперь знаменатели одинаковые. Складываем числители, а общий знаменатель "+D+" оставляем без изменений.",[frac(a*k,D),"+",frac(c*l,D),"=",frac([fmt(a*k),"+",fmt(c*l)],D),"=",frac(n,D)]);
-        const g=gcd(n,D),x=n/g,y=D/g;
-        if(g>1)add("Сокращаем полученную дробь","Числитель и знаменатель делятся на "+g+". Делим оба на это число — значение дроби остаётся прежним.",[frac(n,D),"=",frac([fmt(n),":",fmt(g)],[fmt(D),":",fmt(g)]),"=",frac(x,y)]);
-        add("Возвращаемся к большой дроби","Вместо всей суммы в знаменателе подставляем полученную дробь. Большая дробная черта означает, что "+top+" нужно разделить на эту дробь.",[f,"=",frac([fmt(top)],[frac(x,y)])],[fmt(top),":",frac(x,y)]);
-        add("Заменяем деление умножением","Чтобы разделить на обыкновенную дробь, умножаем на обратную. Переворачиваем только делитель: числитель и знаменатель меняются местами.",[frac(x,y),"→",frac(y,x)],[fmt(top),":",frac(x,y),"=",fmt(top),"·",frac(y,x)]);
-        add("Умножаем и получаем обычную дробь","Представляем целое число в виде дроби со знаменателем 1. Умножаем числители между собой и знаменатели между собой.",[frac(top,1),"·",frac(y,x),"=",frac([fmt(top),"·",fmt(y)],["1","·",fmt(x)]),"=",frac(top*y,x)]);
-        finishFraction(top*y,x);
+        const common=gcd(b,d),u=b/common,v=d/common;
+        const D=u*common*v,n=a*v+c*u;
+        const factors=(numbers)=>numbers.filter(x=>x!==1).flatMap((x,i)=>i?["·",fmt(x)]:[fmt(x)]);
+        const product=(numbers)=>factors(numbers).length?factors(numbers):["1"];
+        const outer=(den)=>frac(top,den);
+        const chain=[
+          [f],
+          [outer([frac(a,product([u,common])),"+",frac(c,product([v,common]))])],
+          [outer([frac(a*v,product([u,common,v])),"+",frac(c*u,product([v,common,u]))])],
+          [outer([frac(n,product([u,common,v]))])]
+        ];
+        let x=n, reducedFactors=[u,common,v];
+        // Cancel the common factor first, as in the supplied worked example.
+        for(const i of [1,0,2]){
+          const g=gcd(x,reducedFactors[i]);x/=g;reducedFactors[i]/=g;
+        }
+        const y=reducedFactors.reduce((a,b)=>a*b,1);
+        if(x!==n)chain.push([outer([frac(x,product(reducedFactors))])]);
+        const gg=gcd(top*y,x),rn=top*y/gg,rd=x/gg;
+        chain.push([rd===1?fmt(rn):frac(rn,rd)]);
+        let p=0;while(p<=10&&10**p%rd!==0)p++;
+        if(p>10)throw Error("Non-terminating result "+q.id);
+        answer=displayDecimal(rn*(10**p/rd),p);
+        if(rd!==1)chain.push([answer]);
+        const cancelled=n/x;
+        const explanation="Раскладываем "+b+" и "+d+" на множители с общей частью "+common+". Приводим дроби к общему знаменателю, складываем числители"+(cancelled>1?" и сокращаем полученную дробь на "+cancelled:"")+". Единица, делённая на дробь, равна обратной дроби. В конце переводим результат в десятичную дробь.";
+        add("Решаем одной цепочкой",explanation,{chain});
       } else {
         const [a,p]=decimal(f.num[0]),[b,r]=decimal(f.den[0]),k=Math.max(p,r),A=a*10**(k-p),B=b*10**(k-r);
         hint = "Умножь делимое и делитель на одинаковую степень 10, чтобы делитель стал целым числом.";
@@ -166,7 +179,7 @@
       const s=build(q);if(normalizeNumber(s.answer)!==normalizeNumber(q.answer))throw Error("Answer mismatch: "+q.id);
       hintPanel.append(el("strong","","С чего начать"),el("p","",s.hint));
       solPanel.append(el("h3","","Пошаговое решение"));
-      s.steps.forEach((step,i)=>{const article=el("article","task6-step");article.append(el("h4","",`${i+1}. ${step.title}`),el("p","",step.explanation));for(const formula of step.formulas){const line=el("div","task6-math");if(formula.column){const table=el("div","task6-column");table.setAttribute("role","img");table.setAttribute("aria-label","Вычисление в столбик: "+formula.column.map(r=>r.text.trim()).join("; "));for(const row of formula.column){table.append(el("div","task6-column-row"+(row.rule?" task6-column-rule":"")+(row.result?" task6-column-result":""),row.text));}line.append(table);}else line.append(mathRow(formula));article.append(line);}solPanel.append(article);});
+      s.steps.forEach((step,i)=>{const article=el("article","task6-step");article.append(el("h4","",`${i+1}. ${step.title}`),el("p","",step.explanation));for(const formula of step.formulas){const line=el("div","task6-math");if(formula.chain){line.classList.add("task6-chain-math");const group=el("div","task6-equation-chain");formula.chain.forEach((tokens,i)=>{const part=el("div","task6-chain-part");if(i)part.append(el("span","task6-chain-equals","="));part.append(mathRow(tokens));group.append(part);});line.append(group);}else if(formula.column){const table=el("div","task6-column");table.setAttribute("role","img");table.setAttribute("aria-label","Вычисление в столбик: "+formula.column.map(r=>r.text.trim()).join("; "));for(const row of formula.column){table.append(el("div","task6-column-row"+(row.rule?" task6-column-rule":"")+(row.result?" task6-column-result":""),row.text));}line.append(table);}else line.append(mathRow(formula));article.append(line);}solPanel.append(article);});
       solPanel.append(el("div","task6-final","Ответ: "+s.answer));root.hidden=false;
     }catch(error){console.warn("Task 6 solution unavailable",error.message);}
   }
