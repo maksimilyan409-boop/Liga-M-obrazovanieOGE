@@ -3,7 +3,6 @@
  const get=id=>document.getElementById(id),root=get("catalogHome");
  if(!root)return;
  const read=(key,fallback)=>{try{return JSON.parse(practiceStorage.getItem(key)||"null")??fallback;}catch{return fallback;}};
- const write=(key,value)=>{try{practiceStorage.setItem(key,JSON.stringify(value));return true;}catch{return false;}};
  const dailyKey="oge-catalog-daily-v1",resumeKey="oge-practice-resume-last-v1";
  const dt=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Kaliningrad",year:"numeric",month:"2-digit",day:"2-digit"});
  const iso=d=>{const parts=Object.fromEntries(dt.formatToParts(d).map(p=>[p.type,p.value]));return parts.year+"-"+parts.month+"-"+parts.day;};
@@ -27,46 +26,39 @@
   if(last&&original){original.click();return;}
   get("practicalPrototypeBank")?.scrollIntoView({block:"start",behavior:"smooth"});
  };
- function dailyProblem(date){
-  const day=Math.floor(Date.parse(date+"T00:00:00Z")/86400000);
-  const a=2+(day%7+7)%7,x=3+((day*7+Math.floor(day/5))%17+17)%17,b=4+((day%13+13)%13);
-  switch((day%5+5)%5){
-   case 0:return {topic:"№9 · Уравнения",question:a+"x + "+b+" = "+(a*x+b),prompt:"Найди x.",answer:x,explain:"Вычитаем "+b+" из обеих частей и делим на "+a+"."};
-   case 1:return {topic:"№6 · Вычисления",question:(5*a)+" · "+x+" − "+(a*b),prompt:"Вычисли значение выражения.",answer:5*a*x-a*b,explain:"Сначала выполняем умножение, затем вычитание."};
-   case 2:return {topic:"№15 · Геометрия",question:"Основание "+(2*a)+" см, высота "+x+" см.",prompt:"Найди площадь треугольника в см².",answer:a*x,explain:"Площадь равна половине произведения основания на высоту."};
-   case 3:return {topic:"№14 · Прогрессии",question:"a₁ = "+x+", d = "+a+". Найди a₅.",prompt:"Арифметическая прогрессия.",answer:x+4*a,explain:"a₅ = a₁ + 4d."};
-   default:return {topic:"№6 · Проценты",question:"Найди "+(5*a)+"% от "+(20*x)+".",prompt:"Вычисли значение.",answer:a*x,explain:"Умножаем число на процент и делим на 100."};
-  }
- }
  function dailyHistory(){const r=read(dailyKey,{});return r&&typeof r==="object"&&!Array.isArray(r)?r:{};}
- function renderDaily(){
-  const date=today(),q=dailyProblem(date),state=dailyHistory()[date];
-  get("homeDailyDate").textContent=dateShort(date);
-  get("homeDailyTopic").textContent=q.topic;
-  get("homeDailyQuestion").textContent=q.question;
-  get("homeDailyButton").textContent=state?.solved?"✓ Решено сегодня":"Решить задачу →";
+ function renderRecommendations(){
+  const list=get("homeRecommendationsList"),empty=get("homeRecommendationsEmpty");
+  const history=typeof records!=="undefined"&&Array.isArray(records)?records:read("oge-fipi-practice-v1",[]);
+  const latest=new Map();
+  for(const r of Array.isArray(history)?history:[]){
+   const n=r?.number,id=String(r?.task??String(r?.code||"").replace(/^Задача\s+/,"")).trim();
+   if(!Number.isInteger(n)||n<1||n>19||!id||typeof r.correct!=="boolean")continue;
+   const k=n+":"+id,old=latest.get(k),time=Number(r.time)||0;
+   if(!old||time>=old.time)latest.set(k,{n,correct:r.correct,time});
+  }
+  const numbers=new Map();
+  for(const r of latest.values()){
+   const p=numbers.get(r.n)||{n:r.n,total:0,correct:0};p.total++;p.correct+=Number(r.correct);numbers.set(r.n,p);
+  }
+  const ranked=[...numbers.values()].filter(p=>p.total>=3&&p.total-p.correct>=2&&p.correct/p.total<0.7)
+   .sort((a,b)=>a.correct/a.total-b.correct/b.total||(b.total-b.correct)-(a.total-a.correct)||a.n-b.n).slice(0,2);
+  const fingerprint=JSON.stringify(ranked);
+  if(list.dataset.fingerprint!==fingerprint){
+   list.dataset.fingerprint=fingerprint;list.replaceChildren();
+   for(const p of ranked){
+    const row=document.createElement("button");row.type="button";row.className="home-recommendation-row";
+    const copy=document.createElement("span"),title=document.createElement("strong"),detail=document.createElement("small"),action=document.createElement("span");
+    title.textContent="№"+p.n+" · "+topics[p.n-1];detail.textContent=p.correct+" из "+p.total+" верно";
+    copy.append(title,detail);action.className="home-recommendation-action";action.textContent="Повторить →";
+    row.append(copy,action);
+    row.onclick=()=>{if(p.n>=6&&window.OGEPracticeTopicNavigation?.open)window.OGEPracticeTopicNavigation.open(p.n,false);else selectTask(p.n);};
+    list.append(row);
+   }
+  }
+  empty.hidden=ranked.length>0;
+  empty.textContent=[...numbers.values()].some(p=>p.total>=3)?"Пока нет тем, которые нужно дополнительно повторить.":"Рекомендации появятся после решения нескольких разных задач.";
  }
- const dialog=document.createElement("dialog");dialog.className="home-daily-dialog";dialog.setAttribute("aria-label","Задача дня");document.body.append(dialog);
- get("homeDailyButton").onclick=()=>{
-  const day=today(),q=dailyProblem(day),prev=dailyHistory()[day];
-  dialog.replaceChildren();
-  const el=(tag,cls,txt)=>{const a=document.createElement(tag);if(cls)a.className=cls;if(txt!==undefined)a.textContent=txt;return a;};
-  const head=el("div","home-card-head"),close=el("button","sheet-picker-close","×");close.type="button";close.setAttribute("aria-label","Закрыть");close.onclick=()=>dialog.close();head.append(el("h2","","Задача дня"),close);
-  const topic=el("p","home-activity-note",q.topic+" · "+q.prompt),question=el("p","daily-question",q.question),form=el("form"),input=el("input"),check=el("button","primary","Проверить ответ"),feedback=el("p","home-daily-feedback");
-  input.inputMode="decimal";input.placeholder="Ответ";input.setAttribute("aria-label","Ответ");input.required=true;
-  check.type="submit";feedback.setAttribute("role","status");
-  function solved(){input.value=String(q.answer);input.disabled=true;check.disabled=true;check.textContent="Решено";feedback.className="home-daily-feedback correct";feedback.textContent="Верно! "+q.explain;}
-  if(prev?.solved)solved();
-  form.onsubmit=e=>{
-   e.preventDefault();const raw=input.value.trim().replace(",",".");if(!raw||!Number.isFinite(Number(raw)))return;
-   const good=Number(raw)===q.answer,history=dailyHistory();history[day]={attempted:true,solved:good||history[day]?.solved===true};
-   const keep=Object.keys(history).sort().slice(-60);write(dailyKey,Object.fromEntries(keep.map(k=>[k,history[k]])));
-   if(good)solved();else{feedback.className="home-daily-feedback incorrect";feedback.textContent="Пока неверно. Попробуй ещё раз.";}
-   renderDaily();renderActivity();
-  };
-  form.append(input,check,feedback);dialog.append(head,topic,question,form);dialog.showModal();close.focus({preventScroll:true});
- };
- dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close();});
  function renderActivity(){
   const countByDate=new Map(),add=(day,n=1)=>countByDate.set(day,(countByDate.get(day)||0)+n);
   const history=typeof records!=="undefined"&&Array.isArray(records)?records:read("oge-fipi-practice-v1",[]);
@@ -80,7 +72,7 @@
   }
   get("homeActivityCount").textContent=active+" "+dayWord(active);get("homeActivityStart").textContent=dateShort(first);
  }
- function refresh(){renderResume();renderDaily();renderActivity();}
+ function refresh(){renderResume();renderRecommendations();renderActivity();}
  refresh();
  const obs=new MutationObserver(refresh);
  for(const id of ["mastered","catalogSolvedCount","practiceResumeCard"]) {const e=get(id);if(e)obs.observe(e,{childList:true,subtree:true,characterData:true,attributes:id==="practiceResumeCard",attributeFilter:id==="practiceResumeCard"?["hidden"]:undefined});}
