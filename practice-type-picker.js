@@ -29,9 +29,44 @@
   if(p.type.value!==item.value){p.type.value=item.value;p.type.dispatchEvent(new Event("change",{bubbles:true}));}
   sync(p);
  }
+ function topicProgress(p,item,solved){
+  const mastery=window.OGEPracticeMastery;
+  if(!mastery||!item||!item.count)return null;
+  try{
+   const snapshot=solved||mastery.solved(),progress=mastery.number(p.n,item.value,snapshot);
+   if(progress.total===item.count)return progress;
+   // The loaded bank is authoritative if a topic has changed since the catalog was built.
+   const ids=new Set(banks[p.n]().filter(q=>!item.value||q.group===item.value).map(q=>String(q.id)));
+   if(!ids.size)return null;
+   const ok=snapshot.get(p.n)||new Set();let correct=0;for(const id of ids)if(ok.has(id))correct++;
+   return {correct,total:ids.size,complete:correct===ids.size};
+  }catch{return null;}
+ }
+ function progressText(p){return "Решено "+p.correct+" из "+p.total;}
+ function paintProgress(host,progress,item){
+  const label=host.querySelector(".practice-topic-progress-label"),bar=host.querySelector(".practice-topic-progress-track"),fill=bar.firstElementChild;
+  label.textContent=progress?progressText(progress):plural(item.count);
+  bar.hidden=!progress;host.classList.toggle("practice-topic-progress-complete",!!progress?.complete);
+  if(progress){fill.style.width=(100*progress.correct/progress.total)+"%";bar.setAttribute("aria-valuemin","0");bar.setAttribute("aria-valuemax",String(progress.total));bar.setAttribute("aria-valuenow",String(progress.correct));bar.setAttribute("aria-label","Решено верно");}
+ }
+ function addTopicProgress(copy,p,item,solved){
+  const host=el("span","practice-topic-progress"),label=el("small","practice-topic-progress-label"),bar=el("span","practice-topic-progress-track"),fill=el("span","practice-topic-progress-fill");
+  host.dataset.topicValue=item.value;bar.setAttribute("role","progressbar");bar.append(fill);host.append(label,bar);copy.append(host);paintProgress(host,topicProgress(p,item,solved),item);
+ }
+ function refreshTopicProgress(){
+  if(!window.OGEPracticeMastery)return;
+  const solved=window.OGEPracticeMastery.solved();
+  if(topicPanel){const items=options(topicPanel);for(const host of topicList.querySelectorAll(".practice-topic-progress")){const item=items.find(o=>o.value===host.dataset.topicValue);if(item)paintProgress(host,topicProgress(topicPanel,item,solved),item);}}
+  for(const p of panels.values()){if(p.n<6||p.workspace.hidden)continue;const item=options(p).find(o=>o.value===p.type.value);if(!item)continue;updateCurrentProgress(p,item,solved);}
+ }
+ function updateCurrentProgress(p,active,solved){
+  const progress=active&&!p.workspace.hidden?topicProgress(p,active,solved):null;
+  p.count.textContent=progress?progressText(progress):active?plural(active.count):"";
+  p.count.classList.toggle("practice-topic-current-complete",!!progress?.complete);
+ }
  function syncQuick(p,items,active){
   p.name.textContent=active?.value?active.name:"Все темы";
-  p.count.textContent=active?plural(active.count):"";
+  updateCurrentProgress(p,active);
   p.shuffle.checked=p.mode.value==="random";p.shuffle.disabled=p.mode.disabled;
  }
  function chooseType(p,item){dialog.close();if(topicPanel===p)enterTopic(p,item);else setType(p,item);}
@@ -114,11 +149,11 @@
  }};
  function renderTopics(){
   const p=topicPanel;if(!p)return;
-  topicList.replaceChildren();const all=options(p),q=topicSearch.value.trim().toLocaleLowerCase("ru"),filtered=all.filter(o=>!q||o.name.toLocaleLowerCase("ru").includes(q));
+  topicList.replaceChildren();const solved=window.OGEPracticeMastery?.solved(),all=options(p),q=topicSearch.value.trim().toLocaleLowerCase("ru"),filtered=all.filter(o=>!q||o.name.toLocaleLowerCase("ru").includes(q));
   topicSearch.hidden=all.length<9;
   const everything=all.find(o=>!o.value);
   if(everything&&!q){
-   const b=el("button","practice-topic-all"),copy=el("span","practice-topic-copy");copy.append(el("strong","","Решать все темы"),el("small","",plural(everything.count)));b.type="button";b.append(copy,el("span","practice-topic-chevron","→"));b.onclick=()=>enterTopic(p,everything);topicList.append(b);
+   const b=el("button","practice-topic-all"),copy=el("span","practice-topic-copy");copy.append(el("strong","","Решать все темы"));addTopicProgress(copy,p,everything,solved);b.type="button";b.append(copy,el("span","practice-topic-chevron","→"));b.onclick=()=>enterTopic(p,everything);topicList.append(b);
   }
   const themes=filtered.filter(o=>o.value);
   const groups=themeGroups(p,themes);
@@ -132,7 +167,7 @@
    const grid=el("div","practice-topic-grid");
    for(const item of items){
     const card=el("div","practice-topic-card"),b=el("button","practice-topic-select"),copy=el("span","practice-topic-copy");
-    b.type="button";b.dataset.value=item.value;b.setAttribute("aria-label","Решать: "+item.name);copy.append(el("strong","",item.name),el("small","",plural(item.count)));b.append(copy,el("span","practice-topic-chevron","→"));
+    b.type="button";b.dataset.value=item.value;copy.append(el("strong","",item.name));addTopicProgress(copy,p,item,solved);b.append(copy,el("span","practice-topic-chevron","→"));
     b.onclick=()=>enterTopic(p,item);card.append(b);
     if(!sample(p,item,b)){const ex=el("button","practice-topic-example-link","Пример");ex.type="button";ex.setAttribute("aria-label","Пример: "+item.name);ex.onclick=()=>{openPicker(p);showExample(p,item,ex);};card.append(ex);}
     grid.append(card);
@@ -168,6 +203,8 @@
  $("practiceNav").addEventListener("click",()=>{if(topicPanel)closeTopics(false);},true);
  new MutationObserver(()=>{if($("practiceView").hidden&&topicPanel)closeTopics(false);}).observe($("practiceView"),{attributes:true,attributeFilter:["hidden"]});
 
+ const progressWatcher=new MutationObserver(refreshTopicProgress);
+ for(const id of ["partOne","partTwo"])progressWatcher.observe($(id),{childList:true});
  for(let n=1;n<=25;n++){
   const workspace=$("fipi"+n+"Workspace"),type=$("type"+n),mode=$("mode"+n),legacy=workspace.querySelector(".practice-settings");
   if(!workspace||!type||!mode||!legacy)continue;
