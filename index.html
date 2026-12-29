@@ -2503,6 +2503,24 @@ html[data-theme=dark] .home-activity-day[data-level="3"]{background:#75c596;bord
  .hw-unified-dialog .hw-bank-pagination{gap:7px}.hw-unified-dialog .hw-bank-pagination button{min-height:28px;padding:3px 8px}
  .hw-unified-dialog .hw-bank-apply{min-height:36px;padding:6px 10px}
 }
+
+/* Independent catalog disclosure controls; preserve existing bank IDs and routing. */
+#practiceView>.catalog-fold-toolbar{margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;gap:12px;scroll-margin-top:94px}
+#practiceView>.catalog-fold-toolbar h2{margin:0;font-size:23px}
+#catalogFoldAll{font-size:13px;min-height:36px;padding:8px 13px;white-space:nowrap}
+#practiceView>.catalog-fold-head{display:block;margin:10px 0}
+.catalog-fold-toggle{width:100%;display:flex;align-items:center;gap:14px;text-align:left;background:var(--white);border:1px solid var(--line);border-radius:11px;color:var(--ink);padding:16px 19px;font:inherit;cursor:pointer}
+.catalog-fold-toggle:hover,.catalog-fold-toggle:focus-visible{border-color:var(--l-focus)}
+.catalog-fold-copy{flex:1;min-width:0;display:grid;gap:3px}
+.catalog-fold-copy strong{font-size:18px;font-weight:650;line-height:1.35}
+.catalog-fold-copy small{color:var(--muted);font-size:13px;font-weight:400;line-height:1.4}
+.catalog-fold-range{color:var(--muted);font-size:13px;white-space:nowrap;font-weight:600}
+.catalog-fold-chevron{width:10px;height:10px;flex:none;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 4px 4px 2px;color:var(--blue)}
+.catalog-fold-toggle[aria-expanded=true] .catalog-fold-chevron{transform:rotate(225deg);margin:4px 4px 0 2px}
+#practiceView[data-fold-practical=closed]>#practicalPrototypeBank,#practiceView[data-fold-first=closed]>#partOne,#practiceView[data-fold-second=closed]>#partTwo{display:none!important}
+#practiceView>#partOne,#practiceView>#partTwo,#practiceView>#practicalPrototypeBank{margin:0 0 18px}
+#practiceView:has(>section[id^="fipi"][id$="Workspace"]:not([hidden]))>.catalog-fold-head,#practiceView:has(>section[id^="fipi"][id$="Workspace"]:not([hidden]))>.catalog-fold-toolbar,#practiceView:has(>#workspace:not([hidden]))>.catalog-fold-head,#practiceView:has(>#workspace:not([hidden]))>.catalog-fold-toolbar{display:none!important}
+@media(max-width:600px){#practiceView>.catalog-fold-toolbar h2{font-size:18px}.catalog-fold-toggle{padding:13px 12px;gap:9px}.catalog-fold-copy strong{font-size:15px}.catalog-fold-copy small,.catalog-fold-range{font-size:11px}#catalogFoldAll{font-size:12px;padding:7px 10px}}
 </style>
 </head>
 <body>
@@ -2605,10 +2623,12 @@ html[data-theme=dark] .home-activity-day[data-level="3"]{background:#75c596;bord
  
 </section>
 
-    <div class="section-head"><div><h2>Часть 1</h2><p>19 заданий с кратким ответом</p></div><span class="part-tag">№1–19</span></div>
-    <section id="practicalPrototypeBank"><div class="prototype-bank-head"><h3>Практические задачи №1–5</h3></div><div id="practicalPrototypeCards"></div></section>
-  <div class="section-head practice-number-heading"><div><h3>Задания №6–19</h3></div></div><div class="task-grid" id="partOne"></div>
-    <div class="section-head second"><div><h2>Часть 2</h2><p>6 заданий с развёрнутым решением</p></div><span class="part-tag">№20–25</span></div>
+    <div class="section-head catalog-fold-toolbar" id="catalogFoldToolbar"><h2>Каталог заданий</h2><button class="secondary" type="button" id="catalogFoldAll">Раскрыть все</button></div>
+    <div class="section-head catalog-fold-head"><button type="button" class="catalog-fold-toggle" id="catalogFoldPractical" aria-controls="practicalPrototypeBank" aria-expanded="false"><span class="catalog-fold-copy"><strong>Практические задачи</strong><small>8 тем · первая часть</small></span><span class="catalog-fold-range">№1–5</span><span class="catalog-fold-chevron" aria-hidden="true"></span></button></div>
+    <section id="practicalPrototypeBank"><div id="practicalPrototypeCards"></div></section>
+    <div class="section-head catalog-fold-head"><button type="button" class="catalog-fold-toggle" id="catalogFoldFirst" aria-controls="partOne" aria-expanded="false"><span class="catalog-fold-copy"><strong>Задания первой части</strong><small>14 номеров · краткий ответ</small></span><span class="catalog-fold-range">№6–19</span><span class="catalog-fold-chevron" aria-hidden="true"></span></button></div>
+    <div class="task-grid" id="partOne"></div>
+    <div class="section-head catalog-fold-head"><button type="button" class="catalog-fold-toggle" id="catalogFoldSecond" aria-controls="partTwo" aria-expanded="false"><span class="catalog-fold-copy"><strong>Задания второй части</strong><small>6 номеров · развёрнутое решение</small></span><span class="catalog-fold-range">№20–25</span><span class="catalog-fold-chevron" aria-hidden="true"></span></button></div>
     <div class="task-grid" id="partTwo"></div>
     <section id="fipi1Workspace" class="workspace" hidden>
   <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№1 · Практические задачи</h2><p class="fipi-count">79 заданий из загруженного файла</p></div><button class="close" id="close1" aria-label="К списку заданий">← К списку заданий</button></div>
@@ -3240,7 +3260,7 @@ document.getElementById("catalogMistakes").addEventListener("click",()=>document
 })();
 </script><script>
 for(const id of ["examCatalogReturn","mistakesCatalogReturn"])document.getElementById(id).addEventListener("click",()=>{document.getElementById("practiceNav").click();for(const workspace of document.querySelectorAll('#practiceView > section[id^="fipi"][id$="Workspace"]:not([hidden])'))workspace.querySelector(".workspace-head .close")?.click();window.OGEPracticeTopicNavigation?.close(false);window.scrollTo({top:0,behavior:"instant"});});
-</script><script src="catalog-home.js?v=20261229-repeat1"></script></body></html>
+</script><script src="catalog-home.js?v=20261229-fold1"></script></body></html>
 
 
 

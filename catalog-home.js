@@ -3,6 +3,21 @@
  const get=id=>document.getElementById(id),root=get("catalogHome");
  if(!root)return;
  const read=(key,fallback)=>{try{return JSON.parse(practiceStorage.getItem(key)||"null")??fallback;}catch{return fallback;}};
+ const foldKey="oge-catalog-fold-v1",foldNames=["Practical","First","Second"],view=get("practiceView");
+ const savedFolds=read(foldKey,[]),folds=foldNames.map((_,i)=>Array.isArray(savedFolds)&&savedFolds[i]===true);
+ function renderFolds(){
+  for(let i=0;i<foldNames.length;i++){
+   const name=foldNames[i],button=get("catalogFold"+name);
+   view.setAttribute("data-fold-"+name.toLowerCase(),folds[i]?"open":"closed");
+   button.setAttribute("aria-expanded",String(folds[i]));
+  }
+  get("catalogFoldAll").textContent=folds.some(Boolean)?"Свернуть все":"Раскрыть все";
+ }
+ function saveFolds(){try{practiceStorage.setItem(foldKey,JSON.stringify(folds));}catch{}renderFolds();}
+ foldNames.forEach((name,i)=>get("catalogFold"+name).onclick=()=>{folds[i]=!folds[i];saveFolds();});
+ get("catalogFoldAll").onclick=()=>{folds.fill(!folds.some(Boolean));saveFolds();};
+ renderFolds();
+ const jumpCatalog=()=>get("catalogFoldToolbar")?.scrollIntoView({block:"start",behavior:"smooth"});
  const dailyKey="oge-catalog-daily-v1",resumeKey="oge-practice-resume-last-v1";
  const dt=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Kaliningrad",year:"numeric",month:"2-digit",day:"2-digit"});
  const iso=d=>{const parts=Object.fromEntries(dt.formatToParts(d).map(p=>[p.type,p.value]));return parts.year+"-"+parts.month+"-"+parts.day;};
@@ -20,11 +35,11 @@
   track.setAttribute("aria-label",p?.total?"Решено "+p.correct+" из "+p.total:"");
   button.textContent=last?"Продолжить →":"К заданиям →";get("homeJumpCatalog").hidden=!last;
  }
- get("homeJumpCatalog").onclick=()=>get("practicalPrototypeBank")?.scrollIntoView({block:"start",behavior:"smooth"});
+ get("homeJumpCatalog").onclick=()=>jumpCatalog();
  get("homeResumeButton").onclick=()=>{
   const last=safeLast(),original=get("practiceResumeCard")?.querySelector("button");
   if(last&&original){original.click();return;}
-  get("practicalPrototypeBank")?.scrollIntoView({block:"start",behavior:"smooth"});
+  jumpCatalog();
  };
  function dailyHistory(){const r=read(dailyKey,{});return r&&typeof r==="object"&&!Array.isArray(r)?r:{};}
  function renderRecommendations(){
