@@ -1508,7 +1508,7 @@ const topics=[...new Set(groupOrder.map(n=>groups[n][1]))];
 const statsKey="oge-theory-quiz-stats-v2";
 let quizStats={};try{const saved=JSON.parse(localStorage.getItem(statsKey)||"{}");if(saved&&typeof saved==="object"&&!Array.isArray(saved)){for(const [id,v] of Object.entries(saved)){if(bankMap.has(id)&&v&&Number.isInteger(v.correct)&&Number.isInteger(v.wrong))quizStats[id]={correct:v.correct,wrong:v.wrong,last:v.last===true};}}}catch{}
 function saveQuizStats(){try{localStorage.setItem(statsKey,JSON.stringify(quizStats));}catch{}}
-let quizConfig={mode:"number",group:"1",topic:topics[0],format:"mixed",count:"10"};
+let quizConfig={mode:"topic",group:"",topic:"",format:"mixed",count:"10"};
 let quizState={phase:"setup",queue:[],index:0,correct:0,selected:null,results:[],repeated:[],seed:0,exam:false,format:"mixed"};
 function shuffleQuiz(list){const result=[...list];for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]];}return result;}
 function optionsFor(q){let a=[...q.options],h=quizState.seed;for(const c of q.id)h=(Math.imul(h,31)+c.charCodeAt(0))>>>0;for(let i=a.length-1;i>0;i--){h=(Math.imul(1664525,h)+1013904223)>>>0;const j=h%(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
@@ -1525,27 +1525,72 @@ function quizProgressBar(known,total){
  const track=element("div","theory-quiz-progress-track"),bar=element("span","");
  bar.style.width=(total?100*known/total:0)+"%";track.setAttribute("role","progressbar");track.setAttribute("aria-valuemin","0");track.setAttribute("aria-valuemax",String(total));track.setAttribute("aria-valuenow",String(known));track.append(bar);return track;
 }
+let quizProgressOpen=false;
 function renderQuizSetup(panel){
+ const byTopic=quizConfig.mode==="number"||quizConfig.mode==="topic";
+ const category=quizConfig.mode==="number"?(groups[Number(quizConfig.group)]?.[1]||""):quizConfig.topic;
+ const wrongCount=quizBank.filter(q=>quizStats[q.id]?.last===false).length;
+ const knownTotal=quizBank.filter(q=>quizStats[q.id]?.last===true).length;
  const settings=element("section","quiz-setup-controls");
- settings.append(element("h3","theory-quiz-heading","Настройка тренировки"));
+ settings.append(element("h3","theory-quiz-heading","Что будем повторять?"));
  const modes=element("div","theory-quiz-modes");
- for(const [id,title,subtitle] of [["number","По номерам","Отдельный раздел шпаргалок"],["topic","По темам","Алгебра, геометрия и другие"],["random","Случайные вопросы","Все разделы ОГЭ"],["errors","Работа над ошибками","Повтори то, где ошибался"],["exam","Зачёт по теории","Без подсказок до результата"]]){
-  const b=navButton("","theory-quiz-mode"+(quizConfig.mode===id?" active":""),()=>{quizConfig.mode=id;renderTheoryQuiz();});b.setAttribute("aria-pressed",String(quizConfig.mode===id));b.append(element("strong","",title),element("small","",subtitle));modes.append(b);
+ const modeList=[["topic","По теме"],["random","Все темы"],["errors","Ошибки · "+wrongCount],["exam","Зачёт"]];
+ for(const [id,title] of modeList){
+  const active=id==="topic"?byTopic:quizConfig.mode===id;
+  const btn=navButton(title,"theory-quiz-mode"+(active?" active":""),()=>{
+   if(id==="topic"){quizConfig.mode=quizConfig.group&&groups[Number(quizConfig.group)]?"number":"topic";}
+   else quizConfig.mode=id;
+   renderTheoryQuiz();
+  });btn.setAttribute("aria-pressed",String(active));modes.append(btn);
  }
  settings.append(modes);
+ const selection=element("div","quiz-topic-selection");
+ if(byTopic){
+  selection.append(element("h4","quiz-field-title","Раздел математики"));
+  const categories=element("div","quiz-category-options");
+  for(const name of topics){
+   const qs=quizBank.filter(q=>groups[q.n][1]===name);
+   const btn=navButton("","quiz-category-option"+(category===name?" active":""),()=>{
+    quizConfig.mode="topic";quizConfig.topic=name;quizConfig.group="";renderTheoryQuiz();
+   });btn.setAttribute("aria-pressed",String(category===name));
+   btn.append(element("strong","",name),element("small","",qs.length+" вопросов"));categories.append(btn);
+  }
+  selection.append(categories);
+  if(category){
+   const topicField=element("div","quiz-specific-topic");
+   const sections=groupOrder.filter(n=>groups[n][1]===category);
+   quizSelect(topicField,"Конкретная тема",[["","Весь раздел: "+category],...sections.map(n=>[String(n),groups[n][0]])],quizConfig.mode==="number"?quizConfig.group:"",v=>{quizConfig.group=v;quizConfig.topic=category;quizConfig.mode=v?"number":"topic";});
+   selection.append(topicField);
+  }
+ }else{
+  const desc={random:"Вопросы из всех разделов в случайном порядке.",errors:wrongCount?"Только вопросы, на которые ты ответил неверно.":"Ошибок пока нет. Они появятся здесь после неверного ответа.",exam:"Проверка знаний без подсказок и показа правильных ответов до результата."};
+  selection.append(element("p","quiz-mode-description",desc[quizConfig.mode]));
+ }
+ settings.append(selection);
+ const available=filteredQuestions().length;
  const fields=element("div","theory-quiz-fields");
- if(quizConfig.mode==="number")quizSelect(fields,"Раздел",groupOrder.map(n=>[String(n),groups[n][0]]),quizConfig.group,v=>quizConfig.group=v);
- if(quizConfig.mode==="topic")quizSelect(fields,"Тема",topics.map(t=>[t,t]),quizConfig.topic,v=>quizConfig.topic=v);
- quizSelect(fields,"Тип вопросов",[["mixed","Смешанный режим"],["choice","Выбор ответа"],["input","Ввод числового ответа"]],quizConfig.format,v=>quizConfig.format=v);
- quizSelect(fields,"Количество",[["10","10 вопросов"],["20","20 вопросов"],["all","Все доступные"]],quizConfig.count,v=>quizConfig.count=v);settings.append(fields);
- const available=filteredQuestions().length,actual=quizConfig.count==="all"?available:Math.min(Number(quizConfig.count),available);
- const action=element("div","theory-quiz-actions"),start=navButton("Начать тренировку","primary",startQuiz);start.disabled=!available;
- action.append(element("span","theory-quiz-muted",available?"В тренировке: "+actual+" из "+available:"Нет вопросов для выбранных настроек."),start);settings.append(action);
- const stats=element("section","quiz-setup-progress");stats.append(element("h3","theory-quiz-heading","Прогресс по разделам"));
- const knownTotal=quizBank.filter(q=>quizStats[q.id]?.last===true).length,overall=element("div","quiz-progress-overall"),heading=element("div","quiz-progress-overall-heading"),numbers=element("div","quiz-progress-overall-numbers");
- heading.append(element("span","","Общий прогресс"),element("strong","quiz-progress-percent",Math.round(100*knownTotal/quizBank.length)+"%"));
- numbers.append(element("span","",knownTotal+" из "+quizBank.length+" вопросов"),element("span","","По последним ответам"));
- overall.append(heading,quizProgressBar(knownTotal,quizBank.length),numbers);stats.append(overall);
+ quizSelect(fields,"Как отвечать?",[["mixed","Выбор ответа и ввод"],["choice","Выбирать из вариантов"],["input","Вводить число самостоятельно"]],quizConfig.format,v=>quizConfig.format=v);
+ const counts=[["5","5 вопросов"],["10","10 вопросов"],["20","20 вопросов"]].filter(([n])=>Number(n)<available);
+ counts.push(["all",available?"Все ("+available+")":"Все доступные"]);
+ const selectedCount=counts.some(([n])=>n===quizConfig.count)?quizConfig.count:"all";
+ quizSelect(fields,"Сколько вопросов?",counts,selectedCount,v=>quizConfig.count=v);
+ settings.append(fields);
+ const actual=quizConfig.count==="all"?available:Math.min(Number(quizConfig.count),available);
+ const action=element("div","theory-quiz-actions"),start=navButton(quizConfig.mode==="exam"?"Начать зачёт":quizConfig.mode==="errors"?"Повторить ошибки":"Начать тренировку","primary",startQuiz);
+ start.disabled=!available;
+ const chosen=byTopic?(quizConfig.mode==="number"?groups[Number(quizConfig.group)]?.[0]:category):quizConfig.mode==="exam"?"Зачёт":quizConfig.mode==="errors"?"Работа над ошибками":"Все темы";
+ const note=element("div","quiz-start-summary");
+ note.append(element("strong","",available?chosen||"Тренировка":byTopic&&!category?"Выбери раздел математики":"Нет подходящих вопросов"));
+ if(available)note.append(element("small","",actual+" из "+available+" доступных вопросов"));
+ else if(byTopic&&category||quizConfig.mode==="errors"&&wrongCount)note.append(element("small","","Попробуй изменить способ ответа."));
+ action.append(note,start);settings.append(action);
+ const stats=element("details","quiz-setup-progress");stats.open=quizProgressOpen;
+ stats.addEventListener("toggle",()=>{quizProgressOpen=stats.open;});
+ const summary=element("summary","quiz-progress-summary");
+ const title=element("div","quiz-progress-summary-title");
+ title.append(element("strong","","Мой прогресс"),element("small","",knownTotal+" из "+quizBank.length+" вопросов с верным последним ответом"));
+ summary.append(title,quizProgressBar(knownTotal,quizBank.length),element("strong","quiz-progress-percent",Math.round(100*knownTotal/quizBank.length)+"%"),element("span","quiz-topic-chevron"));
+ stats.append(summary);
  const list=element("div","quiz-topic-list");
  for(const topic of topics){
   const sections=groupOrder.filter(n=>groups[n][1]===topic),questions=quizBank.filter(q=>sections.includes(q.n)),known=questions.filter(q=>quizStats[q.id]?.last===true).length;
@@ -1557,6 +1602,7 @@ function renderQuizSetup(panel){
   for(const n of sections){const a=quizBank.filter(q=>q.n===n),k=a.filter(q=>quizStats[q.id]?.last===true).length,item=element("div","theory-quiz-progress-item"),label=element("div","theory-quiz-progress-label");label.append(element("span","",groups[n][0]),element("strong","",k+" / "+a.length));item.append(label,quizProgressBar(k,a.length));items.append(item);}
   details.append(items);list.append(details);
  }
+
  stats.append(list);panel.append(settings,stats);
 }
 function renderTheoryQuiz(){

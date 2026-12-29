@@ -2269,7 +2269,77 @@ main>.hero.catalog-intro{gap:20px}
  .diagram7.diagram11:not(.zoomed) .choice-crop11{max-width:240px}
  .option13 .choice13 img{max-width:100%;max-height:95px}
 }
-</style></head>
+</style><style id="theory-trainer-comfort">
+#theoryQuizCard.quiz-setup-layout{display:grid;grid-template-columns:minmax(0,1fr);max-width:900px;gap:12px;margin:0 auto 24px}
+.quiz-setup-controls,.quiz-setup-progress{padding:22px;border-radius:12px}
+.quiz-setup-layout .theory-quiz-heading{font-size:23px;margin:0 0 16px}
+.quiz-setup-controls .theory-quiz-modes{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 20px}
+.quiz-setup-controls .theory-quiz-mode,.quiz-setup-controls .theory-quiz-mode:last-child{display:inline-flex;align-items:center;justify-content:center;min-height:39px;padding:8px 17px;border-radius:30px;font-size:14px;font-weight:650;line-height:1.35;flex:0 1 auto}
+.quiz-setup-controls .theory-quiz-mode.active{background:#234875;color:#fff;border:1px solid #234875;padding:8px 17px}
+.quiz-topic-selection{padding:16px 0 20px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:18px}
+.quiz-field-title{margin:0 0 11px;font-size:14px;font-weight:700}
+.quiz-category-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.quiz-category-option{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:3px;padding:11px 12px;min-height:66px;background:var(--white,#fff);color:var(--ink);border:1px solid var(--line);border-radius:8px;cursor:pointer;line-height:1.3}
+.quiz-category-option strong{font-size:14px;font-weight:650;overflow-wrap:anywhere}
+.quiz-category-option small{font-size:12px;color:var(--muted)}
+.quiz-category-option:hover{border-color:#7190b5}
+.quiz-category-option.active{border-color:#507aaa;background:#e9f0fa;color:#234875;box-shadow:inset 0 0 0 1px #507aaa}
+.quiz-specific-topic{margin-top:14px}
+.quiz-specific-topic .theory-quiz-field{display:flex;flex-direction:column}
+.quiz-specific-topic select{width:100%}
+.quiz-mode-description{margin:0;font-size:15px;line-height:1.55;color:var(--muted)}
+.quiz-setup-controls .theory-quiz-fields{margin:0;gap:12px}
+.quiz-setup-controls .theory-quiz-actions{border-top:1px solid var(--line);padding-top:15px;margin-top:18px;display:flex;justify-content:space-between}
+.quiz-start-summary{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+.quiz-start-summary strong{font-size:14px;overflow-wrap:anywhere}
+.quiz-start-summary small{font-size:12px;color:var(--muted)}
+.quiz-setup-controls .theory-quiz-actions .primary{min-width:180px}
+.quiz-setup-progress{padding:0;overflow:hidden}
+.quiz-progress-summary{display:grid;grid-template-columns:minmax(0,1fr) minmax(70px,150px) auto 12px;align-items:center;gap:16px;padding:16px 20px;list-style:none;cursor:pointer}
+.quiz-progress-summary::-webkit-details-marker{display:none}
+.quiz-progress-summary-title{display:flex;flex-direction:column;gap:3px;min-width:0}
+.quiz-progress-summary-title strong{font-size:15px}
+.quiz-progress-summary-title small{font-size:12px;color:var(--muted)}
+.quiz-progress-summary .theory-quiz-progress-track{margin:0;height:6px}
+.quiz-progress-summary .quiz-progress-percent{font-size:23px}
+.quiz-setup-progress[open]>.quiz-progress-summary .quiz-topic-chevron{transform:rotate(225deg);margin-bottom:0}
+.quiz-setup-progress>.quiz-topic-list{padding:0 20px 16px}
+html[data-theme=dark] .quiz-setup-controls .theory-quiz-mode.active{background:#42699c;color:white;border:1px solid #42699c}
+html[data-theme=dark] .quiz-category-option{background:#1b293e;color:var(--ink)}
+html[data-theme=dark] .quiz-category-option.active{background:#314b73;color:#dbeaff;border-color:#78a4f5;box-shadow:none}
+@media(max-width:600px){
+ .quiz-setup-controls{padding:15px}
+ .quiz-setup-layout .theory-quiz-heading{font-size:20px;margin-bottom:12px}
+ .quiz-setup-controls .theory-quiz-modes{gap:5px;margin-bottom:14px}
+ .quiz-setup-controls .theory-quiz-mode,.quiz-setup-controls .theory-quiz-mode.active,.quiz-setup-controls .theory-quiz-mode:last-child{font-size:12px;padding:7px 10px;min-height:34px}
+ .quiz-category-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .quiz-category-option{min-height:60px;padding:9px}
+ .quiz-category-option strong{font-size:13px}
+ .quiz-topic-selection{padding:13px 0;margin-bottom:13px}
+ .quiz-setup-controls .theory-quiz-fields{grid-template-columns:minmax(0,1fr);gap:10px}
+ .quiz-setup-controls .theory-quiz-actions{margin-top:13px;padding-top:12px}
+ .quiz-setup-controls .theory-quiz-actions .primary{width:100%;flex:1 1 100%;min-width:0}
+ .quiz-progress-summary{grid-template-columns:minmax(0,1fr) auto 12px;gap:6px 10px;padding:13px 15px}
+ .quiz-progress-summary .theory-quiz-progress-track{grid-row:2;grid-column:1/3}
+ .quiz-progress-summary .quiz-progress-percent{grid-row:1;grid-column:2}
+ .quiz-progress-summary .quiz-topic-chevron{grid-row:1;grid-column:3}
+ .quiz-setup-progress>.quiz-topic-list{padding:0 15px 13px}
+}
+
+@media(min-width:850px){
+ .quiz-category-options{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .quiz-category-option{min-height:60px;padding:9px}
+ .quiz-category-option strong{font-size:13px}
+}
+@media(max-width:600px){
+ .quiz-category-option{min-height:42px;justify-content:center;padding:7px 9px}
+ .quiz-category-option small{display:none}
+ .quiz-category-option:last-child{grid-column:1/-1}
+ .quiz-specific-topic{margin-top:11px}
+ .quiz-setup-controls select{height:40px}
+}
+</style>
+</head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
 <header><div class="shell header">
@@ -2951,7 +3021,7 @@ window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OG
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory-prototypes.js?v=20261229-catalognav1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-history1"></script><script src="homework-notifications.js?v=20261229-noticedismiss1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script><script src="student-activity.js?v=20261229-activity1"></script><script src="back-navigation.js?v=20261229-teacherdash1"></script>
+</script><script src="theory-prototypes.js?v=20261229-trainercomfort1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-history1"></script><script src="homework-notifications.js?v=20261229-noticedismiss1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script><script src="student-activity.js?v=20261229-activity1"></script><script src="back-navigation.js?v=20261229-teacherdash1"></script>
 <script src="lesson-notes.js?v=20261229-notenotice1"></script>
 <script src="teacher-dashboard.js?v=20261229-weaktopics1"></script>
 <script src="student-dashboard.js?v=20261229-notenotice1"></script>
