@@ -10,8 +10,8 @@
  const toasts=el("aside","hw-notify-toasts");toasts.hidden=true;toasts.setAttribute("aria-label","Новые сданные домашние работы");toasts.setAttribute("aria-live","polite");
  const side=el("aside","hw-notify-side");side.hidden=true;side.setAttribute("aria-label","Сданные домашние работы");
  const head=el("div","hw-notify-head"),title=el("h3","","Сданные ДЗ"),close=button("hw-notify-close","×",()=>setSideOpen(false));close.setAttribute("aria-label","Закрыть уведомления");head.append(title,close);
- const actions=el("div","hw-notify-actions"),refresh=button("","Обновить",()=>poll(true)),mark=button("","Отметить прочитанными",()=>{for(const r of rows){state.read.add(idOf(r));state.active.delete(idOf(r));}save();render();renderToasts();});actions.append(refresh,mark);
- const list=el("div","hw-notify-list"),status=el("p","hw-notify-status");status.setAttribute("role","status");side.append(head,actions,list,status);document.body.append(launcher,toasts,side);
+ const actions=el("div","hw-notify-actions"),refresh=button("","Обновить",()=>poll(true)),mark=button("","Отметить прочитанными",()=>{for(const r of visibleRows()){state.read.add(idOf(r));state.active.delete(idOf(r));}save();render();renderToasts();});actions.append(refresh,mark);
+ const swipeHint=el("p","hw-notify-swipe-hint","Смахните уведомление влево, чтобы скрыть"),list=el("div","hw-notify-list"),status=el("p","hw-notify-status"),undoBar=el("div","hw-notify-undo"),undoText=el("span","","Уведомление скрыто"),undoButton=button("","Отменить",undoDismiss);undoBar.hidden=true;undoBar.setAttribute("role","status");undoBar.append(undoText,undoButton);status.setAttribute("role","status");side.append(head,actions,swipeHint,list,undoBar,status);document.body.append(launcher,toasts,side);
  const mobile=window.matchMedia("(max-width: 720px)"),header=document.querySelector("header"),headerInner=header?.querySelector(".header"),mobileArea=el("div","hw-notify-mobile-area");
  if(header)header.after(mobileArea);
  function positionNotices(){
@@ -23,22 +23,24 @@
  }
  positionNotices();
  if(mobile.addEventListener)mobile.addEventListener("change",positionNotices);else mobile.addListener(positionNotices);
+ let lastDismissed=null,swipe=null,suppressClickUntil=0,renderPending=false,renderSignature="";
  let rows=[],hwRows=[],noteRows=[],noteStamp=0,noteLoaded=false,state=null,scope="",timer=0,inflight=null,optimized=null,enabled=true;
  const idOf=r=>r.kind==="note"?"note:"+r.studentId+":"+r.noteId:r.studentId+":"+r.homeworkId;
  const scopeOf=()=>teacher()?String(signedIn.id||"teacher"):student()?"student:"+signedIn.id:"";
- const unread=r=>(student()||r.submitted>=state.since)&&!state.read.has(idOf(r));
+ const visibleRows=()=>rows.filter(r=>!state?.dismissed.has(idOf(r)));
+ const unread=r=>!state.dismissed.has(idOf(r))&&(student()||r.submitted>=state.since)&&!state.read.has(idOf(r));
  function readState(){
   try{
    const x=JSON.parse(localStorage.getItem(key+":"+scope)||"null");
    if(x&&Number.isFinite(x.since)){
     const read=new Set(Array.isArray(x.read)?x.read:[]),announced=new Set(Array.isArray(x.announced)?x.announced:[]);
-    return {since:x.since,read,announced,active:new Set(Array.isArray(x.active)?x.active:[...announced].filter(id=>!read.has(id))),sideOpen:x.sideOpen===true,notesInitialized:x.notesInitialized===true};
+    return {since:x.since,read,announced,dismissed:new Set(Array.isArray(x.dismissed)?x.dismissed:[]),active:new Set(Array.isArray(x.active)?x.active:[...announced].filter(id=>!read.has(id))),sideOpen:x.sideOpen===true,notesInitialized:x.notesInitialized===true};
    }
   }catch{}
-  return {since:Date.now()-86400000,read:new Set(),announced:new Set(),active:new Set(),sideOpen:false,notesInitialized:false};
+  return {since:Date.now()-86400000,read:new Set(),announced:new Set(),dismissed:new Set(),active:new Set(),sideOpen:false,notesInitialized:false};
  }
- function save(){if(!state)return;try{localStorage.setItem(key+":"+scope,JSON.stringify({since:state.since,read:[...state.read],announced:[...state.announced],active:[...state.active],sideOpen:state.sideOpen,notesInitialized:state.notesInitialized}));}catch{}}
- function setSideOpen(open){if(!state||!eligible())return;state.sideOpen=open;side.hidden=!open;launcher.setAttribute("aria-expanded",String(open));save();}
+ function save(){if(!state)return;try{localStorage.setItem(key+":"+scope,JSON.stringify({since:state.since,read:[...state.read],announced:[...state.announced],dismissed:[...state.dismissed],active:[...state.active],sideOpen:state.sideOpen,notesInitialized:state.notesInitialized}));}catch{}}
+ function setSideOpen(open){if(!state||!eligible())return;if(!open){lastDismissed=null;undoBar.hidden=true;}state.sideOpen=open;side.hidden=!open;launcher.setAttribute("aria-expanded",String(open));save();}
  function nameOf(r){return typeof teacherStudentLabel==="function"?teacherStudentLabel({alias:r.alias,teacherName:r.teacherName}):r.alias;}
  function when(r){return new Date(r.submitted).toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});}
  async function openSubmission(r){
@@ -66,18 +68,54 @@
   card.dataset.noticeId=id;x.setAttribute("aria-label","Закрыть уведомление");main.append(noticeIcon(r),copy(r,true));card.append(main,x);return card;
  }
  function renderToasts(){
-  const wanted=rows.filter(r=>state.active.has(idOf(r))&&!state.read.has(idOf(r))),existing=new Map([...toasts.children].map(c=>[c.dataset.noticeId,c]));
+  const wanted=visibleRows().filter(r=>state.active.has(idOf(r))&&!state.read.has(idOf(r))),existing=new Map([...toasts.children].map(c=>[c.dataset.noticeId,c]));
   for(const [id,card] of existing)if(!wanted.some(r=>idOf(r)===id))card.remove();
   for(let i=0;i<wanted.length;i++){
    const r=wanted[i],id=idOf(r),card=existing.get(id)||toast(r);
    if(toasts.children[i]!==card)toasts.insertBefore(card,toasts.children[i]||null);
   }
  }
+ function dismissNotice(r){
+  if(!eligible()||!state||scope!==scopeOf())return;const id=idOf(r);
+  state.dismissed.add(id);state.active.delete(id);state.announced.add(id);
+  lastDismissed={id,scope};undoBar.hidden=false;save();render();renderToasts();
+ }
+ function undoDismiss(){
+  if(!state||!lastDismissed||lastDismissed.scope!==scopeOf())return;
+  state.dismissed.delete(lastDismissed.id);lastDismissed=null;undoBar.hidden=true;save();render();renderToasts();
+ }
+ function swipeEnd(e,cancel=false){
+  if(!swipe||swipe.pointer!==e.pointerId)return;const g=swipe;swipe=null;
+  g.item.classList.remove("swiping");g.front.style.transform="";
+  if(g.claimed){suppressClickUntil=Date.now()+350;if(e.cancelable)e.preventDefault();}
+  const dx=e.clientX-g.x,dy=Math.abs(e.clientY-g.y);
+  if(!cancel&&g.claimed&&dx<=-Math.min(85,g.item.clientWidth*.3)&&-dx>dy*1.35){renderPending=false;dismissNotice(g.row);}
+  else if(renderPending){renderPending=false;render();}
+ }
+ function bindSwipe(item,front,r){
+  item.addEventListener("pointerdown",e=>{
+   if(!mobile.matches||e.pointerType!=="touch"||!e.isPrimary||e.target.closest(".hw-notify-dismiss")||swipe)return;
+   swipe={pointer:e.pointerId,x:e.clientX,y:e.clientY,item,front,row:r,claimed:false};
+  });
+  item.addEventListener("pointermove",e=>{
+   if(!swipe||swipe.pointer!==e.pointerId||swipe.item!==item)return;
+   const g=swipe,dx=e.clientX-g.x,dy=Math.abs(e.clientY-g.y);
+   if(!g.claimed){
+    if(dy>12&&dy>Math.abs(dx)||dx>12){swipeEnd(e,true);return;}
+    if(dx< -12&&-dx>dy*1.35){g.claimed=true;item.classList.add("swiping");try{item.setPointerCapture(e.pointerId);}catch{}}
+   }
+   if(g.claimed){front.style.transform="translateX("+Math.max(-item.clientWidth,Math.min(0,dx))+"px)";if(e.cancelable)e.preventDefault();}
+  });
+  item.addEventListener("pointerup",e=>swipeEnd(e));item.addEventListener("pointercancel",e=>swipeEnd(e,true));item.addEventListener("lostpointercapture",e=>{if(e.target===item)swipeEnd(e,true);});
+ }
+ list.addEventListener("click",e=>{if(Date.now()<suppressClickUntil){e.preventDefault();e.stopImmediatePropagation();}},true);
  function render(){
-  if(!eligible()||!state)return;const count=rows.filter(unread).length;badge.hidden=!count;badge.textContent=count>99?"99+":String(count);launcher.setAttribute("aria-label",(student()?"Уведомления о заданиях и конспектах":"Уведомления о сданных домашних работах")+(count?", новых: "+count:""));mark.disabled=!count;list.replaceChildren();
-  if(!rows.length){list.append(el("p","hw-notify-empty",student()?"Пока нет уведомлений.":"Пока нет сданных работ."));return;}
-  for(const r of rows.slice(0,100)){
-   const b=button("hw-notify-row"+(unread(r)?" unread":""),"",()=>openSubmission(r));b.append(noticeIcon(r),copy(r));if(unread(r))b.append(el("span","hw-notify-unread"));list.append(b);
+  if(!eligible()||!state)return;const count=visibleRows().filter(unread).length;badge.hidden=!count;badge.textContent=count>99?"99+":String(count);launcher.setAttribute("aria-label",(student()?"Уведомления о заданиях и конспектах":"Уведомления о сданных домашних работах")+(count?", новых: "+count:""));mark.disabled=!count;const visible=visibleRows();swipeHint.hidden=!visible.length;const signature=JSON.stringify([scope,visible.slice(0,100).map(r=>[r,unread(r)])]);if(signature===renderSignature)return;if(swipe){renderPending=true;return;}renderSignature=signature;list.replaceChildren();
+  if(!visible.length){list.append(el("p","hw-notify-empty","Пока нет уведомлений."));return;}
+  for(const r of visible.slice(0,100)){
+   const b=button("hw-notify-row"+(unread(r)?" unread":""),"",()=>openSubmission(r));b.append(noticeIcon(r),copy(r));if(unread(r))b.append(el("span","hw-notify-unread"));
+   const item=el("div","hw-notify-item"+(unread(r)?" unread":"")),front=el("div","hw-notify-front"),behind=el("div","hw-notify-behind","Скрыть"),x=button("hw-notify-dismiss","×",()=>dismissNotice(r));
+   x.setAttribute("aria-label","Скрыть уведомление: "+r.title);x.title="Скрыть уведомление";behind.setAttribute("aria-hidden","true");front.append(b,x);item.append(behind,front);list.append(item);bindSwipe(item,front,r);
   }
  }
  async function fallback(){
@@ -110,7 +148,7 @@
  function poll(forceNotes=false){
   if(!enabled||!eligible()||document.hidden)return Promise.resolve();
   if(inflight)return inflight;
-  if(!state||scope!==scopeOf()){scope=scopeOf();state=readState();rows=[];hwRows=[];noteRows=[];noteStamp=0;noteLoaded=false;optimized=null;toasts.replaceChildren();setSideOpen(state.sideOpen);title.textContent=student()?"Уведомления":"Сданные ДЗ";launcher.querySelector(".hw-notify-launcher-label").textContent=student()?"Уведомления":"ДЗ";toasts.setAttribute("aria-label",student()?"Новые задания и конспекты":"Новые сданные домашние работы");side.setAttribute("aria-label",student()?"Уведомления":"Сданные домашние работы");}
+  if(!state||scope!==scopeOf()){scope=scopeOf();state=readState();lastDismissed=null;undoBar.hidden=true;rows=[];hwRows=[];noteRows=[];noteStamp=0;noteLoaded=false;optimized=null;toasts.replaceChildren();setSideOpen(state.sideOpen);title.textContent=student()?"Уведомления":"Сданные ДЗ";launcher.querySelector(".hw-notify-launcher-label").textContent=student()?"Уведомления":"ДЗ";toasts.setAttribute("aria-label",student()?"Новые задания и конспекты":"Новые сданные домашние работы");side.setAttribute("aria-label",student()?"Уведомления":"Сданные домашние работы");}
   const owner=scope;launcher.hidden=false;toasts.hidden=false;refresh.disabled=true;
   inflight=(async()=>{try{
    const checkNotes=student()&&(forceNotes||Date.now()-noteStamp>=NOTES_POLL);

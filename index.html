@@ -1857,6 +1857,30 @@ html[data-theme=dark] .td-tabs #td-tab-notes[aria-selected=true],html[data-theme
 .sd-pane .notes-row.sd-note-highlight{border-color:#19724f;box-shadow:0 0 0 2px #19724f33;background:#f0faf4;outline:none}
 html[data-theme=dark] .sd-pane .notes-row.sd-note-highlight{background:#203d30;border-color:#629a7e;box-shadow:0 0 0 2px #629a7e33}
 </style>
+<style>
+.hw-notify-item{position:relative;overflow:hidden;border-bottom:1px solid var(--line);background:var(--white)}
+.hw-notify-front{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 37px;align-items:center;background:var(--white);transition:transform .18s ease;z-index:1}
+.hw-notify-item.unread .hw-notify-front{background:var(--bg)}
+.hw-notify-front .hw-notify-row{border:0;background:transparent;min-width:0;padding-right:4px}
+.hw-notify-dismiss{display:grid;place-items:center;width:29px;height:29px;margin:0 6px 0 0;padding:0;border:0;border-radius:7px;background:transparent;color:var(--muted);font:inherit;font-size:21px;line-height:1;cursor:pointer}
+.hw-notify-dismiss:hover,.hw-notify-dismiss:focus-visible{background:var(--bg);color:var(--ink)}
+.hw-notify-behind{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;padding:0 18px;font-size:13px;font-weight:650;color:var(--muted);background:#e5e9f1}
+.hw-notify-item.swiping .hw-notify-front{transition:none}
+.hw-notify-swipe-hint{display:none;margin:0;padding:8px 15px;color:var(--muted);font-size:11px;background:var(--white)}
+.hw-notify-undo{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 15px;border-top:1px solid var(--line);background:var(--bg);font-size:12px;color:var(--muted)}
+.hw-notify-undo button{border:0;background:transparent;color:var(--blue);font:inherit;font-weight:650;padding:7px;cursor:pointer}
+.hw-notify-undo[hidden],.hw-notify-swipe-hint[hidden]{display:none!important}
+html[data-theme=dark] .hw-notify-behind{background:#364152;color:#e3eaf5}
+@media(max-width:720px){
+.hw-notify-swipe-hint:not([hidden]){display:block}
+.hw-notify-item,.hw-notify-front,.hw-notify-item .hw-notify-row{touch-action:pan-y pinch-zoom}
+.hw-notify-front{grid-template-columns:minmax(0,1fr)}
+.hw-notify-front .hw-notify-row{padding-right:15px}
+.hw-notify-dismiss{display:none}
+}
+@media(max-width:720px) and (hover:hover) and (pointer:fine){.hw-notify-front{grid-template-columns:minmax(0,1fr) 37px}.hw-notify-dismiss{display:grid}}
+@media(prefers-reduced-motion:reduce){.hw-notify-front{transition:none}}
+</style>
 </head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -2520,7 +2544,7 @@ window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OG
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory-prototypes.js?v=20261228-carddesign1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-history1"></script><script src="homework-notifications.js?v=20261229-notenotice1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script><script src="student-activity.js?v=20261229-activity1"></script><script src="back-navigation.js?v=20261229-teacherdash1"></script>
+</script><script src="theory-prototypes.js?v=20261228-carddesign1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-history1"></script><script src="homework-notifications.js?v=20261229-noticedismiss1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script><script src="student-activity.js?v=20261229-activity1"></script><script src="back-navigation.js?v=20261229-teacherdash1"></script>
 <script src="lesson-notes.js?v=20261229-notenotice1"></script>
 <script src="teacher-dashboard.js?v=20261229-studentdash2"></script>
 <script src="student-dashboard.js?v=20261229-notenotice1"></script>
