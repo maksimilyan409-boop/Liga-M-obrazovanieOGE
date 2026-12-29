@@ -115,7 +115,7 @@
  // Topic screen: opening a number from the bank does not start a training session.
  const topicScreen=el("section","practice-topic-screen"),topicHead=el("header","practice-topic-head"),topicTitle=el("h2",""),topicBack=el("button","secondary practice-topic-back"),topicHeading=el("h3","","Выбери тему"),topicSummary=el("p","practice-topic-summary"),topicSearch=el("input","practice-topic-search"),topicList=el("div","practice-topic-list"),topicStatus=el("p","practice-topic-status");
  topicScreen.id="practiceTopicScreen";topicScreen.hidden=true;topicBack.type="button";topicSearch.type="search";topicSearch.placeholder="Найти тему или номер";topicSearch.setAttribute("aria-label","Найти тему или номер");topicSummary.hidden=true;topicHead.append(topicTitle,topicBack);topicScreen.append(topicHead,topicHeading,topicSummary,topicSearch,topicStatus,topicList);$("practicalPrototypeBank").before(topicScreen);
- let topicPanel=null,topicFromExercise=false,topicTicket=0;
+ let topicPanel=null,topicFromExercise=false,topicTicket=0,topicTransition=false;
  function closeTopics(scroll=false){
   const was=topicFromExercise;topicTicket++;topicPanel=null;topicFromExercise=false;topicScreen.hidden=true;$("practiceView").classList.remove("practice-topic-picking");
   if(scroll){if(was){const w=$("fipi"+selected+"Workspace");if(w&&!w.hidden)w.scrollIntoView({block:"start",behavior:"instant"});}else window.scrollTo({top:0,behavior:"instant"});}
@@ -267,12 +267,16 @@
  async function enterTopic(p,item){
   if(topicPanel!==p)return;
   const was=topicFromExercise;
+  topicTransition=true;
+  try{
   closeTopics(false);
   if(was&&p.type.value===item.value){p.workspace.scrollIntoView({block:"start",behavior:"instant"});return;}
   if(p.type.value!==item.value)setType(p,item);
   else if(p.workspace.hidden)window["makeSequence"+p.n]?.();
   await selectTask(p.n);
+  }finally{topicTransition=false;window.dispatchEvent(new Event("oge-topic-settled"));}
  }
+ window.OGEPracticeTopicNavigation={snapshot:()=>topicPanel&&!topicScreen.hidden?{number:topicPanel.n}:null,open:openTopics,close:closeTopics,pending:()=>topicTransition};
  // Intercept only bank-card navigation. Resume, page restoration and other flows still open the saved exercise.
  for(const id of ["partOne","partTwo"]){$(id).addEventListener("click",e=>{
   const card=e.target.closest("button.task");if(!card||!$(id).contains(card))return;
