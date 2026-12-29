@@ -281,10 +281,14 @@ function openBankPicker(editRow=null,initialExam=lastBankExam,initialGroup=lastB
  for(let n=1;n<=25;n++){
   const button=btn("hw-unified-number","",()=>{examNum=n;groupName="";selectedOnly=false;page=0;search.value="";updateGroups();render();});button.dataset.exam=n;button.title="№"+n+" · "+topics[n-1];button.append(e("span","","№"+n),e("small","hw-unified-number-count"));numbers.append(button);numberButtons.set(n,button);
  }
- const groupRow=e("div","hw-unified-group"),groupLabel=e("label","","Тема / прототип"),groupSelect=e("select","hw-unified-group-select"),before=btn("secondary hw-unified-group-arrow","‹",()=>stepGroup(-1)),after=btn("secondary hw-unified-group-arrow","›",()=>stepGroup(1));
- groupSelect.id="hwUnifiedGroup";groupLabel.htmlFor=groupSelect.id;before.setAttribute("aria-label","Предыдущая тема");after.setAttribute("aria-label","Следующая тема");groupRow.append(groupLabel,before,groupSelect,after);nav.append(numbers,groupRow);
+ const groupRow=e("div","hw-prototype-mobile"),groupToggle=btn("secondary hw-prototype-toggle","Темы",()=>toggleTopics(!split.classList.contains("mobile-topics-open")));
+ groupToggle.setAttribute("aria-controls","hwPrototypePanel");groupToggle.setAttribute("aria-expanded","false");groupRow.append(groupToggle);nav.append(numbers,groupRow);
+ const split=e("div","hw-picker-split"),sidebar=e("aside","hw-prototype-panel"),panelHead=e("div","hw-prototype-heading"),topicSearch=e("input","hw-prototype-search"),topicList=e("div","hw-prototype-list"),main=e("div","hw-picker-main");
+ sidebar.id="hwPrototypePanel";const panelTitle=e("strong","","Прототипы");panelHead.append(panelTitle,btn("secondary hw-prototype-back","К задачам",()=>toggleTopics(false)));topicSearch.type="search";topicSearch.placeholder="Найти прототип";topicSearch.setAttribute("aria-label","Поиск прототипа");topicList.setAttribute("role","group");topicList.setAttribute("aria-label","Прототипы выбранного номера");sidebar.append(panelHead,topicSearch,topicList);split.append(sidebar,main);
+ const topicButtons=new Map();
+ function toggleTopics(open){split.classList.toggle("mobile-topics-open",open);groupToggle.setAttribute("aria-expanded",String(open));if(open)topicSearch.focus();}
  const controls=e("div","hw-bank-controls"),search=e("input","hw-bank-search");search.type="search";search.placeholder="Номер задачи или тема";search.setAttribute("aria-label","Поиск заданий");
- const only=btn("secondary hw-bank-only","Выбранные · 0",()=>{selectedOnly=!selectedOnly;page=0;search.value="";render();});only.setAttribute("aria-pressed","false");
+ const only=btn("secondary hw-bank-only","Выбранные · 0",()=>{selectedOnly=!selectedOnly;page=0;search.value="";toggleTopics(false);render();});only.setAttribute("aria-pressed","false");
  controls.append(search,only);
  const content=e("div","hw-bank-content"),cards=e("div","hw-bank-grid");content.append(cards);
  const footer=e("div","hw-bank-footer"),pagination=e("div","hw-bank-pagination"),label=e("span","hw-bank-page");
@@ -300,22 +304,38 @@ function openBankPicker(editRow=null,initialExam=lastBankExam,initialGroup=lastB
   for(const row of planned)addPlan(row.exam,row);
   lastBankExam=examNum;lastBankGroup=groupName;planTotal();touchBuilder();dialog.close();
  });
- actions.append(summary,done);footer.append(pagination,actions);dialog.append(header,nav,controls,content,footer);document.body.append(dialog);
+ actions.append(summary,done);footer.append(pagination,actions);main.append(controls,content);dialog.append(header,nav,split,footer);document.body.append(dialog);
  function updateGroups(){
-  groupSelect.replaceChildren(opt("","Все темы"));
-  for(const [name,ids] of Object.entries(bankTaskIds[examNum]||{}))groupSelect.append(opt(name,name+" ("+ids.length+")"));
-  if(![...groupSelect.options].some(o=>o.value===groupName))groupName="";
-  groupSelect.value=groupName;
+  const groups=bankTaskIds[examNum]||{};if(groupName&&!Object.hasOwn(groups,groupName))groupName="";
+  topicSearch.value="";drawGroups();toggleTopics(false);
  }
- function stepGroup(delta){const index=groupSelect.selectedIndex+delta;if(index<0||index>=groupSelect.options.length)return;groupSelect.selectedIndex=index;groupSelect.onchange();}
- groupSelect.onchange=()=>{groupName=groupSelect.value;selectedOnly=false;page=0;search.value="";render();};
+ function drawGroups(){
+  const groups=bankTaskIds[examNum]||{},q=topicSearch.value.trim().toLocaleLowerCase("ru").replace(/ё/g,"е");
+  topicButtons.clear();topicList.replaceChildren();
+  const entries=[["",Object.values(groups).flat().length],...Object.entries(groups).map(([name,ids])=>[name,ids.length])];
+  for(const [name,count] of entries){
+   if(q&&!(name||"Все темы").toLocaleLowerCase("ru").replace(/ё/g,"е").includes(q))continue;
+   const b=btn("hw-prototype-option","",()=>{groupName=name;selectedOnly=false;page=0;search.value="";toggleTopics(false);render();});
+   b.append(e("span","hw-prototype-name",name||"Все темы"),e("small","hw-prototype-count",count));topicButtons.set(name,b);topicList.append(b);
+  }
+  if(!topicButtons.size)topicList.append(e("p","hw-bank-empty","Нет подходящих прототипов."));
+  refreshTopics();
+ }
+ function refreshTopics(){
+  panelTitle.textContent="Прототипы №"+examNum;
+  const groups=bankTaskIds[examNum]||{},counts=new Map();
+  for(const key of selected){const item=pool.get(key);if(!item||item.exam!==examNum)continue;counts.set(item.group,(counts.get(item.group)||0)+1);counts.set("",(counts.get("")||0)+1);}
+  for(const [name,b] of topicButtons){const active=!selectedOnly&&groupName===name,total=name?(groups[name]?.length||0):Object.values(groups).flat().length,count=counts.get(name)||0;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active));b.classList.toggle("has-selection",count>0);b.lastElementChild.textContent=count?count+" / "+total:String(total);}
+  groupToggle.textContent=(selectedOnly?"Темы №"+examNum:"№"+examNum+" · "+(groupName||"Все темы"))+" ▾";
+ }
+ topicSearch.oninput=drawGroups;
  function refresh(){
   summary.textContent="Выбрано "+selected.size+" / "+slots;
   done.textContent=selected.size?"Сохранить выбор ("+selected.size+")":originalCount?"Очистить выбор":"Добавить задания";done.disabled=selected.size>slots||(!selected.size&&!originalCount);
   only.textContent=selectedOnly?"К банку заданий":"Выбранные · "+selected.size;only.setAttribute("aria-pressed",String(selectedOnly));
   const counts=new Map();for(const key of selected){const n=pool.get(key).exam;counts.set(n,(counts.get(n)||0)+1);}
   for(const [n,button] of numberButtons){button.classList.toggle("active",n===examNum&&!selectedOnly);button.classList.toggle("has-selection",counts.has(n));button.setAttribute("aria-pressed",String(n===examNum&&!selectedOnly));button.setAttribute("aria-label","Номер "+n+(counts.has(n)?", выбрано "+counts.get(n):""));button.lastElementChild.textContent=counts.get(n)||"";}
-  groupSelect.disabled=selectedOnly;before.disabled=selectedOnly||groupSelect.selectedIndex<=0;after.disabled=selectedOnly||groupSelect.selectedIndex>=groupSelect.options.length-1;
+  refreshTopics();
   for(const card of cards.querySelectorAll(".hw-bank-card")){
    const key=card.dataset.key,checked=selected.has(key),check=card.querySelector("input[type=checkbox]");
    card.classList.toggle("is-selected",checked);check.checked=checked;check.disabled=!checked&&(card.dataset.ready!=="yes"||selected.size>=slots);
@@ -333,7 +353,7 @@ function openBankPicker(editRow=null,initialExam=lastBankExam,initialGroup=lastB
   const token=++epoch,q=search.value.trim().toLowerCase().replace(/ё/g,"е");
   const source=selectedOnly?[...selected].map(key=>[key,pool.get(key)]):[...pool].filter(([,item])=>item.exam===examNum&&(!groupName||item.group===groupName));
   const filtered=source.filter(([,item])=>!q||String(item.id).includes(q)||item.group.toLowerCase().replace(/ё/g,"е").includes(q)||("№"+item.exam)===q);
-  subtitle.textContent=selectedOnly?"Выбранные задачи из всех номеров · "+filtered.length:"№"+examNum+" · "+topics[examNum-1]+" · "+filtered.length+" заданий";
+  subtitle.textContent=selectedOnly?"Выбранные задачи из всех номеров · "+filtered.length:"№"+examNum+" · "+(groupName||topics[examNum-1])+" · "+filtered.length+" заданий";
   const size=6,pages=Math.max(1,Math.ceil(filtered.length/size));page=Math.max(0,Math.min(page,pages-1));label.textContent=(page+1)+" / "+pages;prev.disabled=page===0;next.disabled=page===pages-1;
   cards.replaceChildren();content.scrollTop=0;
   for(const [key,item] of filtered.slice(page*size,(page+1)*size)){
