@@ -5,7 +5,31 @@ let zoomed7=false;
 try{$("identity7").value=practiceStorage.getItem("oge-fipi6-code")||"";}catch{}
 $("identity7").addEventListener("change",()=>{$("identity7").value=validCode($("identity7").value);$("identity6").value=$("identity7").value;try{practiceStorage.setItem("oge-fipi6-code",$("identity7").value)}catch{}renderSummary7();renderSummary6();});
 for(const g of new Set(FIPI7.map(q=>q.group))){let o=node("option","",g+" ("+FIPI7.filter(q=>q.group===g).length+")");o.value=g;$("type7").append(o);}
-function mathRow7(tokens){const e=node("span","math-row");for(const t of tokens){if(typeof t==="string"){if(t.trim())e.append(node("span","math-text",t));}else if(t.rad){const rad=node("span","radical"),mark=node("span","radical-symbol","√"),content=node("span","radical-content");content.append(mathRow7(t.rad));rad.append(mark,content);e.append(rad);}else if(t.num&&t.den){const f=node("span","fraction"),num=node("span","numerator"),den=node("span","denominator");num.append(mathRow7(t.num));den.append(mathRow7(t.den));f.append(num,den);e.append(f);}}return e;}
+function legacyMathRow7(tokens){const e=node("span","math-row");for(const t of tokens){if(typeof t==="string"){if(t.trim())e.append(node("span","math-text",t));}else if(t.rad){const rad=node("span","radical"),mark=node("span","radical-symbol","√"),content=node("span","radical-content");content.append(mathRow7(t.rad));rad.append(mark,content);e.append(rad);}else if(t.num&&t.den){const f=node("span","fraction"),num=node("span","numerator"),den=node("span","denominator");num.append(mathRow7(t.num));den.append(mathRow7(t.den));f.append(num,den);e.append(f);}}return e;}
+  const mathNS="http://www.w3.org/1998/Math/MathML";
+  const mathNode=(tag,children=[])=>{const e=document.createElementNS(mathNS,tag);for(const child of children)e.append(child);return e;};
+  const hasRoot=tokens=>tokens.some(t=>t&&typeof t==="object"&&(t.rad||t.num&&hasRoot(t.num)||t.den&&hasRoot(t.den)));
+  function mathToken(t){
+    if(typeof t==="object"){
+      if(t.rad)return mathNode("msqrt",[mathNode("mrow",t.rad.map(mathToken))]);
+      if(t.num&&t.den)return mathNode("mfrac",[mathNode("mrow",t.num.map(mathToken)),mathNode("mrow",t.den.map(mathToken))]);
+    }
+    const text=String(t).trim(),power=text.match(/^([−-]?\d+(?:,\d+)?|[a-zA-Z])²$/);
+    if(/^\d+\)$/.test(text)||text.startsWith("—")){
+      const gap=mathNode("mspace");gap.setAttribute("width",".3em");
+      return mathNode("mrow",text.startsWith("—")?[gap,mathNode("mtext",[text])]:[mathNode("mtext",[text]),gap]);
+    }
+    if(power)return mathNode("msup",[mathToken(power[1]),mathNode("mn",["2"])]);
+    const tag=/^[−-]?\d+(?:,\d+)?$/.test(text)?"mn":/^[a-zA-Z]$/.test(text)?"mi":/^[=<>≤≥+−·×:≈?]$/.test(text)?"mo":"mtext";
+    return mathNode(tag,[text]);
+  }
+  function nativeRow(tokens){
+    const math=mathNode("math",[mathNode("mrow",tokens.map(mathToken))]);
+    math.classList.add("task7-native-math");math.setAttribute("display","inline");
+    const span=document.createElement("span");span.className="math-row task7-native-row";span.append(math);return span;
+  }
+
+function mathRow7(tokens){return hasRoot(tokens)?nativeRow(tokens):legacyMathRow7(tokens);}
 function plainMath7(ts){return ts.map(t=>typeof t==="string"?t:t.rad?"корень из "+plainMath7(t.rad):"("+plainMath7(t.num)+")/("+plainMath7(t.den)+")").join(" ");}
 function makeSequence7(){let group=$("type7").value;sequence7=FIPI7.filter(q=>!group||q.group===group);if($("mode7").value==="random")shuffled(sequence7);index7=0;renderTask7();}
 function renderChoices7(q){const box=$("options7");box.replaceChildren();for(let key=1;key<=4;key++){let selected=chosen7===key,cls="option7"+(selected?" selected":"");if(checked7){if(key===q.answer)cls+=" correct";else if(selected)cls+=" wrong";}const button=node("button",cls);button.type="button";button.disabled=checked7;button.setAttribute("aria-label","Вариант "+key+": "+plainMath7(q.options[key]));button.setAttribute("aria-pressed",String(selected));const label=node("span","choice-label",String(key));const v=node("span","choice-value");v.append(mathRow7(q.options[key]));button.append(label,v);button.onclick=()=>{if(!checked7){chosen7=key;renderChoices7(q);box.children[key-1].focus();$("check7").disabled=false;}};box.append(button);}}

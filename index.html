@@ -1489,8 +1489,8 @@ html[data-theme=dark] #practiceView .workspace[id^="fipi"][id$="Workspace"] .wor
  #practiceView .workspace[id^="fipi"][id$="Workspace"] > .workspace-foot button[id$="Bottom"]:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 }
 </style><style id="task6-help-styles">
-#task6-help,#task7-help{margin:16px 0 0;min-width:0;color:var(--ink)}
-#task6-help [hidden],#task6-help[hidden],#task7-help [hidden],#task7-help[hidden]{display:none!important}
+#task6-help,#task7-help,#task8-help{margin:16px 0 0;min-width:0;color:var(--ink)}
+#task6-help [hidden],#task6-help[hidden],#task7-help [hidden],#task7-help[hidden],#task8-help [hidden],#task8-help[hidden]{display:none!important}
 .task6-help-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .task6-help-btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;font:inherit;font-size:14px;font-weight:650;line-height:1.35;color:var(--ink);background:var(--white);border:1px solid var(--line);border-radius:8px;cursor:pointer}
 .task6-help-btn.task6-help-primary{color:#2456ad;border-color:#96b3e8;background:#eef4ff}
@@ -1519,11 +1519,11 @@ html[data-theme=dark] .task6-help-primary,html[data-theme=dark] .task6-hint{back
 .task6-chain-part .math-row{flex-shrink:0}.task6-chain-equals{flex-shrink:0}
 @media(max-width:600px){.task6-equation-chain{gap:12px 8px;font-size:20px}.task6-chain-part{gap:7px}}
 </style><style id="task7-native-math-style">
-.task7-native-math{font-family:"Cambria Math","STIX Two Math",math,serif;font-size:1em;line-height:normal;vertical-align:middle;white-space:nowrap;letter-spacing:normal;color:inherit}
+.task7-native-math{font-family:math,"Cambria Math","STIX Two Math",serif;font-size:1em;line-height:normal;vertical-align:middle;white-space:nowrap;letter-spacing:normal;color:inherit}
 .task7-native-row{display:inline-flex!important;align-items:center!important;white-space:nowrap}
 #task7-solution .task6-math{padding:5px 2px}
 #task7-solution .task6-step{padding:10px 0 12px}
-</style></head>
+</style><style id="task8-solution-styles">#task8-solution .task8-math,#task8-help .task8-math{padding:5px 2px;max-width:100%;overflow-x:auto}#task8-help .task8-math math{font-family:"Cambria Math",math,serif;font-size:1em;line-height:normal;display:inline-block}#task8-help .task6-step{padding:10px 0 12px}#task8-help .task6-step strong{font-size:14px;color:var(--ink)}@media(max-width:600px){#task8-help .task8-math{font-size:20px}}</style></head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
 <header><div class="shell header">
@@ -2147,8 +2147,8 @@ try{
   const old=JSON.parse(sessionStorage.getItem(pagePositionKey)||"null");
   if(reload&&old?.scope===accountScope&&["practice","account","homework","exam","mistakes","theory","challenge"].includes(old.view))savedPagePosition=old;
 }catch{}
-window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OGEFinishPageRestore?.();</script><script src="data6.js"></script><script src="data8.js"></script><script src="app.js?v=20261229-mastery1"></script><script src="trainer6.js"></script><script src="task6-solutions.js?v=20261229-complex3"></script><script src="trainer8.js"></script>
-<script src="cloud-config.js?v=20261229-cloudflare1"></script><script src="accounts-smooth.js?v=20261229-reloadfix1"></script><script src="lazy-sections.js?v=20261228-practicefast1"></script><script src="mistakes.js?v=20261228-navigation1"></script><script src="exam.js?v=20261228-grades1"></script><script src="homework-custom.js?v=20261229-builderdraft1"></script><script src="homework-student-names.js?v=20261229-templates1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
+window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OGEFinishPageRestore?.();</script><script src="data6.js"></script><script src="data8.js"></script><script src="app.js?v=20261229-mastery1"></script><script src="trainer6.js"></script><script src="task6-solutions.js?v=20261229-complex3"></script><script src="trainer8.js"></script><script src="task8-solutions.js?v=20261229-solutions1"></script>
+<script src="cloud-config.js?v=20261229-cloudflare1"></script><script src="accounts-smooth.js?v=20261229-reloadfix1"></script><script src="lazy-sections.js?v=20261229-root4"></script><script src="mistakes.js?v=20261228-navigation1"></script><script src="exam.js?v=20261228-grades1"></script><script src="homework-custom.js?v=20261229-builderdraft1"></script><script src="homework-student-names.js?v=20261229-templates1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
 (function(){
   const menu=document.getElementById('trainerMenu');
   const trigger=document.getElementById('trainerTrigger');
@@ -2186,7 +2186,7 @@ window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OG
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory-prototypes.js?v=20261228-carddesign1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261228-examples1"></script><script src="homework-notifications.js?v=20261229-mobile-top1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root3"></script></body></html>
+</script><script src="theory-prototypes.js?v=20261228-carddesign1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261228-examples1"></script><script src="homework-notifications.js?v=20261229-mobile-top1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script></body></html>
 
 
 

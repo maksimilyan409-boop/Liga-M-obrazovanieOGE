@@ -81,15 +81,17 @@
         add("Определяем соседние целые числа","Целая часть: "+l+".",[fmt(l),"<",longDivision(t).quotient,"<",fmt(r)]);
       }else{
         hint="Внеси соседние целые числа под корень и сравни подкоренные числа.";
-        add("Вносим числа под корень","Возводим число в квадрат под корнем.",underRoot(l),underRoot(r));
-        add("Сравниваем корни","",[fmt(l*l),"<",t.rad[0],"<",fmt(r*r)],[radical(l*l),"<",t,"<",radical(r*r)]);
-        add("Получаем ответ","",[fmt(l),"<",t,"<",fmt(r)]);
+        add("Основной принцип","",["a","=",{rad:["a²"]},",","a","≥","0"]);
+        add("Решение","",underRoot(l),underRoot(r),[radical(l*l),"<",t,"<",radical(r*r)],[fmt(l),"<",t,"<",fmt(r)]);
+
+
       }
     }else if(q.g===3){
       const [l,r]=range(t),root=!!opts[0].rad;
       answer=pick(x=>value(x)>=l&&value(x)<=r);
       if(root){
         hint="Занеси обе границы отрезка под квадратный корень и сравни подкоренные числа всех вариантов.";
+        add("Основной принцип","",["a","=",{rad:["a²"]},",","a","≥","0"]);
         add("Вносим границы под корень","",underRoot(l),underRoot(r),[radical(l*l),"≤","x","≤",radical(r*r)]);
         add("Сравниваем варианты","",...opts.map((x,i)=>{const n=num(x.rad[0]),ok=i+1===answer;const comparison=n<l*l?[x,"<",radical(l*l)]:n>r*r?[x,">",radical(r*r)]:[radical(l*l),"≤",x,"≤",radical(r*r)];return [(i+1)+")",...comparison,ok?" — подходит":" — нет"];}));
       }else{
@@ -128,6 +130,7 @@
       }else{
         hint="Внеси под корень целые числа, затем соседние десятые.";
         const low=Math.floor(v*10)/10,high=low+.1;
+        add("Основной принцип","",["a","=",{rad:["a²"]},",","a","≥","0"]);
         add("Вносим целые числа под корень","",underRoot(l),underRoot(r),[radical(l*l),"<",t,"<",radical(r*r)]);
         add("Уточняем до десятых","",underRoot(low),underRoot(high),[radical(low*low),"<",t,"<",radical(high*high)],[fmt(low),"<",t,"<",fmt(high)]);
       }
@@ -169,37 +172,12 @@
   }
   if(typeof module!=="undefined"&&module.exports){module.exports={build,repair};return;}
   
-  const mathNS="http://www.w3.org/1998/Math/MathML";
-  const mathNode=(tag,children=[])=>{const e=document.createElementNS(mathNS,tag);for(const child of children)e.append(child);return e;};
-  const hasRoot=tokens=>tokens.some(t=>t&&typeof t==="object"&&(t.rad||t.num&&hasRoot(t.num)||t.den&&hasRoot(t.den)));
-  function mathToken(t){
-    if(typeof t==="object"){
-      if(t.rad)return mathNode("msqrt",[mathNode("mrow",t.rad.map(mathToken))]);
-      if(t.num&&t.den)return mathNode("mfrac",[mathNode("mrow",t.num.map(mathToken)),mathNode("mrow",t.den.map(mathToken))]);
-    }
-    const text=String(t).trim(),power=text.match(/^([−-]?\d+(?:,\d+)?|[a-zA-Z])²$/);
-    if(/^\d+\)$/.test(text)||text.startsWith("—")){
-      const gap=mathNode("mspace");gap.setAttribute("width",".3em");
-      return mathNode("mrow",text.startsWith("—")?[gap,mathNode("mtext",[text])]:[mathNode("mtext",[text]),gap]);
-    }
-    if(power)return mathNode("msup",[mathToken(power[1]),mathNode("mn",["2"])]);
-    const tag=/^[−-]?\d+(?:,\d+)?$/.test(text)?"mn":/^[a-zA-Z]$/.test(text)?"mi":/^[=<>≤≥+−·×:≈?]$/.test(text)?"mo":"mtext";
-    return mathNode(tag,[text]);
-  }
-  function nativeRow(tokens){
-    const math=mathNode("math",[mathNode("mrow",tokens.map(mathToken))]);
-    math.classList.add("task7-native-math");math.setAttribute("display","inline");
-    const span=document.createElement("span");span.className="math-row task7-native-row";span.append(math);return span;
-  }
-  let mathPatched=false;
   const previousLoad=loadSection;
   loadSection=async function(n){
     const result=await previousLoad(n);
     if(n===7){
       repair(FIPI7);
-      if(!mathPatched&&typeof mathRow7==="function"){
-        const previousMath=mathRow7;mathRow7=function(tokens){return hasRoot(tokens)?nativeRow(tokens):previousMath(tokens);};mathPatched=true;
-      }
+
     }
     return result;
   };
