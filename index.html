@@ -1461,6 +1461,21 @@ html[data-theme=dark] #hwDraftStatus{color:#8fdbb0}html[data-theme=dark] #hwDraf
 /* Keep legacy inputs and event targets mounted for account sync and reports. */
 #practiceView .workspace[id^="fipi"][id$="Workspace"] > .workspace-foot,
 #practiceView .workspace[id^="fipi"][id$="Workspace"] > .practice-legacy-code{display:none!important}
+</style><style id="practice-visible-back-style">
+#practiceView .workspace[id^="fipi"][id$="Workspace"] .workspace-head .close{
+  display:inline-flex;align-items:center;justify-content:center;min-height:44px;
+  padding:10px 18px;font:700 14px/1.35 system-ui,sans-serif;white-space:nowrap;
+  background:#2454b8;border:1px solid #2454b8;color:#fff;border-radius:10px;
+  box-shadow:0 2px 6px #163e8926;cursor:pointer;
+}
+#practiceView .workspace[id^="fipi"][id$="Workspace"] .workspace-head .close:hover{background:#1b449d;border-color:#1b449d;color:#fff}
+#practiceView .workspace[id^="fipi"][id$="Workspace"] .workspace-head .close:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+html[data-theme=dark] #practiceView .workspace[id^="fipi"][id$="Workspace"] .workspace-head .close{background:#315fc2;border-color:#6d93e3;color:#fff}
+html[data-theme=dark] #practiceView .workspace[id^="fipi"][id$="Workspace"] .workspace-head .close:hover{background:#3d6bce}
+@media(max-width:600px){
+ #practiceView .workspace[id^="fipi"][id$="Workspace"] .workspace-head{flex-direction:column;align-items:flex-start;gap:12px;padding-bottom:8px}
+ #practiceView .workspace[id^="fipi"][id$="Workspace"] .workspace-head .close{order:-1;min-height:44px;padding:10px 15px}
+}
 </style></head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -1528,7 +1543,7 @@ html[data-theme=dark] #hwDraftStatus{color:#8fdbb0}html[data-theme=dark] #hwDraf
     <div class="section-head second"><div><h2>Часть 2</h2><p>6 заданий с развёрнутым решением</p></div><span class="part-tag">№20–25</span></div>
     <div class="task-grid" id="partTwo"></div>
     <section id="fipi1Workspace" class="workspace" hidden>
-  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№1 · Практические задачи</h2><p class="fipi-count">79 заданий из загруженного файла</p></div><button class="close" id="close1" aria-label="К списку номеров">К списку</button></div>
+  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№1 · Практические задачи</h2><p class="fipi-count">79 заданий из загруженного файла</p></div><button class="close" id="close1" aria-label="К списку заданий">← К списку заданий</button></div>
   <details class="practice-settings"><summary>Настройки задания</summary><div class="fipi-toolbar">
     <div><label for="type1">Прототип</label><select id="type1"><option value="">Все задания</option></select></div>
     <div><label for="mode1">Порядок</label><select id="mode1"><option value="order">По порядку</option><option value="random">Случайный</option></select></div>
@@ -1545,7 +1560,7 @@ html[data-theme=dark] #hwDraftStatus{color:#8fdbb0}html[data-theme=dark] #hwDraf
   <div class="workspace-foot"><button id="export1" class="secondary">Скачать результаты для преподавателя</button><button id="close1Bottom" class="secondary">К списку номеров</button></div>
 </section>
 <section id="fipi2Workspace" class="workspace" hidden>
-  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№2 · Практические задачи</h2><p class="fipi-count">79 заданий из загруженного файла</p></div><button class="close" id="close2" aria-label="К списку номеров">К списку</button></div>
+  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№2 · Практические задачи</h2><p class="fipi-count">79 заданий из загруженного файла</p></div><button class="close" id="close2" aria-label="К списку заданий">← К списку заданий</button></div>
   <details class="practice-settings"><summary>Настройки задания</summary><div class="fipi-toolbar">
     <div><label for="type2">Прототип</label><select id="type2"><option value="">Все задания</option></select></div>
     <div><label for="mode2">Порядок</label><select id="mode2"><option value="order">По порядку</option><option value="random">Случайный</option></select></div>
@@ -1562,7 +1577,7 @@ html[data-theme=dark] #hwDraftStatus{color:#8fdbb0}html[data-theme=dark] #hwDraf
   <div class="workspace-foot"><button id="export2" class="secondary">Скачать результаты для преподавателя</button><button id="close2Bottom" class="secondary">К списку номеров</button></div>
 </section>
 <section id="fipi3Workspace" class="workspace" hidden>
-  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№3 · Практические задачи</h2><p class="fipi-count">79 заданий из загруженного файла</p></div><button class="close" id="close3" aria-label="К списку номеров">К списку</button></div>
+  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№3 · Практические задачи</h2><p class="fipi-count">79 заданий из загруженного файла</p></div><button class="close" id="close3" aria-label="К списку заданий">← К списку заданий</button></div>
   <details class="practice-settings"><summary>Настройки задания</summary><div class="fipi-toolbar">
     <div><label for="type3">Прототип</label><select id="type3"><option value="">Все задания</option></select></div>
     <div><label for="mode3">Порядок</label><select id="mode3"><option value="order">По порядку</option><option value="random">Случайный</option></select></div>
@@ -1579,7 +1594,7 @@ html[data-theme=dark] #hwDraftStatus{color:#8fdbb0}html[data-theme=dark] #hwDraf
   <div class="workspace-foot"><button id="export3" class="secondary">Скачать результаты для преподавателя</button><button id="close3Bottom" class="secondary">К списку номеров</button></div>
 </section>
 <section id="fipi4Workspace" class="workspace" hidden>
-  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№4 · Практические задачи</h2><p class="fipi-count">79 заданий из загруженного файла</p></div><button class="close" id="close4" aria-label="К списку номеров">К списку</button></div>
+  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№4 · Практические задачи</h2><p class="fipi-count">79 заданий из загруженного файла</p></div><button class="close" id="close4" aria-label="К списку заданий">← К списку заданий</button></div>
   <details class="practice-settings"><summary>Настройки задания</summary><div class="fipi-toolbar">
     <div><label for="type4">Прототип</label><select id="type4"><option value="">Все задания</option></select></div>
     <div><label for="mode4">Порядок</label><select id="mode4"><option value="order">По порядку</option><option value="random">Случайный</option></select></div>
@@ -1596,7 +1611,7 @@ html[data-theme=dark] #hwDraftStatus{color:#8fdbb0}html[data-theme=dark] #hwDraf
   <div class="workspace-foot"><button id="export4" class="secondary">Скачать результаты для преподавателя</button><button id="close4Bottom" class="secondary">К списку номеров</button></div>
 </section>
 <section id="fipi5Workspace" class="workspace" hidden>
-  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№5 · Практические задачи</h2><p class="fipi-count">79 заданий из загруженного файла</p></div><button class="close" id="close5" aria-label="К списку номеров">К списку</button></div>
+  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№5 · Практические задачи</h2><p class="fipi-count">79 заданий из загруженного файла</p></div><button class="close" id="close5" aria-label="К списку заданий">← К списку заданий</button></div>
   <details class="practice-settings"><summary>Настройки задания</summary><div class="fipi-toolbar">
     <div><label for="type5">Прототип</label><select id="type5"><option value="">Все задания</option></select></div>
     <div><label for="mode5">Порядок</label><select id="mode5"><option value="order">По порядку</option><option value="random">Случайный</option></select></div>
@@ -1613,7 +1628,7 @@ html[data-theme=dark] #hwDraftStatus{color:#8fdbb0}html[data-theme=dark] #hwDraf
   <div class="workspace-foot"><button id="export5" class="secondary">Скачать результаты для преподавателя</button><button id="close5Bottom" class="secondary">К списку номеров</button></div>
 </section>
 <section id="fipi6Workspace" class="workspace" hidden>
-  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№6 · Числа и вычисления</h2><p class="fipi-count">95 заданий из загруженного файла</p></div><button class="close" id="close6" aria-label="К списку номеров">К списку</button></div>
+  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№6 · Числа и вычисления</h2><p class="fipi-count">95 заданий из загруженного файла</p></div><button class="close" id="close6" aria-label="К списку заданий">← К списку заданий</button></div>
   <details class="practice-settings"><summary>Настройки задания</summary><div class="fipi-toolbar">
     <div><label for="type6">Прототип</label><select id="type6"><option value="">Все задания</option></select></div>
     <div><label for="mode6">Порядок</label><select id="mode6"><option value="order">По порядку</option><option value="random">Случайный</option></select></div>
@@ -1631,7 +1646,7 @@ html[data-theme=dark] #hwDraftStatus{color:#8fdbb0}html[data-theme=dark] #hwDraf
   <div class="workspace-foot"><button id="export6" class="secondary">Скачать результаты для преподавателя</button><button id="close6Bottom" class="secondary">К списку номеров</button></div>
 </section>
 <section id="fipi7Workspace" class="workspace" hidden>
-  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№7 · Координатная прямая</h2><p class="fipi-count">173 задания из загруженного файла</p></div><button class="close" id="close7" aria-label="К списку номеров">К списку</button></div>
+  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№7 · Координатная прямая</h2><p class="fipi-count">173 задания из загруженного файла</p></div><button class="close" id="close7" aria-label="К списку заданий">← К списку заданий</button></div>
   <details class="practice-settings"><summary>Настройки задания</summary><div class="fipi-toolbar">
     <div><label for="type7">Прототип</label><select id="type7"><option value="">Все задания</option></select></div>
     <div><label for="mode7">Порядок</label><select id="mode7"><option value="order">По порядку</option><option value="random">Случайный</option></select></div>
@@ -1650,7 +1665,7 @@ html[data-theme=dark] #hwDraftStatus{color:#8fdbb0}html[data-theme=dark] #hwDraf
   <div class="workspace-foot"><button id="export7" class="secondary">Скачать результаты для преподавателя</button><button id="close7Bottom" class="secondary">К списку номеров</button></div>
 </section>
 <section id="fipi8Workspace" class="workspace" hidden>
-  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№8 · Алгебраические выражения</h2><p class="fipi-count">267 заданий из загруженного файла</p></div><button class="close" id="close8" aria-label="К списку номеров">К списку</button></div>
+  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№8 · Алгебраические выражения</h2><p class="fipi-count">267 заданий из загруженного файла</p></div><button class="close" id="close8" aria-label="К списку заданий">← К списку заданий</button></div>
   <details class="practice-settings"><summary>Настройки задания</summary><div class="fipi-toolbar">
     <div><label for="type8">Прототип</label><select id="type8"><option value="">Все задания</option></select></div>
     <div><label for="mode8">Порядок</label><select id="mode8"><option value="order">По порядку</option><option value="random">Случайный</option></select></div>
@@ -1669,7 +1684,7 @@ html[data-theme=dark] #hwDraftStatus{color:#8fdbb0}html[data-theme=dark] #hwDraf
   <div class="workspace-foot"><button id="export8" class="secondary">Скачать результаты для преподавателя</button><button id="close8Bottom" class="secondary">К списку номеров</button></div>
 </section>
 <section id="fipi9Workspace" class="workspace" hidden>
-  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№9 · Уравнения</h2><p class="fipi-count">111 заданий из загруженного файла</p></div><button class="close" id="close9" aria-label="К списку номеров">К списку</button></div>
+  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№9 · Уравнения</h2><p class="fipi-count">111 заданий из загруженного файла</p></div><button class="close" id="close9" aria-label="К списку заданий">← К списку заданий</button></div>
   <details class="practice-settings"><summary>Настройки задания</summary><div class="fipi-toolbar">
     <div><label for="type9">Прототип</label><select id="type9"><option value="">Все задания</option></select></div>
     <div><label for="mode9">Порядок</label><select id="mode9"><option value="order">По порядку</option><option value="random">Случайный</option></select></div>
@@ -1687,7 +1702,7 @@ html[data-theme=dark] #hwDraftStatus{color:#8fdbb0}html[data-theme=dark] #hwDraf
   <div class="workspace-foot"><button id="export9" class="secondary">Скачать результаты для преподавателя</button><button id="close9Bottom" class="secondary">К списку номеров</button></div>
 </section>
 <section id="fipi10Workspace" class="workspace" hidden>
-  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№10 · Теория вероятностей</h2><p class="fipi-count">228 заданий из загруженного файла</p></div><button class="close" id="close10" aria-label="К списку номеров">К списку</button></div>
+  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№10 · Теория вероятностей</h2><p class="fipi-count">228 заданий из загруженного файла</p></div><button class="close" id="close10" aria-label="К списку заданий">← К списку заданий</button></div>
   <details class="practice-settings"><summary>Настройки задания</summary><div class="fipi-toolbar">
     <div><label for="type10">Прототип</label><select id="type10"><option value="">Все задания</option></select></div>
     <div><label for="mode10">Порядок</label><select id="mode10"><option value="order">По порядку</option><option value="random">Случайный</option></select></div>
@@ -1704,7 +1719,7 @@ html[data-theme=dark] #hwDraftStatus{color:#8fdbb0}html[data-theme=dark] #hwDraf
   <div class="workspace-foot"><button id="export10" class="secondary">Скачать результаты для преподавателя</button><button id="close10Bottom" class="secondary">К списку номеров</button></div>
 </section>
 <section id="fipi11Workspace" class="workspace" hidden>
-  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№11 · Графики функций</h2><p class="fipi-count">102 задания из загруженного файла</p></div><button class="close" id="close11" aria-label="К списку номеров">К списку</button></div>
+  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№11 · Графики функций</h2><p class="fipi-count">102 задания из загруженного файла</p></div><button class="close" id="close11" aria-label="К списку заданий">← К списку заданий</button></div>
   <details class="practice-settings"><summary>Настройки задания</summary><div class="fipi-toolbar">
     <div><label for="type11">Прототип</label><select id="type11"><option value="">Все задания</option></select></div>
     <div><label for="mode11">Порядок</label><select id="mode11"><option value="order">По порядку</option><option value="random">Случайный</option></select></div>
@@ -1721,7 +1736,7 @@ html[data-theme=dark] #hwDraftStatus{color:#8fdbb0}html[data-theme=dark] #hwDraf
   <div class="workspace-foot"><button id="export11" class="secondary">Скачать результаты для преподавателя</button><button id="close11Bottom" class="secondary">К списку номеров</button></div>
 </section>
 <section id="fipi12Workspace" class="workspace" hidden>
-  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№12 · Формулы</h2><p class="fipi-count">166 заданий из загруженного файла</p></div><button class="close" id="close12" aria-label="К списку номеров">К списку</button></div>
+  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№12 · Формулы</h2><p class="fipi-count">166 заданий из загруженного файла</p></div><button class="close" id="close12" aria-label="К списку заданий">← К списку заданий</button></div>
   <details class="practice-settings"><summary>Настройки задания</summary><div class="fipi-toolbar">
     <div><label for="type12">Прототип</label><select id="type12"><option value="">Все задания</option></select></div>
     <div><label for="mode12">Порядок</label><select id="mode12"><option value="order">По порядку</option><option value="random">Случайный</option></select></div>
@@ -1738,7 +1753,7 @@ html[data-theme=dark] #hwDraftStatus{color:#8fdbb0}html[data-theme=dark] #hwDraf
   <div class="workspace-foot"><button id="export12" class="secondary">Скачать результаты для преподавателя</button><button id="close12Bottom" class="secondary">К списку номеров</button></div>
 </section>
 <section id="fipi13Workspace" class="workspace" hidden>
-  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№13 · Неравенства и системы</h2><p class="fipi-count">150 заданий из загруженного файла</p></div><button class="close" id="close13" aria-label="К списку номеров">К списку</button></div>
+  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№13 · Неравенства и системы</h2><p class="fipi-count">150 заданий из загруженного файла</p></div><button class="close" id="close13" aria-label="К списку заданий">← К списку заданий</button></div>
   <details class="practice-settings"><summary>Настройки задания</summary><div class="fipi-toolbar">
     <div><label for="type13">Прототип</label><select id="type13"><option value="">Все задания</option></select></div>
     <div><label for="mode13">Порядок</label><select id="mode13"><option value="order">По порядку</option><option value="random">Случайный</option></select></div>
@@ -1757,7 +1772,7 @@ html[data-theme=dark] #hwDraftStatus{color:#8fdbb0}html[data-theme=dark] #hwDraf
   <div class="workspace-foot"><button id="export13" class="secondary">Скачать результаты для преподавателя</button><button id="close13Bottom" class="secondary">К списку номеров</button></div>
 </section>
 <section id="fipi14Workspace" class="workspace" hidden>
-  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№14 · Последовательности и прогрессии</h2><p class="fipi-count">124 задания из загруженного файла</p></div><button class="close" id="close14" aria-label="К списку номеров">К списку</button></div>
+  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№14 · Последовательности и прогрессии</h2><p class="fipi-count">124 задания из загруженного файла</p></div><button class="close" id="close14" aria-label="К списку заданий">← К списку заданий</button></div>
   <details class="practice-settings"><summary>Настройки задания</summary><div class="fipi-toolbar">
     <div><label for="type14">Прототип</label><select id="type14"><option value="">Все задания</option></select></div>
     <div><label for="mode14">Порядок</label><select id="mode14"><option value="order">По порядку</option><option value="random">Случайный</option></select></div>
@@ -1774,7 +1789,7 @@ html[data-theme=dark] #hwDraftStatus{color:#8fdbb0}html[data-theme=dark] #hwDraf
   <div class="workspace-foot"><button id="export14" class="secondary">Скачать результаты для преподавателя</button><button id="close14Bottom" class="secondary">К списку номеров</button></div>
 </section>
 <section id="fipi15Workspace" class="workspace" hidden>
-  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№15 · Треугольники</h2><p class="fipi-count">252 задания из загруженного файла</p></div><button class="close" id="close15" aria-label="К списку номеров">К списку</button></div>
+  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№15 · Треугольники</h2><p class="fipi-count">252 задания из загруженного файла</p></div><button class="close" id="close15" aria-label="К списку заданий">← К списку заданий</button></div>
   <details class="practice-settings"><summary>Настройки задания</summary><div class="fipi-toolbar">
     <div><label for="type15">Прототип</label><select id="type15"><option value="">Все задания</option></select></div>
     <div><label for="mode15">Порядок</label><select id="mode15"><option value="order">По порядку</option><option value="random">Случайный</option></select></div>
@@ -1791,7 +1806,7 @@ html[data-theme=dark] #hwDraftStatus{color:#8fdbb0}html[data-theme=dark] #hwDraf
   <div class="workspace-foot"><button id="export15" class="secondary">Скачать результаты для преподавателя</button><button id="close15Bottom" class="secondary">К списку номеров</button></div>
 </section>
 <section id="fipi16Workspace" class="workspace" hidden>
-  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№16 · Окружности</h2><p class="fipi-count">380 заданий из загруженного файла</p></div><button class="close" id="close16" aria-label="К списку номеров">К списку</button></div>
+  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№16 · Окружности</h2><p class="fipi-count">380 заданий из загруженного файла</p></div><button class="close" id="close16" aria-label="К списку заданий">← К списку заданий</button></div>
   <details class="practice-settings"><summary>Настройки задания</summary><div class="fipi-toolbar">
     <div><label for="type16">Прототип</label><select id="type16"><option value="">Все задания</option></select></div>
     <div><label for="mode16">Порядок</label><select id="mode16"><option value="order">По порядку</option><option value="random">Случайный</option></select></div>
@@ -1808,7 +1823,7 @@ html[data-theme=dark] #hwDraftStatus{color:#8fdbb0}html[data-theme=dark] #hwDraf
   <div class="workspace-foot"><button id="export16" class="secondary">Скачать результаты для преподавателя</button><button id="close16Bottom" class="secondary">К списку номеров</button></div>
 </section>
 <section id="fipi17Workspace" class="workspace" hidden>
-  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№17 · Четырёхугольники</h2><p class="fipi-count">259 заданий из загруженного файла</p></div><button class="close" id="close17" aria-label="К списку номеров">К списку</button></div>
+  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№17 · Четырёхугольники</h2><p class="fipi-count">259 заданий из загруженного файла</p></div><button class="close" id="close17" aria-label="К списку заданий">← К списку заданий</button></div>
   <details class="practice-settings"><summary>Настройки задания</summary><div class="fipi-toolbar">
     <div><label for="type17">Прототип</label><select id="type17"><option value="">Все задания</option></select></div>
     <div><label for="mode17">Порядок</label><select id="mode17"><option value="order">По порядку</option><option value="random">Случайный</option></select></div>
@@ -1825,7 +1840,7 @@ html[data-theme=dark] #hwDraftStatus{color:#8fdbb0}html[data-theme=dark] #hwDraf
   <div class="workspace-foot"><button id="export17" class="secondary">Скачать результаты для преподавателя</button><button id="close17Bottom" class="secondary">К списку номеров</button></div>
 </section>
 <section id="fipi18Workspace" class="workspace" hidden>
-  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№18 · Геометрия на клетках</h2><p class="fipi-count">69 заданий из загруженного файла</p></div><button class="close" id="close18" aria-label="К списку номеров">К списку</button></div>
+  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№18 · Геометрия на клетках</h2><p class="fipi-count">69 заданий из загруженного файла</p></div><button class="close" id="close18" aria-label="К списку заданий">← К списку заданий</button></div>
   <details class="practice-settings"><summary>Настройки задания</summary><div class="fipi-toolbar">
     <div><label for="type18">Прототип</label><select id="type18"><option value="">Все задания</option></select></div>
     <div><label for="mode18">Порядок</label><select id="mode18"><option value="order">По порядку</option><option value="random">Случайный</option></select></div>
@@ -1842,7 +1857,7 @@ html[data-theme=dark] #hwDraftStatus{color:#8fdbb0}html[data-theme=dark] #hwDraf
   <div class="workspace-foot"><button id="export18" class="secondary">Скачать результаты для преподавателя</button><button id="close18Bottom" class="secondary">К списку номеров</button></div>
 </section>
 <section id="fipi19Workspace" class="workspace" hidden>
-  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№19 · Геометрические утверждения</h2><p class="fipi-count">151 задание из загруженного файла</p></div><button class="close" id="close19" aria-label="К списку номеров">К списку</button></div>
+  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 1 · ФИПИ</div><h2>№19 · Геометрические утверждения</h2><p class="fipi-count">151 задание из загруженного файла</p></div><button class="close" id="close19" aria-label="К списку заданий">← К списку заданий</button></div>
   <details class="practice-settings"><summary>Настройки задания</summary><div class="fipi-toolbar">
     <div><label for="type19">Прототип</label><select id="type19"><option value="">Все задания</option></select></div>
     <div><label for="mode19">Порядок</label><select id="mode19"><option value="order">По порядку</option><option value="random">Случайный</option></select></div>
@@ -1859,7 +1874,7 @@ html[data-theme=dark] #hwDraftStatus{color:#8fdbb0}html[data-theme=dark] #hwDraf
   <div class="workspace-foot"><button id="export19" class="secondary">Скачать результаты для преподавателя</button><button id="close19Bottom" class="secondary">К списку номеров</button></div>
 </section>
 <section id="fipi20Workspace" class="workspace" hidden>
-  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 2 · ФИПИ</div><h2>№20 · Алгебра · развёрнутый ответ</h2><p class="fipi-count">227 заданий из загруженного файла</p></div><button class="close" id="close20" aria-label="К списку номеров">К списку</button></div>
+  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 2 · ФИПИ</div><h2>№20 · Алгебра · развёрнутый ответ</h2><p class="fipi-count">227 заданий из загруженного файла</p></div><button class="close" id="close20" aria-label="К списку заданий">← К списку заданий</button></div>
   <details class="practice-settings"><summary>Настройки задания</summary><div class="fipi-toolbar toolbar20">
     <div><label for="type20">Прототип</label><select id="type20"><option value="">Все задания</option></select></div>
     <div><label for="mode20">Порядок</label><select id="mode20"><option value="order">По порядку</option><option value="random">Случайный</option></select></div>
@@ -1875,7 +1890,7 @@ html[data-theme=dark] #hwDraftStatus{color:#8fdbb0}html[data-theme=dark] #hwDraf
   <div class="workspace-foot"><button id="close20Bottom" class="secondary">К списку номеров</button></div>
 </section>
 <section id="fipi22Workspace" class="workspace" hidden>
-  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 2 · ФИПИ</div><h2>№22 · Построение графиков</h2><p class="fipi-count">157 заданий из загруженного файла</p></div><button class="close" id="close22" aria-label="К списку номеров">К списку</button></div>
+  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 2 · ФИПИ</div><h2>№22 · Построение графиков</h2><p class="fipi-count">157 заданий из загруженного файла</p></div><button class="close" id="close22" aria-label="К списку заданий">← К списку заданий</button></div>
   <details class="practice-settings"><summary>Настройки задания</summary><div class="fipi-toolbar toolbar22">
     <div><label for="type22">Прототип</label><select id="type22"><option value="">Все задания</option></select></div>
     <div><label for="mode22">Порядок</label><select id="mode22"><option value="order">По порядку</option><option value="random">Случайный</option></select></div>
@@ -1891,7 +1906,7 @@ html[data-theme=dark] #hwDraftStatus{color:#8fdbb0}html[data-theme=dark] #hwDraf
   <div class="workspace-foot"><button id="close22Bottom" class="secondary">К списку номеров</button></div>
 </section>
 <section id="fipi21Workspace" class="workspace" hidden>
-  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 2 · ФИПИ</div><h2>№21 · Текстовые задачи</h2><p class="fipi-count">178 заданий из загруженного файла</p></div><button class="close" id="close21" aria-label="К списку номеров">К списку</button></div>
+  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 2 · ФИПИ</div><h2>№21 · Текстовые задачи</h2><p class="fipi-count">178 заданий из загруженного файла</p></div><button class="close" id="close21" aria-label="К списку заданий">← К списку заданий</button></div>
   <details class="practice-settings"><summary>Настройки задания</summary><div class="fipi-toolbar toolbar21">
     <div><label for="type21">Прототип</label><select id="type21"><option value="">Все задания</option></select></div>
     <div><label for="mode21">Порядок</label><select id="mode21"><option value="order">По порядку</option><option value="random">Случайный</option></select></div>
@@ -1906,7 +1921,7 @@ html[data-theme=dark] #hwDraftStatus{color:#8fdbb0}html[data-theme=dark] #hwDraf
   <div class="workspace-foot"><button id="close21Bottom" class="secondary">К списку номеров</button></div>
 </section>
 <section id="fipi24Workspace" class="workspace" hidden>
-  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 2 · ФИПИ</div><h2>№24 · Геометрические доказательства</h2><p class="fipi-count">60 заданий из загруженного файла</p></div><button class="close" id="close24" aria-label="К списку номеров">К списку</button></div>
+  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 2 · ФИПИ</div><h2>№24 · Геометрические доказательства</h2><p class="fipi-count">60 заданий из загруженного файла</p></div><button class="close" id="close24" aria-label="К списку заданий">← К списку заданий</button></div>
   <details class="practice-settings"><summary>Настройки задания</summary><div class="fipi-toolbar toolbar24">
     <div><label for="type24">Прототип</label><select id="type24"><option value="">Все задания</option></select></div>
     <div><label for="mode24">Порядок</label><select id="mode24"><option value="order">По порядку</option><option value="random">Случайный</option></select></div>
@@ -1921,7 +1936,7 @@ html[data-theme=dark] #hwDraftStatus{color:#8fdbb0}html[data-theme=dark] #hwDraf
   <div class="workspace-foot"><button id="close24Bottom" class="secondary">К списку номеров</button></div>
 </section>
 <section id="fipi23Workspace" class="workspace" hidden>
-  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 2 · ФИПИ</div><h2>№23 · Геометрические задачи</h2><p class="fipi-count">152 задания из загруженного файла</p></div><button class="close" id="close23" aria-label="К списку номеров">К списку</button></div>
+  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 2 · ФИПИ</div><h2>№23 · Геометрические задачи</h2><p class="fipi-count">152 задания из загруженного файла</p></div><button class="close" id="close23" aria-label="К списку заданий">← К списку заданий</button></div>
   <details class="practice-settings"><summary>Настройки задания</summary><div class="fipi-toolbar toolbar23">
     <div><label for="type23">Прототип</label><select id="type23"><option value="">Все задания</option></select></div>
     <div><label for="mode23">Порядок</label><select id="mode23"><option value="order">По порядку</option><option value="random">Случайный</option></select></div>
@@ -1936,7 +1951,7 @@ html[data-theme=dark] #hwDraftStatus{color:#8fdbb0}html[data-theme=dark] #hwDraf
   <div class="workspace-foot"><button id="close23Bottom" class="secondary">К списку номеров</button></div>
 </section>
 <section id="fipi25Workspace" class="workspace" hidden>
-  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 2 · ФИПИ</div><h2>№25 · Сложные геометрические задачи</h2><p class="fipi-count">152 задания из загруженного файла</p></div><button class="close" id="close25" aria-label="К списку номеров">К списку</button></div>
+  <div class="workspace-head"><div><div class="eyebrow">ЧАСТЬ 2 · ФИПИ</div><h2>№25 · Сложные геометрические задачи</h2><p class="fipi-count">152 задания из загруженного файла</p></div><button class="close" id="close25" aria-label="К списку заданий">← К списку заданий</button></div>
   <details class="practice-settings"><summary>Настройки задания</summary><div class="fipi-toolbar toolbar25">
     <div><label for="type25">Прототип</label><select id="type25"><option value="">Все задания</option></select></div>
     <div><label for="mode25">Порядок</label><select id="mode25"><option value="order">По порядку</option><option value="random">Случайный</option></select></div>
