@@ -9,14 +9,15 @@
   const P=(base,exp)=>({base:Array.isArray(base)?base:[String(base)],exp:Array.isArray(exp)?exp:[fmt(exp)]});
   const par=t=>["(",...t,")"];
   const mathEq=(...a)=>a.flatMap((x,i)=>i?["=", ...x]:x);
-  const abs=t=>["|",...t,"|"];
+  const abs=t=>[{abs:t}];
   const numeric=t=>Number(norm(t));
   function parse(tokens){
     const lex=[];
     for(const t of tokens){
       if(typeof t==="string"){
         for(const m of t.replace(/[−–]/g,"-").matchAll(/\d+(?:[,.]\d+)?|[a-z]|[()+−\-·*:|]/g))lex.push(m[0]);
-      }else if(t.rad)lex.push(U("sqrt",parse(t.rad)));
+      }else if(t.abs)lex.push(U("abs",parse(t.abs)));
+      else if(t.rad)lex.push(U("sqrt",parse(t.rad)));
       else if(t.num)lex.push(B("/",parse(t.num),parse(t.den)));
       else if(t.base)lex.push(B("^",parse(t.base),N(evalAst(parse(t.exp||t.sup)))));
       else if(t.sup)lex.push({post:numeric(t.sup.join(""))});
@@ -109,9 +110,31 @@
   }
   function monomialValue(data,env){let n=data.cn/data.cd;for(const [b,t] of data.map)n*=(b in env?env[b]:Number(b))**expSum(t);return n;}
   function halve(data){const m=new Map();for(const [b,a] of data.map){const n=expSum(a);if(n%2)throw Error("Odd root exponent");m.set(b,[{sg:1,factors:[n/2],value:n/2}]);}return{map:m,cn:Math.sqrt(data.cn),cd:Math.sqrt(data.cd)};}
+
+  // Preserve the factors under the radical instead of jumping to the simplified result.
+  function rootFactors(data,mode,productCoefficient=false){
+    const top=[],bottom=[];
+    const coeff=(n)=>mode==="radical"?[R(n)]:[fmt(Math.sqrt(n))];
+    if(productCoefficient&&data.cd!==1){
+      const frac=F(data.cn,data.cd);
+      top.push(mode==="radical"?[R([frac])]:[F(Math.sqrt(data.cn),Math.sqrt(data.cd))]);
+    }else{
+      if(data.cn!==1)top.push(coeff(data.cn));
+      if(data.cd!==1)bottom.push(coeff(data.cd));
+    }
+    for(const [b,terms] of data.map){
+      const p=expSum(terms),e=Math.abs(p);if(!p)continue;
+      const out=p<0?bottom:top;
+      if(mode==="radical")out.push([R([P([b],e)])]);
+      else if(mode==="halving")out.push(abs([P([b],[fmt(e),":","2"])]));
+      else if(mode==="absolute")out.push(abs(e===2?[b]:[P([b],e/2)]));
+    }
+    const a=top.length?times(top):["1"],d=times(bottom);
+    return bottom.length?[F(a,d)]:a;
+  }
   const rules={
     powers:["Свойства степеней",[[P(["a"],["m"]),"·",P(["a"],["n"]),"=",P(["a"],["m","+","n"])],[F([P(["a"],["m"])],[P(["a"],["n"])]),"=",P(["a"],["m","−","n"])],[P(par([P(["a"],["m"])]),["n"]),"=",P(["a"],["m","·","n"])]]],
-    root:["Корень из квадрата",[[R([P(["a"],["2","n"])]),"=", "|",P(["a"],["n"]),"|"]]],
+    root:["Корень из квадрата",[[R([P(["a"],["2","n"])]),"=",...abs([P(["a"],["n"])])]]],
     rootProduct:["Свойство квадратного корня",[[R(["a"]),"·",R(["b"]),"=",R(["a","·","b"])]]],
     rootFraction:["Корень из дроби",[[F([R(["a"])],[R(["b"])]),"=",R([F(["a"],["b"])])]]],
     squareRoot:["Квадрат корня",[[P(par([R(["a"])]),2),"=","a"]]],
@@ -144,10 +167,20 @@
       if(variable)chain(monomial(data,"simple",env));
       answer=monomialValue(data,env);chain([fmt(answer)]);
     }else if(id<=114){
-      rule=rules.root;
-      const data=collect(ast.a,true),root=halve(data);start();
-      chain([R(monomial(data))]);
-      // All supplied variable values in these groups are strictly positive.
+      const data=collect(ast.a,true),root=halve(data),productCoefficient=id>=93&&id<=102;
+      const multiple=[...data.map.values()].some(t=>t.length>1||t.some(x=>x.factors.length>1));
+      const formulaProduct=[R(["a","·","b"]),"=",R(["a"]),"·",R(["b"])];
+      const formulaFraction=[R([F(["a"],["b"])]),"=",F([R(["a"])],[R(["b"])])];
+      const formulaPower=[R([P(["a"],["2","n"])]),"=",...abs([P(["a"],["2","n",":","2"])]),"=",...abs([P(["a"],["n"])])];
+      const powerRules=multiple?(id>=103?[rules.powers[1][0]]:[rules.powers[1][1]]):[];
+      rule=["Извлекаем корень из каждого множителя; показатели степеней делим на 2. Переменные положительны — модули раскрываем без смены знака.",[...powerRules,formulaProduct,...(data.cd!==1||productCoefficient?[formulaFraction]:[]),formulaPower]];
+      start();
+      if(id>=103){
+        const normalized=parts(ast.a).map(t=>t.k==="^"&&t.a.k==="neg"?B("^",t.a.a,t.b):t);
+        chain([R(times(normalized.map(render)))]);
+      }
+      if(multiple)chain([R(monomial(data,"arithmetic"))],[R(monomial(data))]);
+      chain(rootFactors(data,"radical",productCoefficient),rootFactors(data,"halving",productCoefficient),rootFactors(data,"absolute",productCoefficient));
       if(!Object.values(env).every(x=>x>0))throw Error("Nonpositive root variables");
       chain(monomial(root),monomial(root,"simple",env));
       answer=monomialValue(root,env);chain([fmt(answer)]);
@@ -155,7 +188,7 @@
       const a2=evalAst(ast.a,{a:1,b:0}),b2=evalAst(ast.a,{a:0,b:1}),mid=evalAst(ast.a,{a:1,b:1})-a2-b2;
       const A=Math.sqrt(a2),Bv=Math.sqrt(b2)*(mid<0?-1:1);
       const sign=Bv<0?"−":"+",linear=[...(A===1?[]:[fmt(A)]),"a",sign,...(Math.abs(Bv)===1?[]:[fmt(Math.abs(Bv))]),"b"];
-      rule=["Квадрат суммы или разности",[[R([P(["a"],2),"±","2","a","b","+",P(["b"],2)]),"=",R([P(par(["a","±","b"]),2)]),"=","|","a","±","b","|"]]];
+      rule=["Квадрат суммы или разности",[[R([P(["a"],2),"±","2","a","b","+",P(["b"],2)]),"=",R([P(par(["a","±","b"]),2)]),"=",...abs(["a","±","b"])]]];
       start();chain([R([P(par(linear),2)])],abs(linear));
       const fracValue=(x)=>x.d===1?[fmt(x.n)]:[F(x.n,x.d)],a=exact.a,b=exact.b;
       const av=a.n/a.d,bv=b.n/b.d;
@@ -196,8 +229,8 @@
       rule=rules.rootProduct;start();chain([...times(coef.map(n=>[fmt(n)])),"·",R(times(rad.map(n=>[fmt(n)])))],[fmt(c),"·",R(p)],[fmt(c),"·",fmt(Math.sqrt(p))]);answer=c*Math.sqrt(p);chain([fmt(answer)]);
     }else if(id<=212){
       const a=ast.a.a.n,n=ast.a.b.n;rule=rules.root;start();
-      if(n%2===0){chain([R([P(par([P([fmt(a)],n/2)]),2)])],[P([fmt(a)],n/2)]);answer=a**(n/2);}
-      else {const b=Math.sqrt(a);chain([R([P(par([P([fmt(b)],2)]),n)])],[R([P([fmt(b)],2*n)])],[P([fmt(b)],n)]);answer=b**n;}
+      if(n%2===0){chain([P([fmt(a)],[fmt(n),":","2"])],[P([fmt(a)],n/2)]);answer=a**(n/2);}
+      else {const b=Math.sqrt(a);chain([R([P(par([P([fmt(b)],2)]),n)])],[R([P([fmt(b)],[fmt(2),"·",fmt(n)])])],[R([P([fmt(b)],2*n)])],[P([fmt(b)],[fmt(2*n),":","2"])],[P([fmt(b)],n)]);answer=b**n;}
       chain([fmt(answer)]);
     }
     if(!rule||!Number.isFinite(answer)||Math.abs(evalAst(ast,env)-answer)>1e-6*Math.max(1,Math.abs(answer)))throw Error("Calculation mismatch "+id);
@@ -214,16 +247,18 @@
   for(const [b,p,show,hide] of [[hintBtn,hint,"💡 Подсказка","Скрыть подсказку"],[solBtn,sol,"Показать решение","Скрыть решение"]]){
     b.type="button";p.hidden=true;b.setAttribute("aria-expanded","false");b.onclick=()=>{p.hidden=!p.hidden;b.setAttribute("aria-expanded",String(!p.hidden));b.textContent=p.hidden?show:hide;};
   }
-  const line=t=>{const l=el("div","task6-math task8-math");const m=renderMath8(t);m.setAttribute("display","inline");l.append(m);return l;};
+  const math=t=>{const m=renderMath8(t);m.setAttribute("display","inline");return m;};
+  const line=t=>{const l=el("div","task6-math task8-math");l.append(math(t));return l;};
+  function equationChain(rows){const wrap=el("div","task8-equation-chain");for(const [i,t] of rows.entries()){const part=el("span","task8-equation-part");part.append(math(i?["=",...t]:t));wrap.append(part);}return wrap;}
   function renderRule(parent,r){parent.append(el("strong","",r[0]));for(const f of r[1])parent.append(line(f));}
   function reset(){
     root.hidden=true;hint.hidden=sol.hidden=true;hintBtn.textContent="💡 Подсказка";solBtn.textContent="Показать решение";hintBtn.setAttribute("aria-expanded","false");solBtn.setAttribute("aria-expanded","false");hint.replaceChildren();sol.replaceChildren();
     const q=sequence8[index8];if(!q)return;
     try{const s=build(q);if(Math.abs(numeric(s.answer)-numeric(q.answer))>1e-8)throw Error("Answer mismatch "+q.id);
       renderRule(hint,s.rule);
-      sol.append(el("h3","","Решение"));const principle=el("article","task6-step");principle.append(el("h4","","Основной принцип"));renderRule(principle,s.rule);sol.append(principle);
-      const exercise=el("article","task6-step");exercise.append(el("h4","","Преобразуем выражение"));
-      s.rows.forEach((t,i)=>{const l=line(i?["=",...t]:t);exercise.append(l);});sol.append(exercise,el("div","task6-final","Ответ: "+s.answer));root.hidden=false;
+      const principle=el("article","task6-step");principle.append(el("h4","","Основной принцип"));renderRule(principle,s.rule);sol.append(principle);
+      const exercise=el("article","task6-step");exercise.append(el("h4","","Решение"));
+      exercise.append(equationChain(s.rows));sol.append(exercise,el("div","task6-final","Ответ: "+s.answer));root.hidden=false;
     }catch(error){console.warn("Task 8 solution unavailable",error.message);}
   }
   const original=renderTask8;renderTask8=function(...args){const result=original.apply(this,args);reset();return result;};reset();

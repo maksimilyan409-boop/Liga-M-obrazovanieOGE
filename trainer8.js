@@ -24,7 +24,8 @@ function mathRowNative8(tokens){
   for(const t of tokens){
     if(typeof t==="string"){strings.push(t);continue;}
     if(strings.length){appendText(strings.join(""));strings.length=0;}
-    if(t.rad){const e=mathElement8("msqrt");e.append(mathRowNative8(t.rad));children.push(e);}
+    if(t.abs){const e=mathElement8("mrow"),a=mathElement8("mo","|"),b=mathElement8("mo","|");for(const [f,form] of [[a,"prefix"],[b,"postfix"]]){f.setAttribute("fence","true");f.setAttribute("stretchy","true");f.setAttribute("symmetric","true");f.setAttribute("form",form);f.setAttribute("lspace","0em");f.setAttribute("rspace","0em");}e.append(a,mathRowNative8(t.abs),b);children.push(e);}
+    else if(t.rad){const e=mathElement8("msqrt");e.append(mathRowNative8(t.rad));children.push(e);}
     else if(t.num&&t.den){const e=mathElement8("mfrac");e.append(mathRowNative8(t.num),mathRowNative8(t.den));children.push(e);}
     else if(t.base&&t.sub){const e=mathElement8("msub");e.append(mathRowNative8(t.base),mathRowNative8(t.sub));children.push(e);}
     else if(t.base&&(t.exp||t.sup)){const e=mathElement8("msup");e.append(mathRowNative8(t.base),mathRowNative8(t.exp||t.sup));children.push(e);}
@@ -36,7 +37,7 @@ function mathRowNative8(tokens){
 function renderMath8(tokens){
   const math=mathElement8("math");math.setAttribute("display","block");math.setAttribute("aria-label",plainMath8(tokens));math.append(mathRowNative8(tokens));return math;
 }
-function plainMath8(ts){return ts.map(t=>typeof t==="string"?t:t.rad?"корень из ("+plainMath8(t.rad)+")":t.num?"("+plainMath8(t.num)+")/("+plainMath8(t.den)+")":t.base&&t.sub?"("+plainMath8(t.base)+")_("+plainMath8(t.sub)+")":t.base?"("+plainMath8(t.base)+")^("+plainMath8(t.exp||t.sup)+")":"^("+plainMath8(t.sup)+")").join("");}
+function plainMath8(ts){return ts.map(t=>typeof t==="string"?t:t.abs?"модуль ("+plainMath8(t.abs)+")":t.rad?"корень из ("+plainMath8(t.rad)+")":t.num?"("+plainMath8(t.num)+")/("+plainMath8(t.den)+")":t.base&&t.sub?"("+plainMath8(t.base)+")_("+plainMath8(t.sub)+")":t.base?"("+plainMath8(t.base)+")^("+plainMath8(t.exp||t.sup)+")":"^("+plainMath8(t.sup)+")").join("");}
 function split8(ts){let expr=[],cond=[],found=false;for(const t of ts){if(typeof t==="string"&&!found&&t.includes("при")){let k=t.indexOf("при");if(t.slice(0,k).trim())expr.push(t.slice(0,k));if(t.slice(k+3).trim())cond.push(t.slice(k+3));found=true;}else(found?cond:expr).push(t);}return {expr,cond};}
 function makeSequence8(){const g=$("type8").value;sequence8=FIPI8.filter(q=>!g||q.group===g);if($("mode8").value==="random")shuffled(sequence8);index8=0;renderTask8();}
 function renderTask8(){const q=sequence8[index8];if(!q)return;checked8=false;start8=Date.now();$("answer8").value="";$("answer8").disabled=false;$("check8").disabled=false;$("label8").textContent="№8 · Задача "+q.id;$("counter8").textContent=(index8+1)+" из "+sequence8.length;const {expr,cond}=split8(q.tokens);$("formula8").replaceChildren(renderMath8(expr));$("formula8").setAttribute("aria-label",plainMath8(expr));$("condition8").hidden=!cond.length;$("variables8").replaceChildren(renderMath8(cond));$("feedback8").textContent="";$("feedback8").className="feedback6";$("previous8").disabled=index8===0;$("next8").textContent=index8===sequence8.length-1?"Начать заново":"Следующее задание";renderSummary8();}
