@@ -2843,6 +2843,80 @@ html[data-theme=dark] .hw-bank-task-status[data-status=partial],html[data-theme=
  .hw-bank-status-filter,.hd-tabs button,.td-tab,.hw-compact-pencil,.hw-compact-remove,
  .primary,.secondary,#practiceView .task-grid .task,#practicalPrototypeCards .prototype-card{transition:none!important}
 }
+</style><style id="exam-focus-mode-style">
+/* The exam uses its own non-sticky header. Other site navigation is untouched. */
+#examModeHeader{display:none}
+body:has(#examView:not([hidden])) > header{position:static!important}
+body:has(#examView:not([hidden])) > header .header{display:flex;align-items:center;justify-content:center;min-height:0;padding-top:8px;padding-bottom:8px;gap:0}
+body:has(#examView:not([hidden])) > header .header>.brand,
+body:has(#examView:not([hidden])) > header .header>nav,
+body:has(#examView:not([hidden])) .hw-notify-launcher,
+body:has(#examView:not([hidden])) .hw-notify-toasts,
+body:has(#examView:not([hidden])) .hw-notify-side,
+body:has(#examView:not([hidden])) .hw-notify-mobile-area{display:none!important}
+body:has(#examView:not([hidden])) #examModeHeader{display:flex;align-items:center;width:100%;max-width:1180px;gap:18px;min-width:0}
+.exam-mode-brand{display:flex;align-items:center;gap:8px;white-space:nowrap;color:var(--navy);font-size:15px;flex-shrink:0}
+.exam-mode-title{font-size:18px;font-weight:650;line-height:1.2;color:var(--ink);margin:0;padding-left:18px;border-left:1px solid var(--line);white-space:nowrap}
+#examCatalogReturn.exam-mode-exit{margin-left:auto;min-height:36px;font-size:12px;padding:7px 12px;color:var(--blue);white-space:nowrap}
+#examView{max-width:1180px;margin:0 auto}
+#examView #examRun>.exam-card{margin-bottom:8px}
+#examView #examSessionBar{padding:10px 15px}
+#examView #examSessionBar .exam-top{display:flex;align-items:center;justify-content:flex-start;gap:12px 26px;flex-wrap:wrap;margin:0;padding:0;border:0}
+#examView #examSessionBar .exam-top>div{display:flex;align-items:center;gap:7px;min-width:0}
+#examView #examSessionBar .exam-top .muted{font-size:12px;line-height:1.2;margin:0}
+#examView #examSessionBar .exam-top strong{font-size:20px;line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums}
+#examView #examSessionBar #examTimerToggle{font-size:11px;padding:2px 4px;min-height:24px;white-space:nowrap}
+#examView #examFinish{margin-left:auto;min-height:36px;padding:7px 14px;white-space:nowrap}
+#examView #examResultTabs{display:flex;align-items:center;gap:5px;margin:9px 0 10px;width:max-content;max-width:100%;padding:4px;background:var(--white);border:1px solid var(--line);border-radius:8px}
+#examView #examResultTabs button{background:transparent;color:var(--muted);border:0;box-shadow:none;padding:7px 14px;border-radius:5px;font-size:13px;font-weight:650;min-height:34px}
+#examView #examResultTabs button[aria-pressed=true]{background:var(--l-accent);color:#fff}
+#examView #examResultTabs button[aria-pressed=false]:hover{background:var(--l-surface);color:var(--ink)}
+#examView #examResultTabs[hidden],#examView #examFocusTask[hidden],#examView #examResult[hidden]{display:none!important}
+#examView[data-exam-mode=results] #examNavigator .exam-nav-head>div{display:none}
+#examView #examResult .exam-grade-summary{grid-template-columns:74px minmax(0,1fr);padding:10px;gap:12px}
+#examView #examResult .exam-grade-number{min-height:72px;font-size:43px;border-radius:8px}
+#examView #examResult .exam-grade-content h4{font-size:16px;margin:0 0 5px}
+#examView #examResult .exam-grade-content p{font-size:13px;margin:6px 0 0}
+#examView #examResult .exam-geometry-check{font-size:12px;padding:4px 7px}
+#examView #examResult .exam-result-metrics{gap:7px;margin:9px 0}
+#examView #examResult .exam-result-metrics>div{padding:8px 10px;min-width:0}
+#examView #examResult .exam-result-metrics strong{font-size:20px}
+#examView #examResult .exam-result-metrics span{font-size:12px;line-height:1.3}
+#examView #examResult>p.muted{font-size:12px;margin:8px 0}
+#examView #examNavigator{position:static}
+#examView #examNavigator .exam-nav-group{min-width:0}
+@media(max-width:1020px){
+ #examView #examNavScroll{flex-wrap:wrap;overflow-x:visible;gap:7px 14px}
+ #examView #examNavigator .exam-grid{flex-wrap:wrap}
+}
+@media(max-width:640px){
+ body:has(#examView:not([hidden])) #examModeHeader{gap:8px}
+ .exam-mode-brand>strong{display:none}
+ .exam-mode-title{font-size:15px;padding-left:8px}
+ #examCatalogReturn.exam-mode-exit{font-size:11px;padding:6px 7px;min-height:34px}
+ #examView #examSessionBar{padding:9px 10px}
+ #examView #examSessionBar .exam-top{gap:7px;flex-wrap:nowrap}
+ #examView #examSessionBar .exam-top>div{display:grid;align-content:center;gap:3px}
+ #examView #examSessionBar .exam-top .muted{font-size:10px}
+ #examView #examSessionBar .exam-top strong{font-size:17px}
+ #examView #examSessionBar #examTimerToggle{font-size:10px;min-height:18px;padding:0;justify-self:start}
+ #examView #examFinish{font-size:12px;padding:7px 9px;min-height:34px}
+ #examView #examResultTabs{width:100%;box-sizing:border-box}
+ #examView #examResultTabs button{flex:1;padding:7px 6px;font-size:12px}
+ #examView #examNavigator .exam-nav-group{width:100%;gap:3px}
+ #examView #examNavigator .exam-grid{gap:4px}
+ #examView #examNavigator .exam-number{min-width:31px;width:31px;height:31px}
+ #examView #examNavigator .exam-nav-head{align-items:flex-start;flex-wrap:wrap}
+ #examView #examResult{padding:11px}
+ #examView #examResult .exam-grade-summary{grid-template-columns:55px minmax(0,1fr);padding:9px;gap:8px}
+ #examView #examResult .exam-grade-number{min-height:60px;font-size:34px}
+ #examView #examResult .exam-grade-content h4{font-size:14px}
+ #examView #examResult .exam-grade-content p{font-size:11px}
+ #examView #examResult .exam-geometry-check{font-size:10px;padding:3px 4px}
+ #examView #examResult .exam-result-metrics>div{padding:7px 6px}
+ #examView #examResult .exam-result-metrics strong{font-size:17px}
+ #examView #examResult .exam-result-metrics span{font-size:10px}
+}
 </style></head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -2887,7 +2961,11 @@ html[data-theme=dark] .hw-bank-task-status[data-status=partial],html[data-theme=
       </div>
     </div>
   </nav>
-</div></header>
+  <div class="exam-mode-header" id="examModeHeader">
+    <div class="exam-mode-brand"><span class="logo">М</span><strong>ЛИГА М</strong></div>
+    <h1 class="exam-mode-title">Пробный ОГЭ</h1>
+    <button type="button" class="secondary exam-mode-exit" id="examCatalogReturn">← Выйти к каталогу</button>
+  </div></div></header>
 <main class="shell">
   <section class="hero catalog-intro" aria-labelledby="catalogTitle">
   <h1 id="catalogTitle">Каталог заданий ОГЭ по математике</h1>
@@ -3417,7 +3495,7 @@ html[data-theme=dark] .hw-bank-task-status[data-status=partial],html[data-theme=
  <div class="exam-card" id="hwSubmitCard"><p class="muted" id="hwSubmitNote">Ответы сохраняются в браузере до отправки. После отправки изменять их нельзя.</p><button class="primary" id="hwSubmit">Отправить преподавателю</button></div>
 </div></section>
 <section id="examView" hidden>
-  <div class="section-head catalog-return-heading"><div><h2>Пробный ОГЭ</h2><p>Математика · экзаменационный режим</p></div><button type="button" class="secondary catalog-return-button" id="examCatalogReturn">← Вернуться к каталогу</button></div>
+
   <div class="exam-card" id="examIntro">
     <h3>Готов проверить свои знания?</h3>
     <div class="exam-metrics"><div><strong>25</strong><span>заданий</span></div><div><strong>3 ч 55 мин</strong><span>на выполнение</span></div><div><strong>31</strong><span>максимум баллов</span></div></div>
@@ -3427,17 +3505,23 @@ html[data-theme=dark] .hw-bank-task-status[data-status=partial],html[data-theme=
     <button class="secondary" id="examResume" hidden>Продолжить</button>
   </div>
   <div id="examRun" hidden>
-    <div id="examResult" class="exam-card" hidden></div>
-    <div class="exam-card exam-navigator" id="examNavigator">
+    <div class="exam-card exam-session-bar" id="examSessionBar">
       <div class="exam-top">
         <div class="exam-timer-metric"><span class="muted" id="examTimerLabel">Осталось времени</span><strong id="examTimer">03:55:00</strong><button type="button" class="exam-text-button" id="examTimerToggle" aria-pressed="false">Скрыть таймер</button></div>
         <div class="exam-completed-metric"><span class="muted">Выполнено</span><strong id="examCompleted">0 / 25</strong></div>
         <button class="primary" id="examFinish" aria-label="Завершить экзамен">Завершить</button>
       </div>
+    </div>
+    <div class="exam-result-tabs" id="examResultTabs" role="group" aria-label="После завершения пробника" hidden>
+      <button type="button" id="examResultsTab" aria-pressed="true" aria-controls="examResult">Результаты</button>
+      <button type="button" id="examReviewTab" aria-pressed="false" aria-controls="examFocusTask">Разбор заданий</button>
+    </div>
+    <div id="examResult" class="exam-card" hidden></div>
+    <div class="exam-card exam-navigator" id="examNavigator">
       <div class="exam-nav-head"><strong id="examNavTitle">Задания</strong><div><button type="button" class="exam-text-button" id="examReference" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15M3 4h5a4 4 0 0 1 4 2 4 4 0 0 1 4-2h5v15h-5a4 4 0 0 0-4 2 4 4 0 0 0-4-2H3z"/></svg>Справочные материалы</button><button type="button" class="exam-text-button" id="examSheet">Бланк ответов</button><button type="button" class="exam-text-button" id="examFlagJump" hidden>К отмеченным</button></div></div>
       <div class="exam-nav-scroll" id="examNavScroll"><div class="exam-nav-group"><span>Часть 1</span><div id="examNumbersOne" class="exam-grid"></div></div><div class="exam-nav-group"><span>Часть 2</span><div id="examNumbersTwo" class="exam-grid"></div></div></div>
     </div>
-    <div class="exam-card exam-task">
+    <div class="exam-card exam-task" id="examFocusTask">
       <div class="exam-task-heading"><h3 id="examTaskTitle">Задание №1</h3><button type="button" class="secondary exam-flag" id="examFlag" aria-pressed="false">⚑ Вернуться позже</button></div>
       <p class="muted" id="examNotice" role="status" aria-live="polite"></p>
       <div id="examQuestion"></div>
@@ -3509,7 +3593,7 @@ try{
   if(reload&&old?.scope===accountScope&&["practice","account","homework","exam","mistakes","theory","challenge"].includes(old.view))savedPagePosition=old;
 }catch{}
 window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OGEFinishPageRestore?.();</script><script src="data6.js"></script><script src="data8.js"></script><script src="app.js?v=20261229-mastery1"></script><script src="trainer6.js"></script><script src="task6-solutions.js?v=20261229-complex3"></script><script src="trainer8.js?v=20261229-format2"></script><script src="task8-solutions.js?v=20261229-rootpower3"></script>
-<script src="cloud-config.js?v=20261229-cloudflare1"></script><script src="accounts-smooth.js?v=20261229-teacherdash1"></script><script src="lazy-sections.js?v=20261229-root4"></script><script src="mistakes.js?v=20261230-collapsible1"></script><script src="exam.js?v=20261230-compactfinal3"></script><script src="exam-reference.js?v=20261230-reference1"></script><script src="homework-custom.js?v=20261230-compactbuilder1"></script><script src="homework-student-names.js?v=20261230-taskstatus1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
+<script src="cloud-config.js?v=20261229-cloudflare1"></script><script src="accounts-smooth.js?v=20261229-teacherdash1"></script><script src="lazy-sections.js?v=20261229-root4"></script><script src="mistakes.js?v=20261230-collapsible1"></script><script src="exam.js?v=20261230-focusmode1"></script><script src="exam-reference.js?v=20261230-reference1"></script><script src="homework-custom.js?v=20261230-compactbuilder1"></script><script src="homework-student-names.js?v=20261230-taskstatus1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
 (function(){
   const trigger=document.getElementById('trainerTrigger');
   const account=document.getElementById('accountNav');

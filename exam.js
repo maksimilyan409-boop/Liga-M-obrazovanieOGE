@@ -98,7 +98,7 @@ async function fastQuestion(n,id){
 }
 
 const storageKey="oge-mock-exam-v1", duration=235*60*1000;
-let state=null, current=1, active=false, request=0, grading=false;
+let state=null, current=1, active=false, request=0, grading=false, resultTab="results";
 const cache=new Map();
 const el=(tag,cls="",text)=>{const a=document.createElement(tag);a.className=cls;if(text!==undefined)a.textContent=String(text);return a;};
 const button=(cls,text,fn)=>{const a=el("button",cls,text);a.type="button";a.onclick=fn;return a;};
@@ -124,7 +124,7 @@ function newExam(){
   if(state&&!confirm("Начать новый вариант? Предыдущий пробник будет заменён."))return;
   const pick=a=>a[Math.floor(Math.random()*a.length)], shared=pick(common);
   state={tasks:ids.map((a,i)=>i<5?shared:pick(a)),answers:{},paper:{},scores:{},grades:{},started:Date.now(),deadline:Date.now()+duration,status:"running",current:1};
-  current=1;focusStart=0;ensureExtras();cache.clear();saveExam();showRun();
+  current=1;focusStart=0;resultTab="results";ensureExtras();cache.clear();saveExam();showRun();
 }
 async function question(n){
   const id=state.tasks[n-1], k=n+":"+id;if(cache.has(k))return cache.get(k);
@@ -133,7 +133,7 @@ async function question(n){
 }
 function leaveExam(){accountTime();if(state?.status==="running")saveExam();focusStart=0;active=false;request++;$("examView").hidden=true;$("examNav").classList.remove("active");}
 function openExam(){
-  active=true;focusStart=0;request++;sectionRequest++;lazyStatus("");show(false);
+  active=true;focusStart=0;resultTab="results";request++;sectionRequest++;lazyStatus("");show(false);
   for(const id of ["practiceView","progressView","teacherView","cloudView","mistakesView"])$(id).hidden=true;
   for(const id of ["practiceNav","progressNav","teacherNav","accountNav","mistakesNav"])$(id).classList.remove("active");
   $("examView").hidden=false;$("examNav").classList.add("active");
@@ -144,7 +144,7 @@ function openExam(){
 function showRun(){
   $("examIntro").hidden=true;$("examRun").hidden=false;
   if(state.status==="grading"||(state.status==="running"&&Date.now()>=state.deadline)){finish(false);return;}
-  updateUI();showQuestion(current);
+  updateUI();if(state.status!=="finished"||resultTab==="review")showQuestion(current);
 }
 function tick(){
   if(!state||!active)return;
@@ -166,8 +166,14 @@ function updateUI(){
   $("examCompleted").textContent=(Object.values(state.answers).filter(x=>String(x).trim()).length+Object.values(state.paper).filter(Boolean).length)+" / 25";
   $("examFinish").textContent=done?"Новый вариант":"Завершить";$("examFinish").setAttribute("aria-label",done?"Новый вариант":"Завершить экзамен");
   $("examFinish").disabled=locked;
-  $("examResult").hidden=!done;
-  if(done)renderResult();timerUI();updateFlags();
+  const results=done&&resultTab==="results";
+  $("examView").dataset.examMode=done?resultTab:"running";
+  $("examResultTabs").hidden=!done;
+  $("examResultsTab").setAttribute("aria-pressed",String(results));
+  $("examReviewTab").setAttribute("aria-pressed",String(done&&!results));
+  $("examResult").hidden=!results;
+  $("examFocusTask").hidden=results;
+  if(results)renderResult();timerUI();updateFlags();
   for(let n=1;n<=25;n++){
     paintNumber(n,done,locked);
   }
@@ -233,6 +239,7 @@ function drawQuestion(box,q,n,ctx=null){
 }
 async function showQuestion(n){
   if(!active||!state||state.status==="grading")return;
+  if(state.status==="finished")resultTab="review";
   const t=++request;accountTime();current=n;state.current=n;saveExam();updateUI();keepNumberVisible(n);
   $("examTaskTitle").textContent="Задание №"+n;$("examNotice").textContent="Загружаем задание…";
   $("examQuestion").replaceChildren();$("examAnswerArea").hidden=true;$("examPaperArea").hidden=true;$("examReviewAnswer").hidden=true;
@@ -267,7 +274,7 @@ async function finish(ask=true){
       if(!state.answers[n]?.trim()){state.grades[n]={correct:false,blank:true};continue;}
       const q=await question(n);state.grades[n]={correct:grade(n,q,state.answers[n]),blank:false,expected:String(q.answer)};
     }
-    state.status="finished";saveExam();if(active){updateUI();await showQuestion(current);}
+    state.status="finished";resultTab="results";saveExam();if(active){updateUI();window.scrollTo({top:0,behavior:"instant"});}
   }catch(e){$("examNotice").textContent="Не удалось завершить проверку. Ответы сохранены.";$("examQuestion").replaceChildren(button("secondary","Повторить проверку",()=>finish(false)));console.error(e);}
   finally{grading=false;}
 }
@@ -287,7 +294,7 @@ function examGrade(total,geometry){
 }
 function renderResult(){
   const box=$("examResult"),first=Object.values(state.grades).filter(r=>r.correct).length,second=Object.values(state.scores).reduce((a,b)=>a+Number(b),0),checked=Object.keys(state.scores).length;
-  box.replaceChildren(el("h3","","Результаты пробного ОГЭ"));
+  box.replaceChildren(el("h3","","Пробный ОГЭ завершён"));
   const total=first+second,geometry=[15,16,17,18,19].reduce((sum,n)=>sum+(state.grades[n]?.correct?1:0),0)+[23,24,25].reduce((sum,n)=>sum+Number(state.scores[n]||0),0),mark=examGrade(total,geometry),complete=checked===6;
   const gradeCard=el("div","exam-grade-summary");gradeCard.setAttribute("data-grade",String(mark));gradeCard.setAttribute("aria-live","polite");
   const number=el("strong","exam-grade-number",mark);number.setAttribute("aria-label","Оценка "+mark);
@@ -297,21 +304,32 @@ function renderResult(){
   content.append(el("h4","",complete?"Итоговая оценка (самопроверка)":"Предварительная оценка"),geom,el("p","",explanation));gradeCard.append(number,content);box.append(gradeCard);
   const m=el("div","exam-result-metrics");for(const [a,b] of [[first+" / 19","Первая часть"],[second+" / 12","Самооценка второй части"],[(first+second)+" / 31",checked===6?"Итог (самооценка)":"Предварительный итог"]]){const d=el("div");d.append(el("strong","",a),el("span","",b));m.append(d);}box.append(m,el("p","muted","Проверено заданий второй части: "+checked+" из 6. Результат сохранён в этом браузере."));
   const details=el("details"),summary=el("summary","","Ответы первой части");details.append(summary);const table=el("table","exam-result-table"),head=el("tr");for(const s of ["№","Твой ответ","Результат","Время"])head.append(el("th","",s));table.append(head);
-  for(let n=1;n<=19;n++){const r=el("tr"),a=el("td");a.append(button("","№"+n,()=>showQuestion(n)));r.append(a,el("td","",state.answers[n]||"—"),el("td","",state.grades[n]?.correct?"Верно":state.grades[n]?.blank?"Нет ответа":"Неверно"),el("td","",timeLabel(n)));table.append(r);}details.append(table);box.append(details);
+  for(let n=1;n<=19;n++){const r=el("tr"),a=el("td");a.append(button("","№"+n,()=>goQuestion(n)));r.append(a,el("td","",state.answers[n]||"—"),el("td","",state.grades[n]?.correct?"Верно":state.grades[n]?.blank?"Нет ответа":"Неверно"),el("td","",timeLabel(n)));table.append(r);}details.append(table);box.append(details);
 }
 function updateFlags(){
  const marks=Object.keys(state.flags).filter(n=>state.flags[n]).map(Number).filter(n=>n>=1&&n<=25);
  const running=state.status==="running",flag=$("examFlag"),jump=$("examFlagJump");
  flag.hidden=!running;flag.setAttribute("aria-pressed",String(!!state.flags[current]));flag.textContent=state.flags[current]?"⚑ Отмечено":"⚑ Вернуться позже";
  jump.hidden=!marks.length;jump.textContent="К отмеченным · "+marks.length;jump.disabled=state.status==="grading";
- $("examSheet").disabled=state.status==="grading";$("examNavTitle").textContent="Задание "+current+" из 25";
+ $("examSheet").disabled=state.status==="grading";$("examNavTitle").textContent=state.status==="finished"&&resultTab==="results"?"Задания варианта":"Задание "+current+" из 25";
 }
+function goQuestion(n){
+  showQuestion(n);
+  window.scrollTo({top:0,behavior:"instant"});
+}
+function selectResultTab(tab){
+  if(!active||state?.status!=="finished"||resultTab===tab)return;
+  if(tab==="review"){goQuestion(current);return;}
+  request++;resultTab="results";updateUI();window.scrollTo({top:0,behavior:"instant"});
+}
+$("examResultsTab").onclick=()=>selectResultTab("results");
+$("examReviewTab").onclick=()=>selectResultTab("review");
 function keepNumberVisible(n){
  const sc=$("examNavScroll"),b=numberButtons[n];if(!sc||!b)return;const a=sc.getBoundingClientRect(),r=b.getBoundingClientRect();
  if(r.left<a.left)sc.scrollLeft-=a.left-r.left+5;else if(r.right>a.right)sc.scrollLeft+=r.right-a.right+5;
 }
 $("examFlag").onclick=()=>{if(state?.status!=="running")return;if(Date.now()>=state.deadline){finish(false);return;}if(state.flags[current])delete state.flags[current];else state.flags[current]=true;saveExam();updateUI();};
-$("examFlagJump").onclick=()=>{const marks=Object.keys(state.flags).filter(n=>state.flags[n]).map(Number).sort((a,b)=>a-b);if(marks.length)showQuestion(marks.find(n=>n>current)||marks[0]);};
+$("examFlagJump").onclick=()=>{const marks=Object.keys(state.flags).filter(n=>state.flags[n]).map(Number).sort((a,b)=>a-b);if(marks.length)goQuestion(marks.find(n=>n>current)||marks[0]);};
 function makeExamDialog(title){
  const d=el("dialog","exam-practice-dialog"),h=el("div","exam-task-heading"),heading=el("h3","",title),close=button("secondary","Закрыть",()=>d.close());d.setAttribute("aria-label",title);h.append(heading,close);d.append(h);document.body.append(d);d.addEventListener("close",()=>d.remove(),{once:true});return d;
 }
@@ -319,19 +337,19 @@ $("examSheet").onclick=()=>{
  if(!state||state.status==="grading")return;
  const d=makeExamDialog("Бланк ответов"),list=el("div","exam-sheet-list");
  for(let n=1;n<=25;n++){
-  const b=button("exam-sheet-item","",()=>{d.close();showQuestion(n);});b.append(el("strong","","№"+n+(state.flags[n]?" ⚑":"")),el("span","",n<=19?(state.answers[n]||"—"):(state.paper[n]?"На бумаге":"—")));list.append(b);
+  const b=button("exam-sheet-item","",()=>{d.close();goQuestion(n);});b.append(el("strong","","№"+n+(state.flags[n]?" ⚑":"")),el("span","",n<=19?(state.answers[n]||"—"):(state.paper[n]?"На бумаге":"—")));list.append(b);
  }d.append(list);d.showModal();
 };
 const numberButtons={};
-for(let n=1;n<=25;n++){const b=button("exam-number",n,()=>showQuestion(n));numberButtons[n]=b;$(n<=19?"examNumbersOne":"examNumbersTwo").append(b);}
+for(let n=1;n<=25;n++){const b=button("exam-number",n,()=>goQuestion(n));numberButtons[n]=b;$(n<=19?"examNumbersOne":"examNumbersTwo").append(b);}
 $("examNav").onclick=openExam;
 $("examStart").onclick=newExam;
 $("examResume").onclick=showRun;
 $("examFinish").onclick=()=>state?.status==="finished"?newExam():finish();
-$("examPrev").onclick=()=>showQuestion(Math.max(1,current-1));
-$("examNext").onclick=()=>showQuestion(Math.min(25,current+1));
+$("examPrev").onclick=()=>goQuestion(Math.max(1,current-1));
+$("examNext").onclick=()=>goQuestion(Math.min(25,current+1));
 $("examAnswer").oninput=()=>updateAnswer($("examAnswer").value);
-$("examAnswer").onkeydown=e=>{if(e.key==="Enter"&&current<25){e.preventDefault();showQuestion(current+1);}};
+$("examAnswer").onkeydown=e=>{if(e.key==="Enter"&&current<25){e.preventDefault();goQuestion(current+1);}};
 $("examPaper").onchange=()=>{if(state?.status!=="running")return;if(Date.now()>=state.deadline){finish(false);return;}state.paper[current]=$("examPaper").checked;saveExam();updateUI();};
 for(const id of ["practiceNav","progressNav","teacherNav","accountNav","mistakesNav","cloudProgressLink","homeworkNav"])$(id).addEventListener("click",leaveExam);
 $("examNav").addEventListener("click",()=>{$("mistakesNav").classList.remove("active");});
