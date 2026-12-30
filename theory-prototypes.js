@@ -1541,8 +1541,13 @@ function shuffleQuiz(list){const result=[...list];for(let i=result.length-1;i>0;
 function optionsFor(q){let a=[...q.options],h=quizState.seed;for(const c of q.id)h=(Math.imul(h,31)+c.charCodeAt(0))>>>0;for(let i=a.length-1;i>0;i--){h=(Math.imul(1664525,h)+1013904223)>>>0;const j=h%(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
 function normalizeQuiz(v){return String(v).trim().toLowerCase().replace(/\s+/g,"").replace(/−/g,"-").replace(/,/g,".");}
 function isCorrect(q,v){return normalizeQuiz(q.answer)===normalizeQuiz(v)||(q.typed&&normalizeQuiz(v)!==""&&Number.isFinite(Number(normalizeQuiz(v)))&&Number(normalizeQuiz(v))===Number(normalizeQuiz(q.answer)));}
-function filteredQuestions(){let a=quizBank;if(quizConfig.mode==="number")a=a.filter(q=>q.n===Number(quizConfig.group));else if(quizConfig.mode==="topic")a=a.filter(q=>groups[q.n][1]===quizConfig.topic);else if(quizConfig.mode==="errors")a=a.filter(q=>quizStats[q.id]?.last===false);if(quizConfig.format==="input")a=a.filter(q=>q.typed);return a;}
-function startQuiz(){const a=filteredQuestions();if(!a.length)return;const count=quizConfig.count==="all"?a.length:Math.min(Number(quizConfig.count),a.length);quizState={phase:"question",queue:shuffleQuiz(a).slice(0,count).map(q=>q.id),index:0,correct:0,selected:null,results:[],repeated:[],seed:Math.floor(Math.random()*2147483647),exam:quizConfig.mode==="exam",format:quizConfig.format};renderTheoryQuiz();}
+function scopedQuizQuestions(){let a=quizBank;if(quizConfig.mode==="number")a=a.filter(q=>q.n===Number(quizConfig.group));else if(quizConfig.mode==="topic")a=a.filter(q=>groups[q.n][1]===quizConfig.topic);else if(quizConfig.mode==="errors")a=a.filter(q=>quizStats[q.id]?.last===false);return a;}
+function quizFormatAvailability(questions){const typed=questions.some(q=>q.typed);return {mixed:typed&&questions.some(q=>!q.preferInput),choice:questions.length>0,input:typed};}
+function reconcileQuizFormat(questions=scopedQuizQuestions()){
+ const formats=quizFormatAvailability(questions);if(questions.length&&!formats[quizConfig.format]){quizConfig.format=formats.choice?"choice":formats.input?"input":"mixed";saveQuizConfig();}return formats;
+}
+function filteredQuestions(){const questions=scopedQuizQuestions();return quizConfig.format==="input"?questions.filter(q=>q.typed):questions;}
+function startQuiz(){reconcileQuizFormat();const a=filteredQuestions();if(!a.length)return;const count=quizConfig.count==="all"?a.length:Math.min(Number(quizConfig.count),a.length);quizState={phase:"question",queue:shuffleQuiz(a).slice(0,count).map(q=>q.id),index:0,correct:0,selected:null,results:[],repeated:[],seed:Math.floor(Math.random()*2147483647),exam:quizConfig.mode==="exam",format:quizConfig.format};renderTheoryQuiz();}
 function recordQuiz(q,v){if(quizState.selected!==null)return;const ok=isCorrect(q,v);quizState.selected=String(v);quizState.results.push({id:q.id,value:String(v),ok});if(ok)quizState.correct++;const prev=quizStats[q.id]||{correct:0,wrong:0,last:false};quizStats[q.id]={correct:prev.correct+(ok?1:0),wrong:prev.wrong+(ok?0:1),last:ok};saveQuizStats();if(!ok&&!quizState.exam&&!quizState.repeated.includes(q.id)){quizState.repeated.push(q.id);const at=Math.min(quizState.index+4,quizState.queue.length);quizState.queue.splice(at,0,q.id);}renderTheoryQuiz();}
 function navButton(label,cls,fn){const b=element("button",cls,label);b.type="button";b.onclick=fn;return b;}
 function quizSelect(parent,label,options,value,change){const field=element("label","theory-quiz-field");field.append(element("span","",label));const select=element("select","theory-quiz-select");for(const [key,name] of options){const opt=element("option","",name);opt.value=key;select.append(opt);}select.value=value;select.onchange=()=>{change(select.value);saveQuizConfig();renderTheoryQuiz();};field.append(select);parent.append(field);return select;}
@@ -1572,6 +1577,7 @@ function renderQuizSetup(panel){
   });btn.setAttribute("aria-pressed",String(active));modes.append(btn);
  }
  settings.append(modes);
+ const scope=scopedQuizQuestions(),formats=reconcileQuizFormat(scope);
  const available=filteredQuestions().length;
  const fields=element("div","theory-quiz-fields");
  if(byTopic){
@@ -1584,7 +1590,10 @@ function renderQuizSetup(panel){
   const desc={random:"Вопросы из всех разделов в случайном порядке.",errors:wrongCount?"Только вопросы, на которые ты ответил неверно.":"Ошибок пока нет. Они появятся здесь после неверного ответа.",exam:"Проверка знаний без подсказок и показа правильных ответов до результата."};
   const description=element("p","quiz-mode-description",desc[quizConfig.mode]);settings.append(description);
  }
- const formatSelect=quizSelect(fields,"Тип вопросов",[["mixed","Смешанный"],["choice","Выбор ответа"],["input","Ввод числа"]],quizConfig.format,v=>quizConfig.format=v);formatSelect.id="quizFormatSelect";
+ const formatLabels=[["mixed","Смешанный"],["choice","Выбор ответа"],["input","Ввод числа"]];
+ const formatOptions=scope.length?formatLabels.map(([key,label])=>[key,label+(formats[key]?"":" — не применяется")]):[["",byTopic&&!category?"Сначала выбери раздел":"Нет вопросов"]];
+ const formatSelect=quizSelect(fields,"Тип вопросов",formatOptions,scope.length?quizConfig.format:"",v=>{if(formats[v])quizConfig.format=v;});formatSelect.id="quizFormatSelect";
+ formatSelect.disabled=!scope.length;for(const option of formatSelect.options)if(scope.length&&!formats[option.value])option.disabled=true;
  const counts=[["5","5 вопросов"],["10","10 вопросов"],["20","20 вопросов"]].filter(([n])=>Number(n)<available);
  counts.push(["all",available?"Все ("+available+")":"Все доступные"]);
  const selectedCount=counts.some(([n])=>n===quizConfig.count)?quizConfig.count:"all";
