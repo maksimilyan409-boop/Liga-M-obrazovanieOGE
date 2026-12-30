@@ -27,7 +27,7 @@
  const safeLast=()=>{const r=read(resumeKey,null);return r&&Number.isInteger(r.number)&&r.number>=1&&r.number<=25&&Number.isInteger(r.index)&&r.index>=0&&Number.isInteger(r.total)&&r.total>r.index?r:null;};
  function renderResume(){
   const last=safeLast(),head=get("homeResumeHeading"),name=get("homeResumeTitle"),detail=get("homeResumeDetail"),button=get("homeResumeButton"),track=get("homeResumeTrack");
-  head.textContent=last?"Продолжить подготовку":"Начать подготовку";
+  head.textContent=last?"Продолжить тренировку":"Начать тренировку";
   name.textContent=last?"№"+last.number+" · "+(last.number<=5&&last.group?last.group:topics[last.number-1]):"Выбери задание из каталога";
   detail.textContent=last?(last.number>=6&&last.group?last.group+" · ":"")+"Задание "+(last.index+1)+" из "+last.total:"Все номера ОГЭ в одном месте.";
   const p=last&&window.OGEPracticeMastery?.number(last.number,last.group||"");
@@ -80,7 +80,7 @@
   const startDate=new Date(today()+"T00:00:00Z");startDate.setUTCDate(startDate.getUTCDate()-29);const first=startDate.toISOString().slice(0,10),last=today();
   if(Array.isArray(history))for(const r of history){if(!Number.isFinite(r?.time))continue;const d=iso(new Date(r.time));if(d>=first&&d<=last)add(d);}
   for(const [d,state] of Object.entries(dailyHistory()))if(state?.attempted&&d>=first&&d<=last)add(d);
-  const grid=get("homeActivityGrid");grid.replaceChildren();
+  const grid=get("homeActivityGrid");if(!grid)return;grid.replaceChildren();
   let active=0;for(let i=0;i<30;i++){
    const d=new Date(startDate);d.setUTCDate(d.getUTCDate()+i);const key=d.toISOString().slice(0,10),n=countByDate.get(key)||0;active+=Number(n>0);
    const item=document.createElement("span");item.className="home-activity-day"+(i===29?" today":"");item.dataset.level=n===0?"0":n<4?"1":n<10?"2":"3";item.title=dateShort(key)+" · "+(n?n+" ответов":"Нет ответов");item.setAttribute("aria-label",item.title);grid.append(item);
@@ -93,6 +93,7 @@
  for(const id of ["mastered","catalogSolvedCount","practiceResumeCard"]) {const e=get(id);if(e)obs.observe(e,{childList:true,subtree:true,characterData:true,attributes:id==="practiceResumeCard",attributeFilter:id==="practiceResumeCard"?["hidden"]:undefined});}
  obs.observe(get("practiceView"),{attributes:true,attributeFilter:["hidden","class"]});
  Promise.resolve(window.OGEAccountReady).then(refresh).catch(()=>{});
+ window.addEventListener("oge-student-activity-open",renderActivity);
  document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});
  setInterval(()=>{if(!document.hidden&&!get("practiceView").hidden)refresh();},60000);
 })();
