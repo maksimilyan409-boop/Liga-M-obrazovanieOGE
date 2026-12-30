@@ -100,13 +100,12 @@ async function fastQuestion(n,id){
 const storageKey="oge-mock-exam-v1", duration=235*60*1000;
 let state=null, current=1, active=false, request=0, grading=false;
 const cache=new Map();
-const previewTimers=new Map();
 const el=(tag,cls="",text)=>{const a=document.createElement(tag);a.className=cls;if(text!==undefined)a.textContent=String(text);return a;};
 const button=(cls,text,fn)=>{const a=el("button",cls,text);a.type="button";a.onclick=fn;return a;};
 function saveExam(){try{practiceStorage.setItem(storageKey,JSON.stringify(state));}catch{$("examNotice").textContent="Не удалось сохранить пробник в браузере.";}}
 function readExam(){try{const x=JSON.parse(practiceStorage.getItem(storageKey)||"null");if(x&&Array.isArray(x.tasks)&&x.tasks.length===25&&x.tasks.every((id,i)=>ids[i].some(k=>String(k)===String(id)))&&["running","grading","finished"].includes(x.status)&&Number.isFinite(x.deadline)&&x.answers&&x.paper&&x.scores)return x;}catch{}return null;}
 state=readExam();
-function ensureExtras(){if(!state)return;state.flags=state.flags&&typeof state.flags==="object"?state.flags:{};state.spent=state.spent&&typeof state.spent==="object"?state.spent:{};state.liveGrades=state.liveGrades&&typeof state.liveGrades==="object"?state.liveGrades:{};}
+function ensureExtras(){if(!state)return;state.flags=state.flags&&typeof state.flags==="object"?state.flags:{};state.spent=state.spent&&typeof state.spent==="object"?state.spent:{};delete state.liveGrades;}
 ensureExtras();
 let timerHidden=false,focusStart=0;
 try{timerHidden=practiceStorage.getItem("oge-exam-timer-hidden-v1")==="true";}catch{}
@@ -125,7 +124,7 @@ function newExam(){
   if(state&&!confirm("Начать новый вариант? Предыдущий пробник будет заменён."))return;
   const pick=a=>a[Math.floor(Math.random()*a.length)], shared=pick(common);
   state={tasks:ids.map((a,i)=>i<5?shared:pick(a)),answers:{},paper:{},scores:{},grades:{},started:Date.now(),deadline:Date.now()+duration,status:"running",current:1};
-  current=1;focusStart=0;ensureExtras();for(const timer of previewTimers.values())clearTimeout(timer);previewTimers.clear();cache.clear();saveExam();showRun();
+  current=1;focusStart=0;ensureExtras();cache.clear();saveExam();showRun();
 }
 async function question(n){
   const id=state.tasks[n-1], k=n+":"+id;if(cache.has(k))return cache.get(k);
@@ -145,7 +144,7 @@ function openExam(){
 function showRun(){
   $("examIntro").hidden=true;$("examRun").hidden=false;
   if(state.status==="grading"||(state.status==="running"&&Date.now()>=state.deadline)){finish(false);return;}
-  updateUI();showQuestion(current);if(state.status==="running")for(let n=1;n<=19;n++)if(state.answers[n]?.trim()&&state.liveGrades[n]?.raw!==state.answers[n])queuePreview(n,0);
+  updateUI();showQuestion(current);
 }
 function tick(){
   if(!state||!active)return;
@@ -175,33 +174,19 @@ function updateUI(){
   tick();
 }
 function paintNumber(n,done=state.status==="finished",locked=state.status==="grading"){
- const b=numberButtons[n],raw=state.answers[n]||"",filled=n<=19?!!raw.trim():!!state.paper[n];
- const g=n<=19?(done?state.grades?.[n]:state.liveGrades?.[n]?.raw===raw?state.liveGrades[n]:null):null;
+ const b=numberButtons[n],raw=String(state.answers[n]??""),filled=n<=19?!!raw.trim():!!state.paper[n];
  let color="",status="Нет ответа";
- if(n<=19){
-  if((filled||done)&&g&&typeof g.correct==="boolean"&&!g.blank){color=g.correct?" right":" wrong";status=g.correct?"Верно":"Неверно";}
-  else if(filled){status="Ожидает проверки";}
- }else if(done&&state.scores[n]!==undefined){const score=state.scores[n];color=score===2?" right":score===1?" partial":" wrong";status=score+" из 2 баллов";}
+ if(!done){if(filled){color=" done";status=n<=19?"Ответ записан":"Отмечено выполненным";}}
+ else if(n<=19){const g=state.grades?.[n];if(g&&!g.blank&&typeof g.correct==="boolean"){color=g.correct?" right":" wrong";status=g.correct?"Верно":"Неверно";}else if(filled){status="Не проверено";}}
+ else if(state.scores[n]!==undefined){const score=state.scores[n];color=score===2?" right":score===1?" partial":" wrong";status=score+" из 2 баллов";}
  else if(filled){status="Отмечено, не проверено";}
  b.className="exam-number"+(n===current?" active":"")+color+(state.flags[n]?" flagged":"");
  b.setAttribute("aria-label","Задание "+n+", "+status+(state.flags[n]?", отмечено":""));b.title=status;b.disabled=locked;b.setAttribute("aria-current",String(n===current));
 }
-function queuePreview(n,delay=450){
- clearTimeout(previewTimers.get(n));previewTimers.delete(n);
- const exam=state,raw=exam?.answers[n]||"";
- if(!exam||exam.status!=="running"||!raw.trim()||exam.liveGrades[n]?.raw===raw)return;
- previewTimers.set(n,setTimeout(async()=>{
-  previewTimers.delete(n);
-  if(state!==exam||exam.status!=="running"||exam.answers[n]!==raw)return;
-  try{const q=await question(n);if(state!==exam||exam.status!=="running"||exam.answers[n]!==raw)return;
-   exam.liveGrades[n]={raw,correct:grade(n,q,raw)};saveExam();if(active)paintNumber(n);
-  }catch{ /* Unavailable questions remain neutral until checked. */ }
- },delay));
-}
 function updateAnswer(value){
-  if(!state||state.status!=="running"||current>19)return;
-  if(Date.now()>=state.deadline){finish(false);return;}
-  const next=String(value).slice(0,80);if(state.answers[current]!==next)delete state.liveGrades[current];state.answers[current]=next;saveExam();updateUI();queuePreview(current);
+ if(!state||state.status!=="running"||current>19)return;
+ if(Date.now()>=state.deadline){finish(false);return;}
+ state.answers[current]=String(value).slice(0,80);saveExam();updateUI();
 }
 function addDiagram(box,src,alt,cls="diagram7"){
   if(!src)return;
