@@ -1547,11 +1547,31 @@ qadd(7,"Какой приём помогает сравнивать положи
  memo("Какое неравенство получится при делении −2x > 6 на −2?","x < −3",["x > −3","x < 3"],"Делим обе части на −2: знак > меняется на <.");
  memo("Какое неравенство получится при делении −3x ≤ 12 на −3?","x ≥ −4",["x ≤ −4","x ≥ 4"],"Делим обе части на −3: знак ≤ меняется на ≥.");
 }
-fact(13,`Что означает решение системы неравенств?|пересечение решений|объединение всех чисел|сумма решений|разность решений
-При делении неравенства на положительное число знак…|сохраняется|меняется|исчезает|становится равно
-Как решать линейное неравенство?|изолировать переменную с учётом знака множителя|всегда извлечь корень|возвести в квадрат|умножить на ноль
-Что означает запись x < 5?|все числа меньше 5|только число 5|все числа больше 5|все числа кроме 5`);
-for(let k=2;k<8;k++)num(13,"Реши "+k+"x < "+(k*(k+1))+". Введи число, ограничивающее решение.",k+1,"Делим обе части на "+k+", знак сохраняется.");
+// №13: 5 system questions, 6 parabola-method questions, 6 graph questions.
+{
+ let serial=100;
+ function q13(question,answer,wrong,explain,opts={}){qadd(13,question,answer,wrong,explain);const item=quizBank[quizBank.length-1];item.id="13-"+(++serial);Object.assign(item,opts);}
+ q13("Что такое система неравенств?","Несколько неравенств, которые должны выполняться одновременно",["Несколько неравенств, из которых достаточно выполнить одно","Несколько равенств"],"Решение системы должно удовлетворять каждому из её неравенств.");
+ q13("Какой первый шаг решения системы неравенств?","Решить каждое неравенство отдельно",["Сложить все неравенства","Найти объединение решений"],"Сначала решаем каждое неравенство системы отдельно.");
+ q13("Какой второй шаг решения системы неравенств?","Найти пересечение решений",["Найти объединение решений","Сложить полученные границы"],"Выбираем только числа, которые входят во все полученные множества решений.");
+ q13("Что делать, если решения неравенств системы не пересекаются?","Решений нет",["Ответ — все действительные числа","Выбрать любое из решений"],"Если пересечение пустое, ни одно число не удовлетворяет всем условиям системы.");
+ q13("Найди пересечение x > 2 и x < 5.","(2; 5)",["[2; 5]","(−∞; 2) ∪ (5; +∞)"],"Подходят числа больше 2 и меньше 5. Концы промежутка не включаются.",{mathQuestion:systemForm("x>2","x<5"),mathPromptText:"Найди решение системы."});
+ q13("Каким графическим методом решаем квадратные неравенства?","Методом параболы",["Методом линейной функции","Методом подстановки в систему"],"В этом разделе используем график квадратичной функции — параболу.");
+ q13("Что нужно сделать в первую очередь при решении квадратного неравенства методом параболы?","Перенести всё в левую часть, справа оставить 0",["Сразу выбрать промежутки","Разделить обе части на x"],"Приводим неравенство к виду ax²+bx+c > 0, < 0, ≥ 0 или ≤ 0.");
+ q13("Как найти корни перед построением параболы?","Заменить знак неравенства на равенство и решить квадратное уравнение",["Всегда взять числа −1 и 1","Заменить свободный член на ноль"],"Решаем ax²+bx+c=0, чтобы найти точки пересечения графика с осью Ox, если они существуют.");
+ q13("Что сделать после нахождения корней квадратного трёхчлена?","Отметить их на числовой прямой и нарисовать параболу",["Записать только корни в ответ","Сложить корни и записать их сумму"],"Отмечаем найденные корни на оси Ox и определяем направление ветвей по знаку a.");
+ q13("Куда направлены ветви параболы, если a > 0?","Вверх",["Вниз","Вправо"],"Если старший коэффициент положительный, ветви параболы направлены вверх.");
+ q13("Куда направлены ветви параболы, если a < 0?","Вниз",["Вверх","Влево"],"Если старший коэффициент отрицательный, ветви параболы направлены вниз.");
+ const examples=[
+  {sign:">",up:true,n:2,answer:"(−∞; −2) ∪ (2; +∞)",wrong:["(−2; 2)","[−2; 2]"],explain:"Парабола выше оси Ox вне корней. Знак строгий, поэтому корни не включаются."},
+  {sign:"<",up:true,n:3,answer:"(−3; 3)",wrong:["(−∞; −3) ∪ (3; +∞)","[−3; 3]"],explain:"Парабола ниже оси Ox между корнями. Знак строгий, поэтому корни не включаются."},
+  {sign:"≥",up:true,n:4,answer:"(−∞; −4] ∪ [4; +∞)",wrong:["(−4; 4)","(−∞; −4) ∪ (4; +∞)"],explain:"Выбираем части графика выше оси Ox и точки на оси. Корни включаются."},
+  {sign:">",up:false,n:2,answer:"(−2; 2)",wrong:["[−2; 2]","(−∞; −2) ∪ (2; +∞)"],explain:"При ветвях вниз парабола выше оси Ox между корнями. Корни не включаются."},
+  {sign:"<",up:false,n:3,answer:"(−∞; −3) ∪ (3; +∞)",wrong:["(−3; 3)","[−3; 3]"],explain:"При ветвях вниз парабола ниже оси Ox вне корней. Корни не включаются."},
+  {sign:"≤",up:false,n:4,answer:"(−∞; −4] ∪ [4; +∞)",wrong:["[−4; 4]","(−∞; −4) ∪ (4; +∞)"],explain:"Выбираем части графика ниже оси Ox и точки на оси. Корни включаются."}
+ ];
+ for(const e of examples)q13("Выбери решение неравенства f(x) "+e.sign+" 0.",e.answer,e.wrong,e.explain,{mathPromptText:"Выбери решение неравенства.",mathQuestion:form("f(x)",e.sign,"0"),graph:{kind:"inequality",args:[e.up,e.n],alt:"Парабола с ветвями "+(e.up?"вверх":"вниз")+", пересекает ось Ox в точках −"+e.n+" и "+e.n+"."}});
+}
 fact(14,`Как найти следующий член арифметической прогрессии?|прибавить разность d|умножить на d|разделить на d|возвести в квадрат
 Как найти следующий член геометрической прогрессии?|умножить на знаменатель q|прибавить q|вычесть q|разделить на номер
 Формула n-го члена арифметической прогрессии?|aₙ = a₁+(n−1)d|aₙ = a₁·dⁿ|aₙ = a₁+n²|aₙ = a₁−d
@@ -1712,12 +1732,21 @@ function quizQuestionElement(q,tag="div",cls="theory-quiz-question"){
  const math=document.createElementNS("http://www.w3.org/1998/Math/MathML","math");math.setAttribute("display","inline");math.setAttribute("aria-label",q.question);math.innerHTML=q.mathQuestion;math.classList.add("quiz-question-math");parent.append(math);if(q.condition)parent.append(element("span","quiz-math-condition",q.condition));return parent;
 }
 function quizEulerFigure(q){const fig=element("div","theory-euler-figure quiz-euler-figure");fig.innerHTML=eulerDiagram(q.eulerMask,q.eulerAlt);return fig;}
+function quizInequalityGraph(up,n){
+ const ox=160,oy=90,dx=64,step=dx/n,sign=up?1:-1;
+ const y=x=>oy-sign*25*(((x-ox)/dx)**2-1);
+ const start=48,end=272,control=2*y(ox)-y(start);
+ const line=(x1,y1,x2,y2,cls)=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" class="'+cls+'"/>';
+ let grid="";for(let i=-Math.floor(136/step);i<=Math.floor(136/step);i++)grid+=line(ox+i*step,12,ox+i*step,164,"linear-grid");for(let i=-Math.floor(72/step);i<=Math.floor(72/step);i++)grid+=line(20,oy+i*step,300,oy+i*step,"linear-grid");
+ const label=(x,y,t)=>'<text x="'+x+'" y="'+y+'" class="linear-zero" style="font-size:12px">'+t+'</text>';
+ return '<svg class="theory-linear-svg quiz-inequality-svg" viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">'+grid+line(15,oy,305,oy,"linear-axis")+line(ox,166,ox,12,"linear-axis")+'<path d="M 297 86 L 305 90 L 297 94 M 156 20 L 160 12 L 164 20" class="linear-axis" fill="none"/>'+label(309,81,"x")+label(173,17,"y")+label(149,105,"0")+label(96,107,"−"+n)+label(224,107,String(n))+'<path d="M '+start+' '+y(start)+' Q '+ox+' '+control+' '+end+' '+y(end)+'" class="linear-plot" fill="none"/>'+[96,224].map(x=>'<circle cx="'+x+'" cy="'+oy+'" r="3" class="linear-dot"/>').join("")+'</svg>';
+}
 function quizGraphFigure(q){
  const g=q.graph,fig=element("div","quiz-graph-figure");
  const add=(markup,alt,parent=fig)=>{const inner=element("div","quiz-graph-inner");inner.innerHTML=markup;const svg=inner.querySelector("svg");if(svg){svg.removeAttribute("aria-hidden");svg.setAttribute("role","img");svg.setAttribute("aria-label",alt);}parent.append(inner);};
  if(g.kind==="compare"){
   fig.classList.add("quiz-graph-compare");for(const [k,label,formula] of [[2,"(1; 2)",form("y=",f("2","x"))],[.5,"(1; 0,5)",form("y=",f("1","2x"))]]){const col=element("div","quiz-graph-comparison-item"),heading=element("div","quiz-graph-comparison-label");heading.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML">'+formula+'</math>';col.append(heading);add(hyperbolaGraph(k,label),"Гипербола с отмеченной точкой "+label,col);fig.append(col);}
- }else{const funcs={line:linearGraph,parabola:parabolaGraph,hyperbola:hyperbolaGraph,root:rootGraph};add(funcs[g.kind](...g.args),g.alt);}
+ }else{const funcs={line:linearGraph,parabola:parabolaGraph,hyperbola:hyperbolaGraph,root:rootGraph,inequality:quizInequalityGraph};add(funcs[g.kind](...g.args),g.alt);}
  return fig;
 }
 function quizAnswerLine(q,label,answer){const line=element("p","");line.append(document.createTextNode(label));appendQuizAnswer(line,q,answer);return line;}
