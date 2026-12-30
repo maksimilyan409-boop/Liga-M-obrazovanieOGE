@@ -1602,15 +1602,13 @@ const statsKey="oge-theory-quiz-stats-v2";
 let quizStats={};try{const saved=JSON.parse(localStorage.getItem(statsKey)||"{}");if(saved&&typeof saved==="object"&&!Array.isArray(saved)){for(const [id,v] of Object.entries(saved)){if(bankMap.has(id)&&v&&Number.isInteger(v.correct)&&Number.isInteger(v.wrong))quizStats[id]={correct:v.correct,wrong:v.wrong,last:v.last===true};}}}catch{}
 function saveQuizStats(){try{localStorage.setItem(statsKey,JSON.stringify(quizStats));}catch{}}
 const quizSettingsKey="oge-theory-quiz-settings-v1";
-const quizDefaults={mode:"topic",group:"",topic:"",format:"mixed",count:"10"};
+const quizDefaults={mode:"topic",group:"",topic:""};
 function validateQuizConfig(saved){
  const config={...quizDefaults};if(!saved||typeof saved!=="object")return config;
  if(["number","topic","random","errors","exam"].includes(saved.mode))config.mode=saved.mode;
  if(topics.includes(saved.topic))config.topic=saved.topic;
  if(groupOrder.includes(Number(saved.group))&&String(saved.group)!==""){config.group=String(saved.group);config.topic=groups[Number(config.group)][1];}
  if(config.mode==="number"&&!config.group)config.mode="topic";
- if(["mixed","choice","input"].includes(saved.format))config.format=saved.format;
- if(["5","10","20","all"].includes(saved.count))config.count=saved.count;
  return config;
 }
 let quizConfig={...quizDefaults};try{quizConfig=validateQuizConfig(JSON.parse(localStorage.getItem(quizSettingsKey)||"null"));}catch{}
@@ -1621,12 +1619,7 @@ function optionsFor(q){let a=[...q.options],h=quizState.seed;for(const c of q.id
 function normalizeQuiz(v){return String(v).trim().toLowerCase().replace(/\s+/g,"").replace(/−/g,"-").replace(/,/g,".");}
 function isCorrect(q,v){return normalizeQuiz(q.answer)===normalizeQuiz(v)||(q.typed&&normalizeQuiz(v)!==""&&Number.isFinite(Number(normalizeQuiz(v)))&&Number(normalizeQuiz(v))===Number(normalizeQuiz(q.answer)));}
 function scopedQuizQuestions(){let a=quizBank;if(quizConfig.mode==="number")a=a.filter(q=>q.n===Number(quizConfig.group));else if(quizConfig.mode==="topic")a=a.filter(q=>groups[q.n][1]===quizConfig.topic);else if(quizConfig.mode==="errors")a=a.filter(q=>quizStats[q.id]?.last===false);return a;}
-function quizFormatAvailability(questions){const typed=questions.some(q=>q.typed);return {mixed:typed&&questions.some(q=>!q.preferInput),choice:questions.length>0,input:typed};}
-function reconcileQuizFormat(questions=scopedQuizQuestions()){
- const formats=quizFormatAvailability(questions);if(questions.length&&!formats[quizConfig.format]){quizConfig.format=formats.choice?"choice":formats.input?"input":"mixed";saveQuizConfig();}return formats;
-}
-function filteredQuestions(){const questions=scopedQuizQuestions();return quizConfig.format==="input"?questions.filter(q=>q.typed):questions;}
-function startQuiz(){reconcileQuizFormat();const a=filteredQuestions();if(!a.length)return;const count=quizConfig.count==="all"?a.length:Math.min(Number(quizConfig.count),a.length);quizState={phase:"question",queue:shuffleQuiz(a).slice(0,count).map(q=>q.id),index:0,correct:0,selected:null,results:[],repeated:[],seed:Math.floor(Math.random()*2147483647),exam:quizConfig.mode==="exam",format:quizConfig.format};renderTheoryQuiz();}
+function startQuiz(){const a=scopedQuizQuestions();if(!a.length)return;quizState={phase:"question",queue:shuffleQuiz(a).map(q=>q.id),index:0,correct:0,selected:null,results:[],repeated:[],seed:Math.floor(Math.random()*2147483647),exam:quizConfig.mode==="exam",format:"mixed"};renderTheoryQuiz();}
 function recordQuiz(q,v){if(quizState.selected!==null)return;const ok=isCorrect(q,v);quizState.selected=String(v);quizState.results.push({id:q.id,value:String(v),ok});if(ok)quizState.correct++;const prev=quizStats[q.id]||{correct:0,wrong:0,last:false};quizStats[q.id]={correct:prev.correct+(ok?1:0),wrong:prev.wrong+(ok?0:1),last:ok};saveQuizStats();if(!ok&&!quizState.exam&&!quizState.repeated.includes(q.id)){quizState.repeated.push(q.id);const at=Math.min(quizState.index+4,quizState.queue.length);quizState.queue.splice(at,0,q.id);}renderTheoryQuiz();}
 function navButton(label,cls,fn){const b=element("button",cls,label);b.type="button";b.onclick=fn;return b;}
 function quizSelect(parent,label,options,value,change){const field=element("label","theory-quiz-field");field.append(element("span","",label));const select=element("select","theory-quiz-select");for(const [key,name] of options){const opt=element("option","",name);opt.value=key;select.append(opt);}select.value=value;select.onchange=()=>{change(select.value);saveQuizConfig();renderTheoryQuiz();};field.append(select);parent.append(field);return select;}
@@ -1637,6 +1630,7 @@ function quizProgressBar(known,total){
  bar.style.width=(total?100*known/total:0)+"%";track.setAttribute("role","progressbar");track.setAttribute("aria-valuemin","0");track.setAttribute("aria-valuemax",String(total));track.setAttribute("aria-valuenow",String(known));track.append(bar);return track;
 }
 let quizProgressOpen=false;
+function questionCountLabel(n){const rem=n%100;return rem>=11&&rem<=14?"вопросов":n%10===1?"вопрос":n%10>=2&&n%10<=4?"вопроса":"вопросов";}
 function renderQuizSetup(panel){
  const byTopic=quizConfig.mode==="number"||quizConfig.mode==="topic";
  const category=quizConfig.mode==="number"?(groups[Number(quizConfig.group)]?.[1]||""):quizConfig.topic;
@@ -1656,8 +1650,7 @@ function renderQuizSetup(panel){
   });btn.setAttribute("aria-pressed",String(active));modes.append(btn);
  }
  settings.append(modes);
- const scope=scopedQuizQuestions(),formats=reconcileQuizFormat(scope);
- const available=filteredQuestions().length;
+ const available=scopedQuizQuestions().length;
  const fields=element("div","theory-quiz-fields");
  if(byTopic){
   const categorySelect=quizSelect(fields,"Раздел",[["","Выбери раздел"],...topics.map(name=>[name,name+" · "+quizBank.filter(q=>groups[q.n][1]===name).length])],category,v=>{quizConfig.mode="topic";quizConfig.topic=v;quizConfig.group="";});
@@ -1669,23 +1662,13 @@ function renderQuizSetup(panel){
   const desc={random:"Вопросы из всех разделов в случайном порядке.",errors:wrongCount?"Только вопросы, на которые ты ответил неверно.":"Ошибок пока нет. Они появятся здесь после неверного ответа.",exam:"Проверка знаний без подсказок и показа правильных ответов до результата."};
   const description=element("p","quiz-mode-description",desc[quizConfig.mode]);settings.append(description);
  }
- const formatLabels=[["mixed","Смешанный"],["choice","Выбор ответа"],["input","Ввод числа"]];
- const formatOptions=scope.length?formatLabels.map(([key,label])=>[key,label+(formats[key]?"":" — не применяется")]):[["",byTopic&&!category?"Сначала выбери раздел":"Нет вопросов"]];
- const formatSelect=quizSelect(fields,"Тип вопросов",formatOptions,scope.length?quizConfig.format:"",v=>{if(formats[v])quizConfig.format=v;});formatSelect.id="quizFormatSelect";
- formatSelect.disabled=!scope.length;for(const option of formatSelect.options)if(scope.length&&!formats[option.value])option.disabled=true;
- const counts=[["5","5 вопросов"],["10","10 вопросов"],["20","20 вопросов"]].filter(([n])=>Number(n)<available);
- counts.push(["all",available?"Все ("+available+")":"Все доступные"]);
- const selectedCount=counts.some(([n])=>n===quizConfig.count)?quizConfig.count:"all";
- const countSelect=quizSelect(fields,"Количество",counts,selectedCount,v=>quizConfig.count=v);countSelect.id="quizCountSelect";countSelect.disabled=!available;
- settings.append(fields);
- const actual=quizConfig.count==="all"?available:Math.min(Number(quizConfig.count),available);
+ if(byTopic)settings.append(fields);
  const action=element("div","theory-quiz-actions"),start=navButton(quizConfig.mode==="exam"?"Начать зачёт":quizConfig.mode==="errors"?"Повторить ошибки":"Начать тренировку","primary",startQuiz);
  start.disabled=!available;
  const chosen=byTopic?(quizConfig.mode==="number"?groups[Number(quizConfig.group)]?.[0]:category):quizConfig.mode==="exam"?"Зачёт":quizConfig.mode==="errors"?"Работа над ошибками":"Все темы";
  const note=element("div","quiz-start-summary");
  note.append(element("strong","",available?chosen||"Тренировка":byTopic&&!category?"Выбери раздел математики":"Нет подходящих вопросов"));
- if(available)note.append(element("small","",actual+" из "+available+" доступных вопросов"));
- else if(byTopic&&category||quizConfig.mode==="errors"&&wrongCount)note.append(element("small","","Попробуй изменить способ ответа."));
+ if(available)note.append(element("small","",available+" "+questionCountLabel(available)));
  action.append(note,start);settings.append(action);
  const stats=element("details","quiz-setup-progress");stats.open=quizProgressOpen;
  stats.addEventListener("toggle",()=>{quizProgressOpen=stats.open;});
@@ -1742,7 +1725,7 @@ function renderTheoryQuiz(){
  if(showFeedback){const ok=isCorrect(q,quizState.selected),feedback=element("div","theory-quiz-feedback "+(ok?"is-correct":"is-incorrect"));feedback.setAttribute("role","status");const feedbackTitle=element("strong","",ok?"Верно!":"Неверно. Правильный ответ: ");if(!ok)appendQuizAnswer(feedbackTitle,q,q.answer);feedback.append(feedbackTitle,element("p","",q.explain));if(!ok&&q.n!==7&&!q.noSheet)feedback.append(navButton("Открыть шпаргалку","secondary",()=>openTheory(q.n)));panel.append(feedback);}
  const actions=element("div","theory-quiz-actions");const back=navButton("К выбору режима","secondary",()=>{quizState.phase="setup";renderTheoryQuiz();}),next=navButton(quizState.index===quizState.queue.length-1?"Результат":"Следующий вопрос","primary",()=>{if(quizState.selected===null)return;quizState.index++;quizState.selected=null;if(quizState.index>=quizState.queue.length)quizState.phase="done";renderTheoryQuiz();});next.disabled=!answered;actions.append(back,next);panel.append(actions);
 }
-function restoreQuizSnapshot(q){if(!q||!["setup","question","done"].includes(q.phase)||!Array.isArray(q.queue)||q.queue.length>480||q.queue.some(id=>!bankMap.has(id)))return; if(!Number.isInteger(q.index)||q.index<0||q.index>q.queue.length||!Array.isArray(q.results)||!Array.isArray(q.repeated))return;quizState={...q};}
+function restoreQuizSnapshot(q){if(!q||!["setup","question","done"].includes(q.phase)||!Array.isArray(q.queue)||q.queue.length>Math.max(480,quizBank.length*2)||q.queue.some(id=>!bankMap.has(id)))return; if(!Number.isInteger(q.index)||q.index<0||q.index>q.queue.length||!Array.isArray(q.results)||!Array.isArray(q.repeated))return;quizState={...q};}
 
 const formulaCards=[]; {
 function fc(n,question,answer,detail="",diagram=""){formulaCards.push({id:"fc-"+n+"-"+(formulaCards.filter(c=>c.n===n).length+1),n,question,answer,detail,diagram});}
