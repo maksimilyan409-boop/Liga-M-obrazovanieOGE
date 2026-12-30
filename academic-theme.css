@@ -1,23 +1,23 @@
 /* Liga M — shared academic visual system. Layout, math and behavior remain in the existing modules. */
 :root{
- --bg:#f3f8f5;--white:#fff;--ink:#142f29;--muted:#53685e;--line:#dce7e0;
- --navy:#125c49;--blue:#12654c;--green:#226747;
- --l-accent:#16856b;--l-accent-hover:#116b55;--l-accent-soft:#dcefe5;
- --l-surface:#f5f9f6;--l-hover:#edf5ef;--l-active:#c8e5d7;
+ --bg:#f7f7f7;--white:#fff;--ink:#202020;--muted:#626262;--line:#e0e0e0;
+ --navy:#242424;--blue:#303030;--green:#226747;
+ --l-accent:#242424;--l-accent-hover:#3a3a3a;--l-accent-soft:#eeeeee;
+ --l-surface:#f8f8f8;--l-hover:#f1f1f1;--l-active:#d7d7d7;
  --l-success:#21714d;--l-success-soft:#eaf4ee;--l-success-border:#c9e0d1;
  --l-warn:#8a601e;--l-warn-soft:#faf3e6;--l-warn-border:#ead9b6;
  --l-error:#a13d47;--l-error-soft:#f9eded;--l-error-border:#ebccd0;
- --l-radius:9px;--l-small-radius:6px;--l-focus:#24876c;
+ --l-radius:9px;--l-small-radius:6px;--l-focus:#666666;
 }
 html[data-theme=dark]{
- color-scheme:dark;--bg:#121f1b;--white:#1c2d27;--ink:#e7f2eb;--muted:#b0c5ba;--line:#354b40;
- --navy:#def0e7;--blue:#a2dec6;--green:#92d2ad;
- --l-accent:#247a63;--l-accent-hover:#2d8d71;--l-accent-soft:#253e34;--l-surface:#24352e;
- --l-hover:#293e34;--l-active:#3d6656;
+ color-scheme:dark;--bg:#151515;--white:#202020;--ink:#ededed;--muted:#bcbcbc;--line:#383838;
+ --navy:#eeeeee;--blue:#dedede;--green:#92d2ad;
+ --l-accent:#484848;--l-accent-hover:#555555;--l-accent-soft:#303030;--l-surface:#292929;
+ --l-hover:#303030;--l-active:#5a5a5a;
  --l-success:#a0d4b4;--l-success-soft:#263d33;--l-success-border:#43654e;
  --l-warn:#f0d195;--l-warn-soft:#3c3428;--l-warn-border:#6d593a;
  --l-error:#f6b7be;--l-error-soft:#3f2d34;--l-error-border:#75464f;
- --l-focus:#79c8aa;
+ --l-focus:#b0b0b0;
 }
 body{font-family:"Open Sans","Segoe UI",system-ui,-apple-system,BlinkMacSystemFont,Arial,sans-serif;font-size:15px;line-height:1.55;letter-spacing:0;background:var(--bg);color:var(--ink)}
 button,input,textarea,select{font-family:inherit}
@@ -28,12 +28,12 @@ h1,h2{font-weight:700}h3,h4{font-weight:650}
 button:disabled{cursor:default}
 header,html[data-theme=dark] header{background:var(--white);border-bottom:1px solid var(--line);box-shadow:none}
 .header .brand{gap:9px;color:var(--navy);font-size:19px;font-weight:750;letter-spacing:.025em}
-.header .logo{border-radius:8px;background:#125c49;color:#fff;font-weight:750;box-shadow:none}
+.header .logo{border-radius:8px;background:#242424;color:#fff;font-weight:750;box-shadow:none}
 .header .nav,.header .trainer-trigger{font-weight:600;letter-spacing:0;color:var(--muted);border-radius:var(--l-small-radius);box-shadow:none}
 .header .nav:hover,.header .trainer-trigger:hover{background:var(--l-hover);color:var(--ink)}
 .header .nav.active,.header .trainer-trigger.active,.header .trainer-menu:has(.nav.active)>.trainer-trigger{background:var(--l-accent-soft);color:var(--blue)}
 .header #accountNav,.header #settingsTrigger,.header .hw-notify-launcher{border-color:var(--line);box-shadow:none}
-.trainer-dropdown,.settings-dropdown,.hd-picker-popup,.hd-menu-body,.hw-notify-side{border-color:var(--line);border-radius:var(--l-radius);box-shadow:0 6px 20px #1a372e16}
+.trainer-dropdown,.settings-dropdown,.hd-picker-popup,.hd-menu-body,.hw-notify-side{border-color:var(--line);border-radius:var(--l-radius);box-shadow:0 6px 20px #24242416}
 @media(min-width:721px){
  .header{height:66px}
  .header nav{gap:6px}
@@ -137,7 +137,7 @@ button.secondary:not(.hw-delete):not(.notes-delete):not(.hw-draft-delete):not(.h
 .hd-status.hd-review,html[data-theme=dark] .hd-status.hd-review{background:var(--l-accent-soft);color:var(--blue)}
 .hd-status.hd-checked,.hd-filter.hd-checked[aria-pressed=true],html[data-theme=dark] .hd-status.hd-checked,html[data-theme=dark] .hd-filter.hd-checked[aria-pressed=true]{background:var(--l-success-soft);border-color:var(--l-success-border);color:var(--l-success)}
 .hd-work-info h3{font-weight:650}.hd-work-card,.notes-row{border-radius:var(--l-radius)}
-.hw-notify-launcher,.hw-notify-toast{border-radius:var(--l-radius);box-shadow:0 4px 14px #1a372e12}
+.hw-notify-launcher,.hw-notify-toast{border-radius:var(--l-radius);box-shadow:0 4px 14px #24242412}
 .hw-notify-badge{background:var(--l-accent)}
 footer{border-color:var(--line);font-size:12px;line-height:1.5;color:var(--muted);margin-top:30px}
 @media(max-width:600px){
