@@ -7,9 +7,9 @@
     #examView .exam-nav-head>div{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:4px 10px}
     #examReference{display:inline-flex;align-items:center;gap:5px}
     #examReference svg{width:15px;height:15px;flex-shrink:0}
-    #examReferenceDialog{position:fixed;inset:0 0 0 auto;margin:0;width:min(540px,100%);height:100%;height:100dvh;max-width:100%;max-height:100%;border:0;border-left:1px solid var(--line);border-radius:0;background:var(--white);color:var(--ink);padding:0;box-sizing:border-box;box-shadow:-12px 0 40px #17263822;overflow:hidden}
+    #examReferenceDialog{position:fixed;inset:0 0 0 auto;margin:0;width:min(540px,100%);height:100%;height:100dvh;max-width:100%;max-height:100%;border:0;border-left:1px solid var(--line);border-radius:0;background:var(--white);color:var(--ink);padding:0;box-sizing:border-box;box-shadow:-12px 0 40px #1c332c22;overflow:hidden}
     #examReferenceDialog[open]{display:flex;flex-direction:column}
-    #examReferenceDialog::backdrop{background:#14263f66}
+    #examReferenceDialog::backdrop{background:#1a393066}
     #examReferenceDialog .reference-header{padding:18px 20px 12px;border-bottom:1px solid var(--line);flex:none}
     #examReferenceDialog .reference-title{display:flex;justify-content:space-between;align-items:center;gap:12px}
     #examReferenceDialog .reference-title h2{font-size:20px;margin:0;line-height:1.25}
@@ -17,7 +17,7 @@
     #examReferenceDialog .reference-source{margin:4px 0 14px;font-size:12px;color:var(--muted)}
     #examReferenceDialog .reference-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
     #examReferenceDialog .reference-tabs button{font-size:13px;font-weight:600;min-height:37px;padding:5px 8px;border:1px solid var(--line);background:var(--white);color:var(--ink);border-radius:7px;white-space:nowrap}
-    #examReferenceDialog .reference-tabs button[aria-selected="true"]{background:#214773;color:#fff;border-color:#214773}
+    #examReferenceDialog .reference-tabs button[aria-selected="true"]{background:#2c6856;color:#fff;border-color:#2c6856}
     #examReferenceDialog .reference-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:4px 20px 22px}
     #examReferenceDialog .reference-section{padding:14px 0;border-bottom:1px solid var(--line)}
     #examReferenceDialog .reference-section:last-child{border-bottom:0}
