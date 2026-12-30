@@ -2407,6 +2407,23 @@ html[data-theme=dark] .sheet-picker-item-mark{color:#c3c3c3}
 }
 @media(min-width:851px){.sheet-picker-dialog{max-width:500px;bottom:20px;border-radius:16px}}
 </style>
+<style id="sheet-mobile-accordion-style">
+@media(max-width:850px){
+ .theory-sheets-layout .sheet-mobile-select{position:static;top:auto;z-index:auto;display:block;padding:0;border:1px solid var(--line);border-radius:11px;background:var(--white);box-shadow:none;scroll-margin-top:calc(var(--sheet-picker-top,0px) + 10px);min-width:0}
+ .theory-sheets-layout .sheet-picker-trigger{min-height:51px;border:0;border-radius:10px;padding:8px 12px}
+ .theory-sheets-layout .sheet-picker-current small{font-size:11px}
+ .theory-sheets-layout .sheet-picker-current strong{font-size:14px;white-space:normal;overflow-wrap:anywhere}
+ .sheet-mobile-select.is-expanded>.sheet-picker-trigger .sheet-sidebar-chevron{transform:rotate(225deg);margin-bottom:0}
+ .sheet-mobile-groups{display:grid;gap:6px;padding:8px;margin:0 6px 6px;border-top:1px solid var(--line)}
+ .sheet-mobile-groups[hidden]{display:none!important}
+ .sheet-mobile-category .sheet-category-title{padding:10px 11px;min-height:40px}
+ .sheet-mobile-category .sheet-category-items{gap:2px;padding:0 5px 5px}
+ .sheet-mobile-topic{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;border:0;border-radius:6px;background:transparent;color:var(--muted);font:500 13px/1.35 system-ui,sans-serif;min-height:36px;padding:8px 10px;overflow-wrap:anywhere;cursor:pointer}
+ .sheet-mobile-topic.active{color:#007695;background:#e6f4fa;font-weight:650;box-shadow:inset 3px 0 #0094b8}
+ .sheet-mobile-mark{display:none;flex-shrink:0;font-size:15px}.sheet-mobile-topic.active .sheet-mobile-mark{display:inline}
+ html[data-theme=dark] .sheet-mobile-topic.active{color:#84d7ed;background:#173943;box-shadow:inset 3px 0 #43b2cf}
+}
+</style>
 <style id="flash-topic-picker-style">
 #theoryFlashcardsCard .flash-topic-picker{display:flex;align-items:center;text-align:left;width:100%;min-width:0;gap:12px;padding:10px 13px;border:1px solid var(--line);border-radius:9px;min-height:59px;background:var(--white);color:var(--ink);font:inherit;cursor:pointer}
 #theoryFlashcardsCard .flash-topic-picker:hover{border-color:#757575}
@@ -3333,7 +3350,7 @@ html[data-theme=dark]{--nav-current-ink:#62caef;--nav-current-bg:#263a43}
     <aside class="sheet-sidebar"><h3>Разделы</h3><div class="theory-number-grid" id="theoryNumbers" aria-label="Разделы шпаргалок"></div></aside>
     <div class="sheet-mobile-select">
  <select id="theorySectionSelect" hidden aria-hidden="true" tabindex="-1"></select>
- <button type="button" class="sheet-picker-trigger" id="sheetPickerTrigger" aria-haspopup="dialog" aria-controls="sheetPickerDialog"><span class="sheet-picker-icon" aria-hidden="true"><span></span><span></span><span></span></span><span class="sheet-picker-current"><small>Раздел шпаргалок</small><strong id="sheetPickerCurrent"></strong></span><span class="sheet-sidebar-chevron" aria-hidden="true"></span></button>
+ <button type="button" class="sheet-picker-trigger" id="sheetPickerTrigger" aria-expanded="false" aria-controls="sheetPickerGroups"><span class="sheet-picker-icon" aria-hidden="true"><span></span><span></span><span></span></span><span class="sheet-picker-current"><small>Разделы</small><strong id="sheetPickerCurrent"></strong></span><span class="sheet-sidebar-chevron" aria-hidden="true"></span></button>
 </div>
     <div class="sheet-content">
       <div class="theory-controls"><button class="secondary" id="theoryPrev">‹ Предыдущая</button><button class="primary" id="theoryPractice">Решать №1</button><button class="secondary" id="theoryNext">Следующая ›</button></div>
@@ -3975,7 +3992,7 @@ window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OG
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory-prototypes.js?v=20261230-q15-bank1"></script><script src="challenge-mobile.js?v=20261230-lock3"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-history1"></script><script src="homework-notifications.js?v=20261229-noticedismiss1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261230-favrestore1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script><script src="student-activity.js?v=20261229-activity1"></script><script src="back-navigation.js?v=20261230-favreview1"></script>
+</script><script src="theory-prototypes.js?v=20261230-sheet-accordion1"></script><script src="challenge-mobile.js?v=20261230-lock3"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-history1"></script><script src="homework-notifications.js?v=20261229-noticedismiss1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261230-favrestore1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script><script src="student-activity.js?v=20261229-activity1"></script><script src="back-navigation.js?v=20261230-favreview1"></script>
 <script src="lesson-notes.js?v=20261229-notenotice1"></script>
 <script src="teacher-dashboard.js?v=20261230-weakhw1"></script>
 <script src="student-dashboard.js?v=20261230-activity1"></script>
