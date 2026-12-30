@@ -3106,6 +3106,68 @@ body:has(#examView:not([hidden])) #examModeHeader{display:flex;align-items:cente
 }
 @media(max-width:375px){#mobileBottomNav{gap:2px;padding-left:5px;padding-right:5px}#mobileBottomNav .mobile-bottom-item{font-size:10.5px}}
 </style>
+<style id="challenge-compact-personal-style">
+#challengeView{max-width:1000px;margin:0 auto;padding-top:20px;min-width:0}
+#challengeView [hidden]{display:none!important}
+#challengeView .cc-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:0 0 20px}
+.cc-heading h2{margin:0;color:var(--ink);font-size:clamp(23px,3vw,32px);line-height:1.2}
+.cc-heading p{margin:5px 0 0;color:var(--muted);font-size:13px}
+.cc-info,.cc-arrow,.cc-close{display:grid;place-items:center;flex:none;width:36px;height:36px;min-height:0;padding:0;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:var(--white);cursor:pointer}
+.cc-info svg{width:22px;height:22px}
+.cc-summary{margin:0 0 17px}
+.cc-summary-line{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;color:var(--muted);font-size:14px}
+#challengeView #challengePercent{font-size:28px;line-height:1.1;margin:0;color:var(--l-success,#237354)}
+.cc-summary-line b{color:var(--ink)}
+.cc-progress{height:5px;border-radius:20px;overflow:hidden;background:var(--line)}
+#challengeView #challengeProgressFill{height:100%;background:#318359;border-radius:20px;transition:width .2s}
+#challengeView #challengeCalendar{display:flex;grid-template-columns:none;gap:5px;max-width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;padding:3px 1px 5px;margin:0 0 10px;overscroll-behavior-x:contain}
+#challengeView .cc-day{min-width:40px;flex:1 0 40px;height:43px;display:grid;place-content:center;justify-items:center;gap:5px;background:var(--white);border:1px solid var(--line);border-radius:8px;color:var(--ink);font-family:inherit;font-weight:650;font-size:13px;line-height:1.1;padding:3px;cursor:pointer}
+#challengeView .cc-day[aria-pressed=true]{border:2px solid var(--l-focus,#285386);background:var(--l-hover,#e8effa);color:var(--l-accent)}
+.cc-dots{display:flex;gap:3px}.cc-dot{display:block;width:8px;height:3px;border-radius:3px;background:#a0aec0}.cc-dot[data-state="1"]{background:#318359}.cc-dot[data-state="-1"]{background:#cb6262}
+.cc-sheet{border:1px solid var(--line);background:var(--white);border-radius:12px;padding:12px 16px}
+.cc-day-header{display:flex;align-items:center;gap:9px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.cc-day-header>strong{font-size:15px;white-space:nowrap;margin-right:auto}
+.cc-arrow{font-size:23px;line-height:1;width:32px;height:32px}
+.cc-arrow:disabled{opacity:.4;cursor:default}
+.cc-today{font-size:12px;color:var(--l-accent);background:var(--l-hover);border-radius:6px;padding:5px 8px;white-space:nowrap}
+.cc-today-link{color:var(--l-accent);background:transparent;border:0;padding:5px 4px;box-shadow:none;font-size:12px;font-weight:650;white-space:nowrap;cursor:pointer}
+.cc-row{display:flex;align-items:center;gap:10px;padding:12px 0}
+.cc-row+.cc-row{border-top:1px solid var(--line)}
+.cc-row-text{min-width:0;flex:1;overflow-wrap:anywhere;line-height:1.35;font-size:14px;font-weight:650;color:var(--ink)}
+.cc-row-text small{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:4px}
+.cc-controls{display:flex;align-items:center;gap:6px;flex:none}
+#challengeView .cc-controls .challenge-mark{width:38px;height:38px;min-height:0;border-radius:8px;font-size:22px}
+#challengeView .challenge-mark:disabled{opacity:.35;cursor:default}
+.cc-status{margin:8px 0 0;color:var(--muted);font-size:12px;line-height:1.4}.cc-status:empty{display:none}
+.cc-dialog{position:fixed;inset:0;margin:auto;padding:0;max-width:min(100% - 24px,520px);width:100%;max-height:min(90dvh,780px);border:1px solid var(--line);border-radius:16px;background:var(--white);color:var(--ink);box-shadow:0 12px 50px #122c5033;overflow:hidden}
+.cc-dialog::backdrop{background:#14263f70}
+.cc-dialog form{display:flex;flex-direction:column;max-height:min(90dvh,780px);min-height:0;margin:0}
+.cc-dialog-header{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:15px 20px}
+.cc-dialog-header h2{font-size:21px;margin:0;line-height:1.2}
+.cc-close{color:var(--muted);border:0;font-size:27px}
+.cc-dialog-body{min-height:0;overflow-y:auto;padding:17px 20px;display:grid;gap:11px;overscroll-behavior:contain}
+.cc-dialog-body p,.cc-dialog-body h3,.cc-dialog-body h4{margin:0;line-height:1.5}
+.cc-dialog-body h3{font-size:17px}.cc-dialog-body h4{font-size:14px;color:var(--ink)}
+.cc-dialog-body p{font-size:14px}.cc-dialog-body .cc-muted{font-size:12px;color:var(--muted)}
+.cc-example{background:var(--l-surface,#f2f4f7);border:1px solid var(--line);padding:10px 12px;border-radius:9px;display:grid;gap:5px}
+.cc-example small,.cc-example-times span{font-size:12px;color:var(--muted)}
+.cc-example-times{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cc-example-times div{display:grid;gap:3px}.cc-example-times strong{font-size:22px;color:var(--ink)}
+.cc-times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cc-dialog-body label{font-size:13px;color:var(--ink);min-width:0}
+.cc-times label,#challengeCustomWrap{display:grid;gap:5px;font-weight:550}
+.cc-times input,#challengeCustom{width:100%;min-width:0;min-height:42px;padding:7px 10px;box-sizing:border-box;font-size:16px;color:var(--ink);background:var(--white);border:1px solid var(--line);border-radius:7px}
+.cc-options{display:grid;gap:6px;border:0;margin:0;padding:0;min-width:0}
+.cc-options label{display:flex;align-items:center;gap:9px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.cc-options label:has(input:checked){background:var(--l-hover);border-color:var(--l-focus)}
+.cc-options input{width:17px;height:17px;margin:0;accent-color:var(--l-accent);flex:none}
+.cc-dialog-divider{border-top:1px solid var(--line)}
+.cc-dialog-footer{padding:10px 20px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--white)}
+.cc-dialog-footer button{width:100%;min-height:42px}
+.cc-reset{justify-self:start;padding:5px 0;border:0;background:transparent;color:var(--muted);font-size:12px;box-shadow:none;cursor:pointer}
+.cc-reset:disabled{opacity:.4;cursor:default}
+@media(max-width:720px){#challengeView{padding-top:12px}.cc-heading{margin-bottom:14px!important}.cc-heading h2{font-size:23px}.cc-sheet{padding:9px 11px}.cc-day-header{gap:6px}.cc-row{padding:10px 0;gap:7px}.cc-row-text{font-size:13px}.cc-row-text small{font-size:11px}.cc-controls{gap:5px}#challengeView .cc-controls .challenge-mark{width:36px;height:36px}.cc-dialog{inset:auto 0 0;margin:0;width:100%;max-width:100%;border-radius:16px 16px 0 0;max-height:92dvh}.cc-dialog form{max-height:92dvh}.cc-dialog-header{padding:12px 15px}.cc-dialog-body{padding:14px 15px}.cc-dialog-footer{padding-left:15px;padding-right:15px}}
+@media(max-width:360px){.cc-today-link{font-size:11px}.cc-day-header>strong{font-size:13px}.cc-arrow{width:30px;height:30px}}
+</style>
 </head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -3654,20 +3716,40 @@ body:has(#examView:not([hidden])) #examModeHeader{display:flex;align-items:cente
   </section>
   
 <section id="challengeView" hidden>
-  <div class="section-head challenge-heading"><div><h2>Вызов: Привычка побеждать</h2><p>21 день · 2 привычки каждый день</p></div></div>
-  <article class="challenge-summary" aria-label="Прогресс вызова">
-    <div class="challenge-summary-top"><div><span class="challenge-summary-label">Общий прогресс</span><strong id="challengePercent">0%</strong></div><div class="challenge-summary-total"><b id="challengeDone">0</b> из 42 действий выполнено</div></div>
-    <div id="challengeProgress" class="challenge-progress" role="progressbar" aria-label="Прогресс вызова" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="challengeProgressFill"></div></div>
-    <div class="challenge-stats" aria-live="polite"><span><i class="challenge-dot failed"></i> Не выполнено: <b id="challengeSkipped">0</b></span><span><i class="challenge-dot"></i> Осталось: <b id="challengeRemaining">42</b></span></div>
-  </article>
-  <article class="challenge-sheet">
-    <div class="challenge-sheet-top"><h3>Чек-лист на 21 день</h3><div class="challenge-legend"><span><b class="challenge-legend-yes">✓</b> Выполнено</span><span><b class="challenge-legend-no">×</b> Не выполнено</span></div></div>
-    <div class="challenge-calendar-mobile"><div class="challenge-calendar-label">Выбери день</div><div id="challengeCalendar" role="group" aria-label="Дни вызова"></div><div class="challenge-day-switch"><button type="button" class="secondary" id="challengeDayPrev" aria-label="Предыдущий день">‹</button><strong id="challengeSelectedDay">День 1 из 21</strong><button type="button" class="secondary" id="challengeDayNext" aria-label="Следующий день">›</button></div></div><div role="table" aria-label="Чек-лист привычек" class="challenge-table"><div class="challenge-table-head" role="row"><div role="columnheader">День</div><div role="columnheader">Встал в запланированное время</div><div role="columnheader">Выполнил утреннюю рутину</div></div><div id="challengeRows" role="rowgroup"></div></div>
-    <div class="challenge-sheet-footer"><p>Отметки сохраняются в твоём браузере. Нажми повторно, чтобы снять отметку.</p><button id="challengeReset" type="button" class="secondary" disabled>Сбросить отметки</button></div>
-    <p id="challengeSaveStatus" role="status"></p>
-  </article>
+ <div class="cc-heading"><div><h2>Привычка побеждать</h2><p>21 день · 2 привычки каждый день</p></div><button id="challengeInfo" type="button" class="cc-info" aria-label="Информация и настройки вызова" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button></div>
+ <div class="cc-summary" aria-label="Прогресс вызова"><div class="cc-summary-line"><strong id="challengePercent">0%</strong><span><b id="challengeDone">0</b> из 42 действий выполнено</span></div><div id="challengeProgress" class="cc-progress" role="progressbar" aria-label="Прогресс вызова" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="challengeProgressFill"></div></div></div>
+ <div id="challengeCalendar" class="cc-calendar" role="group" aria-label="Дни вызова"></div>
+ <article class="cc-sheet">
+  <div class="cc-day-header"><button type="button" class="cc-arrow" id="challengeDayPrev" aria-label="Предыдущий день">‹</button><strong id="challengeSelectedDay">День 1 / 21</strong><span id="challengeTodayLabel" class="cc-today">Сегодня</span><button type="button" id="challengeGoToday" class="cc-today-link" hidden>К сегодня</button><button type="button" class="cc-arrow" id="challengeDayNext" aria-label="Следующий день">›</button></div>
+  <div id="challengeRows" class="cc-rows"></div>
+  <p id="challengeFuture" class="cc-status" hidden>Отметки можно поставить в этот день.</p>
+ </article>
+ <p id="challengeSaveStatus" class="cc-status" role="status"></p>
+ <dialog id="challengeInfoDialog" class="cc-dialog" aria-labelledby="challengeInfoTitle"><form id="challengeSettingsForm">
+ <div class="cc-dialog-header"><h2 id="challengeInfoTitle">Привычка побеждать</h2><button class="cc-close" type="button" id="challengeInfoClose" aria-label="Закрыть">×</button></div>
+ <div class="cc-dialog-body">
+ <p>Привычка делать то, что ты себе обещал, даже когда не хочется.</p>
+ <h3>Практический инструмент: утро силы</h3>
+ <h4>1. Подъём</h4>
+ <div class="cc-example"><small>Мой пример</small><div class="cc-example-times"><div><strong>07:00</strong><span>Встаю</span></div><div><strong>23:00</strong><span>Засыпаю</span></div></div></div>
+ <h4>Выбери своё время</h4>
+ <div class="cc-times"><label>Время подъёма<input type="time" required id="challengeWake" value="07:00"></label><label>Время сна<input type="time" required id="challengeSleep" value="23:00"></label></div>
+ <p class="cc-muted">Выбирай комфортный режим, при котором успеваешь высыпаться.</p>
+ <div class="cc-dialog-divider"></div>
+ <h4>2. Утренняя рутина</h4><p>Утренняя рутина — действие, которое приближает тебя к твоей цели.</p>
+ <div class="cc-example"><small>Мой пример</small><b>Я работаю над созданием курса.</b></div>
+ <h4>Выбери свою утреннюю рутину</h4>
+ <fieldset class="cc-options" aria-label="Утренняя рутина">
+ <label><input type="radio" name="challengeRoutine" value="oge" checked>Решение заданий ОГЭ</label>
+ <label><input type="radio" name="challengeRoutine" value="english">Изучение английского языка</label>
+ <label><input type="radio" name="challengeRoutine" value="podcast">Просмотр подкаста</label>
+ <label><input type="radio" name="challengeRoutine" value="reading">Чтение книги</label>
+ <label><input type="radio" name="challengeRoutine" value="custom">Свой вариант</label></fieldset>
+ <label id="challengeCustomWrap" hidden>Своя рутина<input type="text" maxlength="100" id="challengeCustom" placeholder="Напиши свою утреннюю рутину"></label>
+ <p class="cc-muted">Если пропустил день, просто продолжай. Отметки хранятся в этом браузере.</p>
+ <button type="button" id="challengeReset" class="cc-reset">Сбросить отметки и начать заново</button>
+ </div><div class="cc-dialog-footer"><button type="submit" class="primary">Сохранить настройки</button></div></form></dialog>
 </section>
-
 <section id="homeworkView" hidden>
 <div class="section-head"><div><h2>Домашние задания</h2><p id="hwSubtitle">Персональные работы</p></div></div>
 <div class="exam-card" id="hwGuest" hidden><p>Войдите по своему коду, чтобы получать и назначать домашние задания.</p><button class="primary" id="hwLogin">Войти в кабинет</button></div>
@@ -3813,7 +3895,7 @@ window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OG
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory-prototypes.js?v=20261229-flashpicker1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-history1"></script><script src="homework-notifications.js?v=20261229-noticedismiss1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261230-favrestore1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script><script src="student-activity.js?v=20261229-activity1"></script><script src="back-navigation.js?v=20261230-favreview1"></script>
+</script><script src="theory-prototypes.js?v=20261229-flashpicker1"></script><script src="challenge-mobile.js?v=20261230-personal1"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-history1"></script><script src="homework-notifications.js?v=20261229-noticedismiss1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261230-favrestore1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script><script src="student-activity.js?v=20261229-activity1"></script><script src="back-navigation.js?v=20261230-favreview1"></script>
 <script src="lesson-notes.js?v=20261229-notenotice1"></script>
 <script src="teacher-dashboard.js?v=20261230-weakhw1"></script>
 <script src="student-dashboard.js?v=20261230-activity1"></script>
