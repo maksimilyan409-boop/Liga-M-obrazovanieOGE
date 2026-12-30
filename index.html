@@ -505,10 +505,12 @@ html[data-theme=dark] .theory-square-matrix tbody td:hover{background:#434343}
 .theory-euler-svg .euler-label{font:italic 700 16px system-ui,sans-serif;fill:#434343;text-anchor:middle}
 .theory-euler-grid .theory-formula{min-height:54px}
 html[data-theme=dark] .theory-euler-symbol{color:#c4c4c4}
-html[data-theme=dark] .theory-euler-figure,html[data-theme=dark] .theory-euler-svg .euler-empty{background:#282828;fill:#282828}
-html[data-theme=dark] .theory-euler-svg .euler-highlight{fill:#707070}
-html[data-theme=dark] .theory-euler-svg .euler-outline,html[data-theme=dark] .theory-euler-svg .euler-frame{stroke:#cccccc}
-html[data-theme=dark] .theory-euler-svg .euler-label{fill:#ebebeb}
+html[data-theme=dark] .theory-euler-figure{background:#22262b}
+ html[data-theme=dark] .theory-euler-svg .euler-empty{fill:#22262b}
+html[data-theme=dark] .theory-euler-svg .euler-highlight{fill:#3985a3}
+html[data-theme=dark] .theory-euler-svg .euler-outline{stroke:#a8bfcb;stroke-width:1.7}
+ html[data-theme=dark] .theory-euler-svg .euler-frame{stroke:#48535e}
+html[data-theme=dark] .theory-euler-svg .euler-label{fill:#dce8ef}
 @media(max-width:850px){.theory-euler-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}}
 @media(max-width:580px){.theory-euler-legend{grid-template-columns:1fr;gap:4px}.theory-euler-legend-item{font-size:17px}.theory-euler-figure{padding:3px}.theory-euler-grid .theory-formula{padding:10px 6px}}
 
@@ -3295,7 +3297,7 @@ html[data-theme=dark]{--nav-current-ink:#62caef;--nav-current-bg:#263a43}
 </style>
 <style id="quiz-formula-question-style">#theoryQuizCard .quiz-question-math{font-size:clamp(25px,3vw,34px);line-height:1.55;vertical-align:middle}#theoryQuizCard .quiz-math-condition{display:block;color:var(--muted);margin-top:8px;font-size:13px;font-weight:500;line-height:1.5}#theoryQuizCard .quiz-review-question .quiz-question-math{font-size:20px}#theoryQuizCard .theory-quiz-question:has(.quiz-question-math){text-align:center;padding:8px 0}#theoryQuizCard .theory-quiz-option:has(.quiz-answer-math){overflow-wrap:anywhere;min-width:0}#theoryQuizCard .theory-quiz-option .quiz-answer-math{max-width:100%}</style>
 <style id="quiz-math-prompt-style">#theoryQuizCard .quiz-math-prompt{display:block;font-size:clamp(17px,2vw,22px);margin-bottom:10px;font-weight:650}#theoryQuizCard .quiz-review-question .quiz-math-prompt{font-size:15px;margin-bottom:4px}</style>
-<style id="quiz-euler-style">#theoryQuizCard .quiz-euler-figure{background:transparent;max-width:320px;margin:6px auto 16px;padding:0}#theoryQuizCard .quiz-euler-figure .theory-euler-svg{width:100%;max-width:280px;height:auto}#theoryQuizCard .quiz-euler-figure .euler-highlight{fill:#8fd1ec}html[data-theme=dark] #theoryQuizCard .quiz-euler-figure .euler-highlight{fill:#4285a0}#theoryQuizCard .theory-quiz-review .quiz-euler-figure{max-width:200px;margin:6px 0}</style>
+<style id="quiz-euler-style">#theoryQuizCard .quiz-euler-figure{background:transparent;max-width:320px;margin:6px auto 16px;padding:0}#theoryQuizCard .quiz-euler-figure .theory-euler-svg{width:100%;max-width:280px;height:auto}#theoryQuizCard .quiz-euler-figure .euler-highlight{fill:#8fd1ec}html[data-theme=dark] #theoryQuizCard .quiz-euler-figure .euler-highlight{fill:#3985a3}#theoryQuizCard .theory-quiz-review .quiz-euler-figure{max-width:200px;margin:6px 0}</style>
 <style id="quiz-graph-style">#theoryQuizCard .quiz-graph-figure{width:100%;max-width:320px;margin:6px auto 16px}#theoryQuizCard .quiz-graph-inner{min-width:0;background:var(--white)}#theoryQuizCard .quiz-graph-inner .theory-linear-svg{width:100%;max-width:300px;height:auto;display:block;margin:auto}#theoryQuizCard .quiz-graph-compare{max-width:620px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#theoryQuizCard .quiz-graph-comparison-label{text-align:center;font-size:18px;margin-bottom:4px}#theoryQuizCard .theory-quiz-review .quiz-graph-figure{margin:8px 0;max-width:250px}#theoryQuizCard .theory-quiz-review .quiz-graph-compare{max-width:500px}@media(max-width:480px){#theoryQuizCard .quiz-graph-compare{grid-template-columns:1fr;gap:8px}#theoryQuizCard .quiz-graph-compare .theory-linear-svg{max-width:200px}}</style>
 </head>
 <body>
