@@ -2948,7 +2948,87 @@ body:has(#examView:not([hidden])) #examModeHeader{display:flex;align-items:cente
  #examView #examResult .exam-result-metrics strong{font-size:17px}
  #examView #examResult .exam-result-metrics span{font-size:10px}
 }
-</style></head>
+</style><style id="practice-compact-ui-style">
+/* One focused working surface; no changes to question/answer logic. */
+#practiceView .practice-focus-ui{gap:8px;max-width:980px}
+#practiceView .practice-focus-ui .workspace-head{padding-bottom:4px}
+#practiceView .practice-focus-ui .fipi-main{padding:18px 24px;border-radius:12px;min-width:0}
+#practiceView .practice-focus-ui .practice-type-controls{display:flex;flex-direction:column;gap:7px;min-width:0;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0 0 12px!important;margin:0 0 12px;background:transparent;box-sizing:border-box}
+.practice-ui-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+#practiceView .practice-focus-ui .practice-type-choice{display:flex;justify-content:flex-start;align-items:center;gap:7px;width:auto;min-width:0;min-height:38px;white-space:normal;text-align:left;background:transparent;border:0;border-radius:6px;padding:4px 5px 4px 0;color:var(--ink);box-shadow:none;flex:0 1 auto}
+#practiceView .practice-focus-ui .practice-type-choice-name{font-size:15px;line-height:1.35;overflow-wrap:anywhere;min-width:0;font-weight:700;color:var(--ink)}
+#practiceView .practice-focus-ui .practice-type-choice:hover{color:var(--blue)}
+.practice-ui-icon{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.practice-ui-tools{display:flex;align-items:center;gap:4px;flex:none}
+#practiceView .practice-ui-tool{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:40px;min-height:40px;padding:6px 9px;border:0;border-radius:6px;background:transparent;color:var(--muted);font:600 13px/1.2 inherit;font-size:13px;font-weight:600;box-shadow:none;cursor:pointer}
+#practiceView .practice-ui-tool:hover,#practiceView .practice-ui-tool[aria-expanded=true]{background:var(--l-accent-soft);color:var(--blue)}
+#practiceView .practice-ui-tool[hidden],#practiceView .practice-ui-options[hidden]{display:none!important}
+#practiceView .practice-focus-ui .practice-workspace-progress{width:100%;max-width:none;min-width:0;gap:5px;display:grid;grid-template-columns:1fr;align-items:center;padding:0}
+#practiceView .practice-focus-ui .practice-workspace-progress{grid-template-columns:1fr auto}#practiceView .practice-focus-ui .practice-workspace-progress .practice-topic-progress-track{height:5px;max-width:none;grid-column:1/-1;grid-row:2}.practice-ui-progress-percent{grid-column:2;grid-row:1;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}.practice-ui-progress-percent[hidden]{display:none!important}.practice-topic-progress-complete .practice-ui-progress-percent{color:var(--l-success)}
+#practiceView .practice-focus-ui .practice-type-choice-count{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.3}
+#practiceView .practice-ui-options{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--l-surface);border-radius:7px;padding:8px 11px;margin-top:3px}
+.practice-ui-option-label{font-size:12px;color:var(--muted)}
+#practiceView .practice-ui-options .practice-mode-buttons{display:flex;gap:5px;flex-wrap:wrap}
+#practiceView .practice-ui-options .practice-mode-button{min-height:34px;padding:6px 10px;font-size:12px}
+#practiceView .practice-focus-ui:not(.mistake-review-workspace):not(.favorite-review-workspace) .practice-ui-theory:not([open]){display:none!important}
+#practiceView .practice-focus-ui .practice-ui-theory[open]{margin:0 0 12px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:var(--white)}
+#practiceView .practice-focus-ui:not(.mistake-review-workspace):not(.favorite-review-workspace) .practice-ui-theory>summary{display:none}
+#practiceView .practice-focus-ui:not(.mistake-review-workspace):not(.favorite-review-workspace) .practice-ui-theory[open] .practice-theory-content{padding-top:12px}
+#practiceView .practice-focus-ui .practice-ui-theory[hidden]{display:none!important}
+#practiceView .practice-focus-ui .practice-ui-counter{display:flex;flex-direction:row;align-items:center;justify-content:space-between!important;gap:8px;margin:0 0 10px;padding:0 0 7px;border-bottom:1px solid var(--line);min-height:36px;text-align:left}
+#practiceView .practice-focus-ui .practice-ui-counter .muted6{font-size:12px;order:0;flex:1;text-align:left}
+#practiceView .practice-focus-ui .practice-ui-counter .part-tag{font-size:12px}
+#practiceView .practice-focus-ui .favorite-bookmark{order:2;min-height:36px;min-width:36px;width:36px;padding:7px!important;border:0;background:transparent;border-radius:6px;box-shadow:none;color:var(--muted)}
+#practiceView .practice-focus-ui .favorite-bookmark span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#practiceView .practice-focus-ui .favorite-bookmark[aria-pressed=true]{color:var(--blue);background:var(--l-accent-soft)}
+#practiceView .practice-focus-ui .favorite-bookmark:hover{background:var(--l-accent-soft);color:var(--blue)}
+#practiceView .practice-focus-ui .favorite-bookmark svg{width:19px;height:19px}
+#practiceView .practice-focus-ui .fipi-main h3{margin:0 0 10px;line-height:1.4}
+#practiceView .practice-focus-ui .math-stage{min-height:82px;padding:9px 5px;margin:5px 0 12px}
+#practiceView .practice-focus-ui .question7{margin:8px 0 12px}
+#practiceView .practice-focus-ui .fipi-answer-row input,#practiceView .practice-focus-ui .fipi-answer-row button{min-height:46px}
+#practiceView .practice-focus-ui .task6-help-controls{justify-content:center;gap:14px}
+#practiceView .practice-focus-ui [id$="-help"]{margin-top:8px}
+#practiceView .practice-focus-ui .task6-help-btn{gap:6px;min-height:36px;padding:6px 9px;font-size:13px;flex:0 1 auto;border:0;border-radius:6px;background:transparent;color:var(--muted);box-shadow:none}
+#practiceView .practice-focus-ui .task6-help-btn[data-compact-help=solution]{color:var(--blue)}
+#practiceView .practice-focus-ui .task6-help-btn[data-compact-help=hint] svg{color:#aa8135}
+#practiceView .practice-focus-ui .task6-help-btn:hover,#practiceView .practice-focus-ui .task6-help-btn[aria-expanded=true]{background:var(--l-accent-soft);color:var(--blue)}
+#practiceView .practice-focus-ui .fipi-controls{gap:8px;margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line)}
+#practiceView .practice-focus-ui .fipi-controls button{min-height:40px;padding:7px 12px;font-size:13px}
+#practiceView .practice-focus-ui .exercise-summary{margin-top:11px;padding-top:9px;font-size:12px}
+#practiceView .practice-focus-ui.mistake-review-workspace .practice-type-controls,#practiceView .practice-focus-ui.favorite-review-workspace .practice-type-controls{display:none!important}
+#practiceView .practice-focus-ui .practice-ui-counter .favorite-bookmark[hidden]{display:none!important}
+@media(max-width:600px){
+ #practiceView .practice-focus-ui .fipi-main{padding:12px 13px;border-radius:10px}
+ #practiceView .practice-focus-ui .practice-type-choice-name{font-size:13px}
+ #practiceView .practice-ui-tool{min-height:40px;min-width:36px;padding:5px 6px;font-size:12px}
+ #practiceView .practice-ui-tool .practice-ui-icon{width:17px;height:17px}
+ #practiceView .practice-focus-ui .practice-type-controls{margin-bottom:8px;padding-bottom:8px!important}
+ #practiceView .practice-focus-ui .practice-ui-counter{margin-bottom:8px}
+ #practiceView .practice-focus-ui .math-stage{min-height:68px;padding:7px 0;margin:6px 0 10px}
+ #practiceView .practice-focus-ui .fipi-controls{gap:6px;margin-top:9px;padding-top:8px}
+ #practiceView .practice-focus-ui .fipi-controls button{font-size:12px;padding:7px 5px;min-height:40px}
+ #practiceView .practice-focus-ui .fipi-controls:not(:has(button[id^="check"])) button[id^="next"]{grid-column:auto}
+ #practiceView .practice-focus-ui .task6-help-controls{gap:8px}
+}
+@media(max-width:380px){#practiceView .practice-ui-tool span{display:none}.practice-ui-tools{gap:0}}
+/* Align the new compact toolbar and avoid duplicate top navigation. */
+#practiceView .practice-focus-ui .practice-type-controls{align-items:stretch}
+#practiceView .practice-focus-ui .practice-ui-top{width:100%;min-width:0}
+#practiceView .practice-focus-ui .practice-ui-count{text-align:left}
+#practiceView .practice-focus-ui .practice-ui-counter.task-switch-row{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:6px;padding:0 0 7px;margin:0 0 10px}
+#practiceView .practice-focus-ui .practice-ui-counter .task-switch-meta{display:flex!important;flex-direction:row!important;flex-wrap:wrap;align-items:center!important;justify-content:space-between!important;gap:6px;min-width:0;width:100%;flex:1;text-align:left!important}
+#practiceView .practice-focus-ui .practice-ui-counter .task-switch-meta .muted6{flex:1;text-align:left!important}
+#practiceView .practice-focus-ui .practice-ui-counter .task-switch-meta .part-tag{flex:none}
+#practiceView .practice-focus-ui:not(.practice-focus-practical) .practice-ui-counter>.task-switch-button{display:none!important}
+#practiceView .practice-focus-practical .practice-ui-counter>.task-switch-button{display:grid!important;place-items:center;min-width:36px;width:36px;height:36px;min-height:36px;padding:0;font-size:0!important;flex:none}
+#practiceView .practice-focus-practical .practice-ui-counter>.task-switch-prev::before{content:'‹';font-size:23px}
+#practiceView .practice-focus-practical .practice-ui-counter>.task-switch-next::before{content:'›';font-size:23px}
+#practiceView .practice-focus-practical .practice-ui-counter .task-switch-meta .part-tag{flex:1 1 100%;text-align:left}
+#practiceView .practice-focus-ui:is(.favorite-review-workspace,.mistake-review-workspace) .practice-ui-counter>.task-switch-button{display:none!important}
+@media(max-width:600px){#practiceView .practice-focus-ui .workspace-head{flex-direction:row!important;align-items:center!important;justify-content:space-between;gap:7px}#practiceView .practice-focus-ui .workspace-head h2{font-size:17px;line-height:1.25}#practiceView .practice-focus-ui .workspace-head .close{min-height:36px;padding:7px 9px;white-space:nowrap}#practiceView .practice-focus-practical .practice-ui-counter>.task-switch-button{min-width:31px;width:31px}}
+</style>
+</head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
 <header><div class="shell header">
@@ -3699,7 +3779,7 @@ document.getElementById("catalogMistakes").addEventListener("click",()=>document
 })();
 </script><script>
 for(const id of ["examCatalogReturn","mistakesCatalogReturn"])document.getElementById(id).addEventListener("click",()=>{document.getElementById("practiceNav").click();for(const workspace of document.querySelectorAll('#practiceView > section[id^="fipi"][id$="Workspace"]:not([hidden])'))workspace.querySelector(".workspace-head .close")?.click();window.OGEPracticeTopicNavigation?.close(false);window.scrollTo({top:0,behavior:"instant"});});
-</script><script src="catalog-home.js?v=20261229-fold1"></script><script src="favorites.js?v=20261230-compact2"></script><script src="ui-motion.js?v=20261230-motion1"></script></body></html>
+</script><script src="catalog-home.js?v=20261229-fold1"></script><script src="favorites.js?v=20261230-compact2"></script><script src="ui-motion.js?v=20261230-motion1"></script><script src="practice-compact-ui.js?v=20261230-focus1"></script></body></html>
 
 
 
