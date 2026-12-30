@@ -3186,6 +3186,7 @@ html[data-theme=dark] #challengeView .cc-day[aria-pressed=true],html[data-theme=
  #mobileBottomNav .mobile-bottom-item{font-size:10px;border-radius:16px}
 }
 </style>
+<style id="challenge-locked-day-style">.cc-today.cc-locked{background:var(--l-surface,#e9edf2);color:var(--muted);font-weight:600}.cc-day[data-locked=true]:not([aria-pressed=true]){opacity:.68}.cc-day[data-locked=true] .cc-dot{opacity:.75}@media(max-width:360px){.cc-today.cc-locked{font-size:10px;padding:4px 5px}}</style>
 </head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -3740,7 +3741,7 @@ html[data-theme=dark] #challengeView .cc-day[aria-pressed=true],html[data-theme=
  <article class="cc-sheet">
   <div class="cc-day-header"><button type="button" class="cc-arrow" id="challengeDayPrev" aria-label="Предыдущий день">‹</button><strong id="challengeSelectedDay">День 1 / 21</strong><span id="challengeTodayLabel" class="cc-today">Сегодня</span><button type="button" id="challengeGoToday" class="cc-today-link" hidden>К сегодня</button><button type="button" class="cc-arrow" id="challengeDayNext" aria-label="Следующий день">›</button></div>
   <div id="challengeRows" class="cc-rows"></div>
-  <p id="challengeFuture" class="cc-status" hidden>Отметки можно поставить в этот день.</p>
+  <p id="challengeFuture" class="cc-status" hidden></p>
  </article>
  <p id="challengeSaveStatus" class="cc-status" role="status"></p>
  <dialog id="challengeInfoDialog" class="cc-dialog" aria-labelledby="challengeInfoTitle"><form id="challengeSettingsForm">
@@ -3765,7 +3766,7 @@ html[data-theme=dark] #challengeView .cc-day[aria-pressed=true],html[data-theme=
  <label><input type="radio" name="challengeRoutine" value="custom">Свой вариант</label></fieldset>
  <label id="challengeCustomWrap" hidden>Своя рутина<input type="text" maxlength="100" id="challengeCustom" placeholder="Напиши свою утреннюю рутину"></label>
  <p class="cc-muted">Если пропустил день, просто продолжай. Отметки хранятся в этом браузере.</p>
- <button type="button" id="challengeReset" class="cc-reset">Сбросить отметки и начать заново</button>
+ <button type="button" id="challengeReset" class="cc-reset">Сбросить отметки</button>
  </div><div class="cc-dialog-footer"><button type="submit" class="primary">Сохранить настройки</button></div></form></dialog>
 </section>
 <section id="homeworkView" hidden>
@@ -3913,7 +3914,7 @@ window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OG
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory-prototypes.js?v=20261229-flashpicker1"></script><script src="challenge-mobile.js?v=20261230-personal1"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-history1"></script><script src="homework-notifications.js?v=20261229-noticedismiss1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261230-favrestore1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script><script src="student-activity.js?v=20261229-activity1"></script><script src="back-navigation.js?v=20261230-favreview1"></script>
+</script><script src="theory-prototypes.js?v=20261229-flashpicker1"></script><script src="challenge-mobile.js?v=20261230-login2"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-history1"></script><script src="homework-notifications.js?v=20261229-noticedismiss1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261230-favrestore1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script><script src="student-activity.js?v=20261229-activity1"></script><script src="back-navigation.js?v=20261230-favreview1"></script>
 <script src="lesson-notes.js?v=20261229-notenotice1"></script>
 <script src="teacher-dashboard.js?v=20261230-weakhw1"></script>
 <script src="student-dashboard.js?v=20261230-activity1"></script>
