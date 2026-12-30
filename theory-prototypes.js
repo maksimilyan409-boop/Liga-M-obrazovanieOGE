@@ -1483,11 +1483,26 @@ qadd(7,"Какой приём помогает сравнивать положи
  q9("Что такое дробно-рациональное уравнение?","Уравнение, в котором неизвестная содержится в знаменателе дроби",["Любое уравнение с обыкновенными дробями","Уравнение второй степени"],"Неизвестная находится хотя бы в одном знаменателе; знаменатели не могут быть равны нулю.",{noSheet:true});
  q9("Как решить дробно-рациональное уравнение вида A/B=C/D?","AD=BC",["AB=CD","AC=BD"],"Умножаем крест-накрест, решаем полученное уравнение и проверяем ОДЗ.",{noSheet:true,mathPromptText:"Как решить дробно-рациональное уравнение такого вида?",mathQuestion:form(f("A","B"),"=",f("C","D")),condition:"B ≠ 0; D ≠ 0.",mathAnswers:{"AD=BC":form("AD=BC"),"AB=CD":form("AB=CD"),"AC=BD":form("AC=BD")}});
 }
-fact(10,`Как вычислить вероятность при равновозможных исходах?|благоприятные исходы / все исходы|все исходы / благоприятные|сумма исходов|разность исходов
-Вероятность достоверного события равна…|1|0|−1|2
-Вероятность невозможного события равна…|0|1|0,5|−1
-Вероятность противоположного события?|1−P|P−1|P+1|1/P`);
-for(let k=1;k<=6;k++)num(10,"Из 10 равновозможных исходов благоприятны "+k+". Найди вероятность.",k/10,"P = "+k+"/10.");
+// №10 agreed theory: formulas, 12 Euler regions, two tree rules.
+{
+ let serial=100;
+ function q10(question,answer,wrong,explain,opts={}){qadd(10,question,answer,wrong,explain);const item=quizBank[quizBank.length-1];item.id="10-"+(++serial);Object.assign(item,opts);}
+ q10("По какой формуле вычисляется вероятность при равновозможных исходах?","m/n",["n/m","m·n"],"Раздели число благоприятных исходов на число всех равновозможных исходов.",{mathAnswers:{"m/n":f("m","n"),"n/m":f("n","m"),"m·n":form("m·n")}});
+ q10("Что обозначает m в формуле вероятности?","Число благоприятных исходов",["Число всех исходов","Число неблагоприятных исходов"],"m — количество исходов, подходящих по условию.");
+ q10("Что обозначает n в формуле вероятности?","Число всех исходов",["Число благоприятных исходов","Число неблагоприятных исходов"],"n — количество всех возможных равновозможных исходов.");
+ q10("Какие значения может принимать вероятность?","От 0 до 1",["От 0 до 100","Любые числа"],"Вероятность невозможного события равна 0, достоверного — 1.");
+ q10("Как найти вероятность противоположного события?","1−P(A)",["1+P(A)","P(A)−1"],"Сумма вероятностей события и противоположного ему события равна 1.",{mathAnswers:{"1−P(A)":form("1−P",par("A")),"1+P(A)":form("1+P",par("A")),"P(A)−1":form("P",par("A"),"−1")}});
+ const labels=["A","Не A","B","Не B","A ∩ B","Не (A ∩ B)","A ∪ B","Не (A ∪ B)","A ∩ не B","Не A ∪ B","Не A ∩ B","A ∪ не B"];
+ const distractors=[[2,6],[3,7],[0,6],[1,7],[6,8],[7,1],[4,5],[5,4],[4,0],[11,1],[2,4],[9,3]];
+ const areaNames=[[1,"вне обоих кругов"],[2,"в левой части круга A вне B"],[4,"в перекрытии кругов"],[8,"в правой части круга B вне A"]];
+ for(let k=0;k<eulerCases.length;k++){
+  const entry=eulerCases[k],indices=[k,...distractors[k]],options=indices.map(index=>labels[index]);
+  const desc="Закрашено: "+areaNames.filter(([bit])=>entry.mask&bit).map(([,name])=>name).join("; ")+".";
+  q10("Какое событие изображено на рисунке?",options[0],options.slice(1),entry.desc+".",{eulerMask:entry.mask,eulerAlt:desc,mathAnswers:Object.fromEntries(indices.map(index=>[labels[index],eulerCases[index].math]))});
+ }
+ q10("Что нужно делать с вероятностями вдоль одного подходящего пути дерева?","Перемножать",["Складывать","Делить"],"Вероятность пути — произведение вероятностей вдоль его ветвей.");
+ q10("Что нужно делать с вероятностями нескольких различных подходящих путей дерева?","Складывать",["Перемножать","Вычитать"],"Вероятности взаимоисключающих подходящих путей складываются.");
+}
 fact(11,`Как выглядит график y = kx+b?|прямая|парабола|гипербола|окружность
 Как выглядит график y = ax²+bx+c при a≠0?|парабола|прямая|гипербола|луч
 При k > 0 прямая y=kx+b…|возрастает|убывает|горизонтальна|вертикальна
@@ -1679,16 +1694,17 @@ function quizQuestionElement(q,tag="div",cls="theory-quiz-question"){
  const parent=element(tag,cls);if(!q.mathQuestion){parent.textContent=q.question;if(q.condition)parent.append(element("span","quiz-math-condition",q.condition));return parent;}if(q.mathPromptText)parent.append(element("span","quiz-math-prompt",q.mathPromptText));
  const math=document.createElementNS("http://www.w3.org/1998/Math/MathML","math");math.setAttribute("display","inline");math.setAttribute("aria-label",q.question);math.innerHTML=q.mathQuestion;math.classList.add("quiz-question-math");parent.append(math);if(q.condition)parent.append(element("span","quiz-math-condition",q.condition));return parent;
 }
+function quizEulerFigure(q){const fig=element("div","theory-euler-figure quiz-euler-figure");fig.innerHTML=eulerDiagram(q.eulerMask,q.eulerAlt);return fig;}
 function quizAnswerLine(q,label,answer){const line=element("p","");line.append(document.createTextNode(label));appendQuizAnswer(line,q,answer);return line;}
 function renderTheoryQuiz(){
  const panel=$t("theoryQuizCard");panel.replaceChildren();panel.classList.toggle("quiz-setup-layout",quizState.phase==="setup");
  if(quizState.phase==="setup"){renderQuizSetup(panel);return;}
  const top=element("div","theory-quiz-top");top.append(element("span","",quizState.phase==="done"?"Тренировка завершена":"Вопрос "+(quizState.index+1)+" из "+quizState.queue.length));if(!quizState.exam||quizState.phase==="done")top.append(element("span","","Верно: "+quizState.correct));panel.append(top);
- if(quizState.phase==="done"||quizState.index>=quizState.queue.length){quizState.phase="done";panel.append(element("div","theory-quiz-summary","Результат: "+quizState.correct+" из "+quizState.results.length));const errors=quizState.results.filter(v=>!v.ok);if(errors.length){panel.append(element("h3","theory-quiz-heading","Ошибки"));const list=element("div","theory-quiz-review");for(const item of errors){const q=bankMap.get(item.id);const card=element("div","theory-quiz-review-item");card.append(quizQuestionElement(q,"strong","quiz-review-question"),quizAnswerLine(q,"Твой ответ: ",item.value),quizAnswerLine(q,"Правильный ответ: ",q.answer),...(q.n===7||q.noSheet?[]:[navButton("Открыть шпаргалку","secondary",()=>openTheory(q.n))]));list.append(card);}panel.append(list);}
+ if(quizState.phase==="done"||quizState.index>=quizState.queue.length){quizState.phase="done";panel.append(element("div","theory-quiz-summary","Результат: "+quizState.correct+" из "+quizState.results.length));const errors=quizState.results.filter(v=>!v.ok);if(errors.length){panel.append(element("h3","theory-quiz-heading","Ошибки"));const list=element("div","theory-quiz-review");for(const item of errors){const q=bankMap.get(item.id);const card=element("div","theory-quiz-review-item");card.append(quizQuestionElement(q,"strong","quiz-review-question"),...(q.eulerMask?[quizEulerFigure(q)]:[]),quizAnswerLine(q,"Твой ответ: ",item.value),quizAnswerLine(q,"Правильный ответ: ",q.answer),...(q.n===7||q.noSheet?[]:[navButton("Открыть шпаргалку","secondary",()=>openTheory(q.n))]));list.append(card);}panel.append(list);}
  const actions=element("div","theory-quiz-actions");actions.append(navButton("К выбору режима","secondary",()=>{quizState.phase="setup";renderTheoryQuiz();}),navButton("Новая тренировка","primary",startQuiz));panel.append(actions);return;}
  const q=bankMap.get(quizState.queue[quizState.index]);if(!q){quizState.phase="setup";renderTheoryQuiz();return;}
  panel.append(element("div","theory-quiz-muted",groups[q.n][0]),quizQuestionElement(q));
- if(q.diagram){const fig=element("div","theory-quiz-diagram");fig.innerHTML=makeGeometry(q.diagram);panel.append(fig);}
+ if(q.eulerMask)panel.append(quizEulerFigure(q));else if(q.diagram){const fig=element("div","theory-quiz-diagram");fig.innerHTML=makeGeometry(q.diagram);panel.append(fig);}
  const useInput=q.typed&&(quizState.format==="input"||quizState.format==="mixed"&&(q.preferInput||quizState.index%2===1));
  const answered=quizState.selected!==null,showFeedback=answered&&!quizState.exam;
  if(useInput){const formEl=element("form","theory-quiz-input-row"),input=element("input","theory-quiz-input");input.type="text";input.inputMode="decimal";input.placeholder="Введи числовой ответ";input.setAttribute("aria-label","Ответ");if(answered){input.value=quizState.selected;input.disabled=true;}const submit=element("button","primary","Проверить");submit.type="submit";submit.disabled=answered;formEl.onsubmit=e=>{e.preventDefault();if(input.value.trim())recordQuiz(q,input.value);};formEl.append(input,submit);panel.append(formEl);}
