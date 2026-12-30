@@ -1431,11 +1431,33 @@ for(let k=2;k<8;k++)num(5,"Вычисли: −"+k+" · (−3).",3*k,"При ум
 // №7: agreed questions only. Fresh IDs discard previous square-table quiz marks.
 qadd(7,"Что такое числовая прямая?","Прямая, на которой выбраны начало отсчёта, единичный отрезок и положительное направление",["Прямая, на которой отмечены только целые числа","Прямая, на которой отмечены только положительные числа"],"На числовой прямой есть начало отсчёта, единичный отрезок и положительное направление.");quizBank[quizBank.length-1].id="7-101";
 qadd(7,"Какой приём помогает сравнивать положительные числа с квадратными корнями?","Занести числа без корня под корень, предварительно возведя их в квадрат",["Занести числа под корень без изменений","Умножить все числа на 2"],"Например, 5 = √25. Для положительного числа a верно: a = √(a²).");quizBank[quizBank.length-1].id="7-102";
-fact(8,`Раскрой (a+b)².|a²+2ab+b²|a²+b²|a²−2ab+b²|a²−b²
-Раскрой (a−b)².|a²−2ab+b²|a²−b²|a²+2ab+b²|a²+b²
-Чему равно (a+b)(a−b)?|a²−b²|a²+b²|a²−2ab+b²|2ab
-Как умножить степени с одинаковым основанием?|сложить показатели|перемножить показатели|вычесть показатели|сложить основания`);
-for(let k=2;k<8;k++)num(8,"Упрости (x+"+k+")². Чему равен коэффициент при x?",2*k,"По формуле квадрата суммы коэффициент при x равен 2 · "+k+".");
+// №8: all 16 agreed formulas, with independent IDs and MathML on both sides.
+{
+ let serial=100;
+ const A=(n)=>p("a",n), B=(n)=>p("b",n), pow=(base,n)=>p(par(base),n);
+ const square=(sign)=>form(A("2"),sign,"2ab+",B("2"));
+ const cube=(sign,inner)=>form(par("a"+sign+"b"),par(A("2"),inner,"ab+",B("2")));
+ function q8(question,expression,answers,explain,condition=""){
+  const [correct,...wrong]=answers.map(x=>x[0]);qadd(8,question,correct,wrong,explain);
+  const item=quizBank[quizBank.length-1];item.id="8-"+(++serial);item.mathQuestion=form(expression,"=?");item.condition=condition;item.mathAnswers=Object.fromEntries(answers);
+ }
+ q8("a^m · a^n = ?",form(A("m"),"·",A("n")),[["a^(m+n)",A("m+n")],["a^(mn)",A("mn")],["a^(m−n)",A("m−n")]],"При умножении степеней с одинаковым основанием показатели складываются.","m и n — натуральные числа.");
+ q8("a^m / a^n = ?",f(A("m"),A("n")),[["a^(m−n)",A("m−n")],["a^(m+n)",A("m+n")],["a^(m/n)",A(f("m","n"))]],"При делении степеней с одинаковым основанием показатели вычитаются.","a ≠ 0; m и n — натуральные числа.");
+ q8("(a^m)^n = ?",pow(A("m"),"n"),[["a^(mn)",A("mn")],["a^(m+n)",A("m+n")],["a^(m−n)",A("m−n")]],"При возведении степени в степень показатели перемножаются.","m и n — натуральные числа.");
+ q8("(ab)^n = ?",pow("ab","n"),[["a^n b^n",form(A("n"),"·",B("n"))],["ab^n",form("a",B("n"))],["a^n+b^n",form(A("n"),"+",B("n"))]],"При возведении произведения в степень каждый множитель возводится в эту степень.","n — натуральное число.");
+ q8("(a/b)^n = ?",pow(f("a","b"),"n"),[["a^n/b^n",f(A("n"),B("n"))],["a^n/b",f(A("n"),"b")],["a/b^n",f("a",B("n"))]],"В степень возводятся и числитель, и знаменатель.","b ≠ 0; n — натуральное число.");
+ q8("a^0 = ?",A("0"),[["1",form("1")],["0",form("0")],["a",form("a")]],"Любое ненулевое число в нулевой степени равно единице.","a ≠ 0.");
+ q8("a^(−n) = ?",A("−n"),[["1/a^n",f("1",A("n"))],["−a^n",form("−",A("n"))],["a^n",A("n")]],"Отрицательный показатель степени означает обратное число.","a ≠ 0; n — натуральное число.");
+ q8("√(ab) = ?",r("ab"),[["√a · √b",form(r("a"),"·",r("b"))],["√a + √b",form(r("a"),"+",r("b"))],["ab",form("ab")]],"Корень произведения неотрицательных множителей равен произведению корней.","a ≥ 0; b ≥ 0.");
+ q8("√(a/b) = ?",r(f("a","b")),[["√a / √b",f(r("a"),r("b"))],["√a / b",f(r("a"),"b")],["a / √b",f("a",r("b"))]],"Корень частного равен частному корней.","a ≥ 0; b > 0.");
+ q8("√(a²) = ?",r(A("2")),[["|a|",a("a")],["a",form("a")],["−a",form("−a")]],"Арифметический квадратный корень неотрицателен, поэтому берём модуль.");
+ q8("(√a)² = ?",pow(r("a"),"2"),[["a",form("a")],["a²",A("2")],["√a",r("a")]],"Квадрат арифметического квадратного корня равен подкоренному числу.","a ≥ 0.");
+ q8("(a+b)² = ?",pow("a+b","2"),[["a²+2ab+b²",square("+")],["a²+b²",form(A("2"),"+",B("2"))],["a²−2ab+b²",square("−")]],"Квадрат суммы содержит удвоенное произведение со знаком плюс.");
+ q8("(a−b)² = ?",pow("a−b","2"),[["a²−2ab+b²",square("−")],["a²−b²",form(A("2"),"−",B("2"))],["a²+2ab+b²",square("+")]],"Квадрат разности содержит удвоенное произведение со знаком минус.");
+ q8("a²−b² = ?",form(A("2"),"−",B("2")),[["(a−b)(a+b)",form(par("a−b"),par("a+b"))],["(a−b)²",pow("a−b","2")],["(a+b)²",pow("a+b","2")]],"Разность квадратов равна произведению разности и суммы.");
+ q8("a³+b³ = ?",form(A("3"),"+",B("3")),[["(a+b)(a²−ab+b²)",cube("+","−")],["(a+b)(a²+ab+b²)",cube("+","+")],["(a+b)³",pow("a+b","3")]],"В формуле суммы кубов внутри второй скобки знак перед ab отрицательный.");
+ q8("a³−b³ = ?",form(A("3"),"−",B("3")),[["(a−b)(a²+ab+b²)",cube("−","+")],["(a−b)³",pow("a−b","3")],["(a−b)(a²−ab+b²)",cube("−","−")]],"В формуле разности кубов внутри второй скобки знак перед ab положительный.");
+}
 fact(9,`Формула дискриминанта?|D = b²−4ac|D = b²+4ac|D = a²−4bc|D = b−4ac
 При D > 0 квадратное уравнение имеет…|два различных действительных корня|один корень|ноль корней|три корня
 При D = 0 квадратное уравнение имеет…|один действительный корень|два различных корня|нет корней|бесконечно много корней
@@ -1633,15 +1655,19 @@ function appendQuizAnswer(parent,q,answer){
  const markup=q.mathAnswers?.[answer];if(!markup){parent.append(document.createTextNode(String(answer)));return;}
  const math=document.createElementNS("http://www.w3.org/1998/Math/MathML","math");math.setAttribute("display","inline");math.innerHTML=markup;math.classList.add("quiz-answer-math");parent.append(math);
 }
+function quizQuestionElement(q,tag="div",cls="theory-quiz-question"){
+ const parent=element(tag,cls);if(!q.mathQuestion){parent.textContent=q.question;return parent;}
+ const math=document.createElementNS("http://www.w3.org/1998/Math/MathML","math");math.setAttribute("display","inline");math.setAttribute("aria-label",q.question);math.innerHTML=q.mathQuestion;math.classList.add("quiz-question-math");parent.append(math);if(q.condition)parent.append(element("span","quiz-math-condition",q.condition));return parent;
+}
 function quizAnswerLine(q,label,answer){const line=element("p","");line.append(document.createTextNode(label));appendQuizAnswer(line,q,answer);return line;}
 function renderTheoryQuiz(){
  const panel=$t("theoryQuizCard");panel.replaceChildren();panel.classList.toggle("quiz-setup-layout",quizState.phase==="setup");
  if(quizState.phase==="setup"){renderQuizSetup(panel);return;}
  const top=element("div","theory-quiz-top");top.append(element("span","",quizState.phase==="done"?"Тренировка завершена":"Вопрос "+(quizState.index+1)+" из "+quizState.queue.length));if(!quizState.exam||quizState.phase==="done")top.append(element("span","","Верно: "+quizState.correct));panel.append(top);
- if(quizState.phase==="done"||quizState.index>=quizState.queue.length){quizState.phase="done";panel.append(element("div","theory-quiz-summary","Результат: "+quizState.correct+" из "+quizState.results.length));const errors=quizState.results.filter(v=>!v.ok);if(errors.length){panel.append(element("h3","theory-quiz-heading","Ошибки"));const list=element("div","theory-quiz-review");for(const item of errors){const q=bankMap.get(item.id);const card=element("div","theory-quiz-review-item");card.append(element("strong","",q.question),quizAnswerLine(q,"Твой ответ: ",item.value),quizAnswerLine(q,"Правильный ответ: ",q.answer),...(q.n===7?[]:[navButton("Открыть шпаргалку","secondary",()=>openTheory(q.n))]));list.append(card);}panel.append(list);}
+ if(quizState.phase==="done"||quizState.index>=quizState.queue.length){quizState.phase="done";panel.append(element("div","theory-quiz-summary","Результат: "+quizState.correct+" из "+quizState.results.length));const errors=quizState.results.filter(v=>!v.ok);if(errors.length){panel.append(element("h3","theory-quiz-heading","Ошибки"));const list=element("div","theory-quiz-review");for(const item of errors){const q=bankMap.get(item.id);const card=element("div","theory-quiz-review-item");card.append(quizQuestionElement(q,"strong","quiz-review-question"),quizAnswerLine(q,"Твой ответ: ",item.value),quizAnswerLine(q,"Правильный ответ: ",q.answer),...(q.n===7?[]:[navButton("Открыть шпаргалку","secondary",()=>openTheory(q.n))]));list.append(card);}panel.append(list);}
  const actions=element("div","theory-quiz-actions");actions.append(navButton("К выбору режима","secondary",()=>{quizState.phase="setup";renderTheoryQuiz();}),navButton("Новая тренировка","primary",startQuiz));panel.append(actions);return;}
  const q=bankMap.get(quizState.queue[quizState.index]);if(!q){quizState.phase="setup";renderTheoryQuiz();return;}
- panel.append(element("div","theory-quiz-muted",groups[q.n][0]),element("div","theory-quiz-question",q.question));
+ panel.append(element("div","theory-quiz-muted",groups[q.n][0]),quizQuestionElement(q));
  if(q.diagram){const fig=element("div","theory-quiz-diagram");fig.innerHTML=makeGeometry(q.diagram);panel.append(fig);}
  const useInput=q.typed&&(quizState.format==="input"||quizState.format==="mixed"&&(q.preferInput||quizState.index%2===1));
  const answered=quizState.selected!==null,showFeedback=answered&&!quizState.exam;
