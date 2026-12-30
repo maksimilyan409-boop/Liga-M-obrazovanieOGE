@@ -2828,6 +2828,21 @@ html[data-theme=dark] .hw-bank-task-status[data-status=partial],html[data-theme=
  .hw-bank-status-context{text-align:left;font-size:10px}
  .hw-unified-dialog .hw-bank-task-status{font-size:11px}
 }
+</style><style id="liga-motion-polish">
+@media (prefers-reduced-motion:no-preference){
+ .catalog-fold-chevron,#mistakesView .mistake-group-chevron,.quiz-topic-chevron,.trainer-chevron{transition:transform 150ms cubic-bezier(.2,.65,.3,1)}
+ .catalog-fold-toggle,#mistakesView .mistake-group-toggle,
+ .hw-unified-number,.hw-prototype-option,.hw-bank-status-filter,
+ .hd-tabs button,.td-tab,.hw-compact-pencil,.hw-compact-remove,
+ .primary,.secondary{transition:background-color 120ms ease,border-color 120ms ease,color 120ms ease,box-shadow 120ms ease}
+ #practiceView .task-grid .task,#practicalPrototypeCards .prototype-card{transition:background-color 140ms ease,border-color 140ms ease,box-shadow 140ms ease}
+}
+@media (prefers-reduced-motion:reduce){
+ .catalog-fold-chevron,#mistakesView .mistake-group-chevron,.quiz-topic-chevron,.trainer-chevron,
+ .catalog-fold-toggle,#mistakesView .mistake-group-toggle,.hw-unified-number,.hw-prototype-option,
+ .hw-bank-status-filter,.hd-tabs button,.td-tab,.hw-compact-pencil,.hw-compact-remove,
+ .primary,.secondary,#practiceView .task-grid .task,#practicalPrototypeCards .prototype-card{transition:none!important}
+}
 </style></head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -3565,7 +3580,7 @@ document.getElementById("catalogMistakes").addEventListener("click",()=>document
 })();
 </script><script>
 for(const id of ["examCatalogReturn","mistakesCatalogReturn"])document.getElementById(id).addEventListener("click",()=>{document.getElementById("practiceNav").click();for(const workspace of document.querySelectorAll('#practiceView > section[id^="fipi"][id$="Workspace"]:not([hidden])'))workspace.querySelector(".workspace-head .close")?.click();window.OGEPracticeTopicNavigation?.close(false);window.scrollTo({top:0,behavior:"instant"});});
-</script><script src="catalog-home.js?v=20261229-fold1"></script><script src="favorites.js?v=20261230-favorites1"></script></body></html>
+</script><script src="catalog-home.js?v=20261229-fold1"></script><script src="favorites.js?v=20261230-favorites1"></script><script src="ui-motion.js?v=20261230-motion1"></script></body></html>
 
 
 
