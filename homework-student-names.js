@@ -10,6 +10,13 @@ const student=()=>signedIn?.role==="student";
 let active=false,epoch=0,taskEpoch=0,studentId="",works=[],work=null,draft=[],current=0,busy=false,scoreDraft={};
 let pupilRows=[],listReady=false,hwPane="list",hwFilter="all",hwPage=0,editing=null;
 const editHeading=$("hwBuilder").querySelector("h3"),editNotice=e("p","muted hw-edit-notice"),editCancel=btn("secondary","Отмена",cancelEdit);editNotice.hidden=true;editCancel.hidden=true;$("hwBuilder").insertBefore(editNotice,editHeading.nextSibling);$("hwTemplateSave").before(editCancel);
+const compactBuilder=$("hwBuilder"),compactToolbar=compactBuilder.querySelector(".hw-custom-actions"),compactList=e("div","hw-compact-list"),compactEmpty=e("div","hw-compact-empty muted","Заданий пока нет. Добавьте их из банка или создайте свои.");
+compactList.id="hwCompactList";compactList.setAttribute("role","region");compactList.setAttribute("aria-label","Состав домашнего задания");
+$("hwPlan").before(compactToolbar,compactList);compactList.append($("hwPlan"),$("hwCustomPlan"),compactEmpty);
+function revealCompactRow(row){
+ if(!row.isConnected||!compactList.contains(row))return;
+ requestAnimationFrame(()=>{if(!row.isConnected)return;const r=row.getBoundingClientRect(),l=compactList.getBoundingClientRect();if(r.top<l.top||r.height>l.height)compactList.scrollTop+=r.top-l.top-5;else if(r.bottom>l.bottom)compactList.scrollTop+=r.bottom-l.bottom+5;});
+}
 const hwTabs=e("nav","hd-tabs"),hwBuildPane=e("section","hd-pane"),hwTemplatesPane=e("section","hd-pane"),hwDraftsPane=e("section","hd-pane exam-card hw-drafts-list"),hwTabMap=new Map();
 hwTabs.setAttribute("role","tablist");hwTabs.setAttribute("aria-label","Домашние задания");hwBuildPane.id="hd-build";hwTemplatesPane.id="hd-templates";hwDraftsPane.id="hd-drafts";hwDraftsPane.hidden=true;
 const pupilCard=$("hwStudent").closest(".exam-card"),pupilSelect=$("hwStudent"),pupilLine=pupilSelect.parentElement;
@@ -140,7 +147,7 @@ function updateBuilderUI(){
  renderTemplates();syncPane();renderDrafts();
  const matching=!!studentId&&(!builderOwner||builderOwner===studentId);
  $("hwBuilder").hidden=!matching||!!work;
- const banner=$("hwBuilderDraft");banner.hidden=!!editing||!builderOwner||!!work;
+ const banner=$("hwBuilderDraft");banner.hidden=!!editing||!builderOwner||!!work;banner.classList.toggle("hw-draft-compact",matching);
  editHeading.textContent=editing?"Редактирование ДЗ":"Назначить домашнюю работу";editNotice.hidden=!editing;editCancel.hidden=!editing;editCancel.disabled=busy;$("hwTemplateSave").hidden=!!editing;$("hwAssign").textContent=editing?"Сохранить изменения":"Назначить ДЗ";
  if(editing)return;
  if(!builderOwner)return;
@@ -291,6 +298,7 @@ async function deleteWorks(items,all){
 }
 function planTotal(){
   const sum=[...$("hwPlan").children].reduce((s,r)=>s+Math.max(0,Number(r.children[2].children[0].value)||0),0)+window.OGECustomHomework.count();
+  compactEmpty.hidden=!!($("hwPlan").children.length||window.OGECustomHomework.count());
   $("hwTotal").textContent=sum+" / 30 заданий";$("hwCustomValidation").textContent=window.OGECustomHomework.validate();$("hwAssign").disabled=busy||templateBusy||(builderOwner&&builderOwner!==studentId)||sum<1||sum>30||!!window.OGECustomHomework.validate()||(teacher()&&(!studentId||!listReady));
   $("hwTemplateSave").disabled=busy||templateBusy||sum<1||sum>30||!!window.OGECustomHomework.validate()||(builderOwner&&builderOwner!==studentId)||!studentId;
   return sum;
@@ -452,21 +460,33 @@ function addPlan(n=6,initial=null){
   const row=e("div","hw-plan-row"),a=e("label","","Номер"),b=e("label","","Прототип"),c=e("label","","Кол-во"),exam=e("select"),group=e("select"),count=e("input");
   for(let i=1;i<=25;i++)exam.append(opt(i,"№"+i));exam.value=String(n);
   count.type="number";count.min="1";count.max="30";count.value=initial&&typeof initial.count==="string"?initial.count.slice(0,3):initial&&Number.isFinite(initial.count)?String(initial.count):"5";
-  function groups(){const entries=catalog[exam.value];group.replaceChildren(opt("","Все прототипы"));for(const [g,num] of Object.entries(entries))group.append(opt(g,g+" ("+num+")"));group.value="";planTotal();}
+  function groups(){const entries=catalog[exam.value];group.replaceChildren(opt("","Все прототипы"));for(const [g,num] of Object.entries(entries))group.append(opt(g,g+" ("+num+")"));group.value="";refreshSummary();planTotal();}
   const fixedNote=e("div","hw-fixed-note hw-bank-row"),fixedText=e("span","hw-bank-row-text"),buttons=e("div","hw-bank-row-buttons");
   const choose=btn("secondary hw-fixed-release hw-bank-open","Выбрать задания",()=>openBankPicker(row,Number(exam.value),group.value));
   const release=btn("secondary hw-fixed-release","Случайный подбор",()=>{clearFixed();planTotal();touchBuilder();});
   buttons.append(choose,release);fixedNote.append(fixedText,buttons);
+  const summary=e("div","hw-compact-row"),summaryNum=e("span","hw-compact-num"),summaryInfo=e("div","hw-compact-info"),summaryTitle=e("strong","hw-compact-title"),summaryMeta=e("span","hw-compact-meta"),summaryCount=e("span","hw-compact-count"),summaryActions=e("div","hw-compact-row-actions");
+  const pencil=btn("secondary hw-compact-pencil","✎",()=>setExpanded(!row.classList.contains("is-expanded"))),remove=btn("secondary hw-compact-remove","×",()=>{row.remove();planTotal();touchBuilder();});
+  remove.setAttribute("aria-label","Удалить прототип");remove.title="Удалить";
+  summaryInfo.append(summaryTitle,summaryMeta);summaryActions.append(pencil,remove);summary.append(summaryNum,summaryInfo,summaryCount,summaryActions);
+  function refreshSummary(){const ids=row.dataset.fixedIds?JSON.parse(row.dataset.fixedIds):null;
+    summaryNum.textContent="№"+exam.value;summaryTitle.textContent=group.value||"Все прототипы";summaryMeta.textContent=ids?"Вручную · № "+ids.join(", "):"Случайный подбор";summaryMeta.title=summaryMeta.textContent;summaryTitle.title=summaryTitle.textContent;summaryCount.textContent=count.value||"—";row.classList.toggle("is-fixed-row",!!ids);
+  }
+  function setExpanded(open){if(open)for(const other of compactList.querySelectorAll(".hw-plan-row,.hw-custom-card"))if(other!==row)other.compactSetExpanded?.(false);
+    row.classList.toggle("is-expanded",open);pencil.textContent=open?"✓":"✎";pencil.title=open?"Свернуть настройки":"Настроить прототип";pencil.setAttribute("aria-expanded",String(open));pencil.setAttribute("aria-label",pencil.title);if(open)revealCompactRow(row);
+  }
+  row.compactSetExpanded=setExpanded;
   function refreshMode(){const ids=row.dataset.fixedIds?JSON.parse(row.dataset.fixedIds):null;count.readOnly=!!ids;fixedNote.classList.toggle("is-fixed",!!ids);release.hidden=!ids;
     choose.textContent=ids?"Изменить выбор":"Выбрать задания";
     fixedText.textContent=ids?"Выбрано вручную: "+ids.length+" · № "+ids.join(", "):"Случайный подбор";
+    refreshSummary();
   }
   function clearFixed(){delete row.dataset.fixedIds;refreshMode();}
-  exam.onchange=()=>{clearFixed();groups();touchBuilder();};group.onchange=()=>{clearFixed();planTotal();touchBuilder();};count.oninput=()=>{planTotal();touchBuilder();};
+  exam.onchange=()=>{clearFixed();groups();touchBuilder();};group.onchange=()=>{clearFixed();planTotal();touchBuilder();};count.oninput=()=>{refreshSummary();planTotal();touchBuilder();};
   a.append(exam);b.append(group);c.append(count);
-  row.append(a,b,c,btn("secondary","×",()=>{row.remove();planTotal();touchBuilder();}),fixedNote);$("hwPlan").append(row);groups();if(initial&&[...group.options].some(o=>o.value===initial.group))group.value=initial.group;
+  const oldRemove=btn("secondary","×",()=>{row.remove();planTotal();touchBuilder();});oldRemove.hidden=true;row.append(a,b,c,oldRemove,fixedNote,summary);$("hwPlan").append(row);groups();if(initial&&[...group.options].some(o=>o.value===initial.group))group.value=initial.group;
   if(Array.isArray(initial?.ids)&&initial.ids.length===Number(count.value))row.dataset.fixedIds=JSON.stringify(initial.ids);
-  refreshMode();planTotal();
+  refreshMode();setExpanded(!initial);planTotal();
 }
 // Resolve random rows once, preserving the selected bank IDs and avoiding duplicates.
 function sharedHomeworkPlan(plan){

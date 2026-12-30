@@ -74,9 +74,10 @@
   const drop=E("div","hw-custom-drop"),help=E("span","","Выберите изображение или вставьте скриншот (Ctrl+V)"),imgPreview=E("img","hw-custom-image"),imageStatus=E("span","hw-custom-image-status");
   imgPreview.alt="Скриншот задания";imgPreview.hidden=true;
   const item={card,condition,math,preview,image:"",pending:false,points:null,expected:null};cards.push(item);
-  const removeImg=B("Удалить скриншот",()=>{item.image="";imgPreview.removeAttribute("src");imgPreview.hidden=true;removeImg.hidden=true;file.value="";imageStatus.textContent="";onChange();});removeImg.hidden=true;
-  async function load(fileObj){if(!fileObj||item.pending)return;item.pending=true;onChange();imageStatus.textContent="Обрабатываем изображение…";
-   try{item.image=await encode(fileObj);imgPreview.src=item.image;imgPreview.hidden=false;removeImg.hidden=false;imageStatus.textContent="Скриншот добавлен.";}catch(err){imageStatus.textContent=err.message||"Не удалось загрузить изображение.";}finally{item.pending=false;if(cards.includes(item))onChange();}
+  const changed=()=>{refreshSummary();onChange();};
+  const removeImg=B("Удалить скриншот",()=>{item.image="";imgPreview.removeAttribute("src");imgPreview.hidden=true;removeImg.hidden=true;file.value="";imageStatus.textContent="";changed();});removeImg.hidden=true;
+  async function load(fileObj){if(!fileObj||item.pending)return;item.pending=true;changed();imageStatus.textContent="Обрабатываем изображение…";
+   try{item.image=await encode(fileObj);imgPreview.src=item.image;imgPreview.hidden=false;removeImg.hidden=false;imageStatus.textContent="Скриншот добавлен.";}catch(err){imageStatus.textContent=err.message||"Не удалось загрузить изображение.";}finally{item.pending=false;if(cards.includes(item))changed();}
   }
   file.onchange=()=>load(file.files[0]);drop.tabIndex=0;
   card.addEventListener("paste",ev=>{const f=[...ev.clipboardData.items].find(x=>x.type.startsWith("image/"))?.getAsFile();if(f){ev.preventDefault();load(f);}});
@@ -87,10 +88,22 @@
   const points=E("select","hw-custom-points");for(const v of [1,2]){const opt=E("option","",v+" "+(v===1?"балл":"балла"));opt.value=v;points.append(opt);}
   const expected=field("input","hw-custom-expected","Оставьте пустым для ручной проверки",80);item.points=points;item.expected=expected;
   const settings=E("div","hw-custom-settings");settings.append(label("Баллы за задание",points),label("Ответ для автопроверки (необязательно)",expected));
-  head.append(caption,B("×",()=>{cards.splice(cards.indexOf(item),1);card.remove();onChange();},"hw-custom-remove"));
+  const summary=E("div","hw-compact-custom-summary"),summaryText=E("span","hw-compact-meta"),summaryTitle=E("strong","hw-compact-title","Своё задание");summary.append(summaryTitle,summaryText);
+  const toggle=B("✎",()=>setExpanded(!card.classList.contains("is-expanded")),"secondary hw-compact-pencil");
+  const remove=B("×",()=>{cards.splice(cards.indexOf(item),1);card.remove();onChange();},"secondary hw-custom-remove hw-compact-remove");remove.setAttribute("aria-label","Удалить своё задание");remove.title="Удалить";
+  const actions=E("div","hw-compact-row-actions");actions.append(toggle,remove);
+  caption.textContent="Своё";caption.classList.add("hw-compact-num");
+  const counter=E("span","hw-compact-count","1");head.append(caption,summary,counter,actions);
+  function refreshSummary(){const text=condition.value.trim().replace(/\s+/g," ")||math.value.trim().replace(/\s+/g," ")||(item.image?"Задание со скриншотом":"Новое задание");summaryTitle.textContent=text;summaryTitle.title=text;summaryText.textContent=item.pending?"Обрабатываем скриншот…":[item.image?"Скриншот":null,Number(points.value)===2?"2 балла":"1 балл"].filter(Boolean).join(" · ");}
+  function setExpanded(open){
+   if(open)for(const other of document.querySelectorAll("#hwPlan > .hw-plan-row,#hwCustomPlan > .hw-custom-card"))if(other!==card)other.compactSetExpanded?.(false);
+   card.classList.toggle("is-expanded",open);toggle.textContent=open?"✓":"✎";toggle.title=open?"Свернуть настройки":"Настроить своё задание";toggle.setAttribute("aria-label",toggle.title);toggle.setAttribute("aria-expanded",String(open));
+   if(open)requestAnimationFrame(()=>{const list=card.closest("#hwCompactList");if(!list||!card.isConnected)return;const r=card.getBoundingClientRect(),l=list.getBoundingClientRect();if(r.top<l.top||r.height>l.height)list.scrollTop+=r.top-l.top-5;else if(r.bottom>l.bottom)list.scrollTop+=r.bottom-l.bottom+5;});
+  }
+  card.compactSetExpanded=setExpanded;
   card.append(head,label("Условие задания",condition),E("div","hw-custom-label","Математическое выражение"),toolbar,math,E("div","hw-custom-image-status","Заполняйте поля внутри фигурных скобок. Tab между пустыми полями дроби переводит курсор в знаменатель."),previewTitle,preview,drop,settings);
-  math.oninput=()=>{renderMath(preview,math.value);onChange();};
-  math.addEventListener("keydown",ev=>{if(ev.key!=="Tab"||ev.shiftKey)return;const pos=math.selectionStart;if(math.value.slice(pos,pos+2)==="}{"){ev.preventDefault();math.setSelectionRange(pos+2,pos+2);}});condition.oninput=expected.oninput=points.onchange=onChange;
+  math.oninput=()=>{renderMath(preview,math.value);changed();};
+  math.addEventListener("keydown",ev=>{if(ev.key!=="Tab"||ev.shiftKey)return;const pos=math.selectionStart;if(math.value.slice(pos,pos+2)==="}{"){ev.preventDefault();math.setSelectionRange(pos+2,pos+2);}});condition.oninput=expected.oninput=points.onchange=changed;
   if(initial&&typeof initial==="object"){
    condition.value=typeof initial.prompt==="string"?initial.prompt.slice(0,2000):"";
    math.value=typeof initial.math==="string"?initial.math.slice(0,3000):"";
@@ -100,7 +113,7 @@
     item.image=initial.image;imgPreview.src=item.image;imgPreview.hidden=false;removeImg.hidden=false;imageStatus.textContent="Скриншот восстановлен из черновика.";
    }
   }
-  renderMath(preview,math.value);document.getElementById("hwCustomPlan").append(card);onChange();if(focus)condition.focus();
+  renderMath(preview,math.value);document.getElementById("hwCustomPlan").append(card);refreshSummary();setExpanded(focus);onChange();if(focus)condition.focus({preventScroll:true});
  }
  function collect(){return cards.map(c=>({prompt:c.condition.value.trim(),math:c.math.value.trim(),image:c.image,points:Number(c.points.value),expected:c.expected.value.trim()}));}
  function snapshot(){return cards.map(c=>({prompt:c.condition.value,math:c.math.value,image:c.image,points:Number(c.points.value),expected:c.expected.value}));}
