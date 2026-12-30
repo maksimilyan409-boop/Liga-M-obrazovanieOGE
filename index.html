@@ -3211,6 +3211,25 @@ html[data-theme=dark]{--nav-current-ink:#62caef;--nav-current-bg:#263a43}
 :is(html[data-theme=light],html[data-theme=dark]) .header :is(.nav.active,.trainer-trigger.active),:is(html[data-theme=light],html[data-theme=dark]) .header .trainer-menu:has(.nav.active)>.trainer-trigger{background:var(--nav-current-bg);color:var(--nav-current-ink)}
 :is(html[data-theme=light],html[data-theme=dark]) #mobileBottomNav .mobile-bottom-item[aria-current="page"]{background:var(--nav-current-bg);color:var(--nav-current-ink)}
 </style>
+<style id="theory-compact-settings">
+#theoryQuizCard.quiz-setup-layout{max-width:900px;gap:10px}
+#theoryQuizCard .quiz-setup-controls{padding:18px 22px;background:var(--white);border-color:var(--line)}
+#theoryQuizCard .quiz-settings-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+#theoryQuizCard .quiz-settings-heading .theory-quiz-heading{font-size:23px;margin:0;line-height:1.25}
+#theoryQuizCard .quiz-settings-total{font-weight:650;font-size:13px;color:var(--l-success);white-space:nowrap}
+#theoryQuizCard .quiz-setup-controls .theory-quiz-modes{margin:0 0 14px;gap:6px}
+#theoryQuizCard .quiz-setup-controls .theory-quiz-mode{min-height:36px;padding:6px 13px;border-radius:8px;line-height:1.25}
+#theoryQuizCard .quiz-setup-controls .theory-quiz-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;padding-top:12px;border-top:1px solid var(--line);margin:0}
+#theoryQuizCard .quiz-setup-controls .theory-quiz-field{grid-column:auto;display:flex;flex-direction:column;gap:4px;min-width:0;margin:0;font-size:13px;color:var(--muted);font-weight:600}
+#theoryQuizCard .quiz-setup-controls select{width:100%;min-width:0;height:40px;min-height:40px;background:var(--white);color:var(--ink);border:1px solid var(--line);padding:7px 10px;font-size:14px;border-radius:7px;box-sizing:border-box}
+#theoryQuizCard .quiz-setup-controls select:disabled{opacity:.64;cursor:default}
+#theoryQuizCard .quiz-mode-description{margin:0 0 10px;font-size:13px}
+#theoryQuizCard .quiz-setup-controls .theory-quiz-actions{margin-top:13px;padding-top:12px;gap:10px}
+#theoryQuizCard .quiz-setup-controls .theory-quiz-actions .primary{min-height:40px;padding:8px 17px}
+#theoryQuizCard .quiz-progress-summary{padding:12px 20px;gap:12px}
+#theoryQuizCard .quiz-progress-summary .quiz-progress-percent{font-size:19px}
+@media(max-width:600px){#theoryQuizCard .quiz-setup-controls{padding:14px}#theoryQuizCard .quiz-settings-heading .theory-quiz-heading{font-size:18px}#theoryQuizCard .quiz-settings-total{font-size:12px}#theoryQuizCard .quiz-setup-controls .theory-quiz-mode{min-height:34px;padding:6px 9px;font-size:12px}#theoryQuizCard .quiz-setup-controls .theory-quiz-fields{grid-template-columns:minmax(0,1fr);gap:8px}#theoryQuizCard .quiz-setup-controls .theory-quiz-actions .primary{width:100%;min-width:0}#theoryQuizCard .quiz-progress-summary{padding:12px 14px;gap:6px 10px}}
+</style>
 </head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -3935,7 +3954,7 @@ window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OG
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory-prototypes.js?v=20261229-flashpicker1"></script><script src="challenge-mobile.js?v=20261230-lock3"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-history1"></script><script src="homework-notifications.js?v=20261229-noticedismiss1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261230-favrestore1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script><script src="student-activity.js?v=20261229-activity1"></script><script src="back-navigation.js?v=20261230-favreview1"></script>
+</script><script src="theory-prototypes.js?v=20261230-compactsettings1"></script><script src="challenge-mobile.js?v=20261230-lock3"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-history1"></script><script src="homework-notifications.js?v=20261229-noticedismiss1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261230-favrestore1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script><script src="student-activity.js?v=20261229-activity1"></script><script src="back-navigation.js?v=20261230-favreview1"></script>
 <script src="lesson-notes.js?v=20261229-notenotice1"></script>
 <script src="teacher-dashboard.js?v=20261230-weakhw1"></script>
 <script src="student-dashboard.js?v=20261230-activity1"></script>
