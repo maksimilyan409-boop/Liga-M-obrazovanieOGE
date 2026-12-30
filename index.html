@@ -3297,6 +3297,19 @@ html[data-theme=dark]{--nav-current-ink:#62caef;--nav-current-bg:#263a43}
 </style>
 <style id="quiz-formula-question-style">#theoryQuizCard .quiz-question-math{font-size:clamp(25px,3vw,34px);line-height:1.55;vertical-align:middle}#theoryQuizCard .quiz-math-condition{display:block;color:var(--muted);margin-top:8px;font-size:13px;font-weight:500;line-height:1.5}#theoryQuizCard .quiz-review-question .quiz-question-math{font-size:20px}#theoryQuizCard .theory-quiz-question:has(.quiz-question-math){text-align:center;padding:8px 0}#theoryQuizCard .theory-quiz-option:has(.quiz-answer-math){overflow-wrap:anywhere;min-width:0}#theoryQuizCard .theory-quiz-option .quiz-answer-math{max-width:100%}</style>
 <style id="quiz-math-prompt-style">#theoryQuizCard .quiz-math-prompt{display:block;font-size:clamp(17px,2vw,22px);margin-bottom:10px;font-weight:650}#theoryQuizCard .quiz-review-question .quiz-math-prompt{font-size:15px;margin-bottom:4px}</style>
+<style id="mobile-glass-nav-compact-size">
+@media(max-width:720px){
+ #mobileBottomNav{inset:auto max(16px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));width:auto;min-width:0;max-width:380px;height:52px;box-sizing:border-box;margin:0 auto;padding:3px 4px;gap:2px;border-radius:26px;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center}
+ #mobileBottomNav .mobile-bottom-item{width:100%;min-width:0;min-height:44px;height:44px;margin:0;padding:2px 0;gap:2px;font-size:10px;line-height:1.15;border-radius:20px;box-sizing:border-box}
+ #mobileBottomNav .mobile-bottom-item svg{width:18px;height:18px;flex-shrink:0}
+ #mobileBottomNav .mobile-bottom-item span{max-width:100%;white-space:nowrap;line-height:1.15}
+ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:300px){
+ #mobileBottomNav{left:max(8px,env(safe-area-inset-left,0px));right:max(8px,env(safe-area-inset-right,0px));gap:1px;padding-inline:3px}
+ #mobileBottomNav .mobile-bottom-item{font-size:9px}
+}
+</style>
 <style id="quiz-euler-style">#theoryQuizCard .quiz-euler-figure{background:transparent;max-width:320px;margin:6px auto 16px;padding:0}#theoryQuizCard .quiz-euler-figure .theory-euler-svg{width:100%;max-width:280px;height:auto}#theoryQuizCard .quiz-euler-figure .euler-highlight{fill:#8fd1ec}html[data-theme=dark] #theoryQuizCard .quiz-euler-figure .euler-highlight{fill:#3985a3}#theoryQuizCard .theory-quiz-review .quiz-euler-figure{max-width:200px;margin:6px 0}</style>
 <style id="quiz-graph-style">#theoryQuizCard .quiz-graph-figure{width:100%;max-width:320px;margin:6px auto 16px}#theoryQuizCard .quiz-graph-inner{min-width:0;background:var(--white)}#theoryQuizCard .quiz-graph-inner .theory-linear-svg{width:100%;max-width:300px;height:auto;display:block;margin:auto}#theoryQuizCard .quiz-graph-compare{max-width:620px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#theoryQuizCard .quiz-graph-comparison-label{text-align:center;font-size:18px;margin-bottom:4px}#theoryQuizCard .theory-quiz-review .quiz-graph-figure{margin:8px 0;max-width:250px}#theoryQuizCard .theory-quiz-review .quiz-graph-compare{max-width:500px}@media(max-width:480px){#theoryQuizCard .quiz-graph-compare{grid-template-columns:1fr;gap:8px}#theoryQuizCard .quiz-graph-compare .theory-linear-svg{max-width:200px}}</style>
 </head>
