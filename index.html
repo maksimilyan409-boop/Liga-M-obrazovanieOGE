@@ -2600,6 +2600,27 @@ html[data-theme=dark] .exam-flag[aria-pressed=true]{background:#4b3b22;color:#f3
  .hw-unified-dialog .hw-bank-actions{flex:1;width:auto;min-width:0}
  .hw-unified-dialog .hw-bank-summary{font-size:10px}.hw-unified-dialog .hw-bank-apply{font-size:11px;padding:6px 8px}
 }
+
+#practiceView.favorites-open>:not(#favoritesView){display:none!important}
+#favoritesView[hidden],#favoritesPagination[hidden]{display:none!important}
+main:has(#practiceView.favorites-open:not([hidden]))>.catalog-intro .catalog-summary{display:none}
+.favorites-heading{margin:0 0 12px}.favorites-heading p{margin:4px 0 0;color:var(--muted)}
+.favorites-panel{background:var(--white);border:1px solid var(--line);border-radius:11px;padding:15px 19px}
+.favorites-filters{display:flex;align-items:center;gap:10px;padding-bottom:13px;border-bottom:1px solid var(--line)}.favorites-filters input{flex:1;min-width:0}.favorites-filters select{min-width:140px;align-self:stretch;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--white);color:var(--text);font:inherit}
+.favorites-group h3{margin:15px 0 4px;font-size:15px;color:var(--muted);font-weight:650}
+.favorite-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.favorite-row:last-child{border-bottom:0}
+.favorite-info{flex:1;min-width:0;display:grid;gap:3px}.favorite-info strong{font-size:15px}.favorite-info small{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.favorite-actions{display:flex;align-items:center;gap:6px;flex:none}.favorite-actions button{font-size:12px;min-height:36px;padding:7px 10px}
+.favorite-bookmark{display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:35px;font-size:12px!important;font-weight:650;padding:6px 10px!important;color:var(--muted);border:1px solid var(--line);border-radius:7px;background:var(--white);cursor:pointer}
+.favorite-bookmark svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.favorite-bookmark[aria-pressed=true]{color:var(--blue);background:var(--l-accent-soft);border-color:var(--l-focus)}
+.favorite-bookmark[aria-pressed=true] svg{fill:currentColor}
+.favorite-bookmark[hidden]{display:none!important}.favorite-remove{color:var(--muted)}
+.favorites-empty{text-align:center;padding:35px 10px;color:var(--muted)}.favorites-empty strong{display:block;color:var(--ink);font-size:17px;margin-bottom:6px}
+.favorites-pagination{display:flex;justify-content:center;align-items:center;gap:12px;padding:12px 0 0;color:var(--muted);font-size:13px}
+#favoritesStatus{margin:5px 0 0;color:var(--l-error);font-size:12px}#favoritesStatus:empty{display:none}
+@media(max-width:600px){main>.catalog-intro .catalog-nav{grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,390px)}.favorites-panel{padding:10px 12px}.favorites-filters{gap:6px}.favorites-filters input,.favorites-filters select{font-size:12px;min-width:0}.favorites-filters select{max-width:115px}.favorite-row{gap:7px}.favorite-actions{gap:4px}.favorite-actions button{font-size:11px;padding:6px 7px}.favorite-bookmark{font-size:11px!important;min-height:32px;padding:5px 7px!important}.favorite-info strong{font-size:14px}}
 </style>
 </head>
 <body>
@@ -2650,9 +2671,9 @@ html[data-theme=dark] .exam-flag[aria-pressed=true]{background:#4b3b22;color:#f3
   <section class="hero catalog-intro" aria-labelledby="catalogTitle">
   <h1 id="catalogTitle">Каталог заданий ОГЭ по математике</h1>
   <div class="catalog-nav" role="group" aria-label="Разделы подготовки">
-    <button type="button" class="catalog-nav-item current" aria-current="page">Каталог заданий</button>
+    <button type="button" class="catalog-nav-item current" id="catalogBankTab" aria-current="page">Каталог заданий</button>
     <button type="button" class="catalog-nav-item" id="catalogExam">Пробный ОГЭ</button>
-    <button type="button" class="catalog-nav-item" id="catalogMistakes">Работа над ошибками</button>
+    <button type="button" class="catalog-nav-item" id="catalogMistakes">Работа над ошибками</button><button type="button" class="catalog-nav-item" id="catalogFavorites">Избранное</button>
   </div>
   <div class="catalog-summary" aria-label="Прогресс подготовки">
     <div class="catalog-summary-stat">
@@ -2694,7 +2715,7 @@ html[data-theme=dark] .exam-flag[aria-pressed=true]{background:#4b3b22;color:#f3
   <div id="theoryTrainerView" hidden><div class="section-head"><div><h2>Тренажёр по теории</h2><p>Проверь, насколько хорошо ты помнишь правила и формулы.</p></div></div><article class="theory-card theory-quiz-card" id="theoryQuizCard"></article></div>
   <div id="theoryFlashcardsView" hidden><div class="section-head"><div><h2>Карточки формул</h2><p>Вспоминай правила и формулы самостоятельно.</p></div></div><article class="theory-card theory-quiz-card" id="theoryFlashcardsCard"></article></div>
 </section>
-<section id="practiceView">
+<section id="practiceView"><section id="favoritesView" hidden><div class="section-head favorites-heading"><div><h2>Избранные задания</h2><p id="favoritesCount"></p></div></div><div class="favorites-panel"><div class="favorites-filters"><input id="favoritesSearch" type="search" placeholder="Поиск по номеру или теме" aria-label="Поиск избранных заданий"><select id="favoritesFilter" aria-label="Номер задания"><option value="">Все номера</option></select></div><div id="favoritesList"></div><p id="favoritesStatus" role="status" aria-live="polite"></p><div id="favoritesPagination" class="favorites-pagination" hidden><button type="button" id="favoritesPrev" class="secondary">← Назад</button><span id="favoritesPage"></span><button type="button" id="favoritesNext" class="secondary">Далее →</button></div></div></section>
 <section id="catalogHome" class="catalog-home" aria-label="Подготовка сегодня">
  <article class="home-card home-resume"><div class="home-card-head"><h2 id="homeResumeHeading">Продолжить подготовку</h2><button type="button" class="home-jump" id="homeJumpCatalog">Все задания ↓</button></div><div class="home-resume-copy"><strong id="homeResumeTitle"></strong><p id="homeResumeDetail"></p></div><div class="home-resume-track" id="homeResumeTrack" hidden><span></span></div><button type="button" class="primary home-card-action" id="homeResumeButton">Продолжить →</button></article>
  <article class="home-card home-recommendations"><div class="home-card-head"><h2>Рекомендуем повторить</h2></div><div id="homeRecommendationsList" class="home-recommendations-list"></div><p id="homeRecommendationsEmpty" class="home-recommendations-empty">Рекомендации появятся после решения нескольких разных задач.</p></article>
@@ -3295,7 +3316,7 @@ window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OG
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory-prototypes.js?v=20261229-flashpicker1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-history1"></script><script src="homework-notifications.js?v=20261229-noticedismiss1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script><script src="student-activity.js?v=20261229-activity1"></script><script src="back-navigation.js?v=20261229-teacherdash1"></script>
+</script><script src="theory-prototypes.js?v=20261229-flashpicker1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-history1"></script><script src="homework-notifications.js?v=20261229-noticedismiss1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script><script src="student-activity.js?v=20261229-activity1"></script><script src="back-navigation.js?v=20261230-favorites1"></script>
 <script src="lesson-notes.js?v=20261229-notenotice1"></script>
 <script src="teacher-dashboard.js?v=20261230-weakhw1"></script>
 <script src="student-dashboard.js?v=20261229-notenotice1"></script>
@@ -3339,7 +3360,7 @@ document.getElementById("catalogMistakes").addEventListener("click",()=>document
 })();
 </script><script>
 for(const id of ["examCatalogReturn","mistakesCatalogReturn"])document.getElementById(id).addEventListener("click",()=>{document.getElementById("practiceNav").click();for(const workspace of document.querySelectorAll('#practiceView > section[id^="fipi"][id$="Workspace"]:not([hidden])'))workspace.querySelector(".workspace-head .close")?.click();window.OGEPracticeTopicNavigation?.close(false);window.scrollTo({top:0,behavior:"instant"});});
-</script><script src="catalog-home.js?v=20261229-fold1"></script></body></html>
+</script><script src="catalog-home.js?v=20261229-fold1"></script><script src="favorites.js?v=20261230-favorites1"></script></body></html>
 
 
 
