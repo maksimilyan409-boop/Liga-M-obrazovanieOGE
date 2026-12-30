@@ -106,12 +106,12 @@
  function snapshot(){return cards.map(c=>({prompt:c.condition.value,math:c.math.value,image:c.image,points:Number(c.points.value),expected:c.expected.value}));}
  function restore(items){cards.splice(0);document.getElementById("hwCustomPlan").replaceChildren();for(const item of Array.isArray(items)?items.slice(0,30):[])add(item,false);onChange();}
  function validate(){if(cards.some(c=>c.pending))return "Дождитесь загрузки скриншота.";const tasks=collect();if(tasks.some(t=>!t.prompt&&!t.math&&!t.image))return "Заполните условие, формулу или прикрепите скриншот в каждом своём задании.";if(tasks.reduce((n,t)=>n+t.image.length,0)>2400000)return "Слишком много изображений в одной работе. Разделите её на две части.";return "";}
- async function draw(box,item,homeworkId,index,studentId){
+ async function draw(box,item,homeworkId,index,studentId,taskKey){
   if(item.prompt)box.append(E("div","hw-custom-prompt",item.prompt));
   if(item.math){const m=E("div","hw-custom-math-display");renderMath(m,item.math);box.append(m);}
   if(item.hasImage){const holder=E("div","hw-custom-image-holder","Загружаем скриншот…");box.append(holder);
    // Request the image only when this task is opened, not on every homework polling request.
-   try{const d=await api("homework-image?id="+encodeURIComponent(homeworkId)+"&index="+index+(studentId?"&studentId="+encodeURIComponent(studentId):""));if(!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d.image))throw Error("Invalid image");const img=E("img","hw-custom-image");img.alt="Условие задачи";img.src=d.image;holder.replaceChildren(img);}catch{holder.replaceChildren(E("span","","Не удалось загрузить скриншот."),B("Повторить",()=>{holder.remove();const only={hasImage:true};draw(box,only,homeworkId,index,studentId);}));}
+   try{const d=await api("homework-image?id="+encodeURIComponent(homeworkId)+"&index="+index+(taskKey?"&key="+encodeURIComponent(taskKey):"")+(studentId?"&studentId="+encodeURIComponent(studentId):""));if(!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d.image))throw Error("Invalid image");const img=E("img","hw-custom-image");img.alt="Условие задачи";img.src=d.image;holder.replaceChildren(img);}catch{holder.replaceChildren(E("span","","Не удалось загрузить скриншот."),B("Повторить",()=>{holder.remove();const only={hasImage:true};draw(box,only,homeworkId,index,studentId,taskKey);}));}
   }
  }
  window.OGECustomHomework={mount(fn){onChange=fn;document.getElementById("hwCustomAdd").onclick=()=>add();},count:()=>cards.length,pending:()=>cards.some(c=>c.pending),snapshot,restore,collect,validate,draw,renderMath};

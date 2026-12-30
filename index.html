@@ -2681,6 +2681,13 @@ html[data-theme=dark] #examView .exam-navigator .exam-number.active{outline-colo
 #homeworkView .hw-drafts-remove{color:#a73535}
 @media(max-width:600px){#homeworkView .hd-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}#homeworkView .hw-drafts-list{padding:13px}#homeworkView .hw-drafts-row{align-items:stretch;flex-direction:column;gap:8px}#homeworkView .hw-drafts-actions{width:100%}#homeworkView .hw-drafts-actions button{flex:1}}
 </style>
+<style id="hw-edit-styles">
+#hwBuilder .hw-edit-notice{margin:0 0 15px;padding:10px 12px;border-left:3px solid #214773;background:var(--bg);border-radius:5px;font-size:13px;line-height:1.45}
+#hwBuilder .hw-edit-notice[hidden],#hwBuilder .hw-builder-submit button[hidden]{display:none!important}
+#hwList .hw-edit-work{white-space:nowrap;min-height:36px;font-size:13px}
+#hwTeacher .hd-tab:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:600px){#hwList .hw-edit-work{min-height:38px;flex:1}}
+</style>
 </head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -3353,7 +3360,7 @@ try{
   if(reload&&old?.scope===accountScope&&["practice","account","homework","exam","mistakes","theory","challenge"].includes(old.view))savedPagePosition=old;
 }catch{}
 window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OGEFinishPageRestore?.();</script><script src="data6.js"></script><script src="data8.js"></script><script src="app.js?v=20261229-mastery1"></script><script src="trainer6.js"></script><script src="task6-solutions.js?v=20261229-complex3"></script><script src="trainer8.js?v=20261229-format2"></script><script src="task8-solutions.js?v=20261229-rootpower3"></script>
-<script src="cloud-config.js?v=20261229-cloudflare1"></script><script src="accounts-smooth.js?v=20261229-teacherdash1"></script><script src="lazy-sections.js?v=20261229-root4"></script><script src="mistakes.js?v=20261229-comfort1"></script><script src="exam.js?v=20261230-compactfinal3"></script><script src="exam-reference.js?v=20261230-reference1"></script><script src="homework-custom.js?v=20261229-builderdraft1"></script><script src="homework-student-names.js?v=20261230-multidrafts1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
+<script src="cloud-config.js?v=20261229-cloudflare1"></script><script src="accounts-smooth.js?v=20261229-teacherdash1"></script><script src="lazy-sections.js?v=20261229-root4"></script><script src="mistakes.js?v=20261229-comfort1"></script><script src="exam.js?v=20261230-compactfinal3"></script><script src="exam-reference.js?v=20261230-reference1"></script><script src="homework-custom.js?v=20261230-edit1"></script><script src="homework-student-names.js?v=20261230-edit1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
 (function(){
   const trigger=document.getElementById('trainerTrigger');
   const account=document.getElementById('accountNav');
