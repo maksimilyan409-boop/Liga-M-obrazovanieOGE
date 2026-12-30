@@ -2875,20 +2875,6 @@ html[data-theme=dark] .hw-bank-task-status[data-status=partial],html[data-theme=
  .primary,.secondary,#practiceView .task-grid .task,#practicalPrototypeCards .prototype-card{transition:none!important}
 }
 </style><style id="exam-focus-mode-style">
-/* The exam uses its own non-sticky header. Other site navigation is untouched. */
-#examModeHeader{display:none}
-body:has(#examView:not([hidden])) > header{position:static!important}
-body:has(#examView:not([hidden])) > header .header{display:flex;align-items:center;justify-content:center;min-height:0;padding-top:8px;padding-bottom:8px;gap:0}
-body:has(#examView:not([hidden])) > header .header>.brand,
-body:has(#examView:not([hidden])) > header .header>nav,
-body:has(#examView:not([hidden])) .hw-notify-launcher,
-body:has(#examView:not([hidden])) .hw-notify-toasts,
-body:has(#examView:not([hidden])) .hw-notify-side,
-body:has(#examView:not([hidden])) .hw-notify-mobile-area{display:none!important}
-body:has(#examView:not([hidden])) #examModeHeader{display:flex;align-items:center;width:100%;max-width:1180px;gap:18px;min-width:0}
-.exam-mode-brand{display:flex;align-items:center;gap:8px;white-space:nowrap;color:var(--navy);font-size:15px;flex-shrink:0}
-.exam-mode-title{font-size:18px;font-weight:650;line-height:1.2;color:var(--ink);margin:0;padding-left:18px;border-left:1px solid var(--line);white-space:nowrap}
-#examCatalogReturn.exam-mode-exit{margin-left:auto;min-height:36px;font-size:12px;padding:7px 12px;color:var(--blue);white-space:nowrap}
 #examView{max-width:1180px;margin:0 auto}
 #examView #examRun>.exam-card{margin-bottom:8px}
 #examView #examSessionBar{padding:10px 15px}
@@ -2921,10 +2907,6 @@ body:has(#examView:not([hidden])) #examModeHeader{display:flex;align-items:cente
  #examView #examNavigator .exam-grid{flex-wrap:wrap}
 }
 @media(max-width:640px){
- body:has(#examView:not([hidden])) #examModeHeader{gap:8px}
- .exam-mode-brand>strong{display:none}
- .exam-mode-title{font-size:15px;padding-left:8px}
- #examCatalogReturn.exam-mode-exit{font-size:11px;padding:6px 7px;min-height:34px}
  #examView #examSessionBar{padding:9px 10px}
  #examView #examSessionBar .exam-top{gap:7px;flex-wrap:nowrap}
  #examView #examSessionBar .exam-top>div{display:grid;align-content:center;gap:3px}
@@ -3100,8 +3082,7 @@ body:has(#examView:not([hidden])) #examModeHeader{display:flex;align-items:cente
  #mobileBottomNav .mobile-bottom-item:focus-visible{outline:2px solid var(--l-focus);outline-offset:-2px}
  .header nav{display:block;width:0;height:0;margin:0;padding:0}
  .header nav>#trainerMenu,.header nav>#theoryMenu,.header nav>#examNav,.header nav>#homeworkNav,.header nav>#challengeNav{display:none!important}
- body:not(:has(#examView:not([hidden]))){padding-bottom:calc(67px + env(safe-area-inset-bottom,0px))}
- body:has(#examView:not([hidden])) #mobileBottomNav{display:none!important}
+ body{padding-bottom:calc(67px + env(safe-area-inset-bottom,0px))}
  #mobileBottomNav:has(button:focus-visible){z-index:46}
 }
 @media(max-width:375px){#mobileBottomNav{gap:2px;padding-left:5px;padding-right:5px}#mobileBottomNav .mobile-bottom-item{font-size:10.5px}}
@@ -3179,7 +3160,7 @@ html[data-theme=dark] #challengeView .cc-day[aria-pressed=true],html[data-theme=
  html[data-theme=dark] #mobileBottomNav{background:rgba(35,51,70,.93);border-color:rgba(169,188,213,.25);box-shadow:0 7px 25px rgba(0,0,0,.32),0 1px 3px rgba(0,0,0,.22)}
  html[data-theme=dark] #mobileBottomNav .mobile-bottom-item{color:#c1cedd}
  html[data-theme=dark] #mobileBottomNav .mobile-bottom-item[aria-current="page"]{background:rgba(86,125,170,.34);color:#c3e1ff;font-weight:750}
- body:not(:has(#examView:not([hidden]))){padding-bottom:calc(83px + env(safe-area-inset-bottom,0px))}
+ body{padding-bottom:calc(83px + env(safe-area-inset-bottom,0px))}
 }
 @media(max-width:375px){
  #mobileBottomNav{left:8px;right:8px;padding:4px;gap:2px;border-radius:21px}
@@ -3187,6 +3168,29 @@ html[data-theme=dark] #challengeView .cc-day[aria-pressed=true],html[data-theme=
 }
 </style>
 <style id="challenge-locked-day-style">.cc-today.cc-locked{background:var(--l-surface,#e9edf2);color:var(--muted);font-weight:600}.cc-day[data-locked=true]:not([aria-pressed=true]){opacity:.68}.cc-day[data-locked=true] .cc-dot{opacity:.75}@media(max-width:360px){.cc-today.cc-locked{font-size:10px;padding:4px 5px}}</style>
+<style id="exam-persistent-nav-style">
+#examModeHeader{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 15px}
+#examModeHeader .exam-mode-title{font-size:clamp(23px,3vw,30px);line-height:1.2;color:var(--ink);margin:0}
+#examModeHeader p{margin:4px 0 0;color:var(--muted);font-size:13px}
+#examModeHeader #examCatalogReturn{white-space:nowrap;min-height:35px;font-size:12px;padding:7px 12px}
+@media(max-width:720px){#examModeHeader{margin-bottom:10px;gap:8px}#examModeHeader .exam-mode-title{font-size:21px}#examModeHeader p{font-size:11px}#examModeHeader #examCatalogReturn{min-height:34px;padding:5px 8px;font-size:11px}}
+/* Future days are visually distinct but remain selectable for preview. */
+#challengeView .cc-day[data-locked=true]{opacity:1;background:#e8ebef;color:#788493;border-color:#d8dde4}
+#challengeView .cc-day[data-locked=true][aria-pressed=true]{background:#dce1e8;border:2px solid #9ca9ba;color:#657386}
+#challengeView .cc-day[data-locked=false][data-complete=true]{background:#e2f2e8;color:#237354;border-color:#b8daca}
+#challengeView .cc-day[data-locked=false][aria-pressed=true]{border:2px solid var(--l-focus,#285386)}
+.cc-lock-icon{width:12px;height:12px;flex:none;display:inline-block;vertical-align:middle}
+#challengeView .cc-day .cc-lock-icon{color:inherit;width:11px;height:11px}
+#challengeView .cc-today.cc-locked{display:inline-flex;align-items:center;gap:4px;background:#e4e8ed;color:#657386;font-weight:650}
+#challengeView .cc-rows[data-locked=true] .cc-row-text{color:#8793a2}
+#challengeView #challengeFuture:not([hidden]){padding:9px 0 0;border-top:1px solid var(--line);margin:0;color:#657386}
+html[data-theme=dark] #challengeView .cc-day[data-locked=true]{background:#25303d;color:#a6b0bd;border-color:#364352}
+html[data-theme=dark] #challengeView .cc-day[data-locked=true][aria-pressed=true]{background:#344353;border-color:#8393a8;color:#d6e0ed}
+html[data-theme=dark] #challengeView .cc-day[data-locked=false][data-complete=true]{background:#1b3b31;color:#83d6a5;border-color:#3e745a}
+html[data-theme=dark] #challengeView .cc-today.cc-locked{background:#344353;color:#c3ceda}
+html[data-theme=dark] #challengeView .cc-rows[data-locked=true] .cc-row-text,html[data-theme=dark] #challengeView #challengeFuture:not([hidden]){color:#a6b0bd}
+@media(max-width:360px){#challengeView .cc-today.cc-locked{gap:3px;padding:4px;font-size:10px}.cc-lock-icon{width:10px;height:10px}}
+</style>
 </head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -3231,11 +3235,7 @@ html[data-theme=dark] #challengeView .cc-day[aria-pressed=true],html[data-theme=
       </div>
     </div>
   </nav>
-  <div class="exam-mode-header" id="examModeHeader">
-    <div class="exam-mode-brand"><span class="logo">М</span><strong>ЛИГА М</strong></div>
-    <h1 class="exam-mode-title">Пробный ОГЭ</h1>
-    <button type="button" class="secondary exam-mode-exit" id="examCatalogReturn">← Выйти к каталогу</button>
-  </div></div></header>
+</div></header>
 <main class="shell">
   <section class="hero catalog-intro" aria-labelledby="catalogTitle">
   <h1 id="catalogTitle">Каталог заданий ОГЭ по математике</h1>
@@ -3788,6 +3788,7 @@ html[data-theme=dark] #challengeView .cc-day[aria-pressed=true],html[data-theme=
  <div class="exam-card" id="hwSubmitCard"><p class="muted" id="hwSubmitNote">Ответы сохраняются в браузере до отправки. После отправки изменять их нельзя.</p><button class="primary" id="hwSubmit">Отправить преподавателю</button></div>
 </div></section>
 <section id="examView" hidden>
+  <div class="exam-mode-header" id="examModeHeader"><div><h1 class="exam-mode-title">Пробный ОГЭ</h1><p>Математика · экзаменационный режим</p></div><button type="button" class="secondary exam-mode-exit" id="examCatalogReturn">← К каталогу</button></div>
 
   <div class="exam-card" id="examIntro">
     <h3>Готов проверить свои знания?</h3>
@@ -3914,7 +3915,7 @@ window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OG
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory-prototypes.js?v=20261229-flashpicker1"></script><script src="challenge-mobile.js?v=20261230-login2"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-history1"></script><script src="homework-notifications.js?v=20261229-noticedismiss1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261230-favrestore1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script><script src="student-activity.js?v=20261229-activity1"></script><script src="back-navigation.js?v=20261230-favreview1"></script>
+</script><script src="theory-prototypes.js?v=20261229-flashpicker1"></script><script src="challenge-mobile.js?v=20261230-lock3"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-history1"></script><script src="homework-notifications.js?v=20261229-noticedismiss1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261230-favrestore1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script><script src="student-activity.js?v=20261229-activity1"></script><script src="back-navigation.js?v=20261230-favreview1"></script>
 <script src="lesson-notes.js?v=20261229-notenotice1"></script>
 <script src="teacher-dashboard.js?v=20261230-weakhw1"></script>
 <script src="student-dashboard.js?v=20261230-activity1"></script>
