@@ -2134,18 +2134,20 @@ buildSheetNavigation();
 function buildMobileSheetPicker(){
  const trigger=$t("sheetPickerTrigger"),wrapper=trigger.parentElement;
  const panel=element("div","sheet-mobile-groups");panel.id="sheetPickerGroups";panel.hidden=true;panel.setAttribute("role","region");panel.setAttribute("aria-label","Разделы шпаргалок");
- const entries=new Map(),categories=new Map();let opened=false;
- function setOpen(v){opened=v;panel.hidden=!v;trigger.setAttribute("aria-expanded",String(v));wrapper.classList.toggle("is-expanded",v);if(v)for(const [topic,d] of categories)d.open=topic===sheetGroupFor(current);}
- for(const [topic,sections] of sheetGroups){
-  const details=element("details","sheet-category sheet-mobile-category"),summary=element("summary","sheet-category-title");summary.append(element("span","",topic),element("span","sheet-sidebar-chevron"));details.append(summary);
-  summary.addEventListener("click",e=>{e.preventDefault();const next=!details.open;for(const d of categories.values())d.open=false;details.open=next;});
-  const list=element("div","sheet-category-items");
-  for(const n of sections){const button=navButton("","sheet-mobile-topic",()=>{setNumber(n);trigger.focus({preventScroll:true});requestAnimationFrame(()=>wrapper.scrollIntoView({block:"start",behavior:"instant"}));});button.append(element("span","",groups[n][0]),element("span","sheet-mobile-mark","✓"));button.dataset.sheet=String(n);entries.set(n,button);list.append(button);}
-  details.append(list);panel.append(details);categories.set(topic,details);
+ const names=["Практические задачи","Алгебра","Вероятность","Геометрия","Вторая часть"],ranges=["№1–5","№6–9, №11–14","№10","№15–19","№20–22"];
+ let opened=false,level=-1;
+ function setOpen(v){opened=v;level=-1;panel.hidden=!v;trigger.setAttribute("aria-expanded",String(v));wrapper.classList.toggle("is-expanded",v);if(v)render();else panel.replaceChildren();}
+ function render(){
+  panel.replaceChildren();panel.setAttribute("aria-label",level===-1?"Разделы шпаргалок":names[level]);
+  if(level===-1){const list=element("div","sheet-drill-list sheet-drill-categories");for(let i=0;i<sheetGroups.length;i++){
+   const b=navButton("","sheet-drill-category",()=>{level=i;render();panel.querySelector(".sheet-drill-back")?.focus({preventScroll:true});});b.dataset.group=String(i);const labels=element("span","sheet-drill-labels");labels.append(element("strong","",names[i]),element("small","",ranges[i]));const chevron=element("span","sheet-drill-arrow");chevron.setAttribute("aria-hidden","true");b.append(labels,chevron);list.append(b);
+  }panel.append(list);return;}
+  const prev=level,back=navButton("Все разделы","sheet-drill-back",()=>{level=-1;render();panel.querySelector('[data-group="'+prev+'"]')?.focus({preventScroll:true});});const arrow=element("span","sheet-drill-arrow");arrow.setAttribute("aria-hidden","true");back.prepend(arrow);panel.append(back,element("h3","sheet-drill-heading",names[level]));
+  const list=element("div","sheet-drill-list sheet-drill-topics");for(const n of sheetGroups[level][1]){const selected=n===current;const button=navButton("","sheet-mobile-topic"+(selected?" active":""),()=>{setNumber(n);trigger.focus({preventScroll:true});requestAnimationFrame(()=>wrapper.scrollIntoView({block:"start",behavior:"instant"}));});button.append(element("span","",groups[n][0]),element("span","sheet-mobile-mark","✓"));button.dataset.sheet=String(n);if(selected)button.setAttribute("aria-current","page");list.append(button);}panel.append(list);
  }
  wrapper.append(panel);trigger.addEventListener("click",()=>setOpen(!opened));
- wrapper.addEventListener("keydown",e=>{if(e.key==="Escape"&&opened){e.preventDefault();setOpen(false);trigger.focus({preventScroll:true});}});
- syncMobileSheetPicker=()=>{for(const [number,button] of entries){const selected=number===current;button.classList.toggle("active",selected);if(selected)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");}setOpen(false);};
+ wrapper.addEventListener("keydown",e=>{if(e.key==="Escape"&&opened){e.preventDefault();if(level!==-1)panel.querySelector(".sheet-drill-back")?.click();else{setOpen(false);trigger.focus({preventScroll:true});}}});
+ syncMobileSheetPicker=()=>setOpen(false);
  const media=matchMedia("(max-width:850px)");media.addEventListener("change",()=>setOpen(false));
  const header=document.querySelector("header");
  const updateTop=()=>{if(!header)return;const pos=getComputedStyle(header).position;wrapper.style.setProperty("--sheet-picker-top",((pos==="sticky"||pos==="fixed")?header.getBoundingClientRect().height:0)+"px");};
