@@ -3205,25 +3205,11 @@ html[data-theme=dark] #challengeView .cc-day[data-locked=true][aria-pressed=true
 /* Clear keyboard focus without a colorful double outline. */
 :root{accent-color:var(--l-accent)}
 </style>
-<style id="sky-accent-palette">
-/* Graphite surfaces and actions; sky blue only for navigation, links and selection. */
-:root{--blue:#087da7;--l-focus:#1697c4;--l-accent-soft:#eef8fc;--l-active:#b7dce9;--sky-ink:#087da7;--sky-soft:#eaf6fb;--sky-border:#8cc9df}
-html[data-theme=dark]{--blue:#62caef;--l-focus:#62caef;--l-accent-soft:#26343b;--l-active:#426a7b;--sky-ink:#62caef;--sky-soft:#263a43;--sky-border:#47798e}
-:is(html[data-theme=light],html[data-theme=dark]) .header :is(.nav.active,.trainer-trigger.active),:is(html[data-theme=light],html[data-theme=dark]) .header .trainer-menu:has(.nav.active)>.trainer-trigger{background:var(--sky-soft);color:var(--sky-ink)}
-:is(html[data-theme=light],html[data-theme=dark]) .catalog-nav .catalog-nav-item.current{background:var(--sky-soft);color:var(--sky-ink);border-color:var(--sky-border)}
-:is(html[data-theme=light],html[data-theme=dark]) #mobileBottomNav .mobile-bottom-item[aria-current="page"]{background:var(--sky-soft);color:var(--sky-ink)}
-:is(html[data-theme=light],html[data-theme=dark]) :is(.theory-number.active,.sheet-picker-category.active,.sheet-picker-item.active,.practice-mode-button[aria-pressed=true],.practice-dialog-option[aria-pressed=true],.flash-mode.active,.hw-unified-number.active,.theory-quiz-mode.active){background:var(--sky-soft);color:var(--sky-ink);border-color:var(--sky-border)}
-:is(html[data-theme=light],html[data-theme=dark]) #theoryNumbers .theory-number.active{background:var(--sky-soft);color:var(--sky-ink);box-shadow:inset 3px 0 var(--l-focus)}
-:is(html[data-theme=light],html[data-theme=dark]) .flash-mode.active .flash-mode-count{color:inherit}
-:is(html[data-theme=light],html[data-theme=dark]) .quiz-setup-controls .theory-quiz-mode.active{background:var(--sky-soft);color:var(--sky-ink);border-color:var(--sky-border)}
-:is(html[data-theme=light],html[data-theme=dark]) #practiceView .practical-one-card .prototype-tab.active{background:var(--sky-soft);color:var(--sky-ink);border-color:var(--sky-border)}
-:is(html[data-theme=light],html[data-theme=dark]) #examView .exam-navigator .exam-number.active{outline-color:var(--l-focus)}
-:is(html[data-theme=light],html[data-theme=dark]) #challengeView .cc-day[data-locked=false][aria-pressed=true]:not([data-complete=true]){background:var(--sky-soft);color:var(--sky-ink);border-color:var(--l-focus)}
-:is(html[data-theme=light],html[data-theme=dark]) .hw-bank-card.is-selected{border-color:var(--l-focus);box-shadow:inset 0 0 0 1px var(--l-focus)}
-:is(html[data-theme=light],html[data-theme=dark]) .practice-dialog-card:has(.practice-dialog-option[aria-pressed=true]){border-color:var(--sky-border)}
-:is(html[data-theme=light],html[data-theme=dark]) .theory-quiz-option.selected:not(.correct):not(.wrong){border-color:var(--l-focus)}
-:is(html[data-theme=light],html[data-theme=dark]) :is(.hd-filter.hd-assigned[aria-pressed=true]){background:var(--l-warn-soft);border-color:var(--l-warn-border);color:var(--l-warn)}
-:is(html[data-theme=light],html[data-theme=dark]) :is(.hd-filter.hd-checked[aria-pressed=true]){background:var(--l-success-soft);border-color:var(--l-success-border);color:var(--l-success)}
+<style id="nav-only-sky-highlight">
+:root{--nav-current-ink:#087da7;--nav-current-bg:#eaf6fb}
+html[data-theme=dark]{--nav-current-ink:#62caef;--nav-current-bg:#263a43}
+:is(html[data-theme=light],html[data-theme=dark]) .header :is(.nav.active,.trainer-trigger.active),:is(html[data-theme=light],html[data-theme=dark]) .header .trainer-menu:has(.nav.active)>.trainer-trigger{background:var(--nav-current-bg);color:var(--nav-current-ink)}
+:is(html[data-theme=light],html[data-theme=dark]) #mobileBottomNav .mobile-bottom-item[aria-current="page"]{background:var(--nav-current-bg);color:var(--nav-current-ink)}
 </style>
 </head>
 <body>
