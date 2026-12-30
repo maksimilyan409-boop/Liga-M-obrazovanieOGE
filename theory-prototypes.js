@@ -1572,11 +1572,6 @@ qadd(7,"Какой приём помогает сравнивать положи
  ];
  for(const e of examples)q13("Выбери решение неравенства f(x) "+e.sign+" 0.",e.answer,e.wrong,e.explain,{mathPromptText:"Выбери решение неравенства.",mathQuestion:form("f(x)",e.sign,"0"),graph:{kind:"inequality",args:[e.up,e.n],alt:"Парабола с ветвями "+(e.up?"вверх":"вниз")+", пересекает ось Ox в точках −"+e.n+" и "+e.n+"."}});
 }
-fact(14,`Как найти следующий член арифметической прогрессии?|прибавить разность d|умножить на d|разделить на d|возвести в квадрат
-Как найти следующий член геометрической прогрессии?|умножить на знаменатель q|прибавить q|вычесть q|разделить на номер
-Формула n-го члена арифметической прогрессии?|aₙ = a₁+(n−1)d|aₙ = a₁·dⁿ|aₙ = a₁+n²|aₙ = a₁−d
-Формула n-го члена геометрической прогрессии?|bₙ = b₁·qⁿ⁻¹|bₙ = b₁+(n−1)q|bₙ = b₁+nq|bₙ = b₁/q`);
-for(let k=2;k<8;k++)num(14,"Первый член арифметической прогрессии 3, разность "+k+". Найди четвёртый член.",3+3*k,"a₄ = a₁ + 3d.");
 fact(15,`Сумма внутренних углов треугольника?|180°|90°|270°|360°
 Теорема Пифагора для катетов a, b и гипотенузы c?|a²+b²=c²|a+b=c|a²−b²=c²|a·b=c²
 Площадь треугольника через сторону a и высоту h?|ah/2|ah|2ah|a+h
@@ -1628,8 +1623,9 @@ for(let k=2;k<8;k++)num(22,"Найди значение функции y = |x−
 
 
 const groupOrder=[1,2,3,26,4,27,...Array.from({length:18},(_,i)=>i+5)];
+const quizGroupOrder=groupOrder.filter(n=>n!==14);
 const bankMap=new Map(quizBank.map(q=>[q.id,q]));
-const topics=[...new Set(groupOrder.map(n=>groups[n][1]))];
+const topics=[...new Set(quizGroupOrder.map(n=>groups[n][1]))];
 const statsKey="oge-theory-quiz-stats-v2";
 let quizStats={};try{const saved=JSON.parse(localStorage.getItem(statsKey)||"{}");if(saved&&typeof saved==="object"&&!Array.isArray(saved)){for(const [id,v] of Object.entries(saved)){if(bankMap.has(id)&&v&&Number.isInteger(v.correct)&&Number.isInteger(v.wrong))quizStats[id]={correct:v.correct,wrong:v.wrong,last:v.last===true};}}}catch{}
 function saveQuizStats(){try{localStorage.setItem(statsKey,JSON.stringify(quizStats));}catch{}}
@@ -1639,7 +1635,7 @@ function validateQuizConfig(saved){
  const config={...quizDefaults};if(!saved||typeof saved!=="object")return config;
  if(["number","topic","random","errors","exam"].includes(saved.mode))config.mode=saved.mode;
  if(topics.includes(saved.topic))config.topic=saved.topic;
- if(groupOrder.includes(Number(saved.group))&&String(saved.group)!==""){config.group=String(saved.group);config.topic=groups[Number(config.group)][1];}
+ if(quizGroupOrder.includes(Number(saved.group))&&String(saved.group)!==""){config.group=String(saved.group);config.topic=groups[Number(config.group)][1];}
  if(config.mode==="number"&&!config.group)config.mode="topic";
  return config;
 }
@@ -1687,7 +1683,7 @@ function renderQuizSetup(panel){
  if(byTopic){
   const categorySelect=quizSelect(fields,"Раздел",[["","Выбери раздел"],...topics.map(name=>[name,name+" · "+quizBank.filter(q=>groups[q.n][1]===name).length])],category,v=>{quizConfig.mode="topic";quizConfig.topic=v;quizConfig.group="";});
   categorySelect.id="quizCategorySelect";
-  const sections=category?groupOrder.filter(n=>groups[n][1]===category):[];
+  const sections=category?quizGroupOrder.filter(n=>groups[n][1]===category):[];
   const topicSelect=quizSelect(fields,"Тема",[["",category?"Все темы раздела":"Сначала выбери раздел"],...sections.map(n=>[String(n),groups[n][0]])],quizConfig.mode==="number"?quizConfig.group:"",v=>{quizConfig.group=v;quizConfig.topic=category;quizConfig.mode=v?"number":"topic";});
   topicSelect.id="quizTopicSelect";topicSelect.disabled=!category;
  }else{
@@ -1711,7 +1707,7 @@ function renderQuizSetup(panel){
  stats.append(summary);
  const list=element("div","quiz-topic-list");
  for(const topic of topics){
-  const sections=groupOrder.filter(n=>groups[n][1]===topic),questions=quizBank.filter(q=>sections.includes(q.n)),known=questions.filter(q=>quizStats[q.id]?.last===true).length;
+  const sections=quizGroupOrder.filter(n=>groups[n][1]===topic),questions=quizBank.filter(q=>sections.includes(q.n)),known=questions.filter(q=>quizStats[q.id]?.last===true).length;
   const details=element("details","quiz-topic-progress");details.open=quizExpandedTopics.has(topic);
   details.addEventListener("toggle",()=>{if(details.open)quizExpandedTopics.add(topic);else quizExpandedTopics.delete(topic);});
   const summary=element("summary","quiz-topic-summary"),title=element("div","quiz-topic-title"),info=element("span","quiz-topic-count",known+" / "+questions.length);
