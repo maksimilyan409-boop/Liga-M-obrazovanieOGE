@@ -2654,7 +2654,7 @@ main:has(#practiceView.favorites-open:not([hidden]))>.catalog-intro .catalog-sum
 .favorites-empty{text-align:center;padding:35px 10px;color:var(--muted)}.favorites-empty strong{display:block;color:var(--ink);font-size:17px;margin-bottom:6px}
 .favorites-pagination{display:flex;justify-content:center;align-items:center;gap:12px;padding:12px 0 0;color:var(--muted);font-size:13px}
 #favoritesStatus{margin:5px 0 0;color:var(--l-error);font-size:12px}#favoritesStatus:empty{display:none}
-@media(max-width:600px){main>.catalog-intro .catalog-nav{grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,390px)}.favorites-panel{padding:10px 12px}.favorites-filters{gap:6px}.favorites-filters input,.favorites-filters select{font-size:12px;min-width:0}.favorites-filters select{max-width:115px}.favorite-row{gap:7px}.favorite-actions{gap:4px}.favorite-actions button{font-size:11px;padding:6px 7px}.favorite-bookmark{font-size:11px!important;min-height:32px;padding:5px 7px!important}.favorite-info strong{font-size:14px}}
+@media(max-width:600px){main>.catalog-intro .catalog-nav{grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,390px)}.favorites-panel{padding:10px 12px}.favorites-filters{gap:6px}.favorites-filters input,.favorites-filters select{font-size:12px;min-width:0}.favorites-filters select{max-width:115px}.favorite-row{gap:7px}.favorite-actions{gap:4px}.favorite-actions button{font-size:11px;padding:6px 7px}.favorite-bookmark{font-size:11px!important;min-height:32px;padding:5px 7px!important}.favorite-info strong{font-size:14px}}
 </style>
 <style id="exam-answer-color-styles">
 #examView .exam-navigator .exam-number.right{background:#e2f3e8;color:#237440;border:1px solid #a4d7b5}
@@ -3079,6 +3079,17 @@ body:has(#examView:not([hidden])) #examModeHeader{display:flex;align-items:cente
 #studentActivityCard .home-activity-note{font-size:13px}
 @media(max-width:600px){#catalogHome{grid-template-columns:minmax(0,1fr);gap:8px}#catalogHome>.home-card{padding:12px 13px;gap:7px}#catalogHome .home-resume-copy strong{font-size:16px}#studentPanel #sd-pane-activity{padding:13px}#studentActivityCard{gap:10px}#studentActivityCard .home-card-head h2{font-size:15px}#studentActivityCard .home-activity-count{font-size:13px}#studentActivityCard .home-activity-grid{grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}#studentActivityCard .home-activity-day{max-height:21px}}
 </style>
+<style id="exam-main-navigation">
+.header #examNav{min-height:44px;white-space:nowrap;flex:0 0 auto}
+@media(max-width:720px){
+.header nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+.header #examNav{display:flex;align-items:center;justify-content:center;min-width:0;width:100%;height:42px;min-height:42px;padding:0 3px;font-size:13px;font-weight:650;line-height:1.2;border-radius:8px}
+}
+@media(max-width:375px){
+.header nav{gap:2px}
+.header .trainer-trigger,.header #examNav,.header #homeworkNav,.header #challengeNav{font-size:11.5px;padding:0 2px}
+}
+</style>
 </head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -3089,7 +3100,6 @@ body:has(#examView:not([hidden])) #examModeHeader{display:flex;align-items:cente
       <button type="button" class="trainer-trigger" id="trainerTrigger" aria-label="Банк заданий"><span class="nav-label-desktop">Банк заданий</span><span class="nav-label-mobile">Задания</span></button>
       <div class="trainer-dropdown" id="trainerDropdown" hidden>
         <button type="button" class="nav active" id="practiceNav">Задания №1–25</button>
-        <button type="button" class="nav" id="examNav">Пробный ОГЭ</button>
         <button type="button" class="nav" id="mistakesNav">Работа над ошибками</button>
       </div>
     </div>
@@ -3101,6 +3111,7 @@ body:has(#examView:not([hidden])) #examModeHeader{display:flex;align-items:cente
         <button type="button" class="nav" id="theoryFlashcardsNav">Карточки формул</button>
       </div>
     </div>
+    <button type="button" class="nav" id="examNav" aria-label="Пробный ОГЭ"><span class="nav-label-desktop">Пробный ОГЭ</span><span class="nav-label-mobile">Пробник</span></button>
     <button class="nav" id="homeworkNav" aria-label="Домашние задания"><span class="nav-label-desktop">Домашние задания</span><span class="nav-label-mobile">ДЗ</span></button>
     <button class="nav" id="challengeNav">Вызов</button>
     <button class="nav" id="progressNav" hidden>Мой прогресс</button>
@@ -3133,7 +3144,6 @@ body:has(#examView:not([hidden])) #examModeHeader{display:flex;align-items:cente
   <h1 id="catalogTitle">Каталог заданий ОГЭ по математике</h1>
   <div class="catalog-nav" role="group" aria-label="Разделы подготовки">
     <button type="button" class="catalog-nav-item current" id="catalogBankTab" aria-current="page">Каталог заданий</button>
-    <button type="button" class="catalog-nav-item" id="catalogExam">Пробный ОГЭ</button>
     <button type="button" class="catalog-nav-item" id="catalogMistakes">Работа над ошибками</button><button type="button" class="catalog-nav-item" id="catalogFavorites">Избранное</button>
   </div>
   <div class="catalog-summary" aria-label="Прогресс подготовки">
@@ -3792,7 +3802,6 @@ window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OG
 <script src="teacher-dashboard.js?v=20261230-weakhw1"></script>
 <script src="student-dashboard.js?v=20261230-activity1"></script>
 <script>
-document.getElementById("catalogExam").addEventListener("click",()=>document.getElementById("examNav").click());
 document.getElementById("catalogMistakes").addEventListener("click",()=>document.getElementById("mistakesNav").click());
 </script><script>
 (function(){
