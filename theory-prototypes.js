@@ -783,7 +783,7 @@ const formulaResize=typeof ResizeObserver==="function"?new ResizeObserver(entrie
     if(!math||!available)continue;
     math.style.fontSize="";
     const natural=math.getBoundingClientRect().width,base=parseFloat(getComputedStyle(math).fontSize);
-    if(natural>available)math.style.fontSize=Math.max(14,Math.floor(base*available/natural*10)/10)+"px";
+    if(natural>available){const size=Math.max(14,Math.floor(base*available/natural*10)/10)+"px";if(entry.target.closest("#theoryCard")&&matchMedia("(max-width:850px)").matches)math.style.setProperty("font-size",size,"important");else math.style.fontSize=size;}
   }
 }):null;
 let tireDiagramId=0;

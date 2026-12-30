@@ -2407,6 +2407,29 @@ html[data-theme=dark] .sheet-picker-item-mark{color:#c3c3c3}
 }
 @media(min-width:851px){.sheet-picker-dialog{max-width:500px;bottom:20px;border-radius:16px}}
 </style>
+<style id="mobile-sheet-compact-content-style">
+@media(max-width:850px){
+ #theoryCard{padding:10px!important;border-radius:12px}
+ #theoryCard>h3{font-size:21px!important;line-height:1.3!important;margin-bottom:12px!important}
+ #theoryCard .sheet-topic-toggle{min-height:44px!important;padding:9px 10px!important;gap:8px}
+ #theoryCard .sheet-topic-toggle .theory-topic-title{font-size:14px!important}
+ #theoryCard .theory-topic-card{margin-bottom:5px!important}
+ #theoryCard .theory-geometry-grid{gap:7px!important;margin-top:8px!important}
+ #theoryCard .theory-geometry-figure{padding:3px 4px 0!important}
+ #theoryCard .theory-geometry-figure .theory-geometry-svg{max-width:205px!important}
+ #theoryCard .theory-geometry-figure .theory-geometry-svg .label,#theoryCard .theory-geometry-figure .theory-geometry-svg .accentLabel{font-size:17px!important}
+ #theoryCard .theory-geometry-title{font-size:14px!important;padding:5px 6px!important}
+ #theoryCard .theory-formula{min-height:46px!important;padding:5px 6px!important}
+ #theoryCard .theory-formula math{font-size:20px!important}
+ #theoryCard .theory-math-grid{gap:7px!important;margin-top:8px!important}
+ #theoryCard .theory-linear-figure .theory-linear-svg{max-width:245px;margin-inline:auto}
+ #theoryCard .theory-linear-caption{font-size:14px!important;min-height:0!important;padding:6px 8px!important}
+ #theoryCard .theory-linear-slope-caption,#theoryCard .line-family-description{font-size:14px!important;min-height:0!important;padding:5px 8px!important}
+ #theoryCard .theory-rules>li>p,#theoryCard .theory-rules .theory-system-intro,#theoryCard .theory-rules .theory-mixtures-text,#theoryCard .theory-rules .movement-memo-steps,#theoryCard .theory-rules .parabola-build-steps,#theoryCard .theory-rules .piecewise-description{font-size:15px!important;line-height:1.5!important}
+ #theoryCard .theory-rules .theory-mixtures-subtitle,#theoryCard .theory-rules .movement-memo-title,#theoryCard .theory-rules .odz-function-title{font-size:17px!important;margin:12px 0 7px!important}
+ #theoryCard .theory-note{font-size:14px!important;line-height:1.5!important;padding:9px!important;margin-top:12px!important}
+}
+</style>
 <style id="sheet-mobile-drilldown-style">
 @media(max-width:850px){
  .theory-sheets-layout .sheet-mobile-select{position:static;top:auto;z-index:auto;display:block;padding:0;border:1px solid var(--line);border-radius:11px;background:var(--white);box-shadow:none;scroll-margin-top:calc(var(--sheet-picker-top,0px) + 10px);min-width:0}
@@ -3998,7 +4021,7 @@ window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OG
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory-prototypes.js?v=20261230-q16-bank1"></script><script src="challenge-mobile.js?v=20261230-lock3"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-history1"></script><script src="homework-notifications.js?v=20261229-noticedismiss1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261230-favrestore1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script><script src="student-activity.js?v=20261229-activity1"></script><script src="back-navigation.js?v=20261230-favreview1"></script>
+</script><script src="theory-prototypes.js?v=20261230-mobile-sheet-compact1"></script><script src="challenge-mobile.js?v=20261230-lock3"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-history1"></script><script src="homework-notifications.js?v=20261229-noticedismiss1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261230-favrestore1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script><script src="student-activity.js?v=20261229-activity1"></script><script src="back-navigation.js?v=20261230-favreview1"></script>
 <script src="lesson-notes.js?v=20261229-notenotice1"></script>
 <script src="teacher-dashboard.js?v=20261230-weakhw1"></script>
 <script src="student-dashboard.js?v=20261230-activity1"></script>
