@@ -251,7 +251,7 @@ async function deleteWorks(items,all){
 }
 function planTotal(){
   const sum=[...$("hwPlan").children].reduce((s,r)=>s+Math.max(0,Number(r.children[2].children[0].value)||0),0)+window.OGECustomHomework.count();
-  $("hwTotal").textContent=sum+" / 30 заданий";$("hwCustomValidation").textContent=window.OGECustomHomework.validate();$("hwAssign").disabled=busy||templateBusy||(builderOwner&&builderOwner!==studentId)||sum<1||sum>30||!!window.OGECustomHomework.validate()||(teacher()&&(!studentId||!listReady||works.length>=40));
+  $("hwTotal").textContent=sum+" / 30 заданий";$("hwCustomValidation").textContent=window.OGECustomHomework.validate();$("hwAssign").disabled=busy||templateBusy||(builderOwner&&builderOwner!==studentId)||sum<1||sum>30||!!window.OGECustomHomework.validate()||(teacher()&&(!studentId||!listReady));
   $("hwTemplateSave").disabled=busy||templateBusy||sum<1||sum>30||!!window.OGECustomHomework.validate()||(builderOwner&&builderOwner!==studentId)||!studentId;
   return sum;
 }
@@ -391,18 +391,73 @@ function addPlan(n=6,initial=null){
   if(Array.isArray(initial?.ids)&&initial.ids.length===Number(count.value))row.dataset.fixedIds=JSON.stringify(initial.ids);
   refreshMode();planTotal();
 }
-async function assign(){
-  if(busy||templateBusy||!studentId||(builderOwner&&builderOwner!==studentId))return;
-  const title=$("hwTitle").value.trim()||"Домашняя работа",due=$("hwDue").value;
-  const plan=bankRows();
-  const customTasks=window.OGECustomHomework.collect(),validation=window.OGECustomHomework.validate();
+// Resolve random rows once, preserving the selected bank IDs and avoiding duplicates.
+function sharedHomeworkPlan(plan){
+  const used=new Set();for(const r of plan)for(const id of r.ids||[]){const key=r.exam+":"+id;if(used.has(key))throw Error("В работе повторяются задания.");used.add(key);}
+  return plan.map(r=>{
+    const groups=bankTaskIds[r.exam]||{},pool=r.group?groups[r.group]||[]:Object.values(groups).flat();
+    const byId=new Map(pool.map(id=>[String(id),id]));
+    if(r.ids){if(r.ids.length!==r.count||r.ids.some(id=>!byId.has(String(id))))throw Error("Проверьте выбранные задания.");return {...r,ids:r.ids.map(id=>byId.get(String(id)))};}
+    const available=[...byId.values()].filter(id=>!used.has(r.exam+":"+id));
+    if(available.length<r.count)throw Error("Недостаточно разных задач в выбранном прототипе.");
+    const ids=[];for(let i=0;i<r.count;i++){const id=available.splice(Math.floor(Math.random()*available.length),1)[0];used.add(r.exam+":"+id);ids.push(id);}return {...r,ids};
+  });
+}
+function assign(){
+  if(!teacher()||busy||templateBusy||!studentId||(builderOwner&&builderOwner!==studentId)||document.querySelector(".hw-assign-dialog[open]"))return;
+  const title=$("hwTitle").value.trim()||"Домашняя работа",due=$("hwDue").value,sourcePlan=bankRows(),customTasks=window.OGECustomHomework.collect(),validation=window.OGECustomHomework.validate();
   if(validation){status(validation);return;}
-  if((!plan.length&&!customTasks.length)||plan.some(r=>!Number.isInteger(r.count)||r.count<1)||planTotal()>30){status("Выберите от 1 до 30 заданий.");return;}
-  const who=studentId,pupil=teacherStudentLabel(pupilRows.find(p=>p.id===who))||"ученику";
-  if(!confirm("Назначить «"+title+"» только ученику "+pupil+"?"))return;
-  saveBuilderNow();busy=true;lockBuilder(true);$("hwAssign").disabled=true;status("Назначаем работу…");
-  try{const d=await api(plan.some(r=>r.ids)?"homework-create-fixed":customTasks.length?"homework-create-custom":"homework-create",{studentId:who,title,due,plan,...(customTasks.length||plan.some(r=>r.ids)?{customTasks}:{})});const cleared=resetBuilder();if(active&&studentId===who){works.unshift(d.homework);listReady=true;hwFilter="all";hwPage=0;setPane("list");status("Работа назначена: "+pupil+"."+(cleared?"":" Черновик не удалось удалить из браузера."));}}
-  catch(err){if(active)status((customTasks.length||plan.some(r=>r.ids))&&err.status===404?"Сервер ещё не поддерживает свои задания. Обновите серверную часть.":err.message);}finally{busy=false;lockBuilder(false);planTotal();if(active&&teacher())renderList();}
+  const total=planTotal();if((!sourcePlan.length&&!customTasks.length)||sourcePlan.some(r=>!Number.isInteger(r.count)||r.count<1)||total>30){status("Выберите от 1 до 30 заданий.");return;}
+  const owner=studentId, pupils=pupilRows.slice(),available=pupils.filter(p=>!(p.id===owner&&listReady&&works.length>=40));
+  const selection=new Set(available.some(p=>p.id===owner)?[owner]:[]),results=new Map();let sending=false,submitted=false,sharedPlan=null,successCount=0,ambiguous=0,cleared=true;
+  const dialog=e("dialog","hw-assign-dialog"), header=e("div","hw-assign-header"),heading=e("div"),h=e("h2","","Назначить домашнее задание"),meta=e("p","muted",title+" · "+total+" заданий"),close=btn("secondary hw-assign-close","×",()=>dialog.close());close.setAttribute("aria-label","Закрыть");h.id="hw-assign-title";dialog.setAttribute("aria-labelledby",h.id);heading.append(h,meta);header.append(heading,close);
+  const controls=e("div","hw-assign-controls"),search=e("input","hw-assign-search"),allLabel=e("label","hw-assign-all"),all=e("input");search.type="search";search.placeholder="Имя или номер ученика";search.setAttribute("aria-label","Поиск ученика");all.type="checkbox";allLabel.append(all,e("span","","Выбрать всех"));controls.append(search,allLabel);
+  const list=e("div","hw-assign-list"),notice=e("p","hw-assign-notice muted");notice.setAttribute("role","status");notice.setAttribute("aria-live","polite");
+  const footer=e("div","hw-assign-footer"),count=e("strong","hw-assign-count"),cancel=btn("secondary","Отмена",()=>dialog.close()),send=btn("primary","Назначить",run);footer.append(count,cancel,send);dialog.append(header,controls,list,notice,footer);document.body.append(dialog);
+  const rowById=new Map();
+  for(const p of pupils){
+    const row=e("label","hw-assign-row"),input=e("input"),name=e("span","hw-assign-name",teacherStudentLabel(p)),state=e("span","hw-assign-row-status");input.type="checkbox";input.value=p.id;row.append(input,name,state);list.append(row);rowById.set(p.id,{row,input,state,name,p});
+    input.onchange=()=>{if(input.checked)selection.add(p.id);else selection.delete(p.id);render();};
+  }
+  const empty=e("p","muted hw-assign-empty","Ученики не найдены");list.append(empty);
+  function render(){
+    const q=search.value.trim().toLocaleLowerCase("ru");let visible=0;
+    for(const [id,{row,input,state,name}] of rowById){const result=results.get(id),eligible=available.some(p=>p.id===id);row.hidden=!name.textContent.toLocaleLowerCase("ru").includes(q);if(!row.hidden)visible++;
+      input.checked=selection.has(id);input.disabled=sending||!eligible||submitted;row.classList.toggle("is-selected",selection.has(id));row.dataset.result=result?.kind||"";state.textContent=result?.text||(!eligible?"Лимит 40 работ":"");}
+    empty.hidden=visible!==0;all.checked=available.length>0&&available.every(p=>selection.has(p.id));all.indeterminate=selection.size>0&&!all.checked;all.disabled=sending||submitted||!available.length;search.disabled=sending;close.disabled=sending;cancel.disabled=sending;cancel.textContent=submitted?"Закрыть":"Отмена";
+    const retryable=[...results].filter(([,r])=>r.kind==="failed").length;
+    count.textContent=submitted?"Назначено: "+successCount+" из "+selection.size:"Выбрано: "+selection.size;
+    send.textContent=sending?"Назначаем…":submitted?"Повторить для "+retryable:"Назначить ("+selection.size+")";
+    send.hidden=submitted&&!retryable&&!sending;send.disabled=sending||(!submitted?!selection.size:!retryable);
+  }
+  search.oninput=render;all.onchange=()=>{if(all.checked)available.forEach(p=>selection.add(p.id));else selection.clear();render();};
+  dialog.addEventListener("cancel",ev=>{if(sending)ev.preventDefault();});
+  dialog.addEventListener("close",()=>{
+    dialog.remove();if(successCount){cleared=resetBuilder();if(active&&teacher()&&studentId===owner){hwFilter="all";hwPage=0;setPane("list");renderList();}}
+    if(submitted&&active)status("Назначено: "+successCount+" из "+selection.size+"."+(successCount<selection.size?" Не все ученики получили работу.":"")+(ambiguous?" Проверьте списки работ учеников с неподтверждённым результатом.":"")+(cleared?"":" Черновик не удалось удалить из браузера."));
+  },{once:true});
+  async function run(){
+    if(sending||!teacher()||!active||studentId!==owner)return;
+    const targets=pupils.filter(p=>selection.has(p.id)&&(!submitted||results.get(p.id)?.kind==="failed"));if(!targets.length)return;
+    try{if(!sharedPlan)sharedPlan=sharedHomeworkPlan(sourcePlan);}catch(err){notice.textContent=err.message;return;}
+    saveBuilderNow();submitted=true;sending=true;busy=true;lockBuilder(true);planTotal();notice.textContent="Назначаем работу…";render();
+    try{
+      for(const p of targets){
+        results.set(p.id,{kind:"pending",text:"Назначаем…"});render();
+        try{
+          const d=await api("homework-create-fixed",{studentId:p.id,title,due,plan:sharedPlan,customTasks});
+          if(!d?.homework?.id)throw Error("Сервер не подтвердил назначение");
+          results.set(p.id,{kind:"success",text:"Назначено"});successCount++;
+          if(active&&studentId===p.id&&!works.some(w=>w.id===d.homework.id)){works.unshift(d.homework);listReady=true;}
+        }catch(err){
+          const definite=[400,401,403,404,409,413,422].includes(Number(err.status));
+          results.set(p.id,{kind:definite?"failed":"unknown",text:(definite?"Не назначено: ":"Не подтверждено: ")+(err.message||"Ошибка соединения")});if(!definite)ambiguous++;
+        }render();
+      }
+      notice.textContent=successCount===selection.size?"Готово. Ученики получили одинаковую работу.":"Назначено: "+successCount+" из "+selection.size+". "+(ambiguous?"Проверьте неподтверждённые назначения перед повторной отправкой.":"Можно повторить отправку только тем, кому работа не назначена.");
+    }finally{sending=false;busy=false;lockBuilder(false);planTotal();if(active&&teacher())renderList();render();}
+  }
+  render();dialog.showModal();search.focus();
 }
 function draftKey(h){return "oge-homework-draft-"+h.id;}
 function saveDraft(){if(!work||!student()||work.status==="submitted")return;try{practiceStorage.setItem(draftKey(work),JSON.stringify(draft));}catch{status("Не удалось сохранить черновик в браузере.");}}

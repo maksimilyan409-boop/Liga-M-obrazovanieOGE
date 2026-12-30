@@ -2625,29 +2625,6 @@ main:has(#practiceView.favorites-open:not([hidden]))>.catalog-intro .catalog-sum
 #favoritesStatus{margin:5px 0 0;color:var(--l-error);font-size:12px}#favoritesStatus:empty{display:none}
 @media(max-width:600px){main>.catalog-intro .catalog-nav{grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,390px)}.favorites-panel{padding:10px 12px}.favorites-filters{gap:6px}.favorites-filters input,.favorites-filters select{font-size:12px;min-width:0}.favorites-filters select{max-width:115px}.favorite-row{gap:7px}.favorite-actions{gap:4px}.favorite-actions button{font-size:11px;padding:6px 7px}.favorite-bookmark{font-size:11px!important;min-height:32px;padding:5px 7px!important}.favorite-info strong{font-size:14px}}
 </style>
-<style id="catalog-illustration-styles">
-/* Only the catalog cards get decorative drawings; task diagrams remain untouched. */
-#practiceView .task-grid .task.catalog-illustrated{
- display:grid;grid-template-columns:minmax(0,1fr) clamp(36px,3.8vw,60px);grid-template-areas:"top art" "topic topic" "track track";grid-template-rows:auto 1fr auto;align-items:center;column-gap:9px;row-gap:7px;
-}
-#practiceView .task-grid .task.catalog-illustrated .task-top{grid-area:top}
-#practiceView .task-grid .task.catalog-illustrated .topic{grid-area:topic;min-width:0;overflow-wrap:anywhere;word-break:normal;hyphens:auto}
-#practiceView .task-grid .task.catalog-illustrated .catalog-card-track{grid-area:track;margin-top:3px}
-#practicalPrototypeCards .prototype-card.catalog-illustrated{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"title art" "sub count" "track track";column-gap:10px}
-#practicalPrototypeCards .prototype-card.catalog-illustrated .prototype-card-title{min-width:0;word-break:normal;overflow-wrap:normal;hyphens:auto}
-#practiceView .catalog-illustration{grid-area:art;display:block;width:clamp(36px,3.8vw,60px);height:auto;aspect-ratio:1;align-self:center;justify-self:end;flex:none;color:var(--blue);pointer-events:none;opacity:.87;overflow:visible}
-#practiceView .catalog-illustration .art-fill{fill:var(--l-accent-soft)}
-#practiceView .catalog-illustration .art-text{fill:currentColor;stroke:none;font-family:"Open Sans","Segoe UI",sans-serif;font-weight:600;text-anchor:middle;dominant-baseline:middle}
-#practiceView .catalog-illustration .art-math{fill:currentColor;stroke:none;font-family:Cambria,"Times New Roman",serif;font-weight:400;text-anchor:middle;dominant-baseline:middle}
-@media(min-width:1500px){#practiceView .catalog-illustration{width:63px}#practiceView .task-grid .task.catalog-illustrated{grid-template-columns:minmax(0,1fr) 63px}}
-@media(max-width:600px){
- #practiceView .task-grid .task.catalog-illustrated{grid-template-columns:minmax(0,1fr) 34px;column-gap:5px;row-gap:5px}
- #practiceView .catalog-illustration{width:34px}
- #practicalPrototypeCards .prototype-card.catalog-illustrated{grid-template-columns:minmax(0,1fr) 34px auto;grid-template-areas:"title title title" "sub art count" "track track track";column-gap:5px}
- #practiceView .task-grid .task.catalog-illustrated .topic,#practicalPrototypeCards .prototype-card.catalog-illustrated .prototype-card-title{overflow-wrap:anywhere;hyphens:none}
-}
-@media(max-width:350px){#practiceView .task-grid .task.catalog-illustrated{grid-template-columns:minmax(0,1fr) 24px;column-gap:3px}#practicalPrototypeCards .prototype-card.catalog-illustrated{grid-template-columns:minmax(0,1fr) 24px auto;column-gap:3px}#practiceView .catalog-illustration{width:24px}#practiceView .task-grid .task.catalog-illustrated .task-top{gap:3px}#practiceView .task-grid .task.catalog-illustrated .num{font-size:20px}#practicalPrototypeCards .prototype-card.catalog-illustrated .prototype-card-subtitle{white-space:nowrap;font-size:12px}}
-</style>
 <style id="exam-answer-color-styles">
 #examView .exam-navigator .exam-number.right{background:#e2f3e8;color:#237440;border:1px solid #a4d7b5}
 #examView .exam-navigator .exam-number.wrong{background:#fbe5e5;color:#b43b3b;border:1px solid #e7a8a8}
@@ -2655,6 +2632,18 @@ main:has(#practiceView.favorites-open:not([hidden]))>.catalog-intro .catalog-sum
 html[data-theme=dark] #examView .exam-navigator .exam-number.right{background:#1b3d33;color:#9be0b6;border-color:#3e745a}
 html[data-theme=dark] #examView .exam-navigator .exam-number.wrong{background:#492b35;color:#ffb6bf;border-color:#87515d}
 html[data-theme=dark] #examView .exam-navigator .exam-number.active{outline-color:#80aaf0}
+</style>
+<style id="hw-bulk-assign-styles">
+.hw-assign-dialog{box-sizing:border-box;width:min(520px,calc(100vw - 28px));max-height:calc(100dvh - 40px);padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--white);color:var(--text);box-shadow:0 12px 40px #142b4830;overflow:auto}
+.hw-assign-dialog::backdrop{background:#172b4666}
+.hw-assign-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
+.hw-assign-header h2{font-size:21px;margin:0 0 4px;line-height:1.3}.hw-assign-header p{margin:0;font-size:13px;overflow-wrap:anywhere}.hw-assign-close{flex:none;padding:0!important;width:36px;height:36px;font-size:22px;line-height:1}
+.hw-assign-controls{display:flex;flex-direction:column;gap:9px;margin-bottom:8px}.hw-assign-search{width:100%;min-width:0;box-sizing:border-box}.hw-assign-all{margin:0;display:flex;align-items:center;gap:10px;padding:8px 10px;font-weight:650;font-size:14px;cursor:pointer}
+.hw-assign-dialog input[type=checkbox]{width:18px;height:18px;flex:none;margin:0;accent-color:var(--blue)}
+.hw-assign-list{display:grid;align-content:start;gap:4px;max-height:min(420px,45dvh);overflow-y:auto;overscroll-behavior:contain;border-block:1px solid var(--line);padding:5px 0}
+.hw-assign-row{margin:0;display:flex;align-items:center;gap:10px;padding:10px;border:1px solid transparent;border-radius:7px;min-height:44px;cursor:pointer;box-sizing:border-box}.hw-assign-row:not([hidden]):hover,.hw-assign-row.is-selected{background:var(--l-accent-soft);border-color:var(--line)}.hw-assign-row[hidden],.hw-assign-empty[hidden],.hw-assign-dialog button[hidden]{display:none!important}.hw-assign-name{font-weight:600;min-width:0;overflow-wrap:anywhere;flex:1}.hw-assign-row-status{font-size:12px;max-width:48%;overflow-wrap:anywhere;text-align:right;color:var(--muted)}.hw-assign-row[data-result=success] .hw-assign-row-status{color:#237440;font-weight:650}.hw-assign-row[data-result=failed] .hw-assign-row-status,.hw-assign-row[data-result=unknown] .hw-assign-row-status{color:#b43b3b}html[data-theme=dark] .hw-assign-row[data-result=success] .hw-assign-row-status{color:#9be0b6}html[data-theme=dark] .hw-assign-row[data-result=failed] .hw-assign-row-status,html[data-theme=dark] .hw-assign-row[data-result=unknown] .hw-assign-row-status{color:#ffb6bf}.hw-assign-empty{margin:10px}
+.hw-assign-notice{margin:12px 0 0;font-size:13px;line-height:1.4}.hw-assign-notice:empty{display:none}.hw-assign-footer{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:16px}.hw-assign-count{margin-right:auto;font-size:14px}.hw-assign-footer button{font-size:14px;white-space:nowrap}
+@media(max-width:480px){.hw-assign-dialog{padding:15px}.hw-assign-header h2{font-size:18px}.hw-assign-footer .hw-assign-count{width:100%}.hw-assign-footer button{flex:1}.hw-assign-row{padding:9px 7px}.hw-assign-row-status{font-size:11px}}
 </style>
 </head>
 <body>
@@ -3217,7 +3206,7 @@ html[data-theme=dark] #examView .exam-navigator .exam-number.active{outline-colo
 <div id="hwTeacher" hidden>
   <div class="exam-card"><label for="hwStudent">Ученик</label><div class="hw-line"><select id="hwStudent"><option value="">Выберите ученика</option></select><button id="hwRefreshTeacher" class="secondary">Обновить</button></div></div>
   <details class="exam-card hw-template-library" id="hwTemplateLibrary"><summary>Шаблоны домашних работ <span id="hwTemplateCount" class="hw-template-count"></span></summary><div class="hw-template-body"><div class="hw-template-toolbar"><span class="hw-template-hint">Выберите ученика, затем откройте нужный шаблон.</span><button type="button" class="secondary" id="hwTemplateRefresh">Обновить</button></div><p id="hwTemplateStatus" role="status" aria-live="polite"></p><div id="hwTemplateList"></div></div></details><section id="hwBuilderDraft" class="exam-card hw-builder-draft" hidden><div class="hw-draft-main"><span class="hw-draft-icon" aria-hidden="true">▤</span><div class="hw-draft-details"><h3 id="hwDraftTitle">Незавершённая домашняя работа</h3><p id="hwDraftInfo" class="muted"></p><p id="hwDraftStatus" role="status" aria-live="polite"></p></div></div><div class="hw-draft-actions"><button type="button" class="primary" id="hwDraftResume">Продолжить создание</button><button type="button" class="secondary" id="hwDraftTransfer">Перенести к выбранному ученику</button><button type="button" class="secondary hw-draft-delete" id="hwDraftDelete">Удалить черновик</button></div></section><div id="hwBuilder" class="exam-card" hidden><h3>Назначить домашнюю работу</h3><div class="hw-form"><label>Название<input id="hwTitle" maxlength="100" placeholder="Например, уравнения и дроби"></label><label>Срок сдачи (необязательно)<input type="date" id="hwDue"></label></div>
-    <div id="hwPlan"></div><div id="hwCustomPlan"></div><div class="hw-line hw-custom-actions"><button class="secondary" id="hwAdd">+ Из банка заданий</button><button type="button" class="secondary" id="hwRandomAdd">Случайный подбор</button><button class="secondary" id="hwCustomAdd">+ Своё задание</button><strong id="hwTotal">0 / 30 заданий</strong></div><p id="hwCustomValidation" class="muted" role="status"></p><div class="hw-builder-submit"><button type="button" class="secondary" id="hwTemplateSave">Сохранить как шаблон</button><button class="primary hw-send" id="hwAssign">Назначить выбранному ученику</button></div>
+    <div id="hwPlan"></div><div id="hwCustomPlan"></div><div class="hw-line hw-custom-actions"><button class="secondary" id="hwAdd">+ Из банка заданий</button><button type="button" class="secondary" id="hwRandomAdd">Случайный подбор</button><button class="secondary" id="hwCustomAdd">+ Своё задание</button><strong id="hwTotal">0 / 30 заданий</strong></div><p id="hwCustomValidation" class="muted" role="status"></p><div class="hw-builder-submit"><button type="button" class="secondary" id="hwTemplateSave">Сохранить как шаблон</button><button class="primary hw-send" id="hwAssign">Назначить ДЗ</button></div>
   </div>
 </div>
 <div id="hwStudentView" hidden><div class="hw-line hw-section"><button class="secondary" id="hwRefresh">Обновить задания</button></div></div>
@@ -3323,7 +3312,7 @@ try{
   if(reload&&old?.scope===accountScope&&["practice","account","homework","exam","mistakes","theory","challenge"].includes(old.view))savedPagePosition=old;
 }catch{}
 window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OGEFinishPageRestore?.();</script><script src="data6.js"></script><script src="data8.js"></script><script src="app.js?v=20261229-mastery1"></script><script src="trainer6.js"></script><script src="task6-solutions.js?v=20261229-complex3"></script><script src="trainer8.js?v=20261229-format2"></script><script src="task8-solutions.js?v=20261229-rootpower3"></script>
-<script src="cloud-config.js?v=20261229-cloudflare1"></script><script src="accounts-smooth.js?v=20261229-teacherdash1"></script><script src="lazy-sections.js?v=20261229-root4"></script><script src="mistakes.js?v=20261229-comfort1"></script><script src="exam.js?v=20261230-answercolors1"></script><script src="homework-custom.js?v=20261229-builderdraft1"></script><script src="homework-student-names.js?v=20261230-compactpicker1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
+<script src="cloud-config.js?v=20261229-cloudflare1"></script><script src="accounts-smooth.js?v=20261229-teacherdash1"></script><script src="lazy-sections.js?v=20261229-root4"></script><script src="mistakes.js?v=20261229-comfort1"></script><script src="exam.js?v=20261230-answercolors1"></script><script src="homework-custom.js?v=20261229-builderdraft1"></script><script src="homework-student-names.js?v=20261230-bulkassign1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
 (function(){
   const trigger=document.getElementById('trainerTrigger');
   const account=document.getElementById('accountNav');
@@ -3394,7 +3383,7 @@ document.getElementById("catalogMistakes").addEventListener("click",()=>document
 })();
 </script><script>
 for(const id of ["examCatalogReturn","mistakesCatalogReturn"])document.getElementById(id).addEventListener("click",()=>{document.getElementById("practiceNav").click();for(const workspace of document.querySelectorAll('#practiceView > section[id^="fipi"][id$="Workspace"]:not([hidden])'))workspace.querySelector(".workspace-head .close")?.click();window.OGEPracticeTopicNavigation?.close(false);window.scrollTo({top:0,behavior:"instant"});});
-</script><script src="catalog-home.js?v=20261229-fold1"></script><script src="favorites.js?v=20261230-favorites1"></script><script src="catalog-illustrations.js?v=20261230-art1"></script></body></html>
+</script><script src="catalog-home.js?v=20261229-fold1"></script><script src="favorites.js?v=20261230-favorites1"></script></body></html>
 
 
 
