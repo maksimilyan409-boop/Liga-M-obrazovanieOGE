@@ -2665,6 +2665,22 @@ html[data-theme=dark] #examView .exam-navigator .exam-number.active{outline-colo
 @media(max-width:750px){#examView #examNavigator .exam-top{gap:8px 12px;flex-wrap:nowrap;align-items:center}#examView #examNavigator .exam-top>div{display:grid;gap:3px;align-content:center}#examView #examNavigator .exam-top strong{font-size:18px}#examView #examNavigator #examTimerToggle{font-size:10px;padding:0;min-height:20px;justify-self:start}#examView #examFinish{min-height:34px;padding:6px 9px;font-size:12px}#examView .exam-task-footer{grid-template-columns:1fr}#examView #examAnswerArea{max-width:none}#examView .exam-controls{grid-column:1;justify-content:space-between}#examView .exam-controls button{min-height:40px}}
 @media(max-width:600px){#examView>.catalog-return-heading h2{font-size:21px}#examView>.catalog-return-heading p{font-size:11px}#examView>.catalog-return-heading .catalog-return-button{font-size:11px;min-height:32px;padding:6px 9px}#examView #examNavigator{padding:9px 10px 7px}#examView #examNavigator .exam-top{gap:7px;padding-bottom:7px;margin-bottom:6px}#examView #examNavigator .exam-top .muted{font-size:10px}#examView #examNavigator .exam-top strong{font-size:16px}#examView #examNavigator .exam-number{width:34px;min-width:34px;height:34px;font-size:12px}#examView #examNavigator .exam-nav-head .exam-text-button{font-size:11px}#examView .exam-task{padding:12px}#examView .exam-task-heading h3{font-size:18px}#examView #examQuestion .math-stage{padding:9px 3px;margin:6px 0}#examView #examQuestion .diagram7:not(.zoomed) .diagram-scroll>img{max-height:170px}#examView #examQuestion .diagram7.diagram1:not(.zoomed) .diagram-scroll>img{max-height:min(185px,32svh)}#examView #examQuestion .diagram7.diagram13:not(.zoomed) .diagram-scroll>img{max-height:130px}#examView #examQuestion .diagram7.diagram11:not(.zoomed) .full11>img{max-height:250px}#examView .exam-task-footer{margin-top:10px;padding-top:9px;gap:8px}#examView #examResult{padding:12px}#examView #examResult .exam-grade-summary{padding:10px;gap:10px}}
 </style>
+<style id="hw-multi-draft-styles">
+#homeworkView .hd-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+#homeworkView .hw-drafts-list{padding:18px;min-width:0}
+#homeworkView .hw-drafts-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid var(--line)}
+#homeworkView .hw-drafts-head h3{margin:0;font-size:19px}
+#homeworkView .hw-drafts-head .muted{font-size:12px}
+#homeworkView .hw-drafts-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)}
+#homeworkView .hw-drafts-row:last-child{border-bottom:0;padding-bottom:0}
+#homeworkView .hw-drafts-info{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
+#homeworkView .hw-drafts-info strong{font-size:15px}
+#homeworkView .hw-drafts-info .muted{font-size:12px}
+#homeworkView .hw-drafts-actions{display:flex;gap:6px;flex-shrink:0}
+#homeworkView .hw-drafts-actions button{min-height:36px;font-size:12px;padding:7px 10px}
+#homeworkView .hw-drafts-remove{color:#a73535}
+@media(max-width:600px){#homeworkView .hd-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}#homeworkView .hw-drafts-list{padding:13px}#homeworkView .hw-drafts-row{align-items:stretch;flex-direction:column;gap:8px}#homeworkView .hw-drafts-actions{width:100%}#homeworkView .hw-drafts-actions button{flex:1}}
+</style>
 </head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -3337,7 +3353,7 @@ try{
   if(reload&&old?.scope===accountScope&&["practice","account","homework","exam","mistakes","theory","challenge"].includes(old.view))savedPagePosition=old;
 }catch{}
 window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OGEFinishPageRestore?.();</script><script src="data6.js"></script><script src="data8.js"></script><script src="app.js?v=20261229-mastery1"></script><script src="trainer6.js"></script><script src="task6-solutions.js?v=20261229-complex3"></script><script src="trainer8.js?v=20261229-format2"></script><script src="task8-solutions.js?v=20261229-rootpower3"></script>
-<script src="cloud-config.js?v=20261229-cloudflare1"></script><script src="accounts-smooth.js?v=20261229-teacherdash1"></script><script src="lazy-sections.js?v=20261229-root4"></script><script src="mistakes.js?v=20261229-comfort1"></script><script src="exam.js?v=20261230-compactfinal3"></script><script src="exam-reference.js?v=20261230-reference1"></script><script src="homework-custom.js?v=20261229-builderdraft1"></script><script src="homework-student-names.js?v=20261230-bulkassign1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
+<script src="cloud-config.js?v=20261229-cloudflare1"></script><script src="accounts-smooth.js?v=20261229-teacherdash1"></script><script src="lazy-sections.js?v=20261229-root4"></script><script src="mistakes.js?v=20261229-comfort1"></script><script src="exam.js?v=20261230-compactfinal3"></script><script src="exam-reference.js?v=20261230-reference1"></script><script src="homework-custom.js?v=20261229-builderdraft1"></script><script src="homework-student-names.js?v=20261230-multidrafts1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
 (function(){
   const trigger=document.getElementById('trainerTrigger');
   const account=document.getElementById('accountNav');
