@@ -587,7 +587,25 @@ const makeGeometry=(kind)=>{
   const [A,B,D0]=tri;
   const triABC=()=>{poly(tri);verts(tri,["A","B","C"],[[0,-9],[-12,14],[12,14]]);};
   const triSideLabels=()=>{mid(B,D0,"a",[0,16]);mid(A,D0,"b",[12,-4]);mid(A,B,"c",[-13,-3]);};
-  if(kind==="triAngles"||kind==="triExterior"){
+  if(["quizLine","quizSegment","quizAngle","quizRightAngle","quizObtuse","quizAdjacent","quizVertical"].includes(kind)){
+    const arrow=(a,b)=>{line(a,b);const u=unit(sub(b,a)),v=[-u[1],u[0]],base=add(b,mul(u,-9));line(b,add(base,mul(v,4)));line(b,sub(base,mul(v,4)));};
+    if(kind==="quizLine"){line([25,90],[275,90]);arrow([40,90],[25,90]);arrow([260,90],[275,90]);dot([95,90]);dot([200,90]);txt([95,113],"A");txt([200,113],"B");}
+    else if(kind==="quizSegment"){line([55,90],[245,90]);dot([55,90]);dot([245,90]);txt([55,113],"A");txt([245,113],"B");}
+    else if(kind==="quizAdjacent"){const O=[150,126],L=[26,126],R=[274,126],T=[101,29];line(L,R);arrow(O,T);angle(O,R,T,25,"α",43);angle(O,T,L,29,"β",48);dot(O);txt([150,148],"O");}
+    else if(kind==="quizVertical"){const O=[150,90],P=[40,35],Q=[260,145],R=[40,145],T=[260,35];line(P,Q);line(R,T);angle(O,P,R,26,"α",45);angle(O,Q,T,26,"β",45);dot(O);txt([150,110],"O");}
+    else{const O=kind==="quizObtuse"?[150,137]:[70,137],R=[266,137],T=kind==="quizRightAngle"?[70,24]:kind==="quizObtuse"?[50,31]:[190,33];arrow(O,R);arrow(O,T);dot(O);txt(add(O,[-8,18]),"O");if(kind==="quizRightAngle")right(O,R,T);else angle(O,R,T,29,"α",48);}
+  }else if(["quizIsosceles","quizIsoscelesMedian","quizEquilateral"].includes(kind)){
+    const B=[84,145],C=[216,145],A=[150,kind==="quizEquilateral"?145-66*Math.sqrt(3):26];poly([A,B,C]);verts([A,B,C],["A","B","C"],[[0,-10],[-12,14],[12,14]]);tick(A,B);tick(A,C);if(kind==="quizEquilateral")tick(B,C);if(kind==="quizIsoscelesMedian"){const M=mix(B,C);line(A,M,"accent");dot(M);txt(add(M,[0,16]),"M");tick(B,M);tick(M,C);}
+  }else if(kind.startsWith("quizCongruence")||kind.startsWith("quizSimilarity")){
+    const sim=kind.startsWith("quizSimilarity"),idx=Number(kind.slice(-1));
+    const t1=[[35,30],[35,138],[116,138]],scale=sim?.5:1,t2=t1.map(v=>add(mul(sub(v,t1[1]),scale),[184,138]));
+    const marks=(a,b,k)=>{for(let j=0;j<k;j++)tick(a,b,.5+(j-(k-1)/2)*.08);};
+    const draw=(pts,names,small)=>{const [a,b,c]=pts;poly(pts);verts(pts,names,[[-7,-9],[-8,16],[8,16]]);
+      if(!sim){if(idx===0){marks(a,b,1);marks(b,c,2);right(b,a,c,10);}else if(idx===1){marks(a,b,1);angle(a,b,c,16);right(b,a,c,10);}else{marks(a,b,1);marks(b,c,2);marks(a,c,3);}}
+      else if(idx===0){angle(a,b,c,small?12:19);angle(c,a,b,small?13:22);angle(c,a,b,small?17:27);}
+      else{const nums=small?[4,3,5]:[8,6,10];mid(a,b,String(nums[0]),[-13,3]);mid(b,c,String(nums[1]),[0,16]);if(idx===1)right(b,a,c,small?8:11);else mid(a,c,String(nums[2]),[10,-9]);}
+    };draw(t1,["A","B","C"],false);draw(t2,["D","E","F"],sim);
+  }else if(kind==="triAngles"||kind==="triExterior"){
     poly(tri);angle(A,B,D0,20,"β",36);angle(D0,A,B,25,"γ",45);
     if(kind==="triAngles")angle(B,A,D0,25,"α",43);
     if(kind==="triExterior"){const ext=[8,145];line(B,ext,"accent");angle(B,ext,A,22,"",35);txt([44,105],"αвнеш","accentLabel");}
@@ -1572,12 +1590,58 @@ qadd(7,"Какой приём помогает сравнивать положи
  ];
  for(const e of examples)q13("Выбери решение неравенства f(x) "+e.sign+" 0.",e.answer,e.wrong,e.explain,{mathPromptText:"Выбери решение неравенства.",mathQuestion:form("f(x)",e.sign,"0"),graph:{kind:"inequality",args:[e.up,e.n],alt:"Парабола с ветвями "+(e.up?"вверх":"вниз")+", пересекает ось Ox в точках −"+e.n+" и "+e.n+"."}});
 }
-fact(15,`Сумма внутренних углов треугольника?|180°|90°|270°|360°
-Теорема Пифагора для катетов a, b и гипотенузы c?|a²+b²=c²|a+b=c|a²−b²=c²|a·b=c²
-Площадь треугольника через сторону a и высоту h?|ah/2|ah|2ah|a+h
-Средняя линия треугольника равна…|половине параллельной стороны|всей стороне|двум сторонам|площади треугольника`);
-for(const [kind,answer,wrong] of [["medianSingle","Медиана",["Высота","Биссектриса","Средняя линия"]],["bisectorSimple","Биссектриса",["Медиана","Высота","Средняя линия"]],["triAltitude","Высота",["Медиана","Биссектриса","Средняя линия"]],["midline","Средняя линия",["Медиана","Высота","Биссектриса"]]])qadd(15,"Как называется выделенный отрезок?",answer,wrong,"Это "+answer.toLowerCase()+".",kind);
-num(15,"Катеты равны 3 и 4. Найди гипотенузу.",5,"√(9+16)=5.");num(15,"Основание 10, высота 6. Найди площадь.",30,"S=10·6/2.");
+// №15: 42 agreed questions, definitions, properties, formulas and diagram-based criteria.
+{
+ let serial=100;
+ function q15(question,answer,wrong,explain,diagram="",opts={}){qadd(15,question,answer,wrong,explain,diagram);const item=quizBank[quizBank.length-1];item.id="15-"+(++serial);Object.assign(item,opts);}
+ const extra={noSheet:true};
+ q15("Что такое прямая?","Линия, бесконечная в обоих направлениях, без начала и конца",["Часть прямой между двумя точками","Линия с началом, но без конца"],"Прямая не ограничена ни с одной стороны.","quizLine",extra);
+ q15("Что такое отрезок?","Часть прямой, ограниченная двумя точками",["Прямая, бесконечная в обоих направлениях","Часть прямой с началом, но без конца"],"Две точки являются концами отрезка.","quizSegment",extra);
+ q15("Что такое угол?","Геометрическая фигура, образованная двумя лучами с общим началом",["Два отрезка, не имеющие общих точек","Две параллельные прямые"],"Общее начало двух лучей называется вершиной угла.","quizAngle",extra);
+ q15("Чему равна сумма внутренних углов треугольника?","180°",["90°","360°"],"Сумма внутренних углов любого треугольника на плоскости равна 180°.","triAngles");
+ q15("Чему равен внешний угол треугольника?","Сумме двух несмежных с ним внутренних углов",["Сумме всех внутренних углов","Внутреннему углу, смежному с ним"],"Внешний угол равен сумме двух внутренних углов, не смежных с ним.","triExterior");
+ q15("В чём заключается неравенство треугольника?","Сумма любых двух сторон больше третьей",["Сумма двух сторон равна третьей","Сумма любых двух сторон меньше третьей"],"Неравенство должно выполняться для каждой пары сторон.","triSides");
+ q15("Что такое гипотенуза?","Сторона напротив прямого угла",["Одна из сторон, образующих прямой угол","Самая короткая сторона треугольника"],"Гипотенуза — самая длинная сторона прямоугольного треугольника.","right");
+ q15("Что такое катеты?","Стороны, образующие прямой угол",["Два отрезка, выходящие из середины гипотенузы","Стороны напротив прямого угла"],"Два катета перпендикулярны друг другу.","right");
+ const sq=t=>p(t,"2"),pyth="a²+b²=c²",pyth2="a²+c²=b²",pyth3="a+b=c";
+ q15("Как записывается теорема Пифагора?",pyth,[pyth2,pyth3],"Квадрат гипотенузы c равен сумме квадратов катетов a и b.","right",{mathAnswers:{[pyth]:form(sq("a"),"+",sq("b"),"=",sq("c")),[pyth2]:form(sq("a"),"+",sq("c"),"=",sq("b")),[pyth3]:form("a+b=c")}});
+ q15("Чему равен катет напротив угла 30°?","Половине гипотенузы",["Гипотенузе","Удвоенной гипотенузе"],"В прямоугольном треугольнике катет напротив угла 30° равен c/2.","right30");
+ const trigAnswers={"a/c":f("a","c"),"b/c":f("b","c"),"a/b":f("a","b")};
+ q15("Чему равен sin α?","a/c",["b/c","a/b"],"Синус — отношение противолежащего катета к гипотенузе.","trig",{mathAnswers:trigAnswers});
+ q15("Чему равен cos α?","b/c",["a/c","a/b"],"Косинус — отношение прилежащего катета к гипотенузе.","trig",{mathAnswers:trigAnswers});
+ q15("Чему равен tg α?","a/b",["b/c","a/c"],"Тангенс — отношение противолежащего катета к прилежащему.","trig",{mathAnswers:trigAnswers});
+ const trigId="sin²α+cos²α=1",trigBad="sinα+cosα=1",trigBad2="sin²α−cos²α=1";
+ q15("Как записывается основное тригонометрическое тождество?",trigId,[trigBad,trigBad2],"Сумма квадратов синуса и косинуса одного угла равна 1.","",{mathAnswers:{[trigId]:form(sq("sin"),"α+",sq("cos"),"α=1"),[trigBad]:form("sinα+cosα=1"),[trigBad2]:form(sq("sin"),"α−",sq("cos"),"α=1")}});
+ const sineLaw="a/sinα=b/sinβ=c/sinγ",sineWrong="a·sinα=b·sinβ=c·sinγ",sineWrong2="a/sinβ=b/sinα=c/sinγ";
+ q15("Как записывается теорема синусов?",sineLaw,[sineWrong,sineWrong2],"Отношения сторон к синусам противолежащих углов равны.","lawSines",{mathAnswers:{[sineLaw]:form(f("a","sinα"),"=",f("b","sinβ"),"=",f("c","sinγ")),[sineWrong]:form("a·sinα=b·sinβ=c·sinγ"),[sineWrong2]:form(f("a","sinβ"),"=",f("b","sinα"),"=",f("c","sinγ"))}});
+ const cosineLaw="c²=a²+b²−2ab cosγ",cosineBad="c²=a²+b²+2ab cosγ",cosineBad2="c²=a²+b²−2ab sinγ";
+ q15("Как записывается теорема косинусов?",cosineLaw,[cosineBad,cosineBad2],"Квадрат стороны c равен сумме квадратов двух других сторон минус их удвоенное произведение, умноженное на косинус угла между ними.","lawCosines",{mathAnswers:{[cosineLaw]:form(sq("c"),"=",sq("a"),"+",sq("b"),"−2ab cosγ"),[cosineBad]:form(sq("c"),"=",sq("a"),"+",sq("b"),"+2ab cosγ"),[cosineBad2]:form(sq("c"),"=",sq("a"),"+",sq("b"),"−2ab sinγ")}});
+ q15("Как найти площадь треугольника через основание a и высоту h?","S=ah/2",["S=ah","S=2ah"],"Площадь равна половине произведения основания и проведённой к нему высоты.","triHeight",{mathAnswers:{"S=ah/2":form("S=",f("ah","2")),"S=ah":form("S=ah"),"S=2ah":form("S=2ah")}});
+ q15("Как найти площадь через две стороны и угол между ними?","S=ab sinα/2",["S=ab cosα/2","S=ab sinα"],"Половина произведения двух сторон на синус угла между ними.","triSin",{mathAnswers:{"S=ab sinα/2":form("S=",f("ab sinα","2")),"S=ab cosα/2":form("S=",f("ab cosα","2")),"S=ab sinα":form("S=ab sinα")}});
+ q15("Как найти площадь прямоугольного треугольника через катеты?","S=ab/2",["S=ab","S=2ab"],"Площадь прямоугольного треугольника — половина произведения катетов.","rightArea",{mathAnswers:{"S=ab/2":form("S=",f("ab","2")),"S=ab":form("S=ab"),"S=2ab":form("S=2ab")}});
+ q15("Что такое медиана треугольника?","Отрезок, соединяющий вершину с серединой противоположной стороны",["Отрезок, делящий угол пополам","Перпендикуляр из вершины к противоположной стороне"],"Медиана делит противоположную сторону на два равных отрезка.","medianSingle");
+ q15("Что такое биссектриса треугольника?","Отрезок от вершины до противоположной стороны, делящий угол пополам",["Отрезок, соединяющий середины двух сторон","Отрезок, всегда делящий противоположную сторону пополам"],"Биссектриса делит угол при вершине на два равных угла.","bisectorSimple");
+ q15("Что такое высота треугольника?","Перпендикуляр из вершины к прямой, содержащей противоположную сторону",["Отрезок, соединяющий вершину с серединой стороны","Отрезок, соединяющий середины двух сторон"],"Высота образует прямой угол со стороной или её продолжением.","triAltitude");
+ q15("Что такое средняя линия треугольника?","Отрезок, соединяющий середины двух сторон",["Отрезок из вершины в середину противоположной стороны","Перпендикуляр из вершины к противоположной стороне"],"Средняя линия соединяет середины двух сторон треугольника.","midline");
+ q15("Каким свойством обладает средняя линия треугольника?","Параллельна третьей стороне и равна её половине",["Перпендикулярна третьей стороне","Параллельна третьей стороне и равна ей"],"Средняя линия равна половине третьей стороны и параллельна ей.","midline");
+ q15("Как относятся соответствующие стороны подобных треугольников?","Как коэффициент подобия k",["Как квадрат коэффициента k²","Как обратный квадрат 1/k²"],"Отношение каждой пары соответствующих сторон равно k.","similar");
+ q15("Как относятся площади подобных треугольников?","Как квадрат коэффициента подобия k²",["Как коэффициент подобия k","Как куб коэффициента k³"],"При изменении длины в k раз площадь изменяется в k² раз.","similarArea");
+ q15("Какой угол называется острым?","Больше 0° и меньше 90°",["Ровно 90°","Больше 90° и меньше 180°"],"Острый угол имеет градусную меру от 0° до 90°, не включая границы.","quizAngle",extra);
+ q15("Какой угол называется прямым?","90°",["45°","180°"],"Прямой угол равен 90°.","quizRightAngle",extra);
+ q15("Какой угол называется тупым?","Больше 90°, но меньше 180°",["Меньше 90°","Ровно 180°"],"Тупой угол больше прямого, но меньше развёрнутого.","quizObtuse",extra);
+ q15("Чему равна сумма смежных углов?","180°",["90°","360°"],"Смежные углы образуют развёрнутый угол.","quizAdjacent",extra);
+ q15("Каким свойством обладают вертикальные углы?","Они равны",["Они всегда прямые","Их сумма всегда равна 180°"],"Вертикальные углы равны друг другу.","quizVertical",extra);
+ q15("Какой треугольник называется равнобедренным?","Треугольник с двумя равными сторонами",["Треугольник с тремя попарно различными сторонами","Любой прямоугольный треугольник"],"Две равные стороны называются боковыми.","quizIsosceles",extra);
+ q15("Каким свойством обладают углы при основании равнобедренного треугольника?","Они равны",["Они всегда прямые","Они всегда равны 60°"],"Углы при основании равнобедренного треугольника равны.","quizIsosceles",extra);
+ q15("Каким свойством обладает медиана, проведённая к основанию равнобедренного треугольника?","Является также биссектрисой и высотой",["Является только высотой, но не биссектрисой","Всегда равна основанию"],"Медиана к основанию равнобедренного треугольника одновременно делит угол пополам и перпендикулярна основанию.","quizIsoscelesMedian",extra);
+ q15("Какой треугольник называется равносторонним?","Треугольник, у которого все три стороны равны",["Треугольник с прямым углом","Треугольник с тремя попарно различными сторонами"],"У равностороннего треугольника все стороны равны.","quizEquilateral",extra);
+ q15("Чему равен каждый угол равностороннего треугольника?","60°",["45°","90°"],"Все углы равны, поэтому 180° : 3 = 60°.","quizEquilateral",extra);
+ const equality=["По двум сторонам и углу между ними","По стороне и двум прилежащим к ней углам","По трём сторонам"];
+ const similarity=["По двум углам","По двум пропорциональным сторонам и равному углу между ними","По трём пропорциональным сторонам"];
+ const ord=["первый","второй","третий"];
+ for(let i=0;i<3;i++)q15("Как формулируется "+ord[i]+" признак равенства треугольников?",equality[i],equality.filter((_,j)=>j!==i),equality[i]+" — достаточное условие равенства треугольников.","quizCongruence"+i,extra);
+ for(let i=0;i<3;i++)q15("Как формулируется "+ord[i]+" признак подобия треугольников?",similarity[i],similarity.filter((_,j)=>j!==i),similarity[i]+" — достаточное условие подобия треугольников.","quizSimilarity"+i,extra);
+}
 fact(16,`Как найти диаметр по радиусу?|d = 2R|d = R/2|d = R²|d = πR
 Формула длины окружности?|L = 2πR|L = πR²|L = R²|L = 2R
 Формула площади круга?|S = πR²|S = 2πR|S = R²/2|S = πR
@@ -1745,16 +1809,17 @@ function quizGraphFigure(q){
  }else{const funcs={line:linearGraph,parabola:parabolaGraph,hyperbola:hyperbolaGraph,root:rootGraph,inequality:quizInequalityGraph};add(funcs[g.kind](...g.args),g.alt);}
  return fig;
 }
+function quizGeometryFigure(q){const fig=element("div","theory-quiz-diagram");fig.innerHTML=makeGeometry(q.diagram);return fig;}
 function quizAnswerLine(q,label,answer){const line=element("p","");line.append(document.createTextNode(label));appendQuizAnswer(line,q,answer);return line;}
 function renderTheoryQuiz(){
  const panel=$t("theoryQuizCard");panel.replaceChildren();panel.classList.toggle("quiz-setup-layout",quizState.phase==="setup");
  if(quizState.phase==="setup"){renderQuizSetup(panel);return;}
  const top=element("div","theory-quiz-top");top.append(element("span","",quizState.phase==="done"?"Тренировка завершена":"Вопрос "+(quizState.index+1)+" из "+quizState.queue.length));if(!quizState.exam||quizState.phase==="done")top.append(element("span","","Верно: "+quizState.correct));panel.append(top);
- if(quizState.phase==="done"||quizState.index>=quizState.queue.length){quizState.phase="done";panel.append(element("div","theory-quiz-summary","Результат: "+quizState.correct+" из "+quizState.results.length));const errors=quizState.results.filter(v=>!v.ok);if(errors.length){panel.append(element("h3","theory-quiz-heading","Ошибки"));const list=element("div","theory-quiz-review");for(const item of errors){const q=bankMap.get(item.id);const card=element("div","theory-quiz-review-item");card.append(quizQuestionElement(q,"strong","quiz-review-question"),...(q.eulerMask?[quizEulerFigure(q)]:q.graph?[quizGraphFigure(q)]:[]),quizAnswerLine(q,"Твой ответ: ",item.value),quizAnswerLine(q,"Правильный ответ: ",q.answer),...(q.n===7||q.noSheet?[]:[navButton("Открыть шпаргалку","secondary",()=>openTheory(q.n))]));list.append(card);}panel.append(list);}
+ if(quizState.phase==="done"||quizState.index>=quizState.queue.length){quizState.phase="done";panel.append(element("div","theory-quiz-summary","Результат: "+quizState.correct+" из "+quizState.results.length));const errors=quizState.results.filter(v=>!v.ok);if(errors.length){panel.append(element("h3","theory-quiz-heading","Ошибки"));const list=element("div","theory-quiz-review");for(const item of errors){const q=bankMap.get(item.id);const card=element("div","theory-quiz-review-item");card.append(quizQuestionElement(q,"strong","quiz-review-question"),...(q.eulerMask?[quizEulerFigure(q)]:q.graph?[quizGraphFigure(q)]:q.diagram?[quizGeometryFigure(q)]:[]),quizAnswerLine(q,"Твой ответ: ",item.value),quizAnswerLine(q,"Правильный ответ: ",q.answer),...(q.n===7||q.noSheet?[]:[navButton("Открыть шпаргалку","secondary",()=>openTheory(q.n))]));list.append(card);}panel.append(list);}
  const actions=element("div","theory-quiz-actions");actions.append(navButton("К выбору режима","secondary",()=>{quizState.phase="setup";renderTheoryQuiz();}),navButton("Новая тренировка","primary",startQuiz));panel.append(actions);return;}
  const q=bankMap.get(quizState.queue[quizState.index]);if(!q){quizState.phase="setup";renderTheoryQuiz();return;}
  panel.append(element("div","theory-quiz-muted",groups[q.n][0]),quizQuestionElement(q));
- if(q.eulerMask)panel.append(quizEulerFigure(q));else if(q.graph)panel.append(quizGraphFigure(q));else if(q.diagram){const fig=element("div","theory-quiz-diagram");fig.innerHTML=makeGeometry(q.diagram);panel.append(fig);}
+ if(q.eulerMask)panel.append(quizEulerFigure(q));else if(q.graph)panel.append(quizGraphFigure(q));else if(q.diagram)panel.append(quizGeometryFigure(q));
  const useInput=q.typed&&(quizState.format==="input"||quizState.format==="mixed"&&(q.preferInput||quizState.index%2===1));
  const answered=quizState.selected!==null,showFeedback=answered&&!quizState.exam;
  if(useInput){const formEl=element("form","theory-quiz-input-row"),input=element("input","theory-quiz-input");input.type="text";input.inputMode="decimal";input.placeholder="Введи числовой ответ";input.setAttribute("aria-label","Ответ");if(answered){input.value=quizState.selected;input.disabled=true;}const submit=element("button","primary","Проверить");submit.type="submit";submit.disabled=answered;formEl.onsubmit=e=>{e.preventDefault();if(input.value.trim())recordQuiz(q,input.value);};formEl.append(input,submit);panel.append(formEl);}
