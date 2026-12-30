@@ -2648,6 +2648,14 @@ main:has(#practiceView.favorites-open:not([hidden]))>.catalog-intro .catalog-sum
 }
 @media(max-width:350px){#practiceView .task-grid .task.catalog-illustrated{grid-template-columns:minmax(0,1fr) 24px;column-gap:3px}#practicalPrototypeCards .prototype-card.catalog-illustrated{grid-template-columns:minmax(0,1fr) 24px auto;column-gap:3px}#practiceView .catalog-illustration{width:24px}#practiceView .task-grid .task.catalog-illustrated .task-top{gap:3px}#practiceView .task-grid .task.catalog-illustrated .num{font-size:20px}#practicalPrototypeCards .prototype-card.catalog-illustrated .prototype-card-subtitle{white-space:nowrap;font-size:12px}}
 </style>
+<style id="exam-answer-color-styles">
+#examView .exam-navigator .exam-number.right{background:#e2f3e8;color:#237440;border:1px solid #a4d7b5}
+#examView .exam-navigator .exam-number.wrong{background:#fbe5e5;color:#b43b3b;border:1px solid #e7a8a8}
+#examView .exam-navigator .exam-number.active{outline:2px solid #285386;outline-offset:2px}
+html[data-theme=dark] #examView .exam-navigator .exam-number.right{background:#1b3d33;color:#9be0b6;border-color:#3e745a}
+html[data-theme=dark] #examView .exam-navigator .exam-number.wrong{background:#492b35;color:#ffb6bf;border-color:#87515d}
+html[data-theme=dark] #examView .exam-navigator .exam-number.active{outline-color:#80aaf0}
+</style>
 </head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -3315,7 +3323,7 @@ try{
   if(reload&&old?.scope===accountScope&&["practice","account","homework","exam","mistakes","theory","challenge"].includes(old.view))savedPagePosition=old;
 }catch{}
 window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OGEFinishPageRestore?.();</script><script src="data6.js"></script><script src="data8.js"></script><script src="app.js?v=20261229-mastery1"></script><script src="trainer6.js"></script><script src="task6-solutions.js?v=20261229-complex3"></script><script src="trainer8.js?v=20261229-format2"></script><script src="task8-solutions.js?v=20261229-rootpower3"></script>
-<script src="cloud-config.js?v=20261229-cloudflare1"></script><script src="accounts-smooth.js?v=20261229-teacherdash1"></script><script src="lazy-sections.js?v=20261229-root4"></script><script src="mistakes.js?v=20261229-comfort1"></script><script src="exam.js?v=20261230-clean2"></script><script src="homework-custom.js?v=20261229-builderdraft1"></script><script src="homework-student-names.js?v=20261230-compactpicker1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
+<script src="cloud-config.js?v=20261229-cloudflare1"></script><script src="accounts-smooth.js?v=20261229-teacherdash1"></script><script src="lazy-sections.js?v=20261229-root4"></script><script src="mistakes.js?v=20261229-comfort1"></script><script src="exam.js?v=20261230-answercolors1"></script><script src="homework-custom.js?v=20261229-builderdraft1"></script><script src="homework-student-names.js?v=20261230-compactpicker1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
 (function(){
   const trigger=document.getElementById('trainerTrigger');
   const account=document.getElementById('accountNav');
