@@ -3028,6 +3028,36 @@ body:has(#examView:not([hidden])) #examModeHeader{display:flex;align-items:cente
 #practiceView .practice-focus-ui:is(.favorite-review-workspace,.mistake-review-workspace) .practice-ui-counter>.task-switch-button{display:none!important}
 @media(max-width:600px){#practiceView .practice-focus-ui .workspace-head{flex-direction:row!important;align-items:center!important;justify-content:space-between;gap:7px}#practiceView .practice-focus-ui .workspace-head h2{font-size:17px;line-height:1.25}#practiceView .practice-focus-ui .workspace-head .close{min-height:36px;padding:7px 9px;white-space:nowrap}#practiceView .practice-focus-practical .practice-ui-counter>.task-switch-button{min-width:31px;width:31px}}
 </style>
+<style id="practical-one-card-style">
+#practiceView .practical-one-card .practical-original-title{display:none}
+#practiceView .practical-one-card .practical-overview-title{font-size:clamp(18px,2.1vw,25px);margin:0}
+#practiceView .practical-one-card .practice-type-controls{margin-bottom:7px;padding-bottom:0!important;border:0}
+#practiceView .practical-one-card .practice-ui-count{display:none}
+#practiceView .practical-one-card .prototype-switch{display:grid;grid-template-columns:repeat(5,minmax(0,90px));gap:5px;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0 0 11px;margin:0 0 10px;background:transparent}
+#practiceView .practical-one-card .prototype-switch[hidden],#practiceView .practical-one-card:is(.mistake-review-workspace,.favorite-review-workspace) .prototype-switch{display:none!important}
+#practiceView .practical-one-card .prototype-tab{min-width:0;min-height:36px;height:36px;padding:4px 5px;border:1px solid var(--line);border-radius:6px;color:var(--muted);background:var(--white);font-size:13px;font-weight:650;box-shadow:none}
+#practiceView .practical-one-card .prototype-tab.active{background:var(--l-accent);color:#fff;border-color:var(--l-accent)}
+#practiceView .practical-one-card .prototype-tab:not(.active):hover{background:var(--l-accent-soft);color:var(--blue)}
+#practiceView .practical-one-card .practice-ui-counter>.task-switch-button{display:none!important}
+#practiceView .practical-one-card .practice-ui-counter{margin:0 0 9px;padding:0;border:0}
+#practiceView .practical-one-card .practice-ui-counter .task-switch-meta{justify-content:space-between!important;flex-wrap:nowrap}
+#practiceView .practical-one-card .practical-variant-select{min-width:0;max-width:calc(100% - 44px);width:auto;min-height:38px;padding:6px 26px 6px 8px;color:var(--ink);background:var(--white);border:1px solid var(--line);border-radius:6px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+#practiceView .practical-one-card:not(.mistake-review-workspace):not(.favorite-review-workspace) .practice-ui-counter :is([id^="label"],[id^="counter"]){display:none!important}
+#practiceView .practical-one-card:is(.mistake-review-workspace,.favorite-review-workspace) .practical-variant-select{display:none!important}
+#practiceView .practical-one-card .practical-common{border:1px solid var(--line);border-radius:8px;margin:0 0 13px;background:transparent;overflow:hidden}
+#practiceView .practical-one-card .practical-common-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:42px;padding:9px 13px;list-style:none;cursor:pointer;font-size:13px;line-height:1.35;font-weight:650;color:var(--ink);background:var(--l-surface);box-sizing:border-box}
+.practical-common-summary::-webkit-details-marker{display:none}.practical-common-summary::marker{content:""}
+.practical-common-summary::after{content:"";width:8px;height:8px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg);margin-right:3px;flex:none;color:var(--muted)}
+.practical-common[open]>.practical-common-summary{border-bottom:1px solid var(--line)}.practical-common[open]>.practical-common-summary::after{transform:rotate(225deg);margin-top:4px}
+.practical-common-body{padding:10px 13px;min-width:0;max-width:100%;box-sizing:border-box}
+#practiceView .practical-one-card .practical-common-body .context1{margin:8px 0;line-height:1.55}
+#practiceView .practical-one-card .practical-common-body .diagram1{margin:5px auto 10px}
+#practiceView .practical-one-card .practical-common-body .tableScroll1{max-width:100%;overflow-x:auto}
+#practiceView .practical-one-card .problem1{min-width:0}
+#practiceView .practical-one-card .problem1 .question1{margin:10px 0;font-weight:650;line-height:1.5}
+#practiceView .practical-one-card .fipi-controls{justify-content:space-between;max-width:none}
+@media(max-width:600px){#practiceView .practical-one-card .practical-overview-title{font-size:16px;line-height:1.25}#practiceView .practical-one-card .prototype-tab{font-size:12px;min-height:34px;height:34px}#practiceView .practical-one-card .prototype-switch{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding-bottom:9px;margin-bottom:8px}#practiceView .practical-one-card .practical-common-summary{min-height:40px;padding:8px 10px;font-size:12px}.practical-common-body{padding:9px 8px}#practiceView .practical-one-card .practical-variant-select{font-size:12px;min-height:36px}#practiceView .practical-one-card .practice-ui-counter{margin-bottom:8px}#practiceView .practical-one-card .practical-common{margin-bottom:10px}}
+</style>
 </head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -3780,7 +3810,7 @@ document.getElementById("catalogMistakes").addEventListener("click",()=>document
 })();
 </script><script>
 for(const id of ["examCatalogReturn","mistakesCatalogReturn"])document.getElementById(id).addEventListener("click",()=>{document.getElementById("practiceNav").click();for(const workspace of document.querySelectorAll('#practiceView > section[id^="fipi"][id$="Workspace"]:not([hidden])'))workspace.querySelector(".workspace-head .close")?.click();window.OGEPracticeTopicNavigation?.close(false);window.scrollTo({top:0,behavior:"instant"});});
-</script><script src="catalog-home.js?v=20261229-fold1"></script><script src="favorites.js?v=20261230-restore3"></script><script src="ui-motion.js?v=20261230-motion1"></script><script src="practice-compact-ui.js?v=20261230-focus1"></script></body></html>
+</script><script src="catalog-home.js?v=20261229-fold1"></script><script src="favorites.js?v=20261230-restore3"></script><script src="ui-motion.js?v=20261230-motion1"></script><script src="practice-compact-ui.js?v=20261230-focus1"></script><script src="practical-compact-ui.js?v=20261230-practical1"></script></body></html>
 
 
 
