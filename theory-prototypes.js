@@ -284,7 +284,7 @@ function hyperbolaGraph(k,pointLabel){
   for(let i=-3;i<=3;i++)grid+=line(x(-4),y(i),x(4),y(i),"linear-grid");
   let curves="";
   for(const sign of [-1,1]){
-    const min=k/3,max=4;
+    const min=Math.abs(k)/3,max=4;
     const points=[];
     for(let i=0;i<=120;i++){
       const xv=sign*min*Math.pow(max/min,i/120);
@@ -1503,11 +1503,33 @@ qadd(7,"Какой приём помогает сравнивать положи
  q10("Что нужно делать с вероятностями вдоль одного подходящего пути дерева?","Перемножать",["Складывать","Делить"],"Вероятность пути — произведение вероятностей вдоль его ветвей.");
  q10("Что нужно делать с вероятностями нескольких различных подходящих путей дерева?","Складывать",["Перемножать","Вычитать"],"Вероятности взаимоисключающих подходящих путей складываются.");
 }
-fact(11,`Как выглядит график y = kx+b?|прямая|парабола|гипербола|окружность
-Как выглядит график y = ax²+bx+c при a≠0?|парабола|прямая|гипербола|луч
-При k > 0 прямая y=kx+b…|возрастает|убывает|горизонтальна|вертикальна
-Координата пересечения y=kx+b с Oy?| (0; b)|(k; 0)|(b; k)|(0; k)`);
-for(let k=2;k<8;k++)num(11,"График y = "+k+"x + 1. Чему равно y при x = 2?",2*k+1,"Подставляем x = 2.");
+// №11: 19 agreed theory questions and exact plots from the existing sheets.
+{
+ let serial=100;
+ function q11(question,answer,wrong,explain,opts={}){qadd(11,question,answer,wrong,explain);const item=quizBank[quizBank.length-1];item.id="11-"+(++serial);Object.assign(item,opts);}
+ const linear="y=kx+b",quadratic="y=ax²+bx+c",hyperbola="y=k/x",root="y=√x";
+ const shapes={[linear]:form("y=kx+b"),[quadratic]:form("y=a",p("x","2"),"+bx+c"),[hyperbola]:form("y=",f("k","x")),[root]:form("y=",r("x"))};
+ function shape(question,answer,wrong,graph,explain){q11(question,answer,wrong,explain,{mathAnswers:Object.fromEntries([answer,...wrong].map(key=>[key,shapes[key]])),graph});}
+ shape("Какая формула соответствует изображённой прямой?",linear,[quadratic,hyperbola],{kind:"line",args:[.7,1,false],alt:"Наклонная прямая, пересекающая ось Oy выше начала координат."},"График линейной функции y = kx+b — прямая.");
+ q11("Что происходит с прямой при k > 0?","Прямая возрастает",["Прямая убывает","Прямая горизонтальна"],"Положительный коэффициент k означает, что при увеличении x значение y увеличивается.",{graph:{kind:"line",args:[.7,0,false],alt:"Прямая идёт снизу слева вверх направо."}});
+ q11("Что происходит с прямой при k < 0?","Прямая убывает",["Прямая возрастает","Прямая горизонтальна"],"Отрицательный коэффициент k означает, что при увеличении x значение y уменьшается.",{graph:{kind:"line",args:[-.7,0,false],alt:"Прямая идёт сверху слева вниз направо."}});
+ q11("Где прямая пересекает ось Oy, если b > 0?","Выше нуля",["Ниже нуля","В начале координат"],"При x=0 получаем y=b, а положительное b располагается выше нуля.",{graph:{kind:"line",args:[.6,1.5,true],alt:"Точка пересечения с вертикальной осью расположена над началом координат."}});
+ q11("Где прямая пересекает ось Oy, если b < 0?","Ниже нуля",["Выше нуля","В начале координат"],"При x=0 получаем y=b, а отрицательное b располагается ниже нуля.",{graph:{kind:"line",args:[.6,-1.5,true],alt:"Точка пересечения с вертикальной осью расположена под началом координат."}});
+ q11("Формула углового коэффициента k?","k=tg α",["k=sin α","k=cos α"],"k равен тангенсу угла наклона прямой к положительному направлению оси Ox.",{condition:"Для наклонной прямой, не параллельной Oy.",mathAnswers:{"k=tg α":form("k=",mathText("tg"),"α"),"k=sin α":form("k=",mathText("sin"),"α"),"k=cos α":form("k=",mathText("cos"),"α")}});
+ shape("Какая формула соответствует изображённой параболе?",quadratic,[linear,hyperbola],{kind:"parabola",args:[.6,-.6,-1,false],alt:"U-образная кривая, ветви идут вверх."},"График квадратичной функции при a ≠ 0 — парабола.");
+ q11("Куда направлены ветви параболы при a > 0?","Вверх",["Вниз","Вправо"],"Положительный старший коэффициент задаёт ветви вверх.",{graph:{kind:"parabola",args:[.7,0,-1,false],alt:"Парабола с нижней вершиной и ветвями вверх."}});
+ q11("Куда направлены ветви параболы при a < 0?","Вниз",["Вверх","Влево"],"Отрицательный старший коэффициент задаёт ветви вниз.",{graph:{kind:"parabola",args:[-.7,0,1,false],alt:"Парабола с верхней вершиной и ветвями вниз."}});
+ q11("На что влияет коэффициент b в квадратичной функции?","На положение вершины параболы",["Только на направление ветвей","Только на пересечение оси Oy"],"Координата вершины по оси Ox зависит от a и b: x₀ = −b/(2a).");
+ q11("Как найти абсциссу вершины параболы?","x₀=−b/(2a)",["x₀=b/(2a)","x₀=−b/a"],"Абсцисса вершины равна −b/(2a).",{condition:"a ≠ 0.",mathAnswers:{"x₀=−b/(2a)":form(s("x","0"),"=",f("−b","2a")),"x₀=b/(2a)":form(s("x","0"),"=",f("b","2a")),"x₀=−b/a":form(s("x","0"),"=",f("−b","a"))}});
+ q11("В какой точке парабола пересекает ось Oy?","(0; c)",["(c; 0)","(0; b)"],"Подставь x=0 в y=ax²+bx+c: получаем y=c.",{graph:{kind:"parabola",args:[.4,0,1,true],alt:"Парабола, пересечение вертикальной оси отмечено точкой c."},mathAnswers:{"(0; c)":form(par("0; c")),"(c; 0)":form(par("c; 0")),"(0; b)":form(par("0; b"))}});
+ shape("Какая формула соответствует изображённой гиперболе?",hyperbola,[linear,root],{kind:"hyperbola",args:[2,"(1; 2)"],alt:"Две ветви в первой и третьей четвертях, приближающиеся к осям."},"График обратной пропорциональности y=k/x при k ≠ 0 — гипербола.");
+ q11("Какое ОДЗ у функции обратной пропорциональности?","x≠0",["x≥0","Любое действительное x"],"Знаменатель не может равняться нулю.",{mathAnswers:{"x≠0":form("x≠0"),"x≥0":form("x≥0")}});
+ q11("В каких четвертях ветви гиперболы при k > 0?","I и III",["II и IV","I и II"],"При положительном k значения x и y одного знака.",{graph:{kind:"hyperbola",args:[1.5,"(1; 1,5)"],alt:"Верхняя правая и нижняя левая ветви."}});
+ q11("В каких четвертях ветви гиперболы при k < 0?","II и IV",["I и III","III и IV"],"При отрицательном k значения x и y разных знаков.",{graph:{kind:"hyperbola",args:[-1.5,"(1; −1,5)"],alt:"Верхняя левая и нижняя правая ветви."}});
+ q11("У какого графика при одинаковом x ≠ 0 значение |y| больше?","y=2/x",["y=1/(2x)","Одинаковые"],"При одинаковом ненулевом x у функции y=2/x модуль y в четыре раза больше, поэтому её ветви дальше от осей.",{graph:{kind:"compare",alt:"Две гиперболы с одинаковыми осями и различными значениями при x=1."},mathAnswers:{"y=2/x":form("y=",f("2","x")),"y=1/(2x)":form("y=",f("1","2x"))}});
+ shape("Какая формула соответствует изображённому графику?",root,[linear,quadratic],{kind:"root",args:[],alt:"Кривая начинается в начале координат и возрастает вправо, проходит через (1;1), (4;2), (9;3)."},"График функции y=√x начинается в начале координат и определён при x≥0.");
+ q11("Какое ОДЗ у функции квадратного корня?","x≥0",["x≠0","x≤0"],"Арифметический квадратный корень определён при неотрицательном подкоренном выражении.",{mathAnswers:{"x≥0":form("x≥0"),"x≠0":form("x≠0"),"x≤0":form("x≤0")}});
+}
 fact(12,`При строгом неравенстве x > a точка a…|выколота|закрашена|всегда отсутствует на оси|обозначается звездой
 При x ≥ a точка a…|закрашена|выколота|не отмечается|всегда равна нулю
 Какая скобка ставится возле бесконечности?|круглая|квадратная|фигурная|никакая
@@ -1695,16 +1717,24 @@ function quizQuestionElement(q,tag="div",cls="theory-quiz-question"){
  const math=document.createElementNS("http://www.w3.org/1998/Math/MathML","math");math.setAttribute("display","inline");math.setAttribute("aria-label",q.question);math.innerHTML=q.mathQuestion;math.classList.add("quiz-question-math");parent.append(math);if(q.condition)parent.append(element("span","quiz-math-condition",q.condition));return parent;
 }
 function quizEulerFigure(q){const fig=element("div","theory-euler-figure quiz-euler-figure");fig.innerHTML=eulerDiagram(q.eulerMask,q.eulerAlt);return fig;}
+function quizGraphFigure(q){
+ const g=q.graph,fig=element("div","quiz-graph-figure");
+ const add=(markup,alt,parent=fig)=>{const inner=element("div","quiz-graph-inner");inner.innerHTML=markup;const svg=inner.querySelector("svg");if(svg){svg.removeAttribute("aria-hidden");svg.setAttribute("role","img");svg.setAttribute("aria-label",alt);}parent.append(inner);};
+ if(g.kind==="compare"){
+  fig.classList.add("quiz-graph-compare");for(const [k,label,formula] of [[2,"(1; 2)",form("y=",f("2","x"))],[.5,"(1; 0,5)",form("y=",f("1","2x"))]]){const col=element("div","quiz-graph-comparison-item"),heading=element("div","quiz-graph-comparison-label");heading.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML">'+formula+'</math>';col.append(heading);add(hyperbolaGraph(k,label),"Гипербола с отмеченной точкой "+label,col);fig.append(col);}
+ }else{const funcs={line:linearGraph,parabola:parabolaGraph,hyperbola:hyperbolaGraph,root:rootGraph};add(funcs[g.kind](...g.args),g.alt);}
+ return fig;
+}
 function quizAnswerLine(q,label,answer){const line=element("p","");line.append(document.createTextNode(label));appendQuizAnswer(line,q,answer);return line;}
 function renderTheoryQuiz(){
  const panel=$t("theoryQuizCard");panel.replaceChildren();panel.classList.toggle("quiz-setup-layout",quizState.phase==="setup");
  if(quizState.phase==="setup"){renderQuizSetup(panel);return;}
  const top=element("div","theory-quiz-top");top.append(element("span","",quizState.phase==="done"?"Тренировка завершена":"Вопрос "+(quizState.index+1)+" из "+quizState.queue.length));if(!quizState.exam||quizState.phase==="done")top.append(element("span","","Верно: "+quizState.correct));panel.append(top);
- if(quizState.phase==="done"||quizState.index>=quizState.queue.length){quizState.phase="done";panel.append(element("div","theory-quiz-summary","Результат: "+quizState.correct+" из "+quizState.results.length));const errors=quizState.results.filter(v=>!v.ok);if(errors.length){panel.append(element("h3","theory-quiz-heading","Ошибки"));const list=element("div","theory-quiz-review");for(const item of errors){const q=bankMap.get(item.id);const card=element("div","theory-quiz-review-item");card.append(quizQuestionElement(q,"strong","quiz-review-question"),...(q.eulerMask?[quizEulerFigure(q)]:[]),quizAnswerLine(q,"Твой ответ: ",item.value),quizAnswerLine(q,"Правильный ответ: ",q.answer),...(q.n===7||q.noSheet?[]:[navButton("Открыть шпаргалку","secondary",()=>openTheory(q.n))]));list.append(card);}panel.append(list);}
+ if(quizState.phase==="done"||quizState.index>=quizState.queue.length){quizState.phase="done";panel.append(element("div","theory-quiz-summary","Результат: "+quizState.correct+" из "+quizState.results.length));const errors=quizState.results.filter(v=>!v.ok);if(errors.length){panel.append(element("h3","theory-quiz-heading","Ошибки"));const list=element("div","theory-quiz-review");for(const item of errors){const q=bankMap.get(item.id);const card=element("div","theory-quiz-review-item");card.append(quizQuestionElement(q,"strong","quiz-review-question"),...(q.eulerMask?[quizEulerFigure(q)]:q.graph?[quizGraphFigure(q)]:[]),quizAnswerLine(q,"Твой ответ: ",item.value),quizAnswerLine(q,"Правильный ответ: ",q.answer),...(q.n===7||q.noSheet?[]:[navButton("Открыть шпаргалку","secondary",()=>openTheory(q.n))]));list.append(card);}panel.append(list);}
  const actions=element("div","theory-quiz-actions");actions.append(navButton("К выбору режима","secondary",()=>{quizState.phase="setup";renderTheoryQuiz();}),navButton("Новая тренировка","primary",startQuiz));panel.append(actions);return;}
  const q=bankMap.get(quizState.queue[quizState.index]);if(!q){quizState.phase="setup";renderTheoryQuiz();return;}
  panel.append(element("div","theory-quiz-muted",groups[q.n][0]),quizQuestionElement(q));
- if(q.eulerMask)panel.append(quizEulerFigure(q));else if(q.diagram){const fig=element("div","theory-quiz-diagram");fig.innerHTML=makeGeometry(q.diagram);panel.append(fig);}
+ if(q.eulerMask)panel.append(quizEulerFigure(q));else if(q.graph)panel.append(quizGraphFigure(q));else if(q.diagram){const fig=element("div","theory-quiz-diagram");fig.innerHTML=makeGeometry(q.diagram);panel.append(fig);}
  const useInput=q.typed&&(quizState.format==="input"||quizState.format==="mixed"&&(q.preferInput||quizState.index%2===1));
  const answered=quizState.selected!==null,showFeedback=answered&&!quizState.exam;
  if(useInput){const formEl=element("form","theory-quiz-input-row"),input=element("input","theory-quiz-input");input.type="text";input.inputMode="decimal";input.placeholder="Введи числовой ответ";input.setAttribute("aria-label","Ответ");if(answered){input.value=quizState.selected;input.disabled=true;}const submit=element("button","primary","Проверить");submit.type="submit";submit.disabled=answered;formEl.onsubmit=e=>{e.preventDefault();if(input.value.trim())recordQuiz(q,input.value);};formEl.append(input,submit);panel.append(formEl);}
