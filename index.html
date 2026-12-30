@@ -2625,6 +2625,29 @@ main:has(#practiceView.favorites-open:not([hidden]))>.catalog-intro .catalog-sum
 #favoritesStatus{margin:5px 0 0;color:var(--l-error);font-size:12px}#favoritesStatus:empty{display:none}
 @media(max-width:600px){main>.catalog-intro .catalog-nav{grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,390px)}.favorites-panel{padding:10px 12px}.favorites-filters{gap:6px}.favorites-filters input,.favorites-filters select{font-size:12px;min-width:0}.favorites-filters select{max-width:115px}.favorite-row{gap:7px}.favorite-actions{gap:4px}.favorite-actions button{font-size:11px;padding:6px 7px}.favorite-bookmark{font-size:11px!important;min-height:32px;padding:5px 7px!important}.favorite-info strong{font-size:14px}}
 </style>
+<style id="catalog-illustration-styles">
+/* Only the catalog cards get decorative drawings; task diagrams remain untouched. */
+#practiceView .task-grid .task.catalog-illustrated{
+ display:grid;grid-template-columns:minmax(0,1fr) clamp(36px,3.8vw,60px);grid-template-areas:"top art" "topic topic" "track track";grid-template-rows:auto 1fr auto;align-items:center;column-gap:9px;row-gap:7px;
+}
+#practiceView .task-grid .task.catalog-illustrated .task-top{grid-area:top}
+#practiceView .task-grid .task.catalog-illustrated .topic{grid-area:topic;min-width:0;overflow-wrap:anywhere;word-break:normal;hyphens:auto}
+#practiceView .task-grid .task.catalog-illustrated .catalog-card-track{grid-area:track;margin-top:3px}
+#practicalPrototypeCards .prototype-card.catalog-illustrated{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"title art" "sub count" "track track";column-gap:10px}
+#practicalPrototypeCards .prototype-card.catalog-illustrated .prototype-card-title{min-width:0;word-break:normal;overflow-wrap:normal;hyphens:auto}
+#practiceView .catalog-illustration{grid-area:art;display:block;width:clamp(36px,3.8vw,60px);height:auto;aspect-ratio:1;align-self:center;justify-self:end;flex:none;color:var(--blue);pointer-events:none;opacity:.87;overflow:visible}
+#practiceView .catalog-illustration .art-fill{fill:var(--l-accent-soft)}
+#practiceView .catalog-illustration .art-text{fill:currentColor;stroke:none;font-family:"Open Sans","Segoe UI",sans-serif;font-weight:600;text-anchor:middle;dominant-baseline:middle}
+#practiceView .catalog-illustration .art-math{fill:currentColor;stroke:none;font-family:Cambria,"Times New Roman",serif;font-weight:400;text-anchor:middle;dominant-baseline:middle}
+@media(min-width:1500px){#practiceView .catalog-illustration{width:63px}#practiceView .task-grid .task.catalog-illustrated{grid-template-columns:minmax(0,1fr) 63px}}
+@media(max-width:600px){
+ #practiceView .task-grid .task.catalog-illustrated{grid-template-columns:minmax(0,1fr) 34px;column-gap:5px;row-gap:5px}
+ #practiceView .catalog-illustration{width:34px}
+ #practicalPrototypeCards .prototype-card.catalog-illustrated{grid-template-columns:minmax(0,1fr) 34px auto;grid-template-areas:"title title title" "sub art count" "track track track";column-gap:5px}
+ #practiceView .task-grid .task.catalog-illustrated .topic,#practicalPrototypeCards .prototype-card.catalog-illustrated .prototype-card-title{overflow-wrap:anywhere;hyphens:none}
+}
+@media(max-width:350px){#practiceView .task-grid .task.catalog-illustrated{grid-template-columns:minmax(0,1fr) 24px;column-gap:3px}#practicalPrototypeCards .prototype-card.catalog-illustrated{grid-template-columns:minmax(0,1fr) 24px auto;column-gap:3px}#practiceView .catalog-illustration{width:24px}#practiceView .task-grid .task.catalog-illustrated .task-top{gap:3px}#practiceView .task-grid .task.catalog-illustrated .num{font-size:20px}#practicalPrototypeCards .prototype-card.catalog-illustrated .prototype-card-subtitle{white-space:nowrap;font-size:12px}}
+</style>
 </head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -3363,7 +3386,7 @@ document.getElementById("catalogMistakes").addEventListener("click",()=>document
 })();
 </script><script>
 for(const id of ["examCatalogReturn","mistakesCatalogReturn"])document.getElementById(id).addEventListener("click",()=>{document.getElementById("practiceNav").click();for(const workspace of document.querySelectorAll('#practiceView > section[id^="fipi"][id$="Workspace"]:not([hidden])'))workspace.querySelector(".workspace-head .close")?.click();window.OGEPracticeTopicNavigation?.close(false);window.scrollTo({top:0,behavior:"instant"});});
-</script><script src="catalog-home.js?v=20261229-fold1"></script><script src="favorites.js?v=20261230-favorites1"></script></body></html>
+</script><script src="catalog-home.js?v=20261229-fold1"></script><script src="favorites.js?v=20261230-favorites1"></script><script src="catalog-illustrations.js?v=20261230-art1"></script></body></html>
 
 
 
