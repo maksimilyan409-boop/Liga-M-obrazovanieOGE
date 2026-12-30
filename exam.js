@@ -164,7 +164,7 @@ function updateUI(){
   const done=state.status==="finished", locked=state.status==="grading";
   $("examTimerLabel").textContent=done?"Затрачено времени":"Осталось времени";
   $("examCompleted").textContent=(Object.values(state.answers).filter(x=>String(x).trim()).length+Object.values(state.paper).filter(Boolean).length)+" / 25";
-  $("examFinish").textContent=done?"Новый вариант":"Завершить экзамен";
+  $("examFinish").textContent=done?"Новый вариант":"Завершить";$("examFinish").setAttribute("aria-label",done?"Новый вариант":"Завершить экзамен");
   $("examFinish").disabled=locked;
   $("examResult").hidden=!done;
   if(done)renderResult();timerUI();updateFlags();
@@ -177,7 +177,7 @@ function paintNumber(n,done=state.status==="finished",locked=state.status==="gra
  const b=numberButtons[n],raw=String(state.answers[n]??""),filled=n<=19?!!raw.trim():!!state.paper[n];
  let color="",status="Нет ответа";
  if(!done){if(filled){color=" done";status=n<=19?"Ответ записан":"Отмечено выполненным";}}
- else if(n<=19){const g=state.grades?.[n];if(g&&!g.blank&&typeof g.correct==="boolean"){color=g.correct?" right":" wrong";status=g.correct?"Верно":"Неверно";}else if(filled){status="Не проверено";}}
+ else if(n<=19){const g=state.grades?.[n];if(!filled||g?.blank){color=" wrong";status="Нет ответа";}else if(g&&typeof g.correct==="boolean"){color=g.correct?" right":" wrong";status=g.correct?"Верно":"Неверно";}else{status="Не проверено";}}
  else if(state.scores[n]!==undefined){const score=state.scores[n];color=score===2?" right":score===1?" partial":" wrong";status=score+" из 2 баллов";}
  else if(filled){status="Отмечено, не проверено";}
  b.className="exam-number"+(n===current?" active":"")+color+(state.flags[n]?" flagged":"");

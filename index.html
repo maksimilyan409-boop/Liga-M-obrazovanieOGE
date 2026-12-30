@@ -2645,6 +2645,26 @@ html[data-theme=dark] #examView .exam-navigator .exam-number.active{outline-colo
 .hw-assign-notice{margin:12px 0 0;font-size:13px;line-height:1.4}.hw-assign-notice:empty{display:none}.hw-assign-footer{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:16px}.hw-assign-count{margin-right:auto;font-size:14px}.hw-assign-footer button{font-size:14px;white-space:nowrap}
 @media(max-width:480px){.hw-assign-dialog{padding:15px}.hw-assign-header h2{font-size:18px}.hw-assign-footer .hw-assign-count{width:100%}.hw-assign-footer button{flex:1}.hw-assign-row{padding:9px 7px}.hw-assign-row-status{font-size:11px}}
 </style>
+<style id="exam-compact-layout-styles">
+/* Exam only: one static control panel, no overlay on the task. */
+#examView>.catalog-return-heading{margin:0 0 12px;gap:8px}#examView>.catalog-return-heading h2{margin:0;font-size:26px;line-height:1.2}#examView>.catalog-return-heading p{margin:3px 0 0;font-size:13px}#examView>.catalog-return-heading .catalog-return-button{padding:7px 12px;min-height:36px;font-size:13px;white-space:nowrap}
+#examView #examRun>.exam-card{margin-bottom:10px;border-radius:11px}
+#examView #examNavigator{position:static;padding:11px 15px 9px;min-width:0}
+#examView #examNavigator .exam-top{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:12px 26px;padding:0 0 9px;margin:0 0 8px;border-bottom:1px solid var(--line)}
+#examView #examNavigator .exam-top>div{display:flex;align-items:center;gap:8px;min-width:0}
+#examView #examNavigator .exam-top .muted{font-size:12px;line-height:1.2;margin:0}#examView #examNavigator .exam-top strong{font-size:20px;line-height:1.2;white-space:nowrap}
+#examView #examNavigator #examTimerToggle{font-size:11px;padding:2px 4px;min-height:25px;white-space:nowrap}#examView #examFinish{margin-left:auto;width:auto;min-height:36px;padding:7px 14px;font-size:13px;white-space:nowrap}
+#examView #examNavigator .exam-nav-head{margin:0 0 2px;gap:4px}#examView #examNavigator .exam-nav-head strong{font-size:13px}#examView #examNavigator .exam-nav-head .exam-text-button{min-height:24px;padding:3px 4px;font-size:12px}#examView #examNavScroll{gap:13px;padding:3px 3px 5px}#examView #examNavigator .exam-grid{gap:4px}#examView #examNavigator .exam-number{min-width:30px;width:30px;height:30px;font-size:12px}#examView .exam-nav-group{gap:3px}
+#examView .exam-task{padding:15px 18px;min-width:0}#examView .exam-task-heading{gap:6px;margin-bottom:9px}#examView .exam-task-heading h3{margin:0;font-size:20px}#examView .exam-task-heading #examFlag{min-height:32px;padding:5px 10px;font-size:12px}#examView #examNotice{margin:5px 0;font-size:13px}#examView #examNotice:empty{display:none}
+#examView #examQuestion{min-height:0;line-height:1.55}#examView #examQuestion>h3{margin:5px 0 9px;font-size:17px}#examView #examQuestion .math-stage{background:transparent!important;border:0!important;min-height:0;max-width:100%;margin:8px 0 10px;padding:10px 4px;overflow-x:auto;overflow-y:hidden}#examView #examQuestion .condition8{margin:6px 0 10px}#examView #examQuestion .question7{margin:8px 0;padding:7px 0}#examView #examQuestion .source-toggle{margin:0 0 9px;padding:6px 10px;min-height:34px;font-size:13px}
+#examView #examQuestion .diagram7:not(.zoomed){margin:8px auto;padding:7px;max-width:min(100%,520px)}#examView #examQuestion .diagram7:not(.zoomed) .diagram-scroll>img{max-height:200px}#examView #examQuestion .diagram7.diagram1:not(.zoomed) .diagram-scroll>img{max-height:220px}#examView #examQuestion .diagram7.diagram11:not(.zoomed) .full11>img{max-height:275px}#examView #examQuestion .diagram7.diagram13:not(.zoomed) .diagram-scroll>img{max-height:150px}#examView #examQuestion .diagram7:not(.zoomed) .diagram-zoom{min-height:28px;padding:4px 8px;margin-top:4px;font-size:12px}
+#examView .exam-task-footer{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:10px;margin-top:13px;padding-top:12px;border-top:1px solid var(--line)}#examView .exam-task-footer>div[hidden]{display:none!important}
+#examView #examAnswerArea{display:flex;align-items:center;gap:9px;margin:0;max-width:360px;min-width:0}#examView #examAnswerArea label{margin:0;font-size:14px;white-space:nowrap}#examView #examAnswer{width:100%;min-width:0;padding:8px 11px;min-height:39px;box-sizing:border-box;font-size:16px}
+#examView #examPaperArea .exam-paper{margin:0;min-height:39px}#examView #examReviewAnswer{grid-column:1/-1;margin:0;padding:10px;gap:6px}#examView .exam-controls{grid-column:2;display:flex;gap:7px;margin:0;justify-content:flex-end;align-items:center}#examView .exam-controls button{font-size:13px;min-height:37px;padding:7px 12px;white-space:nowrap}
+#examView #examResult{padding:15px 18px}#examView #examResult>h3{margin:0 0 10px}#examView #examResult .exam-grade-summary{padding:12px;gap:13px}#examView #examResult .exam-result-metrics{gap:8px;margin:10px 0}#examView #examResult .exam-result-metrics>div{padding:9px 11px}
+@media(max-width:750px){#examView #examNavigator .exam-top{gap:8px 12px;flex-wrap:nowrap;align-items:center}#examView #examNavigator .exam-top>div{display:grid;gap:3px;align-content:center}#examView #examNavigator .exam-top strong{font-size:18px}#examView #examNavigator #examTimerToggle{font-size:10px;padding:0;min-height:20px;justify-self:start}#examView #examFinish{min-height:34px;padding:6px 9px;font-size:12px}#examView .exam-task-footer{grid-template-columns:1fr}#examView #examAnswerArea{max-width:none}#examView .exam-controls{grid-column:1;justify-content:space-between}#examView .exam-controls button{min-height:40px}}
+@media(max-width:600px){#examView>.catalog-return-heading h2{font-size:21px}#examView>.catalog-return-heading p{font-size:11px}#examView>.catalog-return-heading .catalog-return-button{font-size:11px;min-height:32px;padding:6px 9px}#examView #examNavigator{padding:9px 10px 7px}#examView #examNavigator .exam-top{gap:7px;padding-bottom:7px;margin-bottom:6px}#examView #examNavigator .exam-top .muted{font-size:10px}#examView #examNavigator .exam-top strong{font-size:16px}#examView #examNavigator .exam-number{width:34px;min-width:34px;height:34px;font-size:12px}#examView #examNavigator .exam-nav-head .exam-text-button{font-size:11px}#examView .exam-task{padding:12px}#examView .exam-task-heading h3{font-size:18px}#examView #examQuestion .math-stage{padding:9px 3px;margin:6px 0}#examView #examQuestion .diagram7:not(.zoomed) .diagram-scroll>img{max-height:170px}#examView #examQuestion .diagram7.diagram1:not(.zoomed) .diagram-scroll>img{max-height:min(185px,32svh)}#examView #examQuestion .diagram7.diagram13:not(.zoomed) .diagram-scroll>img{max-height:130px}#examView #examQuestion .diagram7.diagram11:not(.zoomed) .full11>img{max-height:250px}#examView .exam-task-footer{margin-top:10px;padding-top:9px;gap:8px}#examView #examResult{padding:12px}#examView #examResult .exam-grade-summary{padding:10px;gap:10px}}
+</style>
 </head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -3229,21 +3249,26 @@ html[data-theme=dark] #examView .exam-navigator .exam-number.active{outline-colo
     <button class="secondary" id="examResume" hidden>Продолжить</button>
   </div>
   <div id="examRun" hidden>
-    <div class="exam-card exam-top">
-      <div><span class="muted" id="examTimerLabel">Осталось времени</span><strong id="examTimer">03:55:00</strong><button type="button" class="exam-text-button" id="examTimerToggle" aria-pressed="false">Скрыть таймер</button></div>
-      <div><span class="muted">Отмечено выполненными</span><strong id="examCompleted">0 / 25</strong></div>
-      <button class="primary" id="examFinish">Завершить экзамен</button>
-    </div>
     <div id="examResult" class="exam-card" hidden></div>
-    <div class="exam-card exam-navigator" id="examNavigator"><div class="exam-nav-head"><strong id="examNavTitle">Задания</strong><div><button type="button" class="exam-text-button" id="examSheet">Бланк ответов</button><button type="button" class="exam-text-button" id="examFlagJump" hidden>К отмеченным</button></div></div><div class="exam-nav-scroll" id="examNavScroll"><div class="exam-nav-group"><span>Часть 1</span><div id="examNumbersOne" class="exam-grid"></div></div><div class="exam-nav-group"><span>Часть 2</span><div id="examNumbersTwo" class="exam-grid"></div></div></div></div>
+    <div class="exam-card exam-navigator" id="examNavigator">
+      <div class="exam-top">
+        <div class="exam-timer-metric"><span class="muted" id="examTimerLabel">Осталось времени</span><strong id="examTimer">03:55:00</strong><button type="button" class="exam-text-button" id="examTimerToggle" aria-pressed="false">Скрыть таймер</button></div>
+        <div class="exam-completed-metric"><span class="muted">Выполнено</span><strong id="examCompleted">0 / 25</strong></div>
+        <button class="primary" id="examFinish" aria-label="Завершить экзамен">Завершить</button>
+      </div>
+      <div class="exam-nav-head"><strong id="examNavTitle">Задания</strong><div><button type="button" class="exam-text-button" id="examSheet">Бланк ответов</button><button type="button" class="exam-text-button" id="examFlagJump" hidden>К отмеченным</button></div></div>
+      <div class="exam-nav-scroll" id="examNavScroll"><div class="exam-nav-group"><span>Часть 1</span><div id="examNumbersOne" class="exam-grid"></div></div><div class="exam-nav-group"><span>Часть 2</span><div id="examNumbersTwo" class="exam-grid"></div></div></div>
+    </div>
     <div class="exam-card exam-task">
       <div class="exam-task-heading"><h3 id="examTaskTitle">Задание №1</h3><button type="button" class="secondary exam-flag" id="examFlag" aria-pressed="false">⚑ Вернуться позже</button></div>
       <p class="muted" id="examNotice" role="status" aria-live="polite"></p>
       <div id="examQuestion"></div>
+      <div class="exam-task-footer">
       <div id="examAnswerArea"><label for="examAnswer">Ответ</label><input id="examAnswer" autocomplete="off" maxlength="80" inputmode="decimal" placeholder="Введите ответ"></div>
       <div id="examPaperArea" hidden><label class="exam-paper"><input type="checkbox" id="examPaper"> Решено на бумаге</label></div>
       <div id="examReviewAnswer" class="exam-review-answer" hidden></div>
       <div class="exam-controls"><button class="secondary" id="examPrev">Назад</button><button class="primary" id="examNext">Следующее задание</button></div>
+      </div>
     </div>
   </div>
 </section>
@@ -3312,7 +3337,7 @@ try{
   if(reload&&old?.scope===accountScope&&["practice","account","homework","exam","mistakes","theory","challenge"].includes(old.view))savedPagePosition=old;
 }catch{}
 window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OGEFinishPageRestore?.();</script><script src="data6.js"></script><script src="data8.js"></script><script src="app.js?v=20261229-mastery1"></script><script src="trainer6.js"></script><script src="task6-solutions.js?v=20261229-complex3"></script><script src="trainer8.js?v=20261229-format2"></script><script src="task8-solutions.js?v=20261229-rootpower3"></script>
-<script src="cloud-config.js?v=20261229-cloudflare1"></script><script src="accounts-smooth.js?v=20261229-teacherdash1"></script><script src="lazy-sections.js?v=20261229-root4"></script><script src="mistakes.js?v=20261229-comfort1"></script><script src="exam.js?v=20261230-finalcolors2"></script><script src="homework-custom.js?v=20261229-builderdraft1"></script><script src="homework-student-names.js?v=20261230-bulkassign1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
+<script src="cloud-config.js?v=20261229-cloudflare1"></script><script src="accounts-smooth.js?v=20261229-teacherdash1"></script><script src="lazy-sections.js?v=20261229-root4"></script><script src="mistakes.js?v=20261229-comfort1"></script><script src="exam.js?v=20261230-compactfinal3"></script><script src="homework-custom.js?v=20261229-builderdraft1"></script><script src="homework-student-names.js?v=20261230-bulkassign1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
 (function(){
   const trigger=document.getElementById('trainerTrigger');
   const account=document.getElementById('accountNav');
