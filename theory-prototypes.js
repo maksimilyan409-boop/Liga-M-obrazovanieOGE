@@ -1408,11 +1408,26 @@ fact(5,`Какой знак у произведения двух отрицат�
 Что означает вычитание отрицательного числа?|прибавление противоположного числа|вычитание его модуля|умножение на −1|деление на −1
 Как сложить числа с разными знаками?|вычесть меньший модуль из большего и взять знак большего модуля|сложить модули|всегда поставить минус|всегда поставить плюс`);
 for(let k=2;k<8;k++)num(5,"Вычисли: −"+k+" · (−3).",3*k,"При умножении двух отрицательных чисел получается положительное.");
-fact(6,`Как сложить дроби с одинаковыми знаменателями?|сложить числители, знаменатель оставить|сложить знаменатели|перемножить числители|перемножить знаменатели
-Как разделить на обыкновенную дробь?|умножить на обратную дробь|умножить на ту же дробь|поменять местами только числители|сложить числители
-Как умножить десятичную дробь на 100?|перенести запятую на 2 знака вправо|на 2 знака влево|на 1 знак вправо|убрать запятую всегда
-Что выполняют первым при наличии скобок?|действия в скобках|сложение|вычитание|последнее действие`);
-for(let k=2;k<8;k++)num(6,"Вычисли "+k+"/10 + 3/10.",(k+3)/10,"При одинаковых знаменателях складываем числители.");
+// №6 — agreed theory bank. New IDs prevent old answers counting toward new questions.
+{
+ let serial=100;
+ function q6(question,answer,wrong,explain,typed=false,mathAnswers=null){
+  qadd(6,question,answer,wrong,explain,"",typed);
+  const item=quizBank[quizBank.length-1];item.id="6-"+(++serial);if(typed)item.preferInput=true;if(mathAnswers)item.mathAnswers=mathAnswers;
+ }
+ q6("Что необходимо сделать перед сложением дробей с разными знаменателями?","Привести дроби к общему знаменателю",["Перемножить числители","Перевернуть вторую дробь"],"Складывать числители можно только после приведения дробей к одному знаменателю.");
+ const leftAdd=form(f("a","b"),"+",f("c","d"),"="),addCorrect="a/b + c/d = (ad+bc)/bd",addWrong1="a/b + c/d = (a+c)/(b+d)",addWrong2="a/b + c/d = ac/bd";
+ q6("Выбери правильную формулу сложения дробей.",addCorrect,[addWrong1,addWrong2],"Приведи дроби к знаменателю bd, затем сложи числители.",false,{[addCorrect]:leftAdd+f("ad+bc","bd"),[addWrong1]:leftAdd+f("a+c","b+d"),[addWrong2]:leftAdd+f("ac","bd")});
+ const leftMul=form(f("a","b"),"·",f("c","d"),"="),mulCorrect="a/b · c/d = ac/bd",mulWrong1="a/b · c/d = ad/bc",mulWrong2="a/b · c/d = (a+c)/(b+d)";
+ q6("Выбери правильную формулу умножения дробей.",mulCorrect,[mulWrong1,mulWrong2],"Числитель умножаем на числитель, знаменатель — на знаменатель.",false,{[mulCorrect]:leftMul+f("ac","bd"),[mulWrong1]:leftMul+f("ad","bc"),[mulWrong2]:leftMul+f("a+c","b+d")});
+ q6("Как правильно разделить одну дробь на другую?","Перевернуть вторую дробь и умножить",["Перевернуть первую дробь и умножить","Перевернуть обе дроби и умножить"],"Деление на дробь заменяется умножением на обратную ей дробь.");
+ q6("Нужно ли приводить дроби к общему знаменателю при умножении?","Нет",["Да"],"Для умножения дробей общий знаменатель не требуется.");
+ for(const [a,b,answer,wrong] of [[2,10,5,[2,10,20]],[4,100,25,[20,50,40]],[5,10,2,[5,10,20]],[8,1000,125,[25,80,250]],[20,100,5,[2,4,10]],[25,100,4,[2,5,10]],[50,100,2,[4,5,10]]]){
+  q6("Популярные знаменатели: "+a+" · ? = "+b,String(answer),wrong.map(String),a+" · "+answer+" = "+b+".",true);
+ }
+ q6("Как переносится запятая при умножении числа на 100?","На два знака вправо",["На два знака влево","На один знак вправо"],"При умножении на 100 запятая переносится вправо на две цифры.");
+ q6("Как переносится запятая при делении числа на 1000?","На три знака влево",["На три знака вправо","На два знака влево"],"При делении на 1000 запятая переносится влево на три цифры.");
+}
 fact(7,`Что означает число в квадрате?|произведение числа на само себя|число, умноженное на 2|удвоенный модуль|число, делённое на 2
 Чему равен квадрат отрицательного числа?|положительному числу|отрицательному числу|нулю|всегда единице
 Чему равно 0²?|0|1|2|−1
@@ -1607,20 +1622,25 @@ function renderQuizSetup(panel){
 
  stats.append(list);panel.append(settings,stats);
 }
+function appendQuizAnswer(parent,q,answer){
+ const markup=q.mathAnswers?.[answer];if(!markup){parent.append(document.createTextNode(String(answer)));return;}
+ const math=document.createElementNS("http://www.w3.org/1998/Math/MathML","math");math.setAttribute("display","inline");math.innerHTML=markup;math.classList.add("quiz-answer-math");parent.append(math);
+}
+function quizAnswerLine(q,label,answer){const line=element("p","");line.append(document.createTextNode(label));appendQuizAnswer(line,q,answer);return line;}
 function renderTheoryQuiz(){
  const panel=$t("theoryQuizCard");panel.replaceChildren();panel.classList.toggle("quiz-setup-layout",quizState.phase==="setup");
  if(quizState.phase==="setup"){renderQuizSetup(panel);return;}
  const top=element("div","theory-quiz-top");top.append(element("span","",quizState.phase==="done"?"Тренировка завершена":"Вопрос "+(quizState.index+1)+" из "+quizState.queue.length));if(!quizState.exam||quizState.phase==="done")top.append(element("span","","Верно: "+quizState.correct));panel.append(top);
- if(quizState.phase==="done"||quizState.index>=quizState.queue.length){quizState.phase="done";panel.append(element("div","theory-quiz-summary","Результат: "+quizState.correct+" из "+quizState.results.length));const errors=quizState.results.filter(v=>!v.ok);if(errors.length){panel.append(element("h3","theory-quiz-heading","Ошибки"));const list=element("div","theory-quiz-review");for(const item of errors){const q=bankMap.get(item.id);const card=element("div","theory-quiz-review-item");card.append(element("strong","",q.question),element("p","","Твой ответ: "+item.value),element("p","","Правильный ответ: "+q.answer),navButton("Открыть шпаргалку","secondary",()=>openTheory(q.n)));list.append(card);}panel.append(list);}
+ if(quizState.phase==="done"||quizState.index>=quizState.queue.length){quizState.phase="done";panel.append(element("div","theory-quiz-summary","Результат: "+quizState.correct+" из "+quizState.results.length));const errors=quizState.results.filter(v=>!v.ok);if(errors.length){panel.append(element("h3","theory-quiz-heading","Ошибки"));const list=element("div","theory-quiz-review");for(const item of errors){const q=bankMap.get(item.id);const card=element("div","theory-quiz-review-item");card.append(element("strong","",q.question),quizAnswerLine(q,"Твой ответ: ",item.value),quizAnswerLine(q,"Правильный ответ: ",q.answer),navButton("Открыть шпаргалку","secondary",()=>openTheory(q.n)));list.append(card);}panel.append(list);}
  const actions=element("div","theory-quiz-actions");actions.append(navButton("К выбору режима","secondary",()=>{quizState.phase="setup";renderTheoryQuiz();}),navButton("Новая тренировка","primary",startQuiz));panel.append(actions);return;}
  const q=bankMap.get(quizState.queue[quizState.index]);if(!q){quizState.phase="setup";renderTheoryQuiz();return;}
  panel.append(element("div","theory-quiz-muted",groups[q.n][0]),element("div","theory-quiz-question",q.question));
  if(q.diagram){const fig=element("div","theory-quiz-diagram");fig.innerHTML=makeGeometry(q.diagram);panel.append(fig);}
- const useInput=q.typed&&(quizState.format==="input"||quizState.format==="mixed"&&quizState.index%2===1);
+ const useInput=q.typed&&(quizState.format==="input"||quizState.format==="mixed"&&(q.preferInput||quizState.index%2===1));
  const answered=quizState.selected!==null,showFeedback=answered&&!quizState.exam;
  if(useInput){const formEl=element("form","theory-quiz-input-row"),input=element("input","theory-quiz-input");input.type="text";input.inputMode="decimal";input.placeholder="Введи числовой ответ";input.setAttribute("aria-label","Ответ");if(answered){input.value=quizState.selected;input.disabled=true;}const submit=element("button","primary","Проверить");submit.type="submit";submit.disabled=answered;formEl.onsubmit=e=>{e.preventDefault();if(input.value.trim())recordQuiz(q,input.value);};formEl.append(input,submit);panel.append(formEl);}
- else{const grid=element("div","theory-quiz-options");for(const answer of optionsFor(q)){const button=navButton(answer,"theory-quiz-option",()=>recordQuiz(q,answer));if(answered){button.disabled=true;if(showFeedback&&answer===q.answer)button.classList.add("correct");else if(showFeedback&&answer===quizState.selected)button.classList.add("incorrect");else if(answer===quizState.selected)button.classList.add("selected");}grid.append(button);}panel.append(grid);}
- if(showFeedback){const ok=isCorrect(q,quizState.selected),feedback=element("div","theory-quiz-feedback "+(ok?"is-correct":"is-incorrect"));feedback.setAttribute("role","status");feedback.append(element("strong","",""+(ok?"Верно!":"Неверно. Правильный ответ: "+q.answer)),element("p","",q.explain));if(!ok)feedback.append(navButton("Открыть шпаргалку","secondary",()=>openTheory(q.n)));panel.append(feedback);}
+ else{const grid=element("div","theory-quiz-options");for(const answer of optionsFor(q)){const button=navButton(q.mathAnswers?.[answer]?"":answer,"theory-quiz-option",()=>recordQuiz(q,answer));if(q.mathAnswers?.[answer]){button.setAttribute("aria-label",answer);appendQuizAnswer(button,q,answer);}if(answered){button.disabled=true;if(showFeedback&&answer===q.answer)button.classList.add("correct");else if(showFeedback&&answer===quizState.selected)button.classList.add("incorrect");else if(answer===quizState.selected)button.classList.add("selected");}grid.append(button);}panel.append(grid);}
+ if(showFeedback){const ok=isCorrect(q,quizState.selected),feedback=element("div","theory-quiz-feedback "+(ok?"is-correct":"is-incorrect"));feedback.setAttribute("role","status");const feedbackTitle=element("strong","",ok?"Верно!":"Неверно. Правильный ответ: ");if(!ok)appendQuizAnswer(feedbackTitle,q,q.answer);feedback.append(feedbackTitle,element("p","",q.explain));if(!ok)feedback.append(navButton("Открыть шпаргалку","secondary",()=>openTheory(q.n)));panel.append(feedback);}
  const actions=element("div","theory-quiz-actions");const back=navButton("К выбору режима","secondary",()=>{quizState.phase="setup";renderTheoryQuiz();}),next=navButton(quizState.index===quizState.queue.length-1?"Результат":"Следующий вопрос","primary",()=>{if(quizState.selected===null)return;quizState.index++;quizState.selected=null;if(quizState.index>=quizState.queue.length)quizState.phase="done";renderTheoryQuiz();});next.disabled=!answered;actions.append(back,next);panel.append(actions);
 }
 function restoreQuizSnapshot(q){if(!q||!["setup","question","done"].includes(q.phase)||!Array.isArray(q.queue)||q.queue.length>480||q.queue.some(id=>!bankMap.has(id)))return; if(!Number.isInteger(q.index)||q.index<0||q.index>q.queue.length||!Array.isArray(q.results)||!Array.isArray(q.repeated))return;quizState={...q};}
