@@ -16,7 +16,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem('oge-ui-theme-v1
   try{
     var nav=performance.getEntriesByType("navigation")[0];
     var old=JSON.parse(sessionStorage.getItem("oge-page-position-v1")||"null");
-    if((nav&&(nav.type==="reload"||nav.type==="back_forward")||(!nav&&performance.navigation&&performance.navigation.type===1))&&old&&["practice","account","homework","exam","mistakes","theory","challenge"].includes(old.view)){
+    if((nav&&(nav.type==="reload"||nav.type==="back_forward")||(!nav&&performance.navigation&&performance.navigation.type===1))&&old&&["practice","account","homework","exam","mistakes","theory","challenge","favorites"].includes(old.view)){
       root.setAttribute("data-oge-restoring","true");
       if("scrollRestoration" in history)history.scrollRestoration="manual";
       // Fail open if a script fails to load; never leave the site permanently obscured.
@@ -3705,7 +3705,8 @@ try{
   const nav=performance.getEntriesByType("navigation")[0];
   const reload=nav?.type==="reload"||nav?.type==="back_forward"||(!nav&&performance.navigation?.type===1);
   const old=JSON.parse(sessionStorage.getItem(pagePositionKey)||"null");
-  if(reload&&old?.scope===accountScope&&["practice","account","homework","exam","mistakes","theory","challenge"].includes(old.view))savedPagePosition=old;
+  if(reload&&old?.scope===accountScope&&["practice","account","homework","exam","mistakes","theory","challenge","favorites"].includes(old.view))savedPagePosition=old;
+  if(savedPagePosition?.view==="practice"&&!savedPagePosition.version&&!savedPagePosition.practice&&history.state?.ogeScreenHistoryV1?.route?.kind==="favorites")savedPagePosition={...savedPagePosition,view:"favorites"};
 }catch{}
 window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OGEFinishPageRestore?.();</script><script src="data6.js"></script><script src="data8.js"></script><script src="app.js?v=20261229-mastery1"></script><script src="trainer6.js"></script><script src="task6-solutions.js?v=20261229-complex3"></script><script src="trainer8.js?v=20261229-format2"></script><script src="task8-solutions.js?v=20261229-rootpower3"></script>
 <script src="cloud-config.js?v=20261229-cloudflare1"></script><script src="accounts-smooth.js?v=20261229-teacherdash1"></script><script src="lazy-sections.js?v=20261229-root4"></script><script src="mistakes.js?v=20261230-collapsible1"></script><script src="exam.js?v=20261230-focusmode1"></script><script src="exam-reference.js?v=20261230-reference1"></script><script src="homework-custom.js?v=20261230-compactbuilder1"></script><script src="homework-student-names.js?v=20261230-taskstatus1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
@@ -3735,7 +3736,7 @@ window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OG
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory-prototypes.js?v=20261229-flashpicker1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-history1"></script><script src="homework-notifications.js?v=20261229-noticedismiss1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script><script src="student-activity.js?v=20261229-activity1"></script><script src="back-navigation.js?v=20261230-favreview1"></script>
+</script><script src="theory-prototypes.js?v=20261229-flashpicker1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-history1"></script><script src="homework-notifications.js?v=20261229-noticedismiss1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261230-favrestore1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script><script src="student-activity.js?v=20261229-activity1"></script><script src="back-navigation.js?v=20261230-favreview1"></script>
 <script src="lesson-notes.js?v=20261229-notenotice1"></script>
 <script src="teacher-dashboard.js?v=20261230-weakhw1"></script>
 <script src="student-dashboard.js?v=20261229-notenotice1"></script>
@@ -3779,7 +3780,7 @@ document.getElementById("catalogMistakes").addEventListener("click",()=>document
 })();
 </script><script>
 for(const id of ["examCatalogReturn","mistakesCatalogReturn"])document.getElementById(id).addEventListener("click",()=>{document.getElementById("practiceNav").click();for(const workspace of document.querySelectorAll('#practiceView > section[id^="fipi"][id$="Workspace"]:not([hidden])'))workspace.querySelector(".workspace-head .close")?.click();window.OGEPracticeTopicNavigation?.close(false);window.scrollTo({top:0,behavior:"instant"});});
-</script><script src="catalog-home.js?v=20261229-fold1"></script><script src="favorites.js?v=20261230-compact2"></script><script src="ui-motion.js?v=20261230-motion1"></script><script src="practice-compact-ui.js?v=20261230-focus1"></script></body></html>
+</script><script src="catalog-home.js?v=20261229-fold1"></script><script src="favorites.js?v=20261230-restore3"></script><script src="ui-motion.js?v=20261230-motion1"></script><script src="practice-compact-ui.js?v=20261230-focus1"></script></body></html>
 
 
 

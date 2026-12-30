@@ -94,10 +94,26 @@
  }
  function updateTabs(on){const bank=get("catalogBankTab"),fav=get("catalogFavorites");for(const [b,yes] of [[bank,!on],[fav,on]]){b.classList.toggle("current",yes);if(yes)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");}}
  function close(cancel=true){if(cancel){ticket++;endReview();}root.hidden=true;view.classList.remove("favorites-open");updateTabs(false);}
- function open(){
+ function open(saved){
   endReview();if(view.hidden)get("practiceNav").click();
   for(const w of view.querySelectorAll('section[id^="fipi"][id$="Workspace"]:not([hidden])'))w.querySelector(".workspace-head .close")?.click();
-  window.OGEPracticeTopicNavigation?.close(false);view.classList.add("favorites-open");root.hidden=false;updateTabs(true);load();loadLayout();render();window.scrollTo({top:0,behavior:"instant"});
+  window.OGEPracticeTopicNavigation?.close(false);view.classList.add("favorites-open");root.hidden=false;updateTabs(true);load();loadLayout();
+  if(saved&&Number.isInteger(saved.selectedNumber)&&saved.selectedNumber>=0&&saved.selectedNumber<=25)selectedNumber=saved.selectedNumber;
+  if(Array.isArray(saved?.limits))for(const entry of saved.limits){if(Array.isArray(entry)&&Number.isInteger(entry[0])&&entry[0]>=1&&entry[0]<=25&&Number.isInteger(entry[1])&&entry[1]>=8&&entry[1]<=4000)limits.set(entry[0],entry[1]);}
+  render();window.scrollTo({top:0,behavior:"instant"});
+ }
+ function snapshot(){
+  const saved={selectedNumber,limits:[...limits]};
+  if(review&&review.items.length)saved.review={items:review.items.map(r=>({number:r.number,task:r.task,group:r.group||""})),index:review.index};
+  return saved;
+ }
+ async function restore(saved){
+  open(saved);
+  const session=saved?.review;
+  if(!session||!Array.isArray(session.items)||session.items.length>5000||!Number.isInteger(session.index)||session.index<0||session.index>=session.items.length)return;
+  if(!session.items.every(r=>r&&Number.isInteger(r.number)&&r.number>=1&&r.number<=25&&typeof r.task==="string"&&r.task.length>0&&r.task.length<=64))return;
+  review={items:session.items.map(r=>({number:r.number,task:r.task,group:typeof r.group==="string"?r.group:""})),index:session.index,active:null};
+  await reviewStep(session.index);
  }
  function restoreReviewTask(){
   if(!review?.active)return;const a=review.active;review.active=null;for(const [control,handler,disabled,label] of a.controls){control.onclick=handler;control.disabled=disabled;control.textContent=label;}a.strip.remove();a.workspace.classList.remove("favorite-review-workspace");a.adapter.set(...a.old);
@@ -133,5 +149,5 @@
  for(let n=1;n<=25;n++){const w=get("fipi"+n+"Workspace");new MutationObserver(()=>{if(!opening&&review?.active?.workspace===w&&w.hidden)endReview();}).observe(w,{attributes:true,attributeFilter:["hidden"]});}
  window.addEventListener("storage",()=>{load();syncAll();if(!root.hidden)render();});
  load();syncAll();
- window.OGEFavorites={open,close,pending:()=>opening,reviewing:()=>!!review&&!view.hidden};
+ window.OGEFavorites={open,close,snapshot,restore,pending:()=>opening,reviewing:()=>!!review&&!view.hidden};
 })();

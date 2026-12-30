@@ -32,13 +32,16 @@
   const visible=id=>{const el=$(id);return !!el&&!el.hidden;};
   const active=id=>$(id)?.classList.contains("active");
   function snapshot(){
-    const state={scope:accountScope,view:"practice",scroll:Math.max(0,window.scrollY||0)};
+    const state={version:2,scope:accountScope,view:"practice",scroll:Math.max(0,window.scrollY||0)};
     if(visible("challengeView"))state.view="challenge";
     else if(visible("theoryView")){state.view="theory";state.theory=window.OGETheoryNavigation?.snapshot();}
     else if(visible("homeworkView")){state.view="homework";state.homework=window.OGEHomeworkNavigation?.snapshot();}
     else if(visible("examView"))state.view="exam";
     else if(visible("cloudView")){state.view="account";if(signedIn?.role==="teacher")state.studentId=selectedStudentId;}
     else if(visible("mistakesView")||active("mistakesNav")){state.view="mistakes";state.mistakes=window.OGEMistakesNavigation?.snapshot();}
+    else if(visible("practiceView")&&(visible("favoritesView")||window.OGEFavorites?.reviewing())){
+      state.view="favorites";state.favorites=window.OGEFavorites?.snapshot();
+    }
     else if(visible("practiceView")&&Number.isInteger(selected)&&selected>=1&&selected<=25&&visible("fipi"+selected+"Workspace")){
       try{
         const n=selected,a=adapters[n](),[seq,i]=a.get();
@@ -61,9 +64,10 @@
   window.addEventListener("pagehide",save);
   document.addEventListener("visibilitychange",()=>{if(document.hidden)save();});
   const watcher=new MutationObserver(later);
-  for(const id of ["practiceView","homeworkView","examView","cloudView","mistakesView","theoryView","challengeView","hwWork",...Array.from({length:25},(_,i)=>"fipi"+(i+1)+"Workspace")]){
+  for(const id of ["practiceView","favoritesView","homeworkView","examView","cloudView","mistakesView","theoryView","challengeView","hwWork",...Array.from({length:25},(_,i)=>"fipi"+(i+1)+"Workspace")]){
     const el=$(id);if(el)watcher.observe(el,{attributes:true,attributeFilter:["hidden"]});
   }
+  window.addEventListener("oge-favorites-settled",later);
   const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
   async function restoreScroll(value){
     const y=Number(value);
@@ -86,6 +90,12 @@
       }else if(s.view==="homework"){
         if(window.OGEHomeworkNavigation)await window.OGEHomeworkNavigation.restore(s.homework||{});else $("homeworkNav").click();
       }else if(s.view==="exam")$("examNav").click();
+      else if(s.view==="favorites"){
+        // Favorites is loaded below this script; wait for its API before lifting the restore curtain.
+        if(!window.OGEFavorites&&document.readyState==="loading")await new Promise(resolve=>document.addEventListener("DOMContentLoaded",resolve,{once:true}));
+        if(cancelled)return;
+        if(window.OGEFavorites?.restore)await window.OGEFavorites.restore(s.favorites||{});
+      }
       else if(s.view==="mistakes"){
         if(window.OGEMistakesNavigation)await window.OGEMistakesNavigation.restore(s.mistakes||{});else $("mistakesNav").click();
       }else if(s.practice){
