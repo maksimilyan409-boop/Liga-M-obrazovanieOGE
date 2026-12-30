@@ -19,7 +19,7 @@ html[data-theme=dark]{
  --l-error:#f6b7be;--l-error-soft:#3f2d34;--l-error-border:#75464f;
  --l-focus:#8fb3e4;
 }
-body{font-family:"Segoe UI",system-ui,-apple-system,BlinkMacSystemFont,Arial,sans-serif;font-size:15px;line-height:1.55;letter-spacing:0;background:var(--bg);color:var(--ink)}
+body{font-family:"Open Sans","Segoe UI",system-ui,-apple-system,BlinkMacSystemFont,Arial,sans-serif;font-size:15px;line-height:1.55;letter-spacing:0;background:var(--bg);color:var(--ink)}
 button,input,textarea,select{font-family:inherit}
 :is(h1,h2,h3,h4){letter-spacing:-.02em;color:var(--ink)}
 h1,h2{font-weight:700}h3,h4{font-weight:650}
@@ -158,3 +158,14 @@ footer{border-color:var(--line);font-size:12px;line-height:1.5;color:var(--muted
 /* Avoid a white flash on cards when switching directly from light to dark. */
 #practiceView .task-grid .task,#practicalPrototypeCards .prototype-card{transition:border-color .15s,box-shadow .15s}
 @media(prefers-reduced-motion:reduce){#practiceView .task-grid .task,#practicalPrototypeCards .prototype-card{transition:none}}
+
+/* Typography: keep math, symbols and diagrams in their dedicated fonts. */
+:root{--ui-heading:"Montserrat","Segoe UI",system-ui,sans-serif}
+:is(h1,h2,h3,h4),.header .brand,.header .nav,.header .trainer-trigger,html .catalog-nav .catalog-nav-item,html .td-tabs button,html .sd-tabs .sd-tab,html .hd-tab{
+ font-family:var(--ui-heading);
+}
+main>.hero h1{letter-spacing:-.03em}
+@media(max-width:720px){
+ .header .nav,.header .trainer-trigger{letter-spacing:-.015em}
+ .catalog-nav .catalog-nav-item{letter-spacing:-.015em}
+}
