@@ -9,6 +9,7 @@
  const key=r=>r?JSON.stringify(r.kind==="teacher-student"?[r.kind,r.student]:[r.kind,r.number||0,r.group||""]):"";
  function snapshot(){
   if(window.OGEMistakesReviewActive?.())return {kind:"mistakes"};
+  if(window.OGEFavorites?.reviewing())return {kind:"favorite-review"};
   if(visible("practiceView")){
    if(visible("favoritesView"))return {kind:"favorites"};
    const p=window.OGEPracticeTopicNavigation?.snapshot();if(p)return {kind:"topics",number:p.number};
@@ -71,7 +72,7 @@
  async function restore(r,serial){
   if(!r)return;
   const p=window.OGEPracticeTopicNavigation;
-  if(r.kind==="favorites"){window.OGEFavorites?.open();return;}
+  if(r.kind==="favorites"||r.kind==="favorite-review"){window.OGEFavorites?.open();return;}
   if(["bank","topics","exercise"].includes(r.kind)){
    window.OGEFavorites?.close();
    if(!visible("practiceView"))get("practiceNav")?.click();

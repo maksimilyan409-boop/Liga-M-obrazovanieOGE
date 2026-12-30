@@ -119,6 +119,37 @@ html[data-theme=dark] .challenge-summary,html[data-theme=dark] .challenge-sheet{
 .hw-custom-question .hw-custom-math-display{font-size:29px;background:transparent;padding:16px 0}
 .hw-custom-image-holder{min-width:0;display:grid;justify-items:center;gap:8px}
 @media(max-width:600px){.hw-custom-card{padding:12px}.hw-custom-settings{grid-template-columns:1fr}.hw-custom-actions button{flex:1;min-width:125px}.hw-custom-actions strong{width:100%;text-align:right}.hw-custom-card textarea,.hw-custom-card input:not([type=file]),.hw-custom-card select{font-size:16px}.hw-custom-question .hw-custom-math-display{font-size:24px}}
+
+/* Compact favorites */
+#favoritesView{max-width:1180px;margin:0 auto}
+#favoritesView .favorites-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+.favorites-title{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;min-width:0}.favorites-title h2{margin:0}.favorites-title #favoritesCount{font-size:13px;color:var(--muted)}
+#favoritesStart{min-height:40px;padding:8px 14px;white-space:nowrap;font-size:13px}
+#favoritesView .favorites-filters{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 12px;border:0}
+#favoritesView [hidden]{display:none!important}
+.favorite-filter{background:var(--white);border:1px solid var(--line);border-radius:7px;min-height:35px;padding:6px 11px;color:var(--ink);font:inherit;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:7px}
+.favorite-filter[aria-pressed=true]{color:var(--blue);background:var(--l-accent-soft);border-color:var(--l-focus);font-weight:650}
+.favorite-filter span{font-size:11px;color:var(--muted);background:var(--white);padding:1px 5px;border-radius:4px}
+#favoritesList{display:grid;gap:8px}
+.favorites-group{background:var(--white);border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.favorite-group-toggle{width:100%;display:flex;align-items:center;gap:10px;padding:11px 14px;min-height:45px;text-align:left;background:var(--white);color:var(--ink);border:0;border-radius:0;font:inherit;cursor:pointer}
+.favorites-group.is-expanded .favorite-group-toggle{background:var(--l-surface);border-bottom:1px solid var(--line)}
+.favorite-group-title{font-size:14px;font-weight:650;flex:1;min-width:0}.favorite-group-count{font-size:12px;color:var(--muted);white-space:nowrap}
+.favorite-chevron{width:8px;height:8px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(-45deg);margin:0 4px 0 3px;flex:none;color:var(--muted)}
+.is-expanded .favorite-chevron{transform:rotate(45deg);margin-top:-4px}
+#favoritesView .favorite-row{padding:9px 14px;gap:10px;min-height:52px;box-sizing:border-box}
+#favoritesView .favorite-info{gap:2px}.favorite-info strong{font-size:14px}
+#favoritesView .favorite-actions{gap:6px}.favorite-actions .favorite-open{color:var(--blue);background:transparent;border:0;box-shadow:none;padding:6px 10px;font-weight:650;min-height:36px}
+#favoritesView .favorite-remove{display:grid;place-items:center;min-width:36px;min-height:36px;padding:7px;border:0;background:transparent;color:var(--blue);box-shadow:none}
+.favorite-remove svg,.favorites-empty svg{width:18px;height:18px;fill:currentColor;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
+.favorite-remove:hover,.favorite-actions .favorite-open:hover{background:var(--l-accent-soft)!important}
+.favorite-group-more{display:block;width:100%;background:var(--white);border:0;border-top:1px solid var(--line);padding:10px;color:var(--blue);font-size:12px;cursor:pointer}
+#favoritesView .favorites-empty{display:flex;align-items:center;justify-content:center;text-align:left;gap:14px;background:var(--white);border:1px solid var(--line);border-radius:9px;padding:24px 16px;color:var(--muted)}
+.favorites-empty svg{width:25px;height:25px;flex:none;fill:none}.favorites-empty strong{font-size:15px;margin:0 0 4px}.favorites-empty span{font-size:13px}
+.favorite-review-strip{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;padding:9px 13px;background:var(--l-accent-soft);border:1px solid var(--line);border-radius:8px;color:var(--ink);font-size:14px}.favorite-review-strip small{color:var(--muted);display:block;font-size:12px;margin-top:3px}.favorite-review-strip button{font-size:12px;min-height:36px}
+#practiceView .favorite-review-workspace [id^="counter"]{display:none!important}.favorite-review-workspace .practice-settings,.favorite-review-workspace .fipi-toolbar{display:none!important}.favorite-review-workspace .workspace-head .close{display:none!important}
+@media(max-width:600px){#favoritesView .favorites-heading{gap:8px;align-items:flex-start}.favorites-title{gap:3px 8px;flex-direction:column}.favorites-title h2{font-size:22px}#favoritesStart{font-size:12px;min-height:36px;padding:7px 10px}.favorite-group-toggle{padding:10px;gap:7px}.favorite-group-title{font-size:13px}.favorite-group-count{font-size:11px}#favoritesView .favorite-row{padding:8px 10px;gap:5px}.favorite-info small{font-size:11px}.favorite-actions .favorite-open{padding:5px 4px;font-size:12px}#favoritesView .favorite-remove{min-width:32px}.favorite-filter{padding:6px 8px;font-size:12px}.favorite-review-strip{padding:8px}.favorite-review-strip button{white-space:nowrap}}
+
 </style>
 <link rel="stylesheet" href="style.css">
 <style>.lazy-status{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:1000;width:max-content;max-width:calc(100% - 32px);padding:12px 18px;border-radius:12px;background:#172b4d;color:white;box-shadow:0 6px 24px #0003;font:500 14px/1.5 system-ui,sans-serif;text-align:center}.lazy-status[hidden]{display:none}
@@ -3014,7 +3045,11 @@ body:has(#examView:not([hidden])) #examModeHeader{display:flex;align-items:cente
   <div id="theoryTrainerView" hidden><div class="section-head"><div><h2>Тренажёр по теории</h2><p>Проверь, насколько хорошо ты помнишь правила и формулы.</p></div></div><article class="theory-card theory-quiz-card" id="theoryQuizCard"></article></div>
   <div id="theoryFlashcardsView" hidden><div class="section-head"><div><h2>Карточки формул</h2><p>Вспоминай правила и формулы самостоятельно.</p></div></div><article class="theory-card theory-quiz-card" id="theoryFlashcardsCard"></article></div>
 </section>
-<section id="practiceView"><section id="favoritesView" hidden><div class="section-head favorites-heading"><div><h2>Избранные задания</h2><p id="favoritesCount"></p></div></div><div class="favorites-panel"><div class="favorites-filters"><input id="favoritesSearch" type="search" placeholder="Поиск по номеру или теме" aria-label="Поиск избранных заданий"><select id="favoritesFilter" aria-label="Номер задания"><option value="">Все номера</option></select></div><div id="favoritesList"></div><p id="favoritesStatus" role="status" aria-live="polite"></p><div id="favoritesPagination" class="favorites-pagination" hidden><button type="button" id="favoritesPrev" class="secondary">← Назад</button><span id="favoritesPage"></span><button type="button" id="favoritesNext" class="secondary">Далее →</button></div></div></section>
+<section id="practiceView"><section id="favoritesView" hidden>
+ <div class="favorites-heading"><div class="favorites-title"><h2>Избранное</h2><span id="favoritesCount"></span></div><button type="button" class="primary" id="favoritesStart" hidden>Решить все →</button></div>
+ <div id="favoritesFilter" class="favorites-filters" role="group" aria-label="Фильтр по номерам" hidden></div>
+ <p id="favoritesStatus" role="status" aria-live="polite"></p><div id="favoritesList"></div>
+</section>
 <section id="catalogHome" class="catalog-home" aria-label="Подготовка сегодня">
  <article class="home-card home-resume"><div class="home-card-head"><h2 id="homeResumeHeading">Продолжить подготовку</h2><button type="button" class="home-jump" id="homeJumpCatalog">Все задания ↓</button></div><div class="home-resume-copy"><strong id="homeResumeTitle"></strong><p id="homeResumeDetail"></p></div><div class="home-resume-track" id="homeResumeTrack" hidden><span></span></div><button type="button" class="primary home-card-action" id="homeResumeButton">Продолжить →</button></article>
  <article class="home-card home-recommendations"><div class="home-card-head"><h2>Рекомендуем повторить</h2></div><div id="homeRecommendationsList" class="home-recommendations-list"></div><p id="homeRecommendationsEmpty" class="home-recommendations-empty">Рекомендации появятся после решения нескольких разных задач.</p></article>
@@ -3620,7 +3655,7 @@ window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OG
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory-prototypes.js?v=20261229-flashpicker1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-history1"></script><script src="homework-notifications.js?v=20261229-noticedismiss1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script><script src="student-activity.js?v=20261229-activity1"></script><script src="back-navigation.js?v=20261230-mistakesreview1"></script>
+</script><script src="theory-prototypes.js?v=20261229-flashpicker1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-history1"></script><script src="homework-notifications.js?v=20261229-noticedismiss1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script><script src="student-activity.js?v=20261229-activity1"></script><script src="back-navigation.js?v=20261230-favreview1"></script>
 <script src="lesson-notes.js?v=20261229-notenotice1"></script>
 <script src="teacher-dashboard.js?v=20261230-weakhw1"></script>
 <script src="student-dashboard.js?v=20261229-notenotice1"></script>
@@ -3664,7 +3699,7 @@ document.getElementById("catalogMistakes").addEventListener("click",()=>document
 })();
 </script><script>
 for(const id of ["examCatalogReturn","mistakesCatalogReturn"])document.getElementById(id).addEventListener("click",()=>{document.getElementById("practiceNav").click();for(const workspace of document.querySelectorAll('#practiceView > section[id^="fipi"][id$="Workspace"]:not([hidden])'))workspace.querySelector(".workspace-head .close")?.click();window.OGEPracticeTopicNavigation?.close(false);window.scrollTo({top:0,behavior:"instant"});});
-</script><script src="catalog-home.js?v=20261229-fold1"></script><script src="favorites.js?v=20261230-favorites1"></script><script src="ui-motion.js?v=20261230-motion1"></script></body></html>
+</script><script src="catalog-home.js?v=20261229-fold1"></script><script src="favorites.js?v=20261230-compact2"></script><script src="ui-motion.js?v=20261230-motion1"></script></body></html>
 
 
 

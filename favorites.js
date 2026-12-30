@@ -33,8 +33,8 @@
  const button=(label,cls,fn)=>{const b=el("button",cls,label);b.type="button";b.onclick=fn;return b;};
  const idOf=(n,id)=>n+":"+String(id);
  const clean=s=>String(s??"").toLocaleLowerCase("ru").replace(/ё/g,"е").trim();
- const list=get("favoritesList"),filter=get("favoritesFilter"),search=get("favoritesSearch"),status=get("favoritesStatus"),bookmarkButtons=new Map();
- let rows=new Map(),page=0,opening=false,ticket=0;
+ const list=get("favoritesList"),filter=get("favoritesFilter"),status=get("favoritesStatus"),bookmarkButtons=new Map(),layoutKey="oge-favorites-layout-v1";
+ let rows=new Map(),selectedNumber=0,expanded=new Set(),limits=new Map(),opening=false,ticket=0,review=null;
  function load(){
   try{const data=JSON.parse(practiceStorage.getItem(key)||"[]");rows=new Map((Array.isArray(data)?data:[]).filter(r=>r&&Number.isInteger(r.number)&&r.number>=1&&r.number<=25&&typeof r.task==="string"&&r.task.length&&r.task.length<=64).map(r=>[idOf(r.number,r.task),{number:r.number,task:r.task,group:typeof r.group==="string"?r.group:""}]));}catch{rows=new Map();}
  }
@@ -64,47 +64,74 @@
   new MutationObserver(()=>syncButton(n)).observe(label,{childList:true,characterData:true,subtree:true});
   new MutationObserver(()=>syncButton(n)).observe(get("fipi"+n+"Workspace"),{attributes:true,attributeFilter:["hidden"]});
  }
+ function sorted(){return [...rows.values()].sort((a,b)=>a.number-b.number||a.task.localeCompare(b.task,"ru",{numeric:true}));}
+ function tasks(n){return n+" "+(n%10===1&&n%100!==11?"задание":n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?"задания":"заданий");}
+ function loadLayout(){selectedNumber=0;expanded=new Set();limits=new Map();try{const saved=JSON.parse(practiceStorage.getItem(layoutKey)||"null");if(saved&&Array.isArray(saved.expanded)){expanded=new Set(saved.expanded.filter(n=>Number.isInteger(n)&&n>=1&&n<=25));}else if(rows.size)expanded.add(sorted()[0].number);}catch{if(rows.size)expanded.add(sorted()[0].number);}}
+ function saveLayout(){try{practiceStorage.setItem(layoutKey,JSON.stringify({expanded:[...expanded]}));}catch{}}
  function render(){
-  const all=[...rows.values()].sort((a,b)=>a.number-b.number||a.task.localeCompare(b.task,"ru",{numeric:true})),previous=filter.value;
-  filter.replaceChildren(new Option("Все номера",""));for(const n of new Set(all.map(r=>r.number)))filter.append(new Option("№"+n+" · "+all.filter(r=>r.number===n).length,String(n)));
-  filter.value=[...filter.options].some(o=>o.value===previous)?previous:"";
-  const q=clean(search.value),shown=all.filter(r=>(!filter.value||String(r.number)===filter.value)&&(!q||clean("№"+r.number+" задача "+r.task+" "+topics[r.number-1]+" "+r.group).includes(q)));
-  get("favoritesCount").textContent=all.length?all.length+" сохранено"+(shown.length!==all.length?" · найдено "+shown.length:""):"Нет сохранённых заданий";
-  const pages=Math.max(1,Math.ceil(shown.length/size));page=Math.max(0,Math.min(page,pages-1));get("favoritesPagination").hidden=pages===1;get("favoritesPrev").disabled=page===0;get("favoritesNext").disabled=page===pages-1;get("favoritesPage").textContent=(page+1)+" / "+pages;
-  list.replaceChildren();if(!shown.length){const empty=el("div","favorites-empty");empty.append(el("strong","",all.length?"Ничего не найдено":"Избранное пока пусто"),el("span","",all.length?"Попробуй изменить поиск или номер.":"Нажми «В избранное» рядом с любым заданием в каталоге."));if(all.length)empty.append(button("Сбросить фильтры","secondary",()=>{search.value="";filter.value="";page=0;render();}));list.append(empty);return;}
-  let group=null,n=0;
-  for(const r of shown.slice(page*size,(page+1)*size)){
-   if(n!==r.number){n=r.number;group=el("section","favorites-group");group.append(el("h3","","№"+n+" · "+topics[n-1]));list.append(group);}
-   const row=el("div","favorite-row"),info=el("div","favorite-info"),actions=el("div","favorite-actions");
-   info.append(el("strong","","Задача "+r.task));if(r.group)info.append(el("small","",r.group));
-   const open=button("Открыть →","secondary favorite-open",()=>openTask(r,open)),remove=button("Удалить","secondary favorite-remove",()=>{const next=new Map(rows);next.delete(idOf(r.number,r.task));if(persist(next)){syncAll();render();}});
-   remove.setAttribute("aria-label","Удалить №"+r.number+", задача "+r.task+" из избранного");row.dataset.number=r.number;row.dataset.task=r.task;actions.append(open,remove);row.append(info,actions);group.append(row);
+  const all=sorted(),groups=new Map();for(const r of all){if(!groups.has(r.number))groups.set(r.number,[]);groups.get(r.number).push(r);}
+  if(!groups.has(selectedNumber))selectedNumber=0;
+  get("favoritesCount").textContent=tasks(all.length);const start=get("favoritesStart");start.hidden=!all.length;start.onclick=()=>beginReview(all);
+  filter.hidden=!all.length;filter.replaceChildren();list.replaceChildren();
+  if(!all.length){const empty=el("div","favorites-empty"),copy=el("div");copy.append(el("strong","","Нет сохранённых заданий"),el("span","","Добавляй задачи из каталога, чтобы вернуться к ним позже."));empty.append(bookmarkIcon(),copy);list.append(empty);return;}
+  for(const [n,count] of [[0,all.length],...[...groups].map(([n,items])=>[n,items.length])]){
+   const b=button(n?"№"+n:"Все","favorite-filter",()=>{selectedNumber=n;if(n){expanded.add(n);saveLayout();}render();filter.querySelector('[data-number="'+n+'"]')?.focus({preventScroll:true});});b.dataset.number=n;b.setAttribute("aria-pressed",String(selectedNumber===n));b.append(el("span","",String(count)));filter.append(b);
+  }
+  for(const [n,items] of groups){
+   if(selectedNumber&&selectedNumber!==n)continue;
+   const group=el("section","favorites-group"),body=el("div","favorite-group-body"),head=button("","favorite-group-toggle",()=>{if(expanded.has(n))expanded.delete(n);else expanded.add(n);saveLayout();setOpen();});group.dataset.number=n;body.id="favoriteGroup"+n;
+   head.append(el("span","favorite-group-title","№"+n+" · "+topics[n-1]),el("span","favorite-group-count",tasks(items.length)),el("span","favorite-chevron"));head.setAttribute("aria-controls",body.id);head.lastElementChild.setAttribute("aria-hidden","true");
+   function setOpen(){const on=expanded.has(n);body.hidden=!on;head.setAttribute("aria-expanded",String(on));group.classList.toggle("is-expanded",on);}
+   const limit=limits.get(n)||8;
+   for(const r of items.slice(0,limit)){
+    const row=el("div","favorite-row"),info=el("div","favorite-info"),actions=el("div","favorite-actions");info.append(el("strong","","Задача "+r.task));if(r.group)info.append(el("small","",r.group));
+    const open=button("Решить →","secondary favorite-open",()=>openTask(r,open)),remove=button("","favorite-remove",()=>{const next=new Map(rows);next.delete(idOf(r.number,r.task));if(persist(next)){syncAll();render();}});
+    remove.append(bookmarkIcon());remove.setAttribute("aria-label","Убрать №"+r.number+", задача "+r.task+" из избранного");remove.title="Убрать из избранного";row.dataset.number=r.number;row.dataset.task=r.task;actions.append(open,remove);row.append(info,actions);body.append(row);
+   }
+   if(items.length>limit){const more=button("Показать ещё "+Math.min(8,items.length-limit)+" · осталось "+(items.length-limit),"favorite-group-more",()=>{limits.set(n,limit+8);render();list.querySelector('[data-number="'+n+'"] .favorite-group-more')?.focus({preventScroll:true});});body.append(more);}
+   group.append(head,body);list.append(group);setOpen();
   }
  }
  function updateTabs(on){const bank=get("catalogBankTab"),fav=get("catalogFavorites");for(const [b,yes] of [[bank,!on],[fav,on]]){b.classList.toggle("current",yes);if(yes)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");}}
- function close(cancel=true){if(cancel)ticket++;root.hidden=true;view.classList.remove("favorites-open");updateTabs(false);}
+ function close(cancel=true){if(cancel){ticket++;endReview();}root.hidden=true;view.classList.remove("favorites-open");updateTabs(false);}
  function open(){
-  if(view.hidden)get("practiceNav").click();
+  endReview();if(view.hidden)get("practiceNav").click();
   for(const w of view.querySelectorAll('section[id^="fipi"][id$="Workspace"]:not([hidden])'))w.querySelector(".workspace-head .close")?.click();
-  window.OGEPracticeTopicNavigation?.close(false);view.classList.add("favorites-open");root.hidden=false;updateTabs(true);load();render();window.scrollTo({top:0,behavior:"instant"});
+  window.OGEPracticeTopicNavigation?.close(false);view.classList.add("favorites-open");root.hidden=false;updateTabs(true);load();loadLayout();render();window.scrollTo({top:0,behavior:"instant"});
  }
- async function openTask(r,b){
-  if(opening)return;opening=true;const t=++ticket;b.disabled=true;status.textContent="";
+ function restoreReviewTask(){
+  if(!review?.active)return;const a=review.active;review.active=null;for(const [control,handler,disabled,label] of a.controls){control.onclick=handler;control.disabled=disabled;control.textContent=label;}a.strip.remove();a.workspace.classList.remove("favorite-review-workspace");a.adapter.set(...a.old);
+ }
+ function endReview(){restoreReviewTask();review=null;}
+ async function beginReview(items){if(opening||!items.length)return;endReview();review={items:items.slice(),index:0,active:null};await reviewStep(0);}
+ async function reviewStep(i){if(!review||opening)return;if(i<0)return;if(i>=review.items.length){open();return;}review.index=i;await openTask(review.items[i],null,true);}
+ function mountReview(n,a,q){
+  const workspace=get("fipi"+n+"Workspace"),strip=el("div","favorite-review-strip"),title=el("div"),controls=[],old=a.get();
+  title.append(el("strong","","Избранные задания"),el("small","","Задание "+(review.index+1)+" из "+review.items.length));strip.append(title,button("К избранному","secondary",open));workspace.prepend(strip);workspace.classList.add("favorite-review-workspace");review.active={workspace,strip,controls,old,adapter:a};
+  a.set([q],0);
+  const bind=(id,label,fn,disabled=false)=>{const b=get(id+n);if(!b)return;controls.push([b,b.onclick,b.disabled,b.textContent]);b.textContent=label;b.onclick=fn;b.disabled=disabled;};
+  bind("previous","Предыдущее",()=>reviewStep(review.index-1),review.index===0);bind("skip","Пропустить",()=>reviewStep(review.index+1));bind("next",review.index+1===review.items.length?"Завершить":"Следующее задание",()=>reviewStep(review.index+1));bind("closeBottom","К избранному",open);
+  // The bottom return button is named close<number>Bottom.
+  const bottom=get("close"+n+"Bottom");if(bottom){controls.push([bottom,bottom.onclick,bottom.disabled,bottom.textContent]);bottom.textContent="К избранному";bottom.onclick=open;}
+ }
+ async function openTask(r,b,inReview=false){
+  if(opening)return;opening=true;const t=++ticket;if(b)b.disabled=true;const session=inReview?review:null;status.textContent="";
   try{
-   await loadSection(r.number);if(t!==ticket||view.hidden||root.hidden)return;
+   await loadSection(r.number);if(t!==ticket||view.hidden||(!inReview&&root.hidden)||(inReview&&review!==session))return;
    const a=adapters[r.number](),q=a.bank.find(x=>String(x.id)===r.task);if(!q)throw Error("Задание не найдено в текущей версии банка.");
+   if(inReview)restoreReviewTask();
    const type=get("type"+r.number),mode=get("mode"+r.number),group=[...type.options].some(o=>o.value===q.group)?q.group:"";
    type.value=group;mode.value="order";close(false);
-   await selectTask(r.number);if(t!==ticket||view.hidden)return;
+   await selectTask(r.number);if(t!==ticket||view.hidden||(inReview&&review!==session))return;
    const seq=a.bank.filter(x=>!group||x.group===group),i=seq.findIndex(x=>String(x.id)===r.task);if(i<0)throw Error("Не удалось открыть задачу.");
-   a.set(seq,i);syncButton(r.number);
+   a.set(seq,i);if(inReview)mountReview(r.number,a,q);syncButton(r.number);
   }catch(err){if(!view.hidden&&t===ticket){open();status.textContent=err.message||"Не удалось загрузить задание.";}}
-  finally{opening=false;b.disabled=false;window.dispatchEvent(new Event("oge-favorites-settled"));}
+  finally{opening=false;if(b)b.disabled=false;window.dispatchEvent(new Event("oge-favorites-settled"));}
  }
  get("catalogFavorites").onclick=open;get("catalogBankTab").onclick=()=>close();get("practiceNav").addEventListener("click",()=>close(),true);
- filter.onchange=search.oninput=()=>{page=0;render();};get("favoritesPrev").onclick=()=>{page--;render();};get("favoritesNext").onclick=()=>{page++;render();};
- new MutationObserver(()=>{if(view.hidden&&!root.hidden)close();}).observe(view,{attributes:true,attributeFilter:["hidden"]});
+ new MutationObserver(()=>{if(view.hidden){if(!root.hidden)close();else if(review){ticket++;endReview();}}}).observe(view,{attributes:true,attributeFilter:["hidden"]});
+ for(let n=1;n<=25;n++){const w=get("fipi"+n+"Workspace");new MutationObserver(()=>{if(!opening&&review?.active?.workspace===w&&w.hidden)endReview();}).observe(w,{attributes:true,attributeFilter:["hidden"]});}
  window.addEventListener("storage",()=>{load();syncAll();if(!root.hidden)render();});
  load();syncAll();
- window.OGEFavorites={open,close,pending:()=>opening};
+ window.OGEFavorites={open,close,pending:()=>opening,reviewing:()=>!!review&&!view.hidden};
 })();
