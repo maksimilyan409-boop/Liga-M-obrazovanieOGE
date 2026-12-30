@@ -1353,7 +1353,7 @@ const groups={
 27:["Печи","Практические задачи"],
 5:["Отрицательные числа","Алгебра"],
 6:["№6 · Числа и вычисления","Алгебра"],
-7:["Таблица квадратов","Алгебра"],
+7:["№7 · Числовая прямая","Алгебра"],
 8:["№8 · Алгебраические выражения","Алгебра"],
 9:["Квадратные уравнения","Алгебра"],
 10:["№10 · Вероятность","Вероятность"],
@@ -1428,11 +1428,9 @@ for(let k=2;k<8;k++)num(5,"Вычисли: −"+k+" · (−3).",3*k,"При ум
  q6("Как переносится запятая при умножении числа на 100?","На два знака вправо",["На два знака влево","На один знак вправо"],"При умножении на 100 запятая переносится вправо на две цифры.");
  q6("Как переносится запятая при делении числа на 1000?","На три знака влево",["На три знака вправо","На два знака влево"],"При делении на 1000 запятая переносится влево на три цифры.");
 }
-fact(7,`Что означает число в квадрате?|произведение числа на само себя|число, умноженное на 2|удвоенный модуль|число, делённое на 2
-Чему равен квадрат отрицательного числа?|положительному числу|отрицательному числу|нулю|всегда единице
-Чему равно 0²?|0|1|2|−1
-Чему равно 1²?|1|2|0|−1`);
-for(const k of [12,13,14,18,21,25])num(7,"Чему равно "+k+"²?",k*k,k+" · "+k+" = "+k*k+".");
+// №7: agreed questions only. Fresh IDs discard previous square-table quiz marks.
+qadd(7,"Что такое числовая прямая?","Прямая, на которой выбраны начало отсчёта, единичный отрезок и положительное направление",["Прямая, на которой отмечены только целые числа","Прямая, на которой отмечены только положительные числа"],"На числовой прямой есть начало отсчёта, единичный отрезок и положительное направление.");quizBank[quizBank.length-1].id="7-101";
+qadd(7,"Какой приём помогает сравнивать положительные числа с квадратными корнями?","Занести числа без корня под корень, предварительно возведя их в квадрат",["Занести числа под корень без изменений","Умножить все числа на 2"],"Например, 5 = √25. Для положительного числа a верно: a = √(a²).");quizBank[quizBank.length-1].id="7-102";
 fact(8,`Раскрой (a+b)².|a²+2ab+b²|a²+b²|a²−2ab+b²|a²−b²
 Раскрой (a−b)².|a²−2ab+b²|a²−b²|a²+2ab+b²|a²+b²
 Чему равно (a+b)(a−b)?|a²−b²|a²+b²|a²−2ab+b²|2ab
@@ -1631,7 +1629,7 @@ function renderTheoryQuiz(){
  const panel=$t("theoryQuizCard");panel.replaceChildren();panel.classList.toggle("quiz-setup-layout",quizState.phase==="setup");
  if(quizState.phase==="setup"){renderQuizSetup(panel);return;}
  const top=element("div","theory-quiz-top");top.append(element("span","",quizState.phase==="done"?"Тренировка завершена":"Вопрос "+(quizState.index+1)+" из "+quizState.queue.length));if(!quizState.exam||quizState.phase==="done")top.append(element("span","","Верно: "+quizState.correct));panel.append(top);
- if(quizState.phase==="done"||quizState.index>=quizState.queue.length){quizState.phase="done";panel.append(element("div","theory-quiz-summary","Результат: "+quizState.correct+" из "+quizState.results.length));const errors=quizState.results.filter(v=>!v.ok);if(errors.length){panel.append(element("h3","theory-quiz-heading","Ошибки"));const list=element("div","theory-quiz-review");for(const item of errors){const q=bankMap.get(item.id);const card=element("div","theory-quiz-review-item");card.append(element("strong","",q.question),quizAnswerLine(q,"Твой ответ: ",item.value),quizAnswerLine(q,"Правильный ответ: ",q.answer),navButton("Открыть шпаргалку","secondary",()=>openTheory(q.n)));list.append(card);}panel.append(list);}
+ if(quizState.phase==="done"||quizState.index>=quizState.queue.length){quizState.phase="done";panel.append(element("div","theory-quiz-summary","Результат: "+quizState.correct+" из "+quizState.results.length));const errors=quizState.results.filter(v=>!v.ok);if(errors.length){panel.append(element("h3","theory-quiz-heading","Ошибки"));const list=element("div","theory-quiz-review");for(const item of errors){const q=bankMap.get(item.id);const card=element("div","theory-quiz-review-item");card.append(element("strong","",q.question),quizAnswerLine(q,"Твой ответ: ",item.value),quizAnswerLine(q,"Правильный ответ: ",q.answer),...(q.n===7?[]:[navButton("Открыть шпаргалку","secondary",()=>openTheory(q.n))]));list.append(card);}panel.append(list);}
  const actions=element("div","theory-quiz-actions");actions.append(navButton("К выбору режима","secondary",()=>{quizState.phase="setup";renderTheoryQuiz();}),navButton("Новая тренировка","primary",startQuiz));panel.append(actions);return;}
  const q=bankMap.get(quizState.queue[quizState.index]);if(!q){quizState.phase="setup";renderTheoryQuiz();return;}
  panel.append(element("div","theory-quiz-muted",groups[q.n][0]),element("div","theory-quiz-question",q.question));
@@ -1640,7 +1638,7 @@ function renderTheoryQuiz(){
  const answered=quizState.selected!==null,showFeedback=answered&&!quizState.exam;
  if(useInput){const formEl=element("form","theory-quiz-input-row"),input=element("input","theory-quiz-input");input.type="text";input.inputMode="decimal";input.placeholder="Введи числовой ответ";input.setAttribute("aria-label","Ответ");if(answered){input.value=quizState.selected;input.disabled=true;}const submit=element("button","primary","Проверить");submit.type="submit";submit.disabled=answered;formEl.onsubmit=e=>{e.preventDefault();if(input.value.trim())recordQuiz(q,input.value);};formEl.append(input,submit);panel.append(formEl);}
  else{const grid=element("div","theory-quiz-options");for(const answer of optionsFor(q)){const button=navButton(q.mathAnswers?.[answer]?"":answer,"theory-quiz-option",()=>recordQuiz(q,answer));if(q.mathAnswers?.[answer]){button.setAttribute("aria-label",answer);appendQuizAnswer(button,q,answer);}if(answered){button.disabled=true;if(showFeedback&&answer===q.answer)button.classList.add("correct");else if(showFeedback&&answer===quizState.selected)button.classList.add("incorrect");else if(answer===quizState.selected)button.classList.add("selected");}grid.append(button);}panel.append(grid);}
- if(showFeedback){const ok=isCorrect(q,quizState.selected),feedback=element("div","theory-quiz-feedback "+(ok?"is-correct":"is-incorrect"));feedback.setAttribute("role","status");const feedbackTitle=element("strong","",ok?"Верно!":"Неверно. Правильный ответ: ");if(!ok)appendQuizAnswer(feedbackTitle,q,q.answer);feedback.append(feedbackTitle,element("p","",q.explain));if(!ok)feedback.append(navButton("Открыть шпаргалку","secondary",()=>openTheory(q.n)));panel.append(feedback);}
+ if(showFeedback){const ok=isCorrect(q,quizState.selected),feedback=element("div","theory-quiz-feedback "+(ok?"is-correct":"is-incorrect"));feedback.setAttribute("role","status");const feedbackTitle=element("strong","",ok?"Верно!":"Неверно. Правильный ответ: ");if(!ok)appendQuizAnswer(feedbackTitle,q,q.answer);feedback.append(feedbackTitle,element("p","",q.explain));if(!ok&&q.n!==7)feedback.append(navButton("Открыть шпаргалку","secondary",()=>openTheory(q.n)));panel.append(feedback);}
  const actions=element("div","theory-quiz-actions");const back=navButton("К выбору режима","secondary",()=>{quizState.phase="setup";renderTheoryQuiz();}),next=navButton(quizState.index===quizState.queue.length-1?"Результат":"Следующий вопрос","primary",()=>{if(quizState.selected===null)return;quizState.index++;quizState.selected=null;if(quizState.index>=quizState.queue.length)quizState.phase="done";renderTheoryQuiz();});next.disabled=!answered;actions.append(back,next);panel.append(actions);
 }
 function restoreQuizSnapshot(q){if(!q||!["setup","question","done"].includes(q.phase)||!Array.isArray(q.queue)||q.queue.length>480||q.queue.some(id=>!bankMap.has(id)))return; if(!Number.isInteger(q.index)||q.index<0||q.index>q.queue.length||!Array.isArray(q.results)||!Array.isArray(q.repeated))return;quizState={...q};}
