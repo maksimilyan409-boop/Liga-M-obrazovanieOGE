@@ -2754,7 +2754,58 @@ html[data-theme=dark] #examView .exam-navigator .exam-number.active{outline-colo
  #homeworkView #hwBuilder .hw-builder-submit button{font-size:11px;width:100%;padding:6px 4px;min-height:38px}
 }
 </style>
-</head>
+<style id="mistakes-collapsible-style">
+#mistakesView .mistake-heading{margin-bottom:13px}
+#mistakesView .mistakes-dashboard{gap:10px}
+#mistakesView .mistake-overview{padding:10px 12px}
+#mistakesView .mistake-overview-actions{display:flex;align-items:center;gap:7px;flex-shrink:0}
+#mistakesView #mistakeRefresh{width:38px;min-height:38px;padding:0;font-size:19px;line-height:1;background:var(--white);color:var(--muted)}
+#mistakesView #mistakeStart{min-height:38px}
+#mistakesView #mistakeList{gap:6px}
+#mistakesView .mistake-group{display:block;margin:0;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+#mistakesView .mistake-group-toggle{display:grid;grid-template-columns:45px minmax(0,1fr) auto 14px;align-items:center;gap:12px;width:100%;min-height:51px;padding:8px 13px;border:0;border-radius:0;text-align:left;background:var(--white);color:var(--ink);box-shadow:none}
+#mistakesView .mistake-group-toggle:hover,#mistakesView .mistake-group.is-expanded .mistake-group-toggle{background:var(--l-surface)}
+#mistakesView .mistake-group-toggle:focus-visible{outline:2px solid var(--l-focus);outline-offset:-3px}
+#mistakesView .mistake-group-num{display:block;width:40px;padding:4px 0;border-radius:5px;text-align:center;background:var(--l-accent-soft);color:var(--blue);font-size:14px;font-weight:700}
+#mistakesView .mistake-group-name{font-size:14px;font-weight:650;line-height:1.35;overflow-wrap:anywhere}
+#mistakesView .mistake-group-count{font-size:11px;white-space:nowrap;line-height:1.4;padding:4px 7px;border-radius:5px;background:#fff2df;color:#805b21;font-weight:600}
+html[data-theme=dark] #mistakesView .mistake-group-count{background:#4b3b22;color:#f4ce91}
+#mistakesView .mistake-group-chevron{width:8px;height:8px;margin:0 2px 4px 0;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);justify-self:center}
+#mistakesView .mistake-group-toggle[aria-expanded=true] .mistake-group-chevron{transform:rotate(225deg);margin:4px 2px 0 0}
+#mistakesView .mistake-group-body{border-top:1px solid var(--line);min-width:0}
+#mistakesView .mistake-group-body[hidden]{display:none!important}
+#mistakesView .mistake-group-rows{display:block}
+#mistakesView .mistake-group-scroll{max-height:min(420px,50dvh);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+#mistakesView .mistake-row{padding:7px 12px;gap:6px 12px}
+#mistakesView .mistake-row .mistake-info{display:flex;flex-direction:row;align-items:baseline;gap:2px 9px;flex-wrap:wrap;min-width:0}
+#mistakesView .mistake-row .mistake-info strong{font-size:13px}
+#mistakesView .mistake-row .mistake-info .muted{font-size:12px;overflow-wrap:anywhere}
+#mistakesView .mistake-row .mistake-repeat,#mistakesView .mistake-preview-toggle{min-height:32px;padding:5px 9px}
+#mistakesView .mistake-group-footer{display:flex;justify-content:flex-end;align-items:center;border-top:1px solid var(--line);padding:5px 12px;background:var(--l-surface)}
+#mistakesView .mistake-group-repeat{background:transparent;border:0;font-size:12px;padding:4px 7px;min-height:32px;font-weight:650}
+#mistakesView .mistake-group-repeat:hover{background:var(--l-accent-soft)}
+@media(max-width:600px){
+ #mistakesView .mistake-overview{gap:7px;padding:9px}
+ #mistakesView .mistake-overview-actions{gap:4px;margin-left:auto}
+ #mistakesView #mistakeRefresh{width:34px;min-height:38px}
+ #mistakesView #mistakeStart{padding:7px 9px;min-height:38px}
+ #mistakesView .mistake-group-toggle{grid-template-columns:36px minmax(0,1fr) auto 12px;gap:6px;padding:8px 9px;min-height:48px}
+ #mistakesView .mistake-group-num{width:34px;font-size:12px}
+ #mistakesView .mistake-group-name{font-size:13px}
+ #mistakesView .mistake-group-count{font-size:10px;padding:4px 5px}
+ #mistakesView .mistake-row{grid-template-columns:minmax(0,1fr) auto;padding:7px 9px;gap:5px 7px}
+ #mistakesView .mistake-row .mistake-info{flex-direction:column;align-items:flex-start}
+ #mistakesView .mistake-row-actions{gap:4px}
+ #mistakesView .mistake-row .mistake-repeat,#mistakesView .mistake-preview-toggle{min-height:36px;font-size:11px;padding:5px 7px}
+ #mistakesView .mistake-preview{grid-column:1/-1}
+ #mistakesView .mistake-group-footer{padding:4px 9px}
+}
+@media(max-width:350px){
+ #mistakesView .mistake-row{grid-template-columns:minmax(0,1fr)}
+ #mistakesView .mistake-row-actions{justify-content:flex-end}
+ #mistakesView .mistake-group-toggle{gap:5px;padding:8px 7px}
+}
+</style></head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
 <header><div class="shell header">
@@ -3365,15 +3416,9 @@ html[data-theme=dark] #examView .exam-navigator .exam-number.active{outline-colo
   <div class="section-head mistake-heading catalog-return-heading"><div><h2>Работа над ошибками</h2><p>Задания исчезают из списка после правильного ответа.</p></div><button type="button" class="secondary catalog-return-button" id="mistakesCatalogReturn">← Вернуться к каталогу</button></div>
   <div class="mistakes-dashboard">
     <aside class="mistakes-sidebar">
-      <div class="mistake-overview"><div class="mistake-summary-main"><div><span class="mistake-caption">Осталось повторить</span><div class="mistake-count" id="mistakeCount">0</div><span id="mistakeNumberCount" class="mistake-caption"></span></div></div><button class="primary" id="mistakeStart">Начать повторение</button></div>
-      <div class="mistakes-nav-card">
-        <h3>Фильтр по номерам</h3>
-        <select id="mistakeFilter" hidden aria-label="Номер задания"><option value="">Все номера</option></select>
-        <div id="mistakeNumberNav" role="group" aria-label="Фильтр по номерам"></div>
-      </div>
+      <div class="mistake-overview"><div class="mistake-summary-main"><div><span class="mistake-caption">Осталось повторить</span><div class="mistake-count" id="mistakeCount">0</div><span id="mistakeNumberCount" class="mistake-caption"></span></div></div><div class="mistake-overview-actions"><button type="button" class="secondary" id="mistakeRefresh" aria-label="Обновить список ошибок" title="Обновить список ошибок">↻</button><button type="button" class="primary" id="mistakeStart">Начать повторение</button></div></div>
     </aside>
     <div class="mistake-panel">
-      <div class="mistake-list-header"><div><h3 id="mistakeListTitle">Все ошибки</h3><span id="mistakeShown" class="mistake-caption"></span></div><button type="button" class="secondary" id="mistakeRefresh" aria-label="Обновить список ошибок" title="Обновить список ошибок">↻ <span>Обновить</span></button></div>
       <div id="mistakeList" class="mistake-list"></div>
       <p id="mistakeStatus" class="muted" role="status" aria-live="polite"></p>
     </div>
@@ -3426,7 +3471,7 @@ try{
   if(reload&&old?.scope===accountScope&&["practice","account","homework","exam","mistakes","theory","challenge"].includes(old.view))savedPagePosition=old;
 }catch{}
 window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OGEFinishPageRestore?.();</script><script src="data6.js"></script><script src="data8.js"></script><script src="app.js?v=20261229-mastery1"></script><script src="trainer6.js"></script><script src="task6-solutions.js?v=20261229-complex3"></script><script src="trainer8.js?v=20261229-format2"></script><script src="task8-solutions.js?v=20261229-rootpower3"></script>
-<script src="cloud-config.js?v=20261229-cloudflare1"></script><script src="accounts-smooth.js?v=20261229-teacherdash1"></script><script src="lazy-sections.js?v=20261229-root4"></script><script src="mistakes.js?v=20261229-comfort1"></script><script src="exam.js?v=20261230-compactfinal3"></script><script src="exam-reference.js?v=20261230-reference1"></script><script src="homework-custom.js?v=20261230-compactbuilder1"></script><script src="homework-student-names.js?v=20261230-compactbuilder1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
+<script src="cloud-config.js?v=20261229-cloudflare1"></script><script src="accounts-smooth.js?v=20261229-teacherdash1"></script><script src="lazy-sections.js?v=20261229-root4"></script><script src="mistakes.js?v=20261230-collapsible1"></script><script src="exam.js?v=20261230-compactfinal3"></script><script src="exam-reference.js?v=20261230-reference1"></script><script src="homework-custom.js?v=20261230-compactbuilder1"></script><script src="homework-student-names.js?v=20261230-compactbuilder1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
 (function(){
   const trigger=document.getElementById('trainerTrigger');
   const account=document.getElementById('accountNav');
@@ -3453,7 +3498,7 @@ window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OG
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory-prototypes.js?v=20261229-flashpicker1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-history1"></script><script src="homework-notifications.js?v=20261229-noticedismiss1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script><script src="student-activity.js?v=20261229-activity1"></script><script src="back-navigation.js?v=20261230-favorites1"></script>
+</script><script src="theory-prototypes.js?v=20261229-flashpicker1"></script><script src="challenge-mobile.js?v=20261228-mobile2"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-history1"></script><script src="homework-notifications.js?v=20261229-noticedismiss1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261228-challenge1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script><script src="student-activity.js?v=20261229-activity1"></script><script src="back-navigation.js?v=20261230-mistakesreview1"></script>
 <script src="lesson-notes.js?v=20261229-notenotice1"></script>
 <script src="teacher-dashboard.js?v=20261230-weakhw1"></script>
 <script src="student-dashboard.js?v=20261229-notenotice1"></script>

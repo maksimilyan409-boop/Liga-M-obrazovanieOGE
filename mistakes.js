@@ -3,6 +3,8 @@
   const versions={2:2,3:3,4:4,6:2};
   const keyOf=(n,id)=>n+":"+String(id);
   const recent=new Map();
+  const expandedNumbers=new Set();
+  let reviewActive=false; window.OGEMistakesReviewActive=()=>reviewActive;
   let cloudHistory=[], cloudLoaded=false, cloudRequest=null, review=null, queue=[], ticket=0, reviewTotal=0, previewKey="";
   const isStudent=()=>typeof signedIn!=="undefined"&&signedIn?.role==="student";
   const localRows=n=>{try{const rows=JSON.parse(practiceStorage.getItem("oge-fipi"+n+"-answers-v"+(versions[n]||1))||"[]");return Array.isArray(rows)?rows:[];}catch{return [];}};
@@ -19,35 +21,39 @@
     return [...latest.values()].filter(r=>!r.correct).sort((a,b)=>a.exam-b.exam||b.time-a.time);
   }
   const element=(tag,cls,label)=>{const e=document.createElement(tag);e.className=cls||"";if(label!=null)e.textContent=label;return e;};
-  const visibleErrors=()=>collect().filter(r=>!Number($("mistakeFilter").value)||r.exam===Number($("mistakeFilter").value));
   function plural(n,one,few,many){return n+" "+(n%10===1&&n%100!==11?one:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?few:many);}
   const numberNames={1:"Практические задачи",2:"Практические задачи",3:"Практические задачи",4:"Практические задачи",5:"Практические задачи",6:"Числа и вычисления",7:"Координатная прямая",8:"Алгебраические выражения",9:"Уравнения",10:"Вероятность",11:"Графики функций",12:"Формулы",13:"Неравенства",14:"Прогрессии",15:"Треугольники",16:"Окружности",17:"Четырёхугольники",18:"Геометрия на клетках",19:"Геометрические утверждения"};
   function render(){
-    const all=collect(), filter=$("mistakeFilter"), selectedFilter=filter.value, counts=new Map();
+    const all=collect(), counts=new Map();
     for(const r of all)counts.set(r.exam,(counts.get(r.exam)||0)+1);
-    filter.replaceChildren();const allOption=element("option","","Все номера");allOption.value="";filter.append(allOption);
-    const numbers=[...new Set([...counts.keys(),...(selectedFilter?[Number(selectedFilter)]:[])])].sort((a,b)=>a-b);
-    for(const n of numbers){const option=element("option","","№"+n+" · "+(counts.get(n)||0));option.value=String(n);filter.append(option);}
-    filter.value=selectedFilter;
-    const nav=$("mistakeNumberNav"),activeNav=document.activeElement?.dataset?.filter,scrollLeft=nav.scrollLeft;nav.replaceChildren();
-    for(const n of ["",...numbers.map(String)]){const btn=element("button","mistake-nav-button"),content=element("span","mistake-nav-text",n?"№"+n:"Все номера"),count=element("span","mistake-nav-count",String(n?(counts.get(Number(n))||0):all.length));if(n)content.append(element("small","",numberNames[n]||""));btn.type="button";btn.dataset.filter=n;btn.title=n?"№"+n+" · "+numberNames[n]:"Все номера";btn.setAttribute("aria-label",btn.title+" · "+count.textContent);btn.setAttribute("aria-pressed",String(n===selectedFilter));btn.append(content,count);btn.onclick=()=>{filter.value=n;render();};nav.append(btn);if(activeNav===n)btn.focus({preventScroll:true});}nav.scrollLeft=scrollLeft;
-    const shown=visibleErrors(),list=$("mistakeList");
+    const list=$("mistakeList"),activeToggle=document.activeElement?.dataset?.examToggle;
+    const scrollPositions=new Map([...list.querySelectorAll(".mistake-group-rows")].map(r=>[r.parentElement.dataset.exam,r.scrollTop]));
+    for(const n of expandedNumbers)if(!counts.has(n))expandedNumbers.delete(n);
+    if(previewKey&&!all.some(r=>keyOf(r.exam,r.task)===previewKey&&expandedNumbers.has(r.exam)))previewKey="";
     $("mistakeCount").textContent=String(all.length);
     $("mistakeNumberCount").textContent=all.length?"В "+plural(counts.size,"номере","номерах","номерах"):"Нет заданий для повторения";
-    const start=$("mistakeStart");start.disabled=!shown.length;start.textContent=shown.length?(selectedFilter?"Повторить №"+selectedFilter:"Повторить все")+" · "+shown.length+" →":"Начать повторение";
-    $("mistakeShown").textContent=plural(shown.length,"задание","задания","заданий");
-    $("mistakeListTitle").textContent=selectedFilter?"№"+selectedFilter+" · "+numberNames[selectedFilter]:"Все ошибки";list.dataset.filtered=String(!!selectedFilter);
+    const start=$("mistakeStart");start.disabled=!all.length;start.textContent=all.length?"Повторить все →":"Начать повторение";
     list.replaceChildren();
-    if(!shown.length){const empty=element("div","mistake-empty");const icon=element("div","mistake-empty-icon",all.length?"↻":"✓");icon.setAttribute("aria-hidden","true");empty.append(icon,element("strong","",all.length?"В этом номере нет ошибок":"Список ошибок пуст"),element("p","muted",all.length?"Выбери другой номер.":"Задания для повторения появятся здесь автоматически."));
-      if(all.length){const reset=element("button","secondary","Показать все задания");reset.onclick=()=>{filter.value="";render();};empty.append(reset);}list.append(empty);return;}
+    if(!all.length){const empty=element("div","mistake-empty");const icon=element("div","mistake-empty-icon","✓");icon.setAttribute("aria-hidden","true");empty.append(icon,element("strong","","Список ошибок пуст"),element("p","muted","Задания для повторения появятся здесь автоматически."));list.append(empty);return;}
     let current=null,rows=null;
-    for(const r of shown){
+    for(const r of all){
       if(current!==r.exam){
         current=r.exam;
-        const n=current,group=element("section","mistake-group"),head=element("div","mistake-group-head"),groupLabel=element("div","mistake-group-label"),groupButton=element("button","secondary mistake-group-repeat","Повторить номер →");
-        groupLabel.append(element("h4","","№"+n+" · "+numberNames[n]),element("span","mistake-group-count",plural(counts.get(n),"ошибка","ошибки","ошибок")));
-        groupButton.type="button";groupButton.setAttribute("aria-label","Повторить все ошибки номера "+n);groupButton.onclick=()=>begin(shown.filter(q=>q.exam===n));
-        head.append(groupLabel,groupButton);rows=element("div","mistake-group-rows");group.append(head,rows);list.append(group);
+        const n=current,group=element("section","mistake-group"),head=element("button","mistake-group-toggle"),body=element("div","mistake-group-body"),footer=element("div","mistake-group-footer"),groupButton=element("button","secondary mistake-group-repeat","Повторить весь №"+n+" →");
+        const num=element("span","mistake-group-num","№"+n),name=element("span","mistake-group-name",numberNames[n]),count=element("span","mistake-group-count",plural(counts.get(n),"ошибка","ошибки","ошибок")),chevron=element("span","mistake-group-chevron");
+        chevron.setAttribute("aria-hidden","true");
+        head.type="button";head.dataset.examToggle=String(n);head.setAttribute("aria-controls","mistakeGroupBody"+n);head.append(num,name,count,chevron);
+        group.dataset.exam=String(n);body.dataset.exam=String(n);body.id="mistakeGroupBody"+n;
+        rows=element("div","mistake-group-rows");if(counts.get(n)>8)rows.classList.add("mistake-group-scroll");
+        const groupRows=rows;
+        groupButton.type="button";groupButton.setAttribute("aria-label","Повторить все ошибки номера "+n);groupButton.onclick=()=>begin(collect().filter(q=>q.exam===n));
+        footer.append(groupButton);body.append(groupRows,footer);group.append(head,body);list.append(group);
+        function setOpen(open){
+          if(open)expandedNumbers.add(n);else{expandedNumbers.delete(n);for(const p of body.querySelectorAll(".mistake-preview:not([hidden])")){p.hidden=true;const toggle=p.parentElement.querySelector(".mistake-preview-toggle");toggle.textContent="Условие";toggle.setAttribute("aria-expanded","false");}if(previewKey.startsWith(n+":"))previewKey="";}
+          head.setAttribute("aria-expanded",String(open));body.hidden=!open;group.classList.toggle("is-expanded",open);
+        }
+        head.onclick=()=>setOpen(!expandedNumbers.has(n));setOpen(expandedNumbers.has(n));
+        if(activeToggle===String(n))head.focus({preventScroll:true});
       }
       const item=element("div","mistake-row"),info=element("div","mistake-info"),actions=element("div","mistake-row-actions"),key=keyOf(r.exam,r.task);
       info.append(element("strong","","Задача "+r.task));if(r.group)info.append(element("span","muted",r.group));
@@ -75,8 +81,9 @@
       peek.onclick=()=>{if(preview.hidden)expand();else{previewKey="";preview.hidden=true;peek.textContent="Условие";peek.setAttribute("aria-expanded","false");}};
       button.type="button";button.setAttribute("aria-label","Повторить №"+r.exam+", задача "+r.task);button.onclick=()=>begin([r]);
       actions.append(peek,button);item.append(info,actions,preview);rows.append(item);
-      if(previewKey===key)expand();
+      if(previewKey===key&&expandedNumbers.has(r.exam))expand();
     }
+    for(const r of list.querySelectorAll(".mistake-group-rows"))r.scrollTop=scrollPositions.get(r.parentElement.dataset.exam)||0;
   }
   function sync(force=false){
     if(!isStudent()){ $("mistakeStatus").textContent="Ошибки сохраняются в этом браузере. Войдите для синхронизации.";return;}
@@ -118,10 +125,10 @@
     r.adapter.set(r.old[0],r.old[1]);
   }
   function leave(){
-    ticket++;sectionRequest++;restore();queue=[];$("mistakesView").hidden=true;$("mistakesNav").classList.remove("active");
+    reviewActive=false;ticket++;sectionRequest++;restore();queue=[];$("mistakesView").hidden=true;$("mistakesNav").classList.remove("active");
   }
   function showList(refresh=true){
-    ticket++;sectionRequest++;restore();queue=[];lazyStatus("");
+    reviewActive=false;ticket++;sectionRequest++;restore();queue=[];lazyStatus("");
     show(false);$("practiceView").hidden=true;$("progressView").hidden=true;$("teacherView").hidden=true;$("cloudView").hidden=true;
     for(const n of ["practiceNav","progressNav","teacherNav","accountNav"])$(n).classList.remove("active");
     $("mistakesNav").classList.add("active");$("mistakesView").hidden=false;
@@ -130,7 +137,7 @@
   const ordinarySelect=selectTask;
   selectTask=async function(n){leave();return ordinarySelect(n);};
   async function begin(items){
-    queue=items.slice();reviewTotal=queue.length;await advance();
+    reviewActive=true;queue=items.slice();reviewTotal=queue.length;await advance();
   }
   async function advance(){
     const t=++ticket;
@@ -171,8 +178,6 @@
   };
   $("mistakesNav").onclick=()=>showList();
   $("mistakeRefresh").onclick=()=>{render();sync(true);};
-  $("mistakeFilter").onchange=render;
-  $("mistakeStart").onclick=()=>begin(visibleErrors());
+  $("mistakeStart").onclick=()=>begin(collect());
   for(const n of ["practiceNav","progressNav","accountNav","teacherNav","cloudProgressLink"])$(n).addEventListener("click",leave);
-  for(let n=1;n<=19;n++){const option=element("option","","№"+n);option.value=String(n);$("mistakeFilter").append(option);}
 })();

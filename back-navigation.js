@@ -8,6 +8,7 @@
  const workspaces=()=>[...document.querySelectorAll('#practiceView>section[id^="fipi"][id$="Workspace"]:not([hidden])')];
  const key=r=>r?JSON.stringify(r.kind==="teacher-student"?[r.kind,r.student]:[r.kind,r.number||0,r.group||""]):"";
  function snapshot(){
+  if(window.OGEMistakesReviewActive?.())return {kind:"mistakes"};
   if(visible("practiceView")){
    if(visible("favoritesView"))return {kind:"favorites"};
    const p=window.OGEPracticeTopicNavigation?.snapshot();if(p)return {kind:"topics",number:p.number};
