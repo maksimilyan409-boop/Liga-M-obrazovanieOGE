@@ -1355,7 +1355,7 @@ const groups={
 6:["№6 · Числа и вычисления","Алгебра"],
 7:["№7 · Числовая прямая","Алгебра"],
 8:["№8 · Алгебраические выражения","Алгебра"],
-9:["Квадратные уравнения","Алгебра"],
+9:["№9 · Уравнения","Алгебра"],
 10:["№10 · Вероятность","Вероятность"],
 11:["№11 · Графики функций","Алгебра"],
 12:["Памятка для неравенств","Алгебра"],
@@ -1458,11 +1458,31 @@ qadd(7,"Какой приём помогает сравнивать положи
  q8("a³+b³ = ?",form(A("3"),"+",B("3")),[["(a+b)(a²−ab+b²)",cube("+","−")],["(a+b)(a²+ab+b²)",cube("+","+")],["(a+b)³",pow("a+b","3")]],"В формуле суммы кубов внутри второй скобки знак перед ab отрицательный.");
  q8("a³−b³ = ?",form(A("3"),"−",B("3")),[["(a−b)(a²+ab+b²)",cube("−","+")],["(a−b)³",pow("a−b","3")],["(a−b)(a²−ab+b²)",cube("−","−")]],"В формуле разности кубов внутри второй скобки знак перед ab положительный.");
 }
-fact(9,`Формула дискриминанта?|D = b²−4ac|D = b²+4ac|D = a²−4bc|D = b−4ac
-При D > 0 квадратное уравнение имеет…|два различных действительных корня|один корень|ноль корней|три корня
-При D = 0 квадратное уравнение имеет…|один действительный корень|два различных корня|нет корней|бесконечно много корней
-Сумма корней по теореме Виета равна…|−b/a|b/a|c/a|−c/a`);
-for(let k=2;k<8;k++)num(9,"Найди положительный корень x² = "+k*k+".",k,"Положительный корень — арифметический квадратный корень.");
+// №9: quadratic, linear, and fractional-rational equations, agreed 12 questions.
+{
+ let serial=100;
+ function q9(question,answer,wrong,explain,opts={}){
+  qadd(9,question,answer,wrong,explain);const item=quizBank[quizBank.length-1];item.id="9-"+(++serial);Object.assign(item,opts);
+ }
+ const quadratic="ax²+bx+c=0",linear="ax+b=0",cubic="ax³+bx+c=0";
+ const quadraticMath=form("a",p("x","2"),"+bx+c=0"),linearMath=form("ax+b=0"),cubicMath=form("a",p("x","3"),"+bx+c=0");
+ q9("Как выглядит квадратное уравнение?",quadratic,[linear,cubic],"В квадратном уравнении наибольшая степень неизвестного — вторая, при a ≠ 0.",{mathAnswers:{[quadratic]:quadraticMath,[linear]:linearMath,[cubic]:cubicMath}});
+ const d1="D=b²−4ac",d2="D=b²+4ac",d3="D=a²−4bc";
+ q9("Как вычисляется дискриминант?",d1,[d2,d3],"Из квадрата коэффициента b вычитается произведение 4ac.",{mathAnswers:{[d1]:form("D=",p("b","2"),"−4ac"),[d2]:form("D=",p("b","2"),"+4ac"),[d3]:form("D=",p("a","2"),"−4bc")}});
+ const roots="x₁,₂=(−b±√D)/(2a)",rootsB="x₁,₂=(b±√D)/(2a)",rootsA="x₁,₂=(−b±√D)/a";
+ q9("По какой формуле находятся корни квадратного уравнения?",roots,[rootsB,rootsA],"В числителе −b ± √D, в знаменателе 2a.",{mathAnswers:{[roots]:form(s("x","1,2"),"=",f(g("−b±",r("D")),"2a")),[rootsB]:form(s("x","1,2"),"=",f(g("b±",r("D")),"2a")),[rootsA]:form(s("x","1,2"),"=",f(g("−b±",r("D")),"a"))},condition:"a ≠ 0; D ≥ 0."});
+ q9("Если D > 0, сколько действительных корней у квадратного уравнения?","2",["0","1"],"Положительный дискриминант даёт два различных действительных корня.");
+ q9("Если D = 0, сколько различных действительных корней у квадратного уравнения?","1",["0","2"],"Оба значения по формуле совпадают: один различный действительный корень.");
+ q9("Если D < 0, сколько действительных корней у квадратного уравнения?","0",["1","2"],"Квадратный корень отрицательного числа не определён среди действительных чисел.");
+ const sum="−b/a",pos="b/a",product="c/a",neg="−c/a";
+ q9("Чему равна сумма корней по теореме Виета?",sum,[pos,product],"Сумма корней равна −b/a.",{mathQuestion:form(s("x","1"),"+",s("x","2"),"=?"),mathPromptText:"Чему равна сумма корней?",condition:"a ≠ 0; действительные корни существуют.",mathAnswers:{[sum]:f("−b","a"),[pos]:f("b","a"),[product]:f("c","a")}});
+ q9("Чему равно произведение корней по теореме Виета?",product,[neg,pos],"Произведение корней равно c/a.",{mathQuestion:form(s("x","1"),"·",s("x","2"),"=?"),mathPromptText:"Чему равно произведение корней?",condition:"a ≠ 0; действительные корни существуют.",mathAnswers:{[product]:f("c","a"),[neg]:f("−c","a"),[pos]:f("b","a")}});
+ const fracLinear="a/x+b=0";
+ q9("Какое уравнение называется линейным?",linear,[quadratic,fracLinear],"Линейное уравнение имеет вид ax+b=0, где a ≠ 0.",{noSheet:true,mathAnswers:{[linear]:form(linearMath,", a≠0"),[quadratic]:quadraticMath,[fracLinear]:form(f("a","x"),"+b=0")}});
+ q9("Как решить линейное уравнение?","Перенести слагаемые с неизвестным в одну часть, числа — в другую, привести подобные и разделить на коэффициент при x",["Найти дискриминант","Возвести обе части в квадрат"],"Например, из ax+b=0 при a ≠ 0 получаем ax=−b, затем x=−b/a.",{noSheet:true});
+ q9("Что такое дробно-рациональное уравнение?","Уравнение, в котором неизвестная содержится в знаменателе дроби",["Любое уравнение с обыкновенными дробями","Уравнение второй степени"],"Неизвестная находится хотя бы в одном знаменателе; знаменатели не могут быть равны нулю.",{noSheet:true});
+ q9("Как решить дробно-рациональное уравнение вида A/B=C/D?","AD=BC",["AB=CD","AC=BD"],"Умножаем крест-накрест, решаем полученное уравнение и проверяем ОДЗ.",{noSheet:true,mathPromptText:"Как решить дробно-рациональное уравнение такого вида?",mathQuestion:form(f("A","B"),"=",f("C","D")),condition:"B ≠ 0; D ≠ 0.",mathAnswers:{"AD=BC":form("AD=BC"),"AB=CD":form("AB=CD"),"AC=BD":form("AC=BD")}});
+}
 fact(10,`Как вычислить вероятность при равновозможных исходах?|благоприятные исходы / все исходы|все исходы / благоприятные|сумма исходов|разность исходов
 Вероятность достоверного события равна…|1|0|−1|2
 Вероятность невозможного события равна…|0|1|0,5|−1
@@ -1656,7 +1676,7 @@ function appendQuizAnswer(parent,q,answer){
  const math=document.createElementNS("http://www.w3.org/1998/Math/MathML","math");math.setAttribute("display","inline");math.innerHTML=markup;math.classList.add("quiz-answer-math");parent.append(math);
 }
 function quizQuestionElement(q,tag="div",cls="theory-quiz-question"){
- const parent=element(tag,cls);if(!q.mathQuestion){parent.textContent=q.question;return parent;}
+ const parent=element(tag,cls);if(!q.mathQuestion){parent.textContent=q.question;if(q.condition)parent.append(element("span","quiz-math-condition",q.condition));return parent;}if(q.mathPromptText)parent.append(element("span","quiz-math-prompt",q.mathPromptText));
  const math=document.createElementNS("http://www.w3.org/1998/Math/MathML","math");math.setAttribute("display","inline");math.setAttribute("aria-label",q.question);math.innerHTML=q.mathQuestion;math.classList.add("quiz-question-math");parent.append(math);if(q.condition)parent.append(element("span","quiz-math-condition",q.condition));return parent;
 }
 function quizAnswerLine(q,label,answer){const line=element("p","");line.append(document.createTextNode(label));appendQuizAnswer(line,q,answer);return line;}
@@ -1664,7 +1684,7 @@ function renderTheoryQuiz(){
  const panel=$t("theoryQuizCard");panel.replaceChildren();panel.classList.toggle("quiz-setup-layout",quizState.phase==="setup");
  if(quizState.phase==="setup"){renderQuizSetup(panel);return;}
  const top=element("div","theory-quiz-top");top.append(element("span","",quizState.phase==="done"?"Тренировка завершена":"Вопрос "+(quizState.index+1)+" из "+quizState.queue.length));if(!quizState.exam||quizState.phase==="done")top.append(element("span","","Верно: "+quizState.correct));panel.append(top);
- if(quizState.phase==="done"||quizState.index>=quizState.queue.length){quizState.phase="done";panel.append(element("div","theory-quiz-summary","Результат: "+quizState.correct+" из "+quizState.results.length));const errors=quizState.results.filter(v=>!v.ok);if(errors.length){panel.append(element("h3","theory-quiz-heading","Ошибки"));const list=element("div","theory-quiz-review");for(const item of errors){const q=bankMap.get(item.id);const card=element("div","theory-quiz-review-item");card.append(quizQuestionElement(q,"strong","quiz-review-question"),quizAnswerLine(q,"Твой ответ: ",item.value),quizAnswerLine(q,"Правильный ответ: ",q.answer),...(q.n===7?[]:[navButton("Открыть шпаргалку","secondary",()=>openTheory(q.n))]));list.append(card);}panel.append(list);}
+ if(quizState.phase==="done"||quizState.index>=quizState.queue.length){quizState.phase="done";panel.append(element("div","theory-quiz-summary","Результат: "+quizState.correct+" из "+quizState.results.length));const errors=quizState.results.filter(v=>!v.ok);if(errors.length){panel.append(element("h3","theory-quiz-heading","Ошибки"));const list=element("div","theory-quiz-review");for(const item of errors){const q=bankMap.get(item.id);const card=element("div","theory-quiz-review-item");card.append(quizQuestionElement(q,"strong","quiz-review-question"),quizAnswerLine(q,"Твой ответ: ",item.value),quizAnswerLine(q,"Правильный ответ: ",q.answer),...(q.n===7||q.noSheet?[]:[navButton("Открыть шпаргалку","secondary",()=>openTheory(q.n))]));list.append(card);}panel.append(list);}
  const actions=element("div","theory-quiz-actions");actions.append(navButton("К выбору режима","secondary",()=>{quizState.phase="setup";renderTheoryQuiz();}),navButton("Новая тренировка","primary",startQuiz));panel.append(actions);return;}
  const q=bankMap.get(quizState.queue[quizState.index]);if(!q){quizState.phase="setup";renderTheoryQuiz();return;}
  panel.append(element("div","theory-quiz-muted",groups[q.n][0]),quizQuestionElement(q));
@@ -1673,7 +1693,7 @@ function renderTheoryQuiz(){
  const answered=quizState.selected!==null,showFeedback=answered&&!quizState.exam;
  if(useInput){const formEl=element("form","theory-quiz-input-row"),input=element("input","theory-quiz-input");input.type="text";input.inputMode="decimal";input.placeholder="Введи числовой ответ";input.setAttribute("aria-label","Ответ");if(answered){input.value=quizState.selected;input.disabled=true;}const submit=element("button","primary","Проверить");submit.type="submit";submit.disabled=answered;formEl.onsubmit=e=>{e.preventDefault();if(input.value.trim())recordQuiz(q,input.value);};formEl.append(input,submit);panel.append(formEl);}
  else{const grid=element("div","theory-quiz-options");for(const answer of optionsFor(q)){const button=navButton(q.mathAnswers?.[answer]?"":answer,"theory-quiz-option",()=>recordQuiz(q,answer));if(q.mathAnswers?.[answer]){button.setAttribute("aria-label",answer);appendQuizAnswer(button,q,answer);}if(answered){button.disabled=true;if(showFeedback&&answer===q.answer)button.classList.add("correct");else if(showFeedback&&answer===quizState.selected)button.classList.add("incorrect");else if(answer===quizState.selected)button.classList.add("selected");}grid.append(button);}panel.append(grid);}
- if(showFeedback){const ok=isCorrect(q,quizState.selected),feedback=element("div","theory-quiz-feedback "+(ok?"is-correct":"is-incorrect"));feedback.setAttribute("role","status");const feedbackTitle=element("strong","",ok?"Верно!":"Неверно. Правильный ответ: ");if(!ok)appendQuizAnswer(feedbackTitle,q,q.answer);feedback.append(feedbackTitle,element("p","",q.explain));if(!ok&&q.n!==7)feedback.append(navButton("Открыть шпаргалку","secondary",()=>openTheory(q.n)));panel.append(feedback);}
+ if(showFeedback){const ok=isCorrect(q,quizState.selected),feedback=element("div","theory-quiz-feedback "+(ok?"is-correct":"is-incorrect"));feedback.setAttribute("role","status");const feedbackTitle=element("strong","",ok?"Верно!":"Неверно. Правильный ответ: ");if(!ok)appendQuizAnswer(feedbackTitle,q,q.answer);feedback.append(feedbackTitle,element("p","",q.explain));if(!ok&&q.n!==7&&!q.noSheet)feedback.append(navButton("Открыть шпаргалку","secondary",()=>openTheory(q.n)));panel.append(feedback);}
  const actions=element("div","theory-quiz-actions");const back=navButton("К выбору режима","secondary",()=>{quizState.phase="setup";renderTheoryQuiz();}),next=navButton(quizState.index===quizState.queue.length-1?"Результат":"Следующий вопрос","primary",()=>{if(quizState.selected===null)return;quizState.index++;quizState.selected=null;if(quizState.index>=quizState.queue.length)quizState.phase="done";renderTheoryQuiz();});next.disabled=!answered;actions.append(back,next);panel.append(actions);
 }
 function restoreQuizSnapshot(q){if(!q||!["setup","question","done"].includes(q.phase)||!Array.isArray(q.queue)||q.queue.length>480||q.queue.some(id=>!bankMap.has(id)))return; if(!Number.isInteger(q.index)||q.index<0||q.index>q.queue.length||!Array.isArray(q.results)||!Array.isArray(q.repeated))return;quizState={...q};}
