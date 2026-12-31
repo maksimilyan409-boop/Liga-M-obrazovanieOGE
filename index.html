@@ -3387,18 +3387,18 @@ html[data-theme=dark] .sd-map-done{background:#223c31!important;color:#9ad5b4!im
 html[data-theme] #studentPanel .sd-tabs .sd-tab[aria-selected=false]{background:transparent;border-color:transparent;color:var(--muted);font-weight:600}html[data-theme] #studentPanel .sd-tabs .sd-tab[aria-selected=true]{background:var(--nav-current-bg);color:var(--nav-current-ink);border-color:transparent;font-weight:650}html[data-theme] #studentPanel .sd-tabs .sd-tab-count{background:var(--line);color:var(--muted)}
 </style>
 <style id="mobile-iphone-nav-safe-area-style">
-:root{--oge-safe-top:env(safe-area-inset-top,0px);--oge-safe-bottom:env(safe-area-inset-bottom,0px);--oge-safe-left:env(safe-area-inset-left,0px);--oge-safe-right:env(safe-area-inset-right,0px);--oge-nav-gap:6px;--oge-nav-height:54px;--oge-nav-bottom:calc(var(--oge-safe-bottom) + var(--oge-nav-gap))}
+:root{--oge-safe-top:env(safe-area-inset-top,0px);--oge-safe-bottom:env(safe-area-inset-bottom,0px);--oge-safe-left:env(safe-area-inset-left,0px);--oge-safe-right:env(safe-area-inset-right,0px);--oge-nav-gap:6px;--oge-nav-height:60px;--oge-nav-bottom:calc(var(--oge-safe-bottom) + var(--oge-nav-gap))}
 @media(display-mode:standalone){:root{--oge-nav-gap:6px}}
 html.oge-standalone{--oge-nav-gap:6px}
 /* viewport-fit=cover: reserve the actual notch and home-indicator area, not a hard-coded iPhone height. */
 body{box-sizing:border-box;padding-left:var(--oge-safe-left);padding-right:var(--oge-safe-right)}
 body>header{padding-top:var(--oge-safe-top)}
 @media(max-width:720px){
- html #mobileBottomNav{position:fixed;inset:auto 0 var(--oge-nav-bottom);width:90%;max-width:min(375px,calc(100% - 2 * max(12px,var(--oge-safe-left),var(--oge-safe-right))));min-width:0;height:var(--oge-nav-height);margin:0 auto;padding:3px;box-sizing:border-box;gap:2px;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;border-radius:28px;transition:none!important;animation:none!important;transform:none!important}
- html #mobileBottomNav{width:90%;max-width:min(350px,calc(100% - 2 * max(12px,var(--oge-safe-left),var(--oge-safe-right))));grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ html #mobileBottomNav{position:fixed;inset:auto 0 var(--oge-nav-bottom);width:90%;max-width:min(375px,calc(100% - 2 * max(12px,var(--oge-safe-left),var(--oge-safe-right))));min-width:0;height:var(--oge-nav-height);margin:0 auto;padding:4px;box-sizing:border-box;gap:2px;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;border-radius:28px;transition:none!important;animation:none!important;transform:none!important}
+ html #mobileBottomNav{width:96%;max-width:min(375px,calc(100% - 2 * max(12px,var(--oge-safe-left),var(--oge-safe-right))));grid-template-columns:repeat(4,minmax(0,1fr))!important}
  html:has(#teacherPanel:not([hidden])) #mobileBottomNav{width:90%;max-width:min(375px,calc(100% - 2 * max(12px,var(--oge-safe-left),var(--oge-safe-right))));grid-template-columns:repeat(5,minmax(0,1fr))!important}
- html #mobileBottomNav .mobile-bottom-item{height:46px;min-height:46px;width:100%;margin:0;padding:3px 0;gap:3px;min-width:0;box-sizing:border-box;font-size:10.5px;line-height:1.15;white-space:nowrap;touch-action:manipulation;transform:none!important;animation:none!important;transition:none!important}
- html #mobileBottomNav .mobile-bottom-item svg{width:21px;height:21px;flex-shrink:0}
+ html #mobileBottomNav .mobile-bottom-item{height:50px;min-height:50px;width:100%;margin:0;padding:3px 0;gap:3px;min-width:0;box-sizing:border-box;font-size:10.5px;line-height:1.15;white-space:nowrap;touch-action:manipulation;transform:none!important;animation:none!important;transition:none!important}
+ html #mobileBottomNav .mobile-bottom-item svg{width:22px;height:22px;flex-shrink:0}
  html #mobileBottomNav .mobile-bottom-item span{white-space:nowrap;max-width:100%;line-height:1.15}
  body{padding-bottom:calc(var(--oge-nav-bottom) + var(--oge-nav-height) + 18px)}
  html .hw-notify-side{bottom:max(73px,calc(var(--oge-nav-bottom) + var(--oge-nav-height) + 8px));max-height:calc(100dvh - var(--oge-safe-top) - var(--oge-nav-bottom) - var(--oge-nav-height) - 25px)}
