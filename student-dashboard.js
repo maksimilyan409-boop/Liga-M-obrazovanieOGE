@@ -38,6 +38,19 @@
  function homeRow(id,label,svg,action){const b=el('button','sd-home-row');b.id=id;b.type='button';b.innerHTML='<svg class="sd-homework-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+svg+'</svg>';b.append(el('span','sd-home-row-label',label));const arrow=el('span','sd-home-row-arrow','›');arrow.setAttribute('aria-hidden','true');b.append(arrow);b.onclick=action;return b;}
  homeworkEntry.classList.add('sd-home-row');const homeworkBadge=el('span','sd-home-row-badge');homeworkBadge.id='sdHomeHomeworkCount';homeworkBadge.hidden=true;homeworkEntry.insertBefore(homeworkBadge,homeworkEntry.lastElementChild);
  const notesHome=homeRow('sdHomeNotes','Конспекты','<path d="M12 6v15M3 4h3a6 6 0 0 1 6 3 6 6 0 0 1 6-3h3v14h-3a6 6 0 0 0-6 3 6 6 0 0 0-6-3H3z"/>',()=>activate('notes'));
+ const homeNoteBadge=el('span','sd-home-row-badge');homeNoteBadge.id='sdHomeNotesCount';homeNoteBadge.hidden=true;notesHome.insertBefore(homeNoteBadge,notesHome.lastElementChild);
+ let noteOwner='',knownNoteIds=new Set(),seenNoteIds=new Set();
+ const seenNoteKey=uid=>'oge-student-seen-notes:'+uid;
+ const noteIdOK=id=>typeof id==='string'&&/^[a-f0-9]{32}$/.test(id);
+ function readSeenNotes(uid){try{const ids=JSON.parse(localStorage.getItem(seenNoteKey(uid))||'[]');return new Set(Array.isArray(ids)?ids.filter(noteIdOK):[]);}catch{return new Set();}}
+ function syncNoteOwner(){const uid=signedIn?.role==='student'?signedIn.id:'';if(noteOwner!==uid){noteOwner=uid;knownNoteIds=new Set();seenNoteIds=uid?readSeenNotes(uid):new Set();}return uid;}
+ function paintNoteBadges(){const uid=syncNoteOwner(),n=uid?[...knownNoteIds].filter(id=>!seenNoteIds.has(id)).length:0;for(const badge of [count,homeNoteBadge]){badge.hidden=n===0;badge.textContent=n>99?'99+':n?String(n):'';badge.title=n?'Новых конспектов: '+n:'';badge.setAttribute('aria-label','Новых конспектов: '+n);}}
+ function markNotesSeen(){if(!syncNoteOwner())return;try{for(const id of readSeenNotes(noteOwner))seenNoteIds.add(id);}catch{}let changed=false;for(const id of knownNoteIds){if(!seenNoteIds.has(id)){seenNoteIds.add(id);changed=true;}}if(changed)try{localStorage.setItem(seenNoteKey(noteOwner),JSON.stringify([...seenNoteIds]));}catch{}paintNoteBadges();}
+ function acceptNoteIndex(payload,fromList=false){if(!syncNoteOwner()||payload?.id!==noteOwner||!Array.isArray(payload.notes))return;knownNoteIds=new Set(payload.notes.filter(n=>noteIdOK(n?.id)&&(!n.state||n.state==='ready')).map(n=>n.id));if(fromList&&active==='notes'&&!view.hidden&&!root.hidden&&!document.hidden)markNotesSeen();else paintNoteBadges();}
+ document.addEventListener('oge-student-notes-loaded',e=>acceptNoteIndex(e.detail,true));
+ document.addEventListener('oge-student-note-index',e=>acceptNoteIndex(e.detail));
+ window.addEventListener('storage',e=>{if(noteOwner&&e.key===seenNoteKey(noteOwner)){seenNoteIds=readSeenNotes(noteOwner);paintNoteBadges();}});
+ function enterNotes(){markNotesSeen();const refresh=notes.querySelector('.notes-head button');if(refresh&&!refresh.disabled)refresh.click();}
  const progressHome=homeRow('sdHomeProgress','Мой прогресс','<path d="M4 20V10m8 10V4m8 16v-7"/>',()=>activate('progress'));
  const activityHome=homeRow('sdHomeActivity','Активность','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',()=>activate('activity'));
  menu.append(homeworkEntry,notesHome,progressHome,activityHome);homePane.append(metrics,info,menu);root.append(nameForm,homeBack,tabs,host);
@@ -60,15 +73,15 @@
  }
  
 
- function activate(id){if(id!=='home'&&!panes.has(id))return;active=id;const home=id==='home';homePane.hidden=!home;homeBack.hidden=home;tabs.hidden=home;for(const [k,p] of panes){const yes=k===id;p.hidden=!yes;buttons.get(k).setAttribute('aria-selected',String(yes));buttons.get(k).tabIndex=yes?0:-1;}if(home)renderHomeMetrics();if(id==='progress')renderMap();if(id==='activity')window.dispatchEvent(new Event('oge-student-activity-open'));}
+ function activate(id){if(id!=='home'&&!panes.has(id))return;active=id;const home=id==='home';homePane.hidden=!home;homeBack.hidden=home;tabs.hidden=home;for(const [k,p] of panes){const yes=k===id;p.hidden=!yes;buttons.get(k).setAttribute('aria-selected',String(yes));buttons.get(k).tabIndex=yes?0:-1;}if(home)renderHomeMetrics();if(id==='notes')enterNotes();if(id==='progress')renderMap();if(id==='activity')window.dispatchEvent(new Event('oge-student-activity-open'));}
  tabs.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;const keys=[...panes.keys()];let i=keys.indexOf(active);i=e.key==='Home'?0:e.key==='End'?keys.length-1:(i+(e.key==='ArrowRight'?1:-1)+keys.length)%keys.length;e.preventDefault();activate(keys[i]);buttons.get(keys[i]).focus();});
  for(const id of ['accountNav','cloudProgressLink'])get(id)?.addEventListener('click',()=>{if(signedIn?.role==='student')activate('home');});
  const original=renderCloud;
  renderCloud=function(container,stats,history){if(container!==progress)return original(container,stats,history);mapStats=Array.isArray(stats)?stats:[];if(active==='progress')renderMap();else renderHomeMetrics();};
  function roleState(){const yes=signedIn?.role==="student"&&!root.hidden;view.classList.toggle("student-dashboard-view",yes);document.documentElement.classList.toggle('oge-student-session',yes);renameButton.hidden=!yes;if(yes){renderOwnName();if(account!==signedIn.id){account=signedIn.id;closeName();mapStats=[];selectedNumber=0;active="home";activate(active);}}else{closeName();if(account){account="";mapStats=[];selectedNumber=0;progress.replaceChildren();}}}
- function noteCount(){const v=notes.dataset.noteCount;count.hidden=v===undefined;count.textContent=v??"";}
+ function noteCount(){syncNoteOwner();if(window.OGEStudentNoteIndex?.id===noteOwner)acceptNoteIndex(window.OGEStudentNoteIndex);else paintNoteBadges();}
  new MutationObserver(roleState).observe(root,{attributes:true,attributeFilter:["hidden"]});
- new MutationObserver(noteCount).observe(notes,{attributes:true,attributeFilter:["data-note-count"]});
+
  window.OGEStudentDashboard={openNote:async noteId=>{if(signedIn?.role!=="student")return false;const id=signedIn.id;const ready=openAccount();roleState();activate("notes");await ready;if(signedIn?.id!==id)return false;return !!(await window.OGELessonNotes?.reveal(noteId));}};
- Promise.resolve(window.OGEAccountReady).then(roleState);activate(active);noteCount();roleState();
+ Promise.resolve(window.OGEAccountReady).then(()=>{roleState();noteCount();});activate(active);noteCount();roleState();
 })();

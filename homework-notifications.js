@@ -141,6 +141,7 @@
   if(!student()||!state||scope!==scopeOf()||!Array.isArray(items))return;
   noteRows=items.filter(n=>/^[a-f0-9]{32}$/.test(n.id)&&typeof n.title==="string"&&Number.isFinite(Date.parse(n.created))&&(!n.state||n.state==="ready")).map(n=>({kind:"note",studentId:signedIn.id,noteId:n.id,title:n.title,submitted:Date.parse(n.created)}));
   if(!state.notesInitialized){for(const r of noteRows)if(r.submitted<Date.now()-86400000){state.read.add(idOf(r));state.announced.add(idOf(r));}state.notesInitialized=true;}
+  const noteIndex={id:signedIn.id,notes:noteRows.map(r=>({id:r.noteId,state:'ready'}))};window.OGEStudentNoteIndex=noteIndex;document.dispatchEvent(new CustomEvent('oge-student-note-index',{detail:noteIndex}));
   noteLoaded=true;noteStamp=Date.now();mergeAndRender();
  }
  document.addEventListener("oge-student-notes-loaded",e=>{if(enabled&&student()&&e.detail?.id===signedIn.id)acceptNotes(e.detail.notes);});
