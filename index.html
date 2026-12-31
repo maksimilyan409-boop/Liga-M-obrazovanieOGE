@@ -3404,6 +3404,17 @@ body>header{padding-top:var(--oge-safe-top)}
 @media(max-width:300px){html #mobileBottomNav .mobile-bottom-item{font-size:9.5px}html #mobileBottomNav{gap:1px;padding-inline:3px}}
 </style><script>if(navigator.standalone===true)document.documentElement.classList.add('oge-standalone');</script>
 <style id="student-unseen-note-badge-style">.sd-home-row-badge:not([hidden])+.sd-home-row-arrow{margin-left:0}.sd-home-row-badge[hidden],.sd-tab-count[hidden]{display:none!important}</style>
+<style id="student-cabinet-logout-back-style">
+#cloudView.student-dashboard-view .cloud-top{align-items:center;justify-content:flex-start}
+#cloudView.student-dashboard-view #sdCabinetBack{margin:0 0 0 auto;min-height:36px;padding:8px 11px;font-size:13px;white-space:nowrap;flex:none;box-sizing:border-box}
+#cloudView.student-dashboard-view #sdCabinetBack[hidden]{display:none!important}
+#cloudView.student-dashboard-view #logoutBtn.sd-home-logout{display:flex;align-items:center;justify-content:flex-start;text-align:left;gap:11px;width:100%;margin:16px 0 0;padding:13px 15px;min-height:48px;color:var(--ink);font-size:14px;font-weight:650;border:1px solid var(--line);border-radius:12px;background:var(--white);box-shadow:none;box-sizing:border-box}
+#cloudView.student-dashboard-view #logoutBtn.sd-home-logout svg{width:21px;height:21px;color:var(--muted);flex:none}
+#cloudView.student-dashboard-view #logoutBtn.sd-home-logout:hover{background:var(--nav-current-bg);color:var(--nav-current-ink)}
+html.oge-student-session #homeworkView .sd-homework-back{display:inline-flex!important;align-items:center;justify-content:center;align-self:flex-start;margin-left:auto;white-space:nowrap;font-size:13px;padding:8px 11px;min-height:36px;flex:none}
+html.oge-student-session #homeworkView .section-head{align-items:flex-start}
+@media(max-width:720px){#cloudView.student-dashboard-view #sdCabinetBack{font-size:12px;padding:7px 8px;min-height:34px}#cloudView.student-dashboard-view #logoutBtn.sd-home-logout{padding:11px 12px;min-height:46px;margin-top:12px}html.oge-student-session #homeworkView .sd-homework-back{font-size:12px;padding:7px 8px;min-height:34px}}
+</style>
 </head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -4128,7 +4139,7 @@ window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OG
 </script><script src="theory-prototypes.js?v=20261231-pdf2"></script><script src="challenge-mobile.js?v=20261231-day-result2"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-history1"></script><script src="homework-notifications.js?v=20261231-unseen-notes1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261230-favrestore1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script><script src="student-activity.js?v=20261229-activity1"></script><script src="back-navigation.js?v=20261231-no-flashcards1"></script>
 <script src="lesson-notes.js?v=20261229-notenotice1"></script>
 <script src="teacher-dashboard.js?v=20261230-weakhw1"></script>
-<script src="student-dashboard.js?v=20261231-unseen-notes1"></script>
+<script src="student-dashboard.js?v=20261231-logout-back1"></script>
 <script>
 
 </script><script>

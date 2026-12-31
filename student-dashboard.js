@@ -16,7 +16,10 @@
  panes.get("notes").append(notes);
  const activity=get("studentActivityCard");if(activity)panes.get("activity").append(activity);
 
- const title=get('accountTitle'),cloudTop=title.parentElement;
+ const title=get('accountTitle'),cloudTop=title.parentElement,logoutButton=get('logoutBtn'),logoutOriginalHTML=logoutButton.innerHTML;homeBack.hidden=true;cloudTop.append(homeBack);
+ function placeStudentLogout(isStudent){if(isStudent){if(logoutButton.parentElement!==homePane){logoutButton.classList.add('sd-home-logout');logoutButton.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l-5-5 5-5M5 12h12M15 5V3h6v18h-6v-2"/></svg><span>Выйти из аккаунта</span>';homePane.append(logoutButton);}}else if(logoutButton.parentElement!==cloudTop){logoutButton.classList.remove('sd-home-logout');logoutButton.innerHTML=logoutOriginalHTML;cloudTop.insertBefore(logoutButton,homeBack);}}
+ function syncStudentHeader(){const student=signedIn?.role==='student'&&!root.hidden,home=active==='home';placeStudentLogout(student);homeBack.hidden=!student||home;renameButton.hidden=!student||!home;}
+
  const renameButton=el('button','sd-edit-display-name');renameButton.type='button';renameButton.id='sdEditDisplayName';renameButton.title='Изменить имя';renameButton.setAttribute('aria-label','Изменить имя');renameButton.hidden=true;renameButton.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 5 5 5M4 20l5-1 12-12a2.1 2.1 0 0 0-5-5L4 14z"/></svg>';title.after(renameButton);
  const nameForm=el('form','sd-display-name-form');nameForm.id='sdDisplayNameForm';nameForm.hidden=true;
  const nameLabel=el('label','','Имя в кабинете'),nameInput=el('input');nameInput.id='sdDisplayNameInput';nameInput.type='text';nameInput.maxLength=32;nameInput.autocomplete='off';nameInput.placeholder='U001';nameLabel.htmlFor=nameInput.id;
@@ -53,7 +56,7 @@
  function enterNotes(){markNotesSeen();const refresh=notes.querySelector('.notes-head button');if(refresh&&!refresh.disabled)refresh.click();}
  const progressHome=homeRow('sdHomeProgress','Мой прогресс','<path d="M4 20V10m8 10V4m8 16v-7"/>',()=>activate('progress'));
  const activityHome=homeRow('sdHomeActivity','Активность','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',()=>activate('activity'));
- menu.append(homeworkEntry,notesHome,progressHome,activityHome);homePane.append(metrics,info,menu);root.append(nameForm,homeBack,tabs,host);
+ menu.append(homeworkEntry,notesHome,progressHome,activityHome);homePane.append(metrics,info,menu);root.append(nameForm,tabs,host);
  function homeworkCount(payload){if(signedIn?.role!=='student'||payload?.id!==signedIn.id){homeworkBadge.hidden=true;return;}const n=Number(payload.assigned)||0;homeworkBadge.hidden=n===0;homeworkBadge.textContent=n>99?'99+':String(n);homeworkBadge.title='Ожидают выполнения: '+n;homeworkBadge.setAttribute('aria-label','Ожидают выполнения: '+n);}
  document.addEventListener('oge-student-homework-count',e=>homeworkCount(e.detail));
  let mapStats=[],selectedNumber=0;
@@ -73,12 +76,12 @@
  }
  
 
- function activate(id){if(id!=='home'&&!panes.has(id))return;active=id;const home=id==='home';homePane.hidden=!home;homeBack.hidden=home;tabs.hidden=home;for(const [k,p] of panes){const yes=k===id;p.hidden=!yes;buttons.get(k).setAttribute('aria-selected',String(yes));buttons.get(k).tabIndex=yes?0:-1;}if(home)renderHomeMetrics();if(id==='notes')enterNotes();if(id==='progress')renderMap();if(id==='activity')window.dispatchEvent(new Event('oge-student-activity-open'));}
+ function activate(id){if(id!=='home'&&!panes.has(id))return;active=id;const home=id==='home';homePane.hidden=!home;tabs.hidden=home;syncStudentHeader();if(!home)closeName();for(const [k,p] of panes){const yes=k===id;p.hidden=!yes;buttons.get(k).setAttribute('aria-selected',String(yes));buttons.get(k).tabIndex=yes?0:-1;}if(home)renderHomeMetrics();if(id==='notes')enterNotes();if(id==='progress')renderMap();if(id==='activity')window.dispatchEvent(new Event('oge-student-activity-open'));}
  tabs.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;const keys=[...panes.keys()];let i=keys.indexOf(active);i=e.key==='Home'?0:e.key==='End'?keys.length-1:(i+(e.key==='ArrowRight'?1:-1)+keys.length)%keys.length;e.preventDefault();activate(keys[i]);buttons.get(keys[i]).focus();});
  for(const id of ['accountNav','cloudProgressLink'])get(id)?.addEventListener('click',()=>{if(signedIn?.role==='student')activate('home');});
  const original=renderCloud;
  renderCloud=function(container,stats,history){if(container!==progress)return original(container,stats,history);mapStats=Array.isArray(stats)?stats:[];if(active==='progress')renderMap();else renderHomeMetrics();};
- function roleState(){const yes=signedIn?.role==="student"&&!root.hidden;view.classList.toggle("student-dashboard-view",yes);document.documentElement.classList.toggle('oge-student-session',yes);renameButton.hidden=!yes;if(yes){renderOwnName();if(account!==signedIn.id){account=signedIn.id;closeName();mapStats=[];selectedNumber=0;active="home";activate(active);}}else{closeName();if(account){account="";mapStats=[];selectedNumber=0;progress.replaceChildren();}}}
+ function roleState(){const yes=signedIn?.role==="student"&&!root.hidden;view.classList.toggle("student-dashboard-view",yes);document.documentElement.classList.toggle('oge-student-session',yes);syncStudentHeader();if(yes){renderOwnName();if(account!==signedIn.id){account=signedIn.id;closeName();mapStats=[];selectedNumber=0;active="home";activate(active);}}else{closeName();if(account){account="";mapStats=[];selectedNumber=0;progress.replaceChildren();}}}
  function noteCount(){syncNoteOwner();if(window.OGEStudentNoteIndex?.id===noteOwner)acceptNoteIndex(window.OGEStudentNoteIndex);else paintNoteBadges();}
  new MutationObserver(roleState).observe(root,{attributes:true,attributeFilter:["hidden"]});
 
