@@ -1947,12 +1947,64 @@ qadd(7,"Какой приём помогает сравнивать положи
  q21("Что происходит с массой соли при испарении воды?","Не изменяется",["Увеличивается","Уменьшается"],"Испаряется вода, а соль остаётся в растворе.");
  q21("Как найти общую массу при смешивании двух растворов?","Сложить их массы",["Вычесть одну массу из другой","Перемножить их массы"],"При смешивании без потерь массы растворов складываются.");
 }
-fact(22,`Каково ОДЗ корня √g(x)?|g(x) ≥ 0|g(x) < 0|g(x) ≠ 0|g(x) > 1
-Каково ограничение 1/g(x)?|g(x) ≠ 0|g(x) = 0|g(x) ≥ 0|g(x) < 0
-Какие прямые задаёт y=kx?|проходящие через начало координат|параллельные Oy|все горизонтальные|не пересекающие оси
-Как найти абсциссу вершины параболы?|−b/(2a)|b/(2a)|−a/b|c/a`);
-for(let k=2;k<8;k++)num(22,"Найди значение функции y = |x−"+k+"| при x = 1.",k-1,"Модуль отрицательного числа равен его противоположному.");
-
+// №22: 73 questions based on the approved five sheet themes and ten graph-reading tasks.
+{
+ let serial=100;
+ function q22(question,answer,wrong,explain,opts={}){qadd(22,question,answer,wrong,explain,"",!!opts.typed);const item=quizBank[quizBank.length-1];item.id="22-"+(++serial);Object.assign(item,opts);}
+ function mathChoice(prompt,expr,answer,wrong,explain,opts={}){q22(prompt,answer,wrong,explain,{mathPromptText:prompt,mathQuestion:expr,mathAnswers:Object.fromEntries([answer,...wrong].map(v=>[v,form(v)])),...opts});}
+ q22("Что такое ОДЗ?","Область допустимых значений",["Область действительных знаменателей","Объём допустимых задач"],"ОДЗ — множество значений переменной, при которых выражение имеет смысл.");
+ q22("Какое ограничение накладывает квадратный корень?","Подкоренное выражение ≥ 0",["Подкоренное выражение > 0","Подкоренное выражение ≠ 0"],"Квадратный корень определён при неотрицательном подкоренном выражении.");
+ q22("Какое ограничение накладывает дробь?","Знаменатель ≠ 0",["Числитель ≠ 0","Знаменатель > 0"],"На ноль делить нельзя.");
+ // 6 square roots, 6 rational functions and 6 roots in denominators.
+ const rootCases=[['x−3','x≥3','x>3','x≤3'],['x+4','x≥−4','x>−4','x≤−4'],['2x−8','x≥4','x>4','x≤4'],['5−x','x≤5','x<5','x≥5'],['3x+9','x≥−3','x>−3','x≤−3'],['10−2x','x≤5','x<5','x≥5']];
+ for(const [expr,answer,w1,w2] of rootCases)mathChoice("Найди ОДЗ функции.",form("y=",r(expr)),answer,[w1,w2],expr+" ≥ 0, поэтому "+answer+".");
+ const rationalCases=[['1','x−5','x≠5','x≠−5','x>5'],['1','x+7','x≠−7','x≠7','x≥−7'],['3','2x−6','x≠3','x≠6','x>3'],['x','x²−9','x≠±3','x≠3','x≠−3'],['x+2','x(x−5)','x≠0; x≠5','x≠5','x≠0'],['x−4','x−4','x≠4','Все числа','x>4']];
+ for(const [num,den,answer,w1,w2] of rationalCases){const denMath=den==='x²−9'?form(p('x','2'),'−9'):den==='x(x−5)'?form('x',par('x−5')):den;mathChoice("Найди ОДЗ функции.",form("y=",f(num,denMath)),answer,[w1,w2],"Исходный знаменатель не равен нулю: "+den+" ≠ 0. Ответ: "+answer+".");}
+ const denomRoots=[['1','x−2','x>2','x≥2','x<2'],['1','x+6','x>−6','x≥−6','x<−6'],['2','x−7','x>7','x≥7','x<7'],['3','4−x','x<4','x≤4','x>4'],['1','2x−10','x>5','x≥5','x<5'],['x','12−3x','x<4','x≤4','x>4']];
+ for(const [num,expr,answer,w1,w2] of denomRoots)mathChoice("Найди ОДЗ функции.",form("y=",f(num,r(expr))),answer,[w1,w2],"Корень в знаменателе должен быть строго положительным: "+expr+" > 0. Ответ: "+answer+".");
+ q22("Нужно ли учитывать первоначальное ОДЗ после сокращения дроби?","Да",["Нет","Только если числитель равен нулю"],"Сокращение не возвращает исключённые из исходного ОДЗ значения.");
+ // Module: two rules, eighteen disclosures and six zero boundaries.
+ q22("Как раскрывается модуль, если выражение неотрицательное?","Без изменения знака",["С противоположным знаком","Всегда равен нулю"],"Если A ≥ 0, то |A| = A.");
+ q22("Как раскрывается модуль, если выражение отрицательное?","С противоположным знаком",["Без изменения знака","Всегда равен единице"],"Если A < 0, то |A| = −A.");
+ const positive=[['x−3','x≥3','x−3','3−x','x+3'],['x−5','x≥5','x−5','5−x','x+5'],['x+2','x≥−2','x+2','−x−2','x−2'],['x−7','x≥7','x−7','7−x','x+7'],['x+6','x≥−6','x+6','−x−6','x−6'],['8−x','x≤8','8−x','x−8','8+x']];
+ const negative=[['x−3','x<3','3−x','x−3','x+3'],['x−5','x<5','5−x','x−5','x+5'],['x+2','x<−2','−x−2','x+2','2−x'],['x−7','x<7','7−x','x−7','x+7'],['x+6','x<−6','−x−6','x+6','6−x'],['8−x','x>8','x−8','8−x','x+8']];
+ const coeff=[['2x−6','x<3','6−2x','2x−6','2x+6'],['3x−9','x<3','9−3x','3x−9','3x+9'],['2x+8','x≥−4','2x+8','−2x−8','2x−8'],['5x−10','x<2','10−5x','5x−10','5x+10'],['6−2x','x>3','2x−6','6−2x','2x+6'],['4x+12','x<−3','−4x−12','4x+12','12−4x']];
+ for(const [expr,cond,answer,w1,w2] of [...positive,...negative,...coeff])mathChoice("Раскрой модуль.",form(a(expr)),answer,[w1,w2],"При условии "+cond+" подмодульное выражение "+(expr===answer?"неотрицательно, оставляем знак.":"отрицательно, меняем знаки всех слагаемых.")+" Ответ: "+answer+".",{condition:"При "+cond});
+ const zeroes=[['2x−8',4],['x−7',7],['x+4',-4],['3x−12',4],['5x+15',-3],['8−2x',4]];
+ for(const [expr,v] of zeroes)q22("При каком x модуль равен нулю?",String(v),[String(-v),String(v+1)],"Приравняй "+expr+" к нулю. x = "+v+".",{typed:true,preferInput:true,mathPromptText:"При каком x модуль равен нулю?",mathQuestion:form(a(expr),"=0")});
+ // Line families (5).
+ q22("Через какую точку проходят прямые y=kx?","(0; 0)",["(1; 0)","(0; 1)"],"При x=0 получаем y=0 для любого k.");
+ q22("Как выглядит график y=m?","Горизонтальная прямая",["Вертикальная прямая","Парабола"],"Ордината всех точек одинакова и равна m.");
+ q22("Как выглядит график y=0?","Ось Ox",["Ось Oy","Прямая y=x"],"Все точки оси абсцисс имеют ординату 0.");
+ q22("Как меняется наклон прямой при увеличении |k|?","Становится круче",["Становится положе","Не меняется"],"Модуль углового коэффициента характеризует крутизну наклона.");
+ q22("Сколько точек пересечения у различных параллельных прямых?","0",["1","Бесконечно много"],"Различные параллельные прямые не пересекаются.");
+ // Parabola construction (6).
+ q22("С чего начать построение параболы?","Найти координаты вершины",["Соединить любые две точки прямой","Найти только значение c"],"Вершина задаёт положение оси симметрии.");
+ q22("Как найти абсциссу вершины параболы?","x₀=−b/(2a)",["x₀=b/(2a)","x₀=−b/a"],"Используй коэффициенты a и b квадратного трёхчлена.",{mathAnswers:{"x₀=−b/(2a)":form(s('x','0'),'=',f('−b','2a')),"x₀=b/(2a)":form(s('x','0'),'=',f('b','2a')),"x₀=−b/a":form(s('x','0'),'=',f('−b','a'))}});
+ q22("Как найти ординату вершины параболы?","Подставить x₀ в функцию",["Принять y₀=0","Приравнять a к нулю"],"Ордината вершины равна f(x₀).");
+ q22("Как выбирать точки для таблицы значений параболы?","Слева и справа от вершины",["Только справа от вершины","Только в начале координат"],"Учитываем симметрию параболы относительно вертикальной прямой через вершину.");
+ for(const [aa,bb,cc,answer] of [[1,-6,5,3],[2,8,-1,-2]]){const expr=form('y=',aa===1?'':String(aa),p('x','2'),bb<0?'−':'+',String(Math.abs(bb)),'x',cc<0?'−':'+',String(Math.abs(cc)));q22("Найди абсциссу вершины.",String(answer),[String(-answer),String(answer+1)],"x₀ = −b/(2a) = "+answer+".",{typed:true,preferInput:true,mathPromptText:"Найди абсциссу вершины.",mathQuestion:expr});}
+ // Piecewise functions (4).
+ q22("Что такое кусочно-заданная функция?","Функция, заданная разными формулами на разных промежутках",["Функция, заданная только одной формулой на всей прямой","Функция без области определения"],"Каждая формула действует на своём промежутке.");
+ q22("Как определить, какую формулу использовать в кусочно-заданной функции?","По значению x и заданному промежутку",["По цвету графика","Всегда по первой формуле"],"Выбираем промежуток, которому принадлежит x.");
+ q22("Когда точка закрашивается?","Когда она входит в соответствующую часть графика",["Когда она исключена из графика","Только если лежит на оси Ox"],"Закрашенная точка принадлежит данной части графика.");
+ q22("Когда точка выкалывается?","Когда она не входит в соответствующую часть графика",["Когда она входит в график","Только когда y=0"],"Выколотая точка исключается из этой части графика.");
+ // Graph reading: 4 counts, 3 parameter sets, 3 piecewise values.
+ const cases=[
+ {curve:{kind:'parabola',a:1,h:0,k:-1},level:3,question:'Сколько общих точек у графика и прямой y=3?',answer:'2',wrong:['0','1'],why:'Прямая пересекает обе ветви параболы: x=−2 и x=2.',alt:'Парабола с вершиной (0; −1), горизонтальная прямая y=3.'},
+ {curve:{kind:'parabola',a:1,h:1,k:1},level:1,question:'Сколько общих точек у графика и прямой y=1?',answer:'1',wrong:['0','2'],why:'Прямая касается параболы в вершине (1; 1).',alt:'Парабола с вершиной (1; 1), горизонтальная прямая y=1.'},
+ {curve:{kind:'parabola',a:-1,h:0,k:3},level:4,question:'Сколько общих точек у графика и прямой y=4?',answer:'0',wrong:['1','2'],why:'Максимум функции равен 3. Прямая y=4 лежит выше графика.',alt:'Парабола ветвями вниз с вершиной (0; 3), горизонтальная прямая y=4.'},
+ {curve:{kind:'absolute',h:0,k:-2,holes:[[2,0]]},level:0,question:'Сколько общих точек у графика и прямой y=0?',answer:'1',wrong:['0','2'],why:'Точка (2; 0) выколота. Остаётся только (−2; 0).',alt:'График y=|x|−2, точка (2; 0) выколота, горизонтальная прямая y=0.'},
+ {curve:{kind:'parabola',a:1,h:0,k:-2},question:'При каком m прямая y=m имеет ровно одну общую точку с параболой?',answer:'m=−2',wrong:['m=2','m>−2'],why:'Одна общая точка получается на высоте вершины −2.',alt:'Парабола с вершиной (0; −2), ветви направлены вверх.'},
+ {curve:{kind:'parabola',a:-1,h:0,k:3},question:'При каких m прямая y=m имеет ровно две общие точки с параболой?',answer:'m<3',wrong:['m>3','m≤3'],why:'Ниже вершины прямая пересекает обе ветви; при m=3 общая точка одна.',alt:'Парабола с вершиной (0; 3), ветви направлены вниз.'},
+ {curve:{kind:'parabola',a:1,h:0,k:-1,holes:[[1,0]]},question:'При каких m прямая y=m имеет ровно одну общую точку с графиком?',answer:'m=−1 или m=0',wrong:['Только m=−1','Только m=0'],why:'На высоте −1 есть вершина. На высоте 0 одна из двух точек выколота.',alt:'Парабола с вершиной (0; −1) и выколотой точкой (1; 0).'},
+ {curve:{kind:'piecewise',segments:[[-5,-2,1,1],[1,3,5,3]],holes:[[1,1]],points:[[1,3]]},question:'Чему равно значение функции при x=1?',answer:'3',wrong:['1','2'],why:'При x=1 закрашена точка (1; 3); точка (1; 1) выколота.',alt:'Отрезок прямой до выколотой точки (1; 1); горизонтальный луч от закрашенной точки (1; 3).'},
+ {curve:{kind:'piecewise',segments:[[-5,2,-1,2],[-1,-1,5,2]],holes:[[-1,2]],points:[[-1,-1]]},question:'Чему равно значение функции при x=−1?',answer:'−1',wrong:['0','2'],why:'При x=−1 значение задаёт закрашенная точка (−1; −1).',alt:'Горизонтальная часть до выколотой точки (−1; 2), наклонная часть от закрашенной точки (−1; −1).'},
+ {curve:{kind:'piecewise',segments:[[-5,0,0,2],[0,2,5,-3]],holes:[[0,2]]},question:'Чему равно значение функции при x=0?',answer:'Не определено',wrong:['2','0'],why:'Точка (0; 2) выколота и другой точки с x=0 нет.',alt:'Два наклонных участка сходятся в выколотой точке (0; 2).'}
+ ];
+ for(const e of cases)q22(e.question,e.answer,e.wrong,e.why,{condition:e.curve.kind==='piecewise'?undefined:'Ветви графика продолжаются за пределами рисунка.',graph:{kind:'reading22',args:[e.curve,e.level??null],alt:e.alt}});
+ if(serial!==173)throw Error('Wrong №22 question count: '+(serial-100));
+}
 
 const groupOrder=[1,2,3,26,4,27,...Array.from({length:18},(_,i)=>i+5)];
 const quizGroupOrder=groupOrder.filter(n=>n!==14);
@@ -2080,12 +2132,26 @@ function quizIntervalDiagram(points,signs,closed){
  points.map((n,i)=>'<circle class="quiz-interval-point '+(closed[i]?"is-closed":"is-open")+'" cx="'+locations[i]+'" cy="'+axisY+'" r="4.3"/><text class="quiz-interval-label" x="'+locations[i]+'" y="72">'+esc(String(n).replace("-","−"))+'</text>').join("")+
  '<text class="quiz-interval-label" x="306" y="72">x</text></svg>';
 }
+function quizReading22(curve,level){
+ const ox=158,oy=151,u=26,xmin=-5,xmax=5,ymin=-4,ymax=5,X=x=>ox+u*x,Y=y=>oy-u*y;
+ const line=(x1,y1,x2,y2,cls)=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" class="'+cls+'"/>';
+ const txt=(x,y,text,cls,anchor='middle')=>'<text x="'+x+'" y="'+y+'" class="'+cls+'" text-anchor="'+anchor+'">'+esc(text)+'</text>';
+ let grid='',ticks='',plot='';
+ for(let v=xmin;v<=xmax;v++){grid+=line(X(v),Y(ymax),X(v),Y(ymin),'q22-grid');if(v){ticks+=line(X(v),oy-3,X(v),oy+3,'q22-axis')+txt(X(v),oy+14,String(v),'q22-tick');}}
+ for(let v=ymin;v<=ymax;v++){grid+=line(X(xmin),Y(v),X(xmax),Y(v),'q22-grid');if(v){ticks+=line(ox-3,Y(v),ox+3,Y(v),'q22-axis')+txt(ox-7,Y(v)+4,String(v),'q22-tick','end');}}
+ if(curve.kind==='piecewise'){for(const [x1,y1,x2,y2] of curve.segments)plot+=line(X(x1),Y(y1),X(x2),Y(y2),'q22-plot');}
+ else if(curve.kind==='absolute'){plot='<path d="M '+X(xmin)+' '+Y(Math.abs(xmin-curve.h)+curve.k)+' L '+X(curve.h)+' '+Y(curve.k)+' L '+X(xmax)+' '+Y(Math.abs(xmax-curve.h)+curve.k)+'" class="q22-plot"/>';}
+ else{const value=x=>curve.a*(x-curve.h)**2+curve.k,limit=curve.a>0?ymax:ymin,span=Math.sqrt(Math.max(0,(limit-curve.k)/curve.a)),lo=Math.max(xmin,curve.h-span),hi=Math.min(xmax,curve.h+span),mid=(lo+hi)/2,control=2*value(mid)-(value(lo)+value(hi))/2;plot='<path d="M '+X(lo)+' '+Y(value(lo))+' Q '+X(mid)+' '+Y(control)+' '+X(hi)+' '+Y(value(hi))+'" class="q22-plot"/>';}
+ const levelLine=level===null?'':line(X(xmin),Y(level),X(xmax),Y(level),'q22-level')+txt(X(xmax)+7,Y(level)+4,'y='+level,'q22-level-label','start');
+ const marks=[...(curve.holes||[]).map(p=>[p,false]),...(curve.points||[]).map(p=>[p,true])].map(([[x,y],filled])=>'<circle cx="'+X(x)+'" cy="'+Y(y)+'" r="5" class="q22-point '+(filled?'q22-filled':'q22-hole')+'"/>').join('');
+ return '<svg class="q22-reading-svg" viewBox="0 0 350 280" xmlns="http://www.w3.org/2000/svg">'+grid+line(X(xmin)-8,oy,X(xmax)+8,oy,'q22-axis')+line(ox,Y(ymin)+8,ox,Y(ymax)-8,'q22-axis')+'<path d="M '+(X(xmax)+1)+' '+(oy-4)+' l 7 4 -7 4 M '+(ox-4)+' '+(Y(ymax)-1)+' l 4 -7 4 7" class="q22-axis"/>'+ticks+txt(ox-8,oy+14,'0','q22-tick','end')+txt(X(xmax)+14,oy+14,'x','q22-tick')+txt(ox+12,Y(ymax)-11,'y','q22-tick')+plot+levelLine+marks+'</svg>';
+}
 function quizGraphFigure(q){
  const g=q.graph,fig=element("div","quiz-graph-figure");
  const add=(markup,alt,parent=fig)=>{const inner=element("div","quiz-graph-inner");inner.innerHTML=markup;const svg=inner.querySelector("svg");if(svg){svg.removeAttribute("aria-hidden");svg.setAttribute("role","img");svg.setAttribute("aria-label",alt);}parent.append(inner);};
  if(g.kind==="compare"){
   fig.classList.add("quiz-graph-compare");for(const [k,label,formula] of [[2,"(1; 2)",form("y=",f("2","x"))],[.5,"(1; 0,5)",form("y=",f("1","2x"))]]){const col=element("div","quiz-graph-comparison-item"),heading=element("div","quiz-graph-comparison-label");heading.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML">'+formula+'</math>';col.append(heading);add(hyperbolaGraph(k,label),"Гипербола с отмеченной точкой "+label,col);fig.append(col);}
- }else{const funcs={line:linearGraph,parabola:parabolaGraph,hyperbola:hyperbolaGraph,root:rootGraph,inequality:quizInequalityGraph,intervals:quizIntervalDiagram};add(funcs[g.kind](...g.args),g.alt);}
+ }else{const funcs={line:linearGraph,parabola:parabolaGraph,hyperbola:hyperbolaGraph,root:rootGraph,inequality:quizInequalityGraph,intervals:quizIntervalDiagram,reading22:quizReading22};add(funcs[g.kind](...g.args),g.alt);}
  return fig;
 }
 function quizGeometryFigure(q){const fig=element("div","theory-quiz-diagram");fig.innerHTML=makeGeometry(q.diagram);return fig;}
