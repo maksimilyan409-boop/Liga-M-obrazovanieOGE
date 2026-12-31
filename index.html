@@ -3428,6 +3428,33 @@ html.oge-student-session #homeworkView .section-head{align-items:flex-start}
  html[data-theme=dark] #practiceView > section:is(#fipi1Workspace,#fipi2Workspace,#fipi3Workspace,#fipi4Workspace,#fipi5Workspace) .practical-variant-select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='m4 6 4 4 4-4' stroke='%23c9c9c9' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 }
 </style>
+<style id="mobile-cool-graphite-theme">
+@media(max-width:720px){
+ html:not([data-theme=dark]){
+  --bg:#f2f5f8;--white:#fff;--ink:#202d3a;--muted:#526171;--line:#dce4ec;
+  --navy:#263544;--blue:#314759;--l-accent:#263544;--l-accent-hover:#3a4b5c;--l-accent-soft:#e9eef3;
+  --l-surface:#f5f8fa;--l-hover:#edf2f6;--l-active:#d5e0e9;--l-focus:#70869a;
+  --nav-current-ink:#087f9d;--nav-current-bg:#def2f8;
+ }
+ html[data-theme=dark]{
+  --bg:#16191e;--white:#22272e;--ink:#e8eef4;--muted:#acb8c5;--line:#383f49;
+  --navy:#e8eef4;--blue:#d2deea;--l-accent:#414d5b;--l-accent-hover:#526071;--l-accent-soft:#2a3440;
+  --l-surface:#292e35;--l-hover:#2c3540;--l-active:#526171;--l-focus:#a9bfce;
+  --nav-current-ink:#78d6f6;--nav-current-bg:#254351;
+ }
+ html #catalogHome .home-resume-copy strong{color:var(--nav-current-ink)}
+ html #mobileBottomNav{background:rgba(255,255,255,.92);border-color:rgba(255,255,255,.92);box-shadow:0 6px 16px rgba(32,45,58,.12),inset 0 1px 2px rgba(255,255,255,.75)}
+ html[data-theme=dark] #mobileBottomNav{background:rgba(41,46,53,.94);border-color:rgba(175,190,205,.24);box-shadow:0 6px 16px rgba(0,0,0,.32),inset 0 1px 2px rgba(255,255,255,.16)}
+ html #mobileBottomNav .mobile-bottom-item{color:var(--ink)}
+ html[data-theme=dark] #mobileBottomNav .mobile-bottom-item{color:var(--ink)}
+ html[data-theme] #mobileBottomNav .mobile-bottom-item[aria-current=page]{background:var(--nav-current-bg);color:var(--nav-current-ink)}
+ @supports ((-webkit-backdrop-filter:blur(8px)) or (backdrop-filter:blur(8px))){
+  html #mobileBottomNav{background:rgba(248,252,255,.42)}
+  html[data-theme=dark] #mobileBottomNav{background:rgba(41,46,53,.50)}
+ }
+}
+@media(max-width:720px) and (prefers-reduced-transparency:reduce){html #mobileBottomNav{background:#fff}html[data-theme=dark] #mobileBottomNav{background:#292e35}}
+</style>
 </head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
