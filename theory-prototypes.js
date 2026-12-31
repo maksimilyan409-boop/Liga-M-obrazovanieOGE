@@ -1877,11 +1877,43 @@ qadd(7,"Какой приём помогает сравнивать положи
    const item=quizBank[quizBank.length-1];item.id="19-"+(++serial);item.mathPromptText="Найди значение.";item.mathQuestion=form(fn," ",degree," = ?");item.mathAnswers=Object.fromEntries([answer,...wrong].map(v=>[v,markup[v]]));
  }
 }
-fact(20,`Что отмечают на числовой прямой в методе интервалов?|нули числителя и знаменателя|только нули числителя|только положительные корни|только целые числа
-Как обозначают ноль знаменателя?|выколотая точка|закрашенная точка|любая точка|точка включается при ≥
-Как проверить знак на интервале?|подставить любое число из интервала|подставить только границу|всегда поставить плюс|посчитать длину интервала
-Что делают после определения знаков?|выбирают интервалы по условию неравенства|всегда берут все интервалы|берут только самый длинный|убирают все границы`);
-for(let k=2;k<8;k++)num(20,"Найди ноль множителя (x−"+k+").",k,"x−"+k+"=0, значит x="+k+".");
+// №20: 16 rules and 14 sign-diagram questions.
+{
+ let serial=100;
+ function q20(question,answer,wrong,explain,opts={}){qadd(20,question,answer,wrong,explain);const item=quizBank[quizBank.length-1];item.id="20-"+(++serial);Object.assign(item,opts);}
+ q20("Для чего используют метод интервалов?","Для решения неравенств","Для нахождения площади фигуры|Для построения таблицы значений".split("|"),"Метод интервалов позволяет определить, на каких промежутках выражение имеет нужный знак.");
+ q20("С чего начинают решение неравенства методом интервалов?","Переносят всё в одну сторону и приводят к виду f(x) >, <, ≥ или ≤ 0",["Выбирают любой ответ на числовой прямой","Умножают обе части на x без проверки его знака"],"Сначала приводят неравенство к виду с нулём справа, затем раскладывают выражение на множители, если это возможно.");
+ q20("Как найти нули числителя дроби?","Приравнять числитель к нулю и решить уравнение",["Приравнять знаменатель к единице","Приравнять всю дробь к единице"],"Нули числителя ищут из уравнения N(x)=0; затем проверяют, что знаменатель не равен нулю.");
+ q20("Как найти нули знаменателя дроби?","Приравнять знаменатель к нулю и решить уравнение",["Приравнять числитель к нулю","Приравнять знаменатель к единице"],"Решения уравнения D(x)=0 исключают из области допустимых значений.");
+ q20("Почему нули знаменателя всегда обозначают выколотыми точками?","В этих точках выражение не определено",["В этих точках дробь всегда равна нулю","Такие точки входят в ответ при нестрогом знаке"],"Делить на ноль нельзя, поэтому нули знаменателя не входят в решение при любом знаке неравенства.");
+ q20("Как определить знак выражения на интервале между соседними критическими точками?","Подставить любое число из этого интервала",["Подставить только крайний ноль знаменателя","Всегда ставить знак плюс"],"Выбираем пробную точку внутри каждого интервала, проверяем знак выражения.");
+ q20("Когда выбирают интервалы со знаком плюс?","При f(x)>0 или f(x)≥0",["При f(x)<0 или f(x)≤0","При любом знаке неравенства"],"Положительные интервалы подходят для знаков > и ≥. При ≥ добавляют допустимые нули.");
+ q20("Когда выбирают интервалы со знаком минус?","При f(x)<0 или f(x)≤0",["При f(x)>0 или f(x)≥0","Всегда, если есть нули знаменателя"],"Отрицательные интервалы подходят для знаков < и ≤. При ≤ добавляют допустимые нули.");
+ for(const sign of [">","<","≥","≤"]){const strict=sign===">"||sign==="<";q20("Какими будут точки, в которых f(x)=0, при неравенстве f(x)"+sign+"0?",strict?"Выколотыми":"Закрашенными",[strict?"Закрашенными":"Выколотыми","Зависит от знака соседнего интервала"],strict?"При строгом неравенстве равенство нулю не подходит.":"При нестрогом неравенстве допустимые нули выражения входят в ответ.",{condition:"Речь идёт о допустимых нулях выражения."});}
+ q20("Меняется ли знак при переходе через корень чётной кратности?","Нет, знак сохраняется",["Да, знак меняется","Всегда становится положительным"],"Множитель чётной степени сохраняет знак при переходе через корень.");
+ q20("Меняется ли знак при переходе через корень нечётной кратности?","Да, знак меняется",["Нет, знак сохраняется","Всегда становится отрицательным"],"Множитель нечётной степени меняет знак при переходе через корень.");
+ q20("Меняется ли знак выражения при переходе через x=3 у множителя (x−3)²?","Нет",["Да","Зависит от знака неравенства"],"Кратность корня равна 2 — это чётное число, знак сохраняется.",{mathPromptText:"Меняется ли знак при переходе через корень x=3?",mathQuestion:form(p(par("x−3"),"2"))});
+ q20("Меняется ли знак выражения при переходе через x=−2 у множителя (x+2)³?","Да",["Нет","Зависит от знака неравенства"],"Кратность корня равна 3 — это нечётное число, знак меняется.",{mathPromptText:"Меняется ли знак при переходе через корень x=−2?",mathQuestion:form(p(par("x+2"),"3"))});
+ const diagramCases=[
+  {op:">",pts:[-2,5],signs:"+-+",poles:[],answer:"(−∞;−2)∪(5;+∞)",wrong:["(−2;5)","[−2;5]"]},
+  {op:"<",pts:[-3,4],signs:"+-+",poles:[],answer:"(−3;4)",wrong:["(−∞;−3)∪(4;+∞)","[−3;4]"]},
+  {op:"≥",pts:[-4,1],signs:"-+-",poles:[],answer:"[−4;1]",wrong:["(−4;1)","(−∞;−4]∪[1;+∞)"]},
+  {op:"≤",pts:[-1,6],signs:"-+-",poles:[],answer:"(−∞;−1]∪[6;+∞)",wrong:["[−1;6]","(−∞;−1)∪(6;+∞)"]},
+  {op:">",pts:[-5,0,3],signs:"-+-+",poles:[],answer:"(−5;0)∪(3;+∞)",wrong:["(−∞;−5)∪(0;3)","[−5;0]∪[3;+∞)"]},
+  {op:"<",pts:[-4,2,7],signs:"+-+-",poles:[],answer:"(−4;2)∪(7;+∞)",wrong:["(−∞;−4)∪(2;7)","[−4;2]∪[7;+∞)"]},
+  {op:"≥",pts:[-3,2],signs:"+-+",poles:[2],answer:"(−∞;−3]∪(2;+∞)",wrong:["(−∞;−3]∪[2;+∞)","[−3;2)"]},
+  {op:"≤",pts:[-6,1],signs:"-+-",poles:[-6],answer:"(−∞;−6)∪[1;+∞)",wrong:["(−∞;−6]∪[1;+∞)","(−6;1]"]},
+  {op:"≥",pts:[-2,4,8],signs:"-+-+",poles:[4],answer:"[−2;4)∪[8;+∞)",wrong:["[−2;4]∪[8;+∞)","(−∞;−2]∪(4;8]"]},
+  {op:"≤",pts:[-7,0,5],signs:"+-+-",poles:[-7],answer:"(−7;0]∪[5;+∞)",wrong:["[−7;0]∪[5;+∞)","(−∞;−7)∪[0;5]"]},
+  {op:">",pts:[2],signs:"-+",poles:[],answer:"(2;+∞)",wrong:["[2;+∞)","(−∞;2)"]},
+  {op:"<",pts:[-1],signs:"+-",poles:[],answer:"(−1;+∞)",wrong:["[−1;+∞)","(−∞;−1)"]},
+  {op:"≥",pts:[-3,1],signs:"++-",poles:[],answer:"(−∞;1]",wrong:["[−3;1]","(−∞;−3)∪(−3;1]"]},
+  {op:"≤",pts:[-2,3],signs:"+--",poles:[],answer:"[−2;+∞)",wrong:["[−2;3]","[−2;3)∪(3;+∞)"]}
+ ];
+ for(const e of diagramCases){const nonstrict=e.op==="≥"||e.op==="≤",closed=e.pts.map(n=>nonstrict&&!e.poles.includes(n));const signs=e.signs.replaceAll("-","−");const alt="Числовая прямая: "+e.pts.map((n,i)=>String(n).replace("-","−")+" — "+(closed[i]?"закрашенная точка":"выколотая точка")).join(", ")+". Знаки интервалов слева направо: "+signs.split("").join(", ");const question="Выбери решение неравенства f(x)"+e.op+"0 по рисунку.";
+  q20(question,e.answer,e.wrong,"Выбираем интервалы со знаком "+(e.op===">"||e.op==="≥"?"плюс":"минус")+". "+(nonstrict?"Закрашенные точки включаем, выколотые исключаем.":"Все отмеченные точки исключаем.")+" Ответ: "+e.answer+".",{mathPromptText:"Выбери решение по рисунку.",mathQuestion:form("f(x)",e.op,"0"),mathAnswers:Object.fromEntries([e.answer,...e.wrong].map(v=>[v,form(v)])),graph:{kind:"intervals",args:[e.pts,signs,closed],alt}});
+ }
+}
 fact(21,`Как найти среднюю скорость?|весь путь / всё время|всегда (v₁+v₂)/2|всё время / весь путь|сумма скоростей
 Скорость по течению?|собственная скорость + скорость течения|собственная скорость − скорость течения|скорость течения|произведение скоростей
 Как найти производительность?|p = A/t|p = A·t|p = t/A|p = A+t
@@ -2011,12 +2043,21 @@ function quizInequalityGraph(up,n){
  const label=(x,y,t)=>'<text x="'+x+'" y="'+y+'" class="linear-zero" style="font-size:12px">'+t+'</text>';
  return '<svg class="theory-linear-svg quiz-inequality-svg" viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">'+grid+line(15,oy,305,oy,"linear-axis")+line(ox,166,ox,12,"linear-axis")+'<path d="M 297 86 L 305 90 L 297 94 M 156 20 L 160 12 L 164 20" class="linear-axis" fill="none"/>'+label(309,81,"x")+label(173,17,"y")+label(149,105,"0")+label(96,107,"−"+n)+label(224,107,String(n))+'<path d="M '+start+' '+y(start)+' Q '+ox+' '+control+' '+end+' '+y(end)+'" class="linear-plot" fill="none"/>'+[96,224].map(x=>'<circle cx="'+x+'" cy="'+oy+'" r="3" class="linear-dot"/>').join("")+'</svg>';
 }
+function quizIntervalDiagram(points,signs,closed){
+ const left=18,right=302,axisY=50,step=(right-left)/(points.length+1),locations=points.map((_,i)=>left+step*(i+1));
+ const labels=[left,...locations,right];
+ return '<svg class="quiz-interval-svg" viewBox="0 0 320 88" xmlns="http://www.w3.org/2000/svg">'+
+ '<path class="quiz-interval-axis" d="M 12 50 H 308 M 301 44 L 308 50 L 301 56"/>'+
+ signs.split("").map((mark,i)=>'<text class="quiz-interval-sign" x="'+((labels[i]+labels[i+1])/2)+'" y="33">'+esc(mark)+'</text>').join("")+
+ points.map((n,i)=>'<circle class="quiz-interval-point '+(closed[i]?"is-closed":"is-open")+'" cx="'+locations[i]+'" cy="'+axisY+'" r="4.3"/><text class="quiz-interval-label" x="'+locations[i]+'" y="72">'+esc(String(n).replace("-","−"))+'</text>').join("")+
+ '<text class="quiz-interval-label" x="306" y="72">x</text></svg>';
+}
 function quizGraphFigure(q){
  const g=q.graph,fig=element("div","quiz-graph-figure");
  const add=(markup,alt,parent=fig)=>{const inner=element("div","quiz-graph-inner");inner.innerHTML=markup;const svg=inner.querySelector("svg");if(svg){svg.removeAttribute("aria-hidden");svg.setAttribute("role","img");svg.setAttribute("aria-label",alt);}parent.append(inner);};
  if(g.kind==="compare"){
   fig.classList.add("quiz-graph-compare");for(const [k,label,formula] of [[2,"(1; 2)",form("y=",f("2","x"))],[.5,"(1; 0,5)",form("y=",f("1","2x"))]]){const col=element("div","quiz-graph-comparison-item"),heading=element("div","quiz-graph-comparison-label");heading.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML">'+formula+'</math>';col.append(heading);add(hyperbolaGraph(k,label),"Гипербола с отмеченной точкой "+label,col);fig.append(col);}
- }else{const funcs={line:linearGraph,parabola:parabolaGraph,hyperbola:hyperbolaGraph,root:rootGraph,inequality:quizInequalityGraph};add(funcs[g.kind](...g.args),g.alt);}
+ }else{const funcs={line:linearGraph,parabola:parabolaGraph,hyperbola:hyperbolaGraph,root:rootGraph,inequality:quizInequalityGraph,intervals:quizIntervalDiagram};add(funcs[g.kind](...g.args),g.alt);}
  return fig;
 }
 function quizGeometryFigure(q){const fig=element("div","theory-quiz-diagram");fig.innerHTML=makeGeometry(q.diagram);return fig;}
