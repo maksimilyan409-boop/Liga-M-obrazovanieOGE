@@ -3,17 +3,16 @@
  const get=id=>document.getElementById(id),el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
  const root=get("studentPanel"),progress=get("cloudProgress"),notes=get("studentLessonNotes"),view=get("cloudView");
  if(!root||!progress||!notes||!view)return;
- const tabs=el("nav","sd-tabs"),panes=new Map(),buttons=new Map();let active="notes",account="";
+ const tabs=el("nav","sd-tabs"),panes=new Map(),buttons=new Map();let active="home",account="";
  tabs.setAttribute("role","tablist");tabs.setAttribute("aria-label","Личный кабинет");
- const host=el("div","sd-host"),count=el("span","sd-tab-count");
+ const host=el("div","sd-host"),count=el("span","sd-tab-count"),homePane=el("section","sd-cabinet-home"),homeBack=el("button","secondary sd-cabinet-back","← К кабинету");homePane.id="sd-pane-home";homeBack.id="sdCabinetBack";homeBack.type="button";homeBack.onclick=()=>activate("home");host.append(homePane);
  for(const [id,label] of [["notes","Конспекты"],["progress","Прогресс"],["activity","Активность"]]){
   const b=el("button","sd-tab",label);b.type="button";b.id="sd-tab-"+id;b.setAttribute("role","tab");b.setAttribute("aria-controls","sd-pane-"+id);b.onclick=()=>activate(id);
   if(id==="notes"){b.append(count);count.hidden=true;}
   const p=el("section","sd-pane");p.id="sd-pane-"+id;p.setAttribute("role","tabpanel");p.setAttribute("aria-labelledby",b.id);panes.set(id,p);buttons.set(id,b);tabs.append(b);host.append(p);
  }
- const progressHead=el("div","sd-head"),refreshProgress=get("refreshProgress");progressHead.append(el("h3","","Мой прогресс"),refreshProgress);
- refreshProgress.textContent="Обновить";
- panes.get("progress").append(progressHead,progress);
+ const refreshProgress=get("refreshProgress");refreshProgress.classList.add("sd-map-refresh");refreshProgress.title="Обновить прогресс";refreshProgress.setAttribute("aria-label","Обновить прогресс");refreshProgress.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg>';
+ panes.get("progress").append(progress);
  panes.get("notes").append(notes);
  const activity=get("studentActivityCard");if(activity)panes.get("activity").append(activity);
 
@@ -31,24 +30,42 @@
  nameForm.onsubmit=e=>{e.preventDefault();persistName(nameInput.value);};cancelName.onclick=()=>{closeName();renameButton.focus();};resetName.onclick=()=>persistName('');nameForm.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeName();renameButton.focus();}});window.addEventListener('storage',e=>{if(e.key===nicknameKey())renderOwnName();});
  const homeworkEntry=el('button','sd-mobile-homework');homeworkEntry.id='sdMobileHomework';homeworkEntry.type='button';homeworkEntry.innerHTML='<svg class="sd-homework-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="m9 13 2 2 4-4"/></svg><span>Домашние задания</span><svg class="sd-homework-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';homeworkEntry.onclick=()=>{if(signedIn?.role==='student')get('homeworkNav').click();};
  const homeworkBack=el('button','secondary sd-homework-back','← К кабинету');homeworkBack.id='sdHomeworkBack';homeworkBack.type='button';homeworkBack.onclick=()=>get('accountNav').click();get('homeworkView')?.querySelector('.section-head')?.append(homeworkBack);
- root.append(nameForm,homeworkEntry,tabs,host);
+ const metrics=el('div','sd-home-metrics'),solvedMetric=el('strong','','—'),masteredMetric=el('strong','','—');
+ function metric(label,value){const box=el('div','sd-home-metric');box.append(el('span','',label),value);return box;}
+ metrics.append(metric('Решено заданий',solvedMetric),metric('Освоено номеров',masteredMetric));
+ const info=el('p','sd-home-progress-hint','Прогресс тренировок в этом браузере.');
+ const menu=el('div','sd-home-menu');
+ function homeRow(id,label,svg,action){const b=el('button','sd-home-row');b.id=id;b.type='button';b.innerHTML='<svg class="sd-homework-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+svg+'</svg>';b.append(el('span','sd-home-row-label',label));const arrow=el('span','sd-home-row-arrow','›');arrow.setAttribute('aria-hidden','true');b.append(arrow);b.onclick=action;return b;}
+ homeworkEntry.classList.add('sd-home-row');const homeworkBadge=el('span','sd-home-row-badge');homeworkBadge.id='sdHomeHomeworkCount';homeworkBadge.hidden=true;homeworkEntry.insertBefore(homeworkBadge,homeworkEntry.lastElementChild);
+ const notesHome=homeRow('sdHomeNotes','Конспекты','<path d="M12 6v15M3 4h3a6 6 0 0 1 6 3 6 6 0 0 1 6-3h3v14h-3a6 6 0 0 0-6 3 6 6 0 0 0-6-3H3z"/>',()=>activate('notes'));
+ const progressHome=homeRow('sdHomeProgress','Мой прогресс','<path d="M4 20V10m8 10V4m8 16v-7"/>',()=>activate('progress'));
+ const activityHome=homeRow('sdHomeActivity','Активность','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',()=>activate('activity'));
+ menu.append(homeworkEntry,notesHome,progressHome,activityHome);homePane.append(metrics,info,menu);root.append(nameForm,homeBack,tabs,host);
+ function homeworkCount(payload){if(signedIn?.role!=='student'||payload?.id!==signedIn.id){homeworkBadge.hidden=true;return;}const n=Number(payload.assigned)||0;homeworkBadge.hidden=n===0;homeworkBadge.textContent=n>99?'99+':String(n);homeworkBadge.title='Ожидают выполнения: '+n;homeworkBadge.setAttribute('aria-label','Ожидают выполнения: '+n);}
+ document.addEventListener('oge-student-homework-count',e=>homeworkCount(e.detail));
+ let mapStats=[],selectedNumber=0;
+ function mapSnapshot(){const mastery=window.OGEPracticeMastery,solved=mastery?.solved?.();const byNumber=new Map((Array.isArray(mapStats)?mapStats:[]).map(x=>[Number(x.exam),x]));const seenLocal=new Set();if(typeof records!=='undefined'&&Array.isArray(records))for(const r of records){const n=Number(r.number);if(n>=1&&n<=25)seenLocal.add(n);}return Array.from({length:25},(_,i)=>{const n=i+1,p=mastery?.number?.(n,'',solved)||{correct:0,total:0,complete:false},cloud=byNumber.get(n)||{},attempts=Number(cloud.attempts)||0,right=Number(cloud.right)||0,views=(Number(cloud.views)||0)+(Number(cloud.reveals)||0),started=seenLocal.has(n)||p.correct>0||attempts>0||views>0;return {n,correct:p.correct,total:p.total,complete:p.complete,attempts,right,views,status:p.complete?'done':started?'started':'unstarted'};});}
+ function renderHomeMetrics(snapshot=mapSnapshot()){solvedMetric.textContent=new Intl.NumberFormat('ru-RU').format(snapshot.reduce((a,p)=>a+p.correct,0));masteredMetric.textContent=snapshot.filter(p=>p.complete).length+' / 25';homeworkCount(window.OGEStudentHomeworkCount);}
+ function practiceNumber(n){if(signedIn?.role!=='student')return;get('practiceNav').click();if(n>=6&&window.OGEPracticeTopicNavigation?.open)window.OGEPracticeTopicNavigation.open(n,false);else if(typeof selectTask==='function')selectTask(n);}
+ function renderMap(){const data=mapSnapshot();renderHomeMetrics(data);const mastered=data.filter(p=>p.complete).length,percent=mastered*4;const card=el('div','sd-mastery-card'),head=el('div','sd-map-head'),heading=el('div','sd-map-heading');heading.append(el('h3','','Освоение ОГЭ'),el('p','sd-map-caption','Освоено '+mastered+' из 25 номеров'));const actions=el('div','sd-map-head-actions');actions.append(el('strong','sd-map-percent',percent+'%'),refreshProgress);head.append(heading,actions);const track=el('div','sd-map-track'),fill=el('div','sd-map-fill');fill.style.width=percent+'%';track.setAttribute('role','progressbar');track.setAttribute('aria-label','Освоение номеров ОГЭ');track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','25');track.setAttribute('aria-valuenow',String(mastered));track.append(fill);card.append(head,track);
+  const detail=el('section','sd-map-detail');detail.id='sdMapDetail';detail.hidden=true;const gridButtons=[];
+  function pick(p){selectedNumber=p.n;for(const b of gridButtons)b.setAttribute('aria-pressed',String(Number(b.dataset.exam)===p.n));detail.hidden=false;detail.replaceChildren();const top=el('div','sd-map-detail-head'),name=el('h4','','№'+p.n+' · '+((typeof topics!=='undefined'&&topics[p.n-1])||'Задание ОГЭ'));const close=el('button','sd-map-close','×');close.type='button';close.setAttribute('aria-label','Закрыть статистику');close.onclick=()=>{detail.hidden=true;selectedNumber=0;for(const b of gridButtons)b.setAttribute('aria-pressed','false');};top.append(name,close);detail.append(top,el('p','sd-map-detail-state',p.complete?'Освоено':p.status==='started'?'В работе':'Не начато'));
+   if(p.total)detail.append(el('p','sd-map-detail-copy','Решено в тренажёре: '+p.correct+' из '+p.total));
+   if(p.n<=19)detail.append(el('p','sd-map-detail-copy',p.attempts?'По аккаунту: '+p.right+' верно из '+p.attempts+' попыток':'Пока нет попыток в аккаунте'));
+   else detail.append(el('p','sd-map-detail-copy','Просмотров и открытий ответа: '+p.views));
+   const go=el('button','primary sd-map-go','Тренироваться →');go.type='button';go.onclick=()=>practiceNumber(p.n);detail.append(go);
+  }
+  function group(label,items){const h=el('h4','sd-map-group',label),grid=el('div','sd-map-grid');for(const p of items){const b=el('button','sd-map-number sd-map-'+p.status,String(p.n));b.type='button';b.dataset.exam=p.n;b.setAttribute('aria-pressed','false');b.setAttribute('aria-label','Номер '+p.n+' — '+(p.complete?'освоено':p.status==='started'?'в работе':'не начато'));b.onclick=()=>pick(p);gridButtons.push(b);grid.append(b);}card.append(h,grid);}
+  group('Первая часть',data.slice(0,19));group('Вторая часть',data.slice(19));const legend=el('div','sd-map-legend');for(const [state,label] of [['done','Освоено'],['started','В работе / повторить'],['unstarted','Не начато']]){const item=el('span','sd-map-key');item.append(el('i','sd-map-'+state),document.createTextNode(label));legend.append(item);}card.append(legend,detail,el('p','sd-map-hint','Номер освоен, когда решены все задания этого номера в тренажёре. Зелёный прогресс считается в этом браузере.'));progress.replaceChildren(card);if(selectedNumber)pick(data[selectedNumber-1]);
+ }
+ 
 
- function activate(id){if(!panes.has(id))return;active=id;for(const [k,p] of panes){const yes=k===id;p.hidden=!yes;buttons.get(k).setAttribute("aria-selected",String(yes));buttons.get(k).tabIndex=yes?0:-1;}if(id==="activity")window.dispatchEvent(new Event("oge-student-activity-open"));}
- tabs.addEventListener("keydown",e=>{if(!["ArrowLeft","ArrowRight","Home","End"].includes(e.key))return;const keys=[...panes.keys()];let i=keys.indexOf(active);i=e.key==="Home"?0:e.key==="End"?keys.length-1:(i+(e.key==="ArrowRight"?1:-1)+keys.length)%keys.length;e.preventDefault();activate(keys[i]);buttons.get(keys[i]).focus();});
+ function activate(id){if(id!=='home'&&!panes.has(id))return;active=id;const home=id==='home';homePane.hidden=!home;homeBack.hidden=home;tabs.hidden=home;for(const [k,p] of panes){const yes=k===id;p.hidden=!yes;buttons.get(k).setAttribute('aria-selected',String(yes));buttons.get(k).tabIndex=yes?0:-1;}if(home)renderHomeMetrics();if(id==='progress')renderMap();if(id==='activity')window.dispatchEvent(new Event('oge-student-activity-open'));}
+ tabs.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;const keys=[...panes.keys()];let i=keys.indexOf(active);i=e.key==='Home'?0:e.key==='End'?keys.length-1:(i+(e.key==='ArrowRight'?1:-1)+keys.length)%keys.length;e.preventDefault();activate(keys[i]);buttons.get(keys[i]).focus();});
+ for(const id of ['accountNav','cloudProgressLink'])get(id)?.addEventListener('click',()=>{if(signedIn?.role==='student')activate('home');});
  const original=renderCloud;
- renderCloud=function(container,stats,history){
-  original(container,stats,history);if(container!==progress)return;
-  const summary=progress.querySelector(".cloud-summary"),grid=progress.querySelector(".cloud-grid");if(!grid)return;
-  const firstMetric=summary?.querySelector(".cloud-metric span");if(firstMetric)firstMetric.textContent="Попытки";
-  const second=el("div","cloud-grid"),group1=el("h3","sd-group","Первая часть"),group2=el("h3","sd-group","Вторая часть — просмотры"),legend=el("p","sd-legend","Верно / попытки · — нет ответов");
-  [...grid.querySelectorAll(".cloud-number")].forEach((box,i)=>{const n=i+1,s=stats.find(x=>x.exam===n),label=box.querySelector("span");
-   if(n<=19){if(s?.attempts){box.classList.add(s.right===s.attempts?"sd-correct":s.right===0?"sd-incorrect":"sd-partial");}else{label.textContent="—";box.title="Нет попыток";}}
-   else{const num=(s?.views||0)+(s?.reveals||0);label.textContent=num?String(num):"—";box.title=num?"Просмотры: "+num:"Нет просмотров";if(num)box.classList.add("sd-viewed");second.append(box);}
-  });
-  // Student progress stays intact; the student tab is now activity, not an event log.
-  while(grid.nextElementSibling)grid.nextElementSibling.remove();grid.before(group1,legend);grid.after(group2,second);
- };
- function roleState(){const yes=signedIn?.role==="student"&&!root.hidden;view.classList.toggle("student-dashboard-view",yes);document.documentElement.classList.toggle('oge-student-session',yes);renameButton.hidden=!yes;if(yes){renderOwnName();if(account!==signedIn.id){account=signedIn.id;closeName();active="notes";activate(active);}}else{closeName();if(account){account="";progress.replaceChildren();}}}
+ renderCloud=function(container,stats,history){if(container!==progress)return original(container,stats,history);mapStats=Array.isArray(stats)?stats:[];if(active==='progress')renderMap();else renderHomeMetrics();};
+ function roleState(){const yes=signedIn?.role==="student"&&!root.hidden;view.classList.toggle("student-dashboard-view",yes);document.documentElement.classList.toggle('oge-student-session',yes);renameButton.hidden=!yes;if(yes){renderOwnName();if(account!==signedIn.id){account=signedIn.id;closeName();mapStats=[];selectedNumber=0;active="home";activate(active);}}else{closeName();if(account){account="";mapStats=[];selectedNumber=0;progress.replaceChildren();}}}
  function noteCount(){const v=notes.dataset.noteCount;count.hidden=v===undefined;count.textContent=v??"";}
  new MutationObserver(roleState).observe(root,{attributes:true,attributeFilter:["hidden"]});
  new MutationObserver(noteCount).observe(notes,{attributes:true,attributeFilter:["data-note-count"]});

@@ -124,7 +124,7 @@
   await Promise.all(Array.from({length:Math.min(5,pupils.length)},worker));return out;
  }
  async function getRows(){
-  if(student()){const d=await api("homework");return (d.homeworks||[]).filter(h=>h.status==="assigned"||state.announced.has(signedIn.id+":"+h.id)).map(h=>({studentId:signedIn.id,homeworkId:h.id,title:h.title,submitted:h.created,total:h.tasks?.length||0,due:h.due||""}));}
+  if(student()){const owner=signedIn.id,d=await api("homework");if(student()&&signedIn.id===owner){const payload={id:owner,assigned:(d.homeworks||[]).filter(h=>h.status==="assigned").length};window.OGEStudentHomeworkCount=payload;document.dispatchEvent(new CustomEvent("oge-student-homework-count",{detail:payload}));}return (d.homeworks||[]).filter(h=>h.status==="assigned"||state.announced.has(signedIn.id+":"+h.id)).map(h=>({studentId:signedIn.id,homeworkId:h.id,title:h.title,submitted:h.created,total:h.tasks?.length||0,due:h.due||""}));}
   if(optimized!==false)try{const d=await api("homework-notifications");if(!Array.isArray(d.submissions))throw Error("Некорректный список");optimized=true;return d.submissions;}catch(e){if(e.status!==404)throw e;optimized=false;}
   return fallback();
  }
