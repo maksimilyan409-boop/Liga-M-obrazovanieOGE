@@ -3361,8 +3361,10 @@ html[data-theme=dark]{--selection-hover-bg:#263a43;--selection-hover-ink:#62caef
 .sd-display-name-form{display:grid;gap:7px;margin:0 0 12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--white);min-width:0}
 .sd-display-name-form label{font-size:13px;font-weight:650}.sd-display-name-form input{width:100%;min-width:0;box-sizing:border-box;font-size:16px;padding:9px 10px}.sd-name-hint,.sd-name-status{font-size:12px;color:var(--muted);margin:0;line-height:1.4}.sd-name-actions{display:flex;gap:6px;flex-wrap:wrap}.sd-name-actions button{min-height:36px;font-size:12px;padding:7px 10px}
 @media(max-width:720px){
-html.oge-student-session #mobileBottomNav{grid-template-columns:repeat(4,minmax(0,1fr))!important}
-html.oge-student-session #mobileBottomNav [data-mobile-route="homework"]{display:none!important}
+html #mobileBottomNav{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+html:has(#teacherPanel:not([hidden])) #mobileBottomNav{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+#mobileBottomNav [data-mobile-route="homework"]{display:none!important}
+html:has(#teacherPanel:not([hidden])) #mobileBottomNav [data-mobile-route="homework"]{display:flex!important}
 html.oge-student-session #studentPanel .sd-mobile-homework{display:flex!important;align-items:center;gap:10px;width:100%;min-height:48px;padding:10px 12px;margin:0 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--white);color:var(--ink);font-weight:690;text-align:left;box-shadow:none;box-sizing:border-box;cursor:pointer}
 html.oge-student-session #studentPanel .sd-mobile-homework .sd-homework-icon{width:21px;height:21px;color:var(--nav-current-ink);flex:none}
 html.oge-student-session #studentPanel .sd-mobile-homework .sd-homework-arrow{width:18px;height:18px;margin-left:auto;color:var(--muted);flex:none}
@@ -3393,7 +3395,8 @@ body{box-sizing:border-box;padding-left:var(--oge-safe-left);padding-right:var(-
 body>header{padding-top:var(--oge-safe-top)}
 @media(max-width:720px){
  html #mobileBottomNav{position:fixed;inset:auto 0 var(--oge-nav-bottom);width:90%;max-width:min(375px,calc(100% - 2 * max(12px,var(--oge-safe-left),var(--oge-safe-right))));min-width:0;height:var(--oge-nav-height);margin:0 auto;padding:4px;box-sizing:border-box;gap:2px;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;border-radius:28px;transition:none!important;animation:none!important;transform:none!important}
- html.oge-student-session #mobileBottomNav{width:82%;max-width:min(320px,calc(100% - 2 * max(12px,var(--oge-safe-left),var(--oge-safe-right))));grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ html #mobileBottomNav{width:82%;max-width:min(320px,calc(100% - 2 * max(12px,var(--oge-safe-left),var(--oge-safe-right))));grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ html:has(#teacherPanel:not([hidden])) #mobileBottomNav{width:90%;max-width:min(375px,calc(100% - 2 * max(12px,var(--oge-safe-left),var(--oge-safe-right))));grid-template-columns:repeat(5,minmax(0,1fr))!important}
  html #mobileBottomNav .mobile-bottom-item{height:46px;min-height:46px;width:100%;margin:0;padding:3px 0;gap:3px;min-width:0;box-sizing:border-box;font-size:10.5px;line-height:1.15;white-space:nowrap;touch-action:manipulation;transform:none!important;animation:none!important;transition:none!important}
  html #mobileBottomNav .mobile-bottom-item svg{width:21px;height:21px;flex-shrink:0}
  html #mobileBottomNav .mobile-bottom-item span{white-space:nowrap;max-width:100%;line-height:1.15}
