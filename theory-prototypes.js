@@ -1466,9 +1466,9 @@ const groups={
 17:["№17 · Четырёхугольники","Геометрия"],
 18:["№18 · Геометрия на клетках","Геометрия"],
 19:["Таблица углов 0°–180°","Геометрия"],
-20:["Метод интервалов (№20)","Алгебра"],
-21:["№21 · Текстовые задачи","Текстовые задачи"],
-22:["№22 · Построение графиков","Алгебра"]
+20:["№20 · Метод интервалов","Вторая часть"],
+21:["№21 · Текстовые задачи","Вторая часть"],
+22:["№22 · Построение графиков","Вторая часть"]
 };
 function qadd(n,question,answer,wrong,explain,diagram="",typed=false){const id=n+"-"+(quizBank.filter(q=>q.n===n).length+1);quizBank.push({id,n,question,answer:String(answer).trim(),options:[String(answer).trim(),...wrong.map(x=>String(x).trim())],explain,diagram,typed});}
 function fact(n,raw){for(const line of raw.trim().split("\n")){const [question,answer,...wrong]=line.split("|");qadd(n,question,answer,wrong,"Правильный ответ: "+answer+".");}}
@@ -1908,6 +1908,7 @@ function validateQuizConfig(saved){
  const config={...quizDefaults};if(!saved||typeof saved!=="object")return config;
  if(["number","topic","random","errors","exam"].includes(saved.mode))config.mode=saved.mode;
  if(topics.includes(saved.topic))config.topic=saved.topic;
+ if(saved.topic==="Текстовые задачи"&&config.mode==="topic"&&!saved.group){config.mode="number";config.group="21";config.topic="Вторая часть";}
  if(quizGroupOrder.includes(Number(saved.group))&&String(saved.group)!==""){config.group=String(saved.group);config.topic=groups[Number(config.group)][1];}
  if(config.mode==="number"&&!config.group)config.mode="topic";
  return config;
@@ -2275,7 +2276,7 @@ function renderFlashcards(){
  if(flashState.revealed)panel.append(element("p","flash-note flash-run-note","«Повторить» — карточка появится ещё раз в конце тренировки."));
 }
 function restoreFlash(snapshot,config){
- if(config&&typeof config==="object"){flashConfig={group:[...groupOrder.map(String),...topics.map(t=>"topic:"+t)].includes(config.group)?config.group:"all",mode:["all","repeat","new"].includes(config.mode)?config.mode:"all",shuffle:config.shuffle!==false,limit:["10","20","all"].includes(config.limit)?config.limit:"all"};}
+ if(config&&typeof config==="object"){if(config.group==="topic:Текстовые задачи")config={...config,group:"21"};flashConfig={group:[...groupOrder.map(String),...topics.map(t=>"topic:"+t)].includes(config.group)?config.group:"all",mode:["all","repeat","new"].includes(config.mode)?config.mode:"all",shuffle:config.shuffle!==false,limit:["10","20","all"].includes(config.limit)?config.limit:"all"};}
  if(!snapshot||!["setup","card","done"].includes(snapshot.phase)||!Array.isArray(snapshot.queue))return;
  const queue=snapshot.queue.filter(id=>flashMap.has(id));if(queue.length!==snapshot.queue.length||queue.length>formulaCards.length*2||!Number.isInteger(snapshot.index)||snapshot.index<0||snapshot.index>queue.length)return;
  if(snapshot.phase==="card"&&snapshot.index===queue.length||snapshot.phase==="done"&&snapshot.index!==queue.length)return;
