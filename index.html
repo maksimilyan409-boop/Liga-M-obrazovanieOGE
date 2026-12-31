@@ -3216,6 +3216,18 @@ html[data-theme=dark] #challengeView .cc-day[aria-pressed=true],html[data-theme=
  #mobileBottomNav .mobile-bottom-item{font-size:10px;border-radius:16px}
 }
 </style>
+<style id="challenge-daily-results-style">
+#challengeView .cc-day[data-closed=true][data-outcome=win]{background:#e2f2e8;color:#237354;border-color:#b8daca}
+#challengeView .cc-day[data-closed=true][data-outcome=loss]{background:#f9e9e9;color:#a33f3f;border-color:#e4bcbc}
+#challengeView .cc-day[data-closed=true][aria-pressed=true]{border:2px solid currentColor}
+#challengeView .cc-today[data-outcome=win],#challengeView .cc-final-mark[data-result=win]{color:#237354;background:#e2f2e8}
+#challengeView .cc-today[data-outcome=loss],#challengeView .cc-final-mark[data-result=loss]{color:#a33f3f;background:#f9e9e9}
+#challengeView .cc-final-mark{font-size:12px;font-weight:650;padding:7px 9px;border-radius:6px;white-space:nowrap;line-height:1.25}
+#challengeView #challengeFuture[data-closed=true]:not([hidden]){color:var(--muted)}
+html[data-theme=dark] #challengeView .cc-day[data-closed=true][data-outcome=win],html[data-theme=dark] #challengeView .cc-today[data-outcome=win],html[data-theme=dark] #challengeView .cc-final-mark[data-result=win]{background:#213b30;color:#91d6ad;border-color:#3e745a}
+html[data-theme=dark] #challengeView .cc-day[data-closed=true][data-outcome=loss],html[data-theme=dark] #challengeView .cc-today[data-outcome=loss],html[data-theme=dark] #challengeView .cc-final-mark[data-result=loss]{background:#40292d;color:#e9a1a1;border-color:#72454c}
+@media(max-width:375px){#challengeView .cc-day-header{flex-wrap:wrap;gap:5px}#challengeView .cc-final-mark{font-size:10px;padding:6px}#challengeView .cc-row-text{min-width:0;overflow-wrap:anywhere}#challengeView .cc-today[data-outcome]{font-size:11px;padding:5px}}
+</style>
 <style id="challenge-locked-day-style">.cc-today.cc-locked{background:var(--l-surface,#ededed);color:var(--muted);font-weight:600}.cc-day[data-locked=true]:not([aria-pressed=true]){opacity:.68}.cc-day[data-locked=true] .cc-dot{opacity:.75}@media(max-width:360px){.cc-today.cc-locked{font-size:10px;padding:4px 5px}}</style>
 <style id="exam-persistent-nav-style">
 #examModeHeader{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 15px}
@@ -3889,7 +3901,7 @@ html[data-theme=dark]{--nav-current-ink:#62caef;--nav-current-bg:#263a43}
  <label><input type="radio" name="challengeRoutine" value="custom">Свой вариант</label></fieldset>
  <label id="challengeCustomWrap" hidden>Своя рутина<input type="text" maxlength="100" id="challengeCustom" placeholder="Напиши свою утреннюю рутину"></label>
  <p class="cc-muted">Если пропустил день, просто продолжай. Отметки хранятся в этом браузере.</p>
- <button type="button" id="challengeReset" class="cc-reset">Сбросить отметки</button>
+ <button type="button" id="challengeReset" class="cc-reset">Сбросить отметки сегодня</button>
  </div><div class="cc-dialog-footer"><button type="submit" class="primary">Сохранить настройки</button></div></form></dialog>
 </section>
 <section id="homeworkView" hidden>
@@ -4038,7 +4050,7 @@ window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OG
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory-prototypes.js?v=20261231-q19-bank1"></script><script src="challenge-mobile.js?v=20261230-lock3"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-history1"></script><script src="homework-notifications.js?v=20261229-noticedismiss1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261230-favrestore1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script><script src="student-activity.js?v=20261229-activity1"></script><script src="back-navigation.js?v=20261230-favreview1"></script>
+</script><script src="theory-prototypes.js?v=20261231-q19-bank1"></script><script src="challenge-mobile.js?v=20261231-day-result1"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-history1"></script><script src="homework-notifications.js?v=20261229-noticedismiss1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261230-favrestore1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script><script src="student-activity.js?v=20261229-activity1"></script><script src="back-navigation.js?v=20261230-favreview1"></script>
 <script src="lesson-notes.js?v=20261229-notenotice1"></script>
 <script src="teacher-dashboard.js?v=20261230-weakhw1"></script>
 <script src="student-dashboard.js?v=20261230-activity1"></script>
