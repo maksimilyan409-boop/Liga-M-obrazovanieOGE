@@ -1440,7 +1440,7 @@ function setNumber(n){
   for(const [topic,d] of sheetCategories)d.open=topic===sheetGroupFor(current);
   $t("theorySectionSelect").value=String(current);
   const pickerLabel=$t("sheetPickerCurrent");if(pickerLabel)pickerLabel.textContent=groups[current][0];syncMobileSheetPicker();
-  fill($t("theoryCard"),current,true);$t("theoryPractice").textContent="Решать №"+current;$t("theoryPractice").hidden=current===1||current===2||current===3||current===26||current===4||current===27||current===5||current===7||current===12||current===19;$t("theoryPrev").disabled=current===1;$t("theoryNext").disabled=current===22;
+  fill($t("theoryCard"),current,true);const sheet=$t("theoryCard"),heading=sheet.querySelector(":scope > h3");if(heading){const row=element("div","sheet-heading-with-download"),link=element("a","sheet-pdf-download");link.href="./theory-pdf/sheet-"+current+".pdf";link.download="ЛИГА М — "+heading.textContent+".pdf";link.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Скачать PDF</span>';row.append(heading,link);sheet.prepend(row);}$t("theoryPractice").textContent="Решать №"+current;$t("theoryPractice").hidden=current===1||current===2||current===3||current===26||current===4||current===27||current===5||current===7||current===12||current===19;$t("theoryPrev").disabled=current===1;$t("theoryNext").disabled=current===22;
 }
 let theoryMode="sheets";
 const quizBank=[];
