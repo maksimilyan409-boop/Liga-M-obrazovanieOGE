@@ -98,15 +98,17 @@ async function fastQuestion(n,id){
 }
 
 const storageKey="oge-mock-exam-v1", duration=235*60*1000;
-let state=null, current=1, active=false, request=0, grading=false, resultTab="results";
+let state=null, current=1, active=false, request=0, grading=false, resultTab="results", examSection="exam";
+const historyKey="oge-mock-exam-history-v1", sectionKey="oge-exam-section-v1";let historyWarning=false;
 const cache=new Map();
 const el=(tag,cls="",text)=>{const a=document.createElement(tag);a.className=cls;if(text!==undefined)a.textContent=String(text);return a;};
 const button=(cls,text,fn)=>{const a=el("button",cls,text);a.type="button";a.onclick=fn;return a;};
-function saveExam(){try{practiceStorage.setItem(storageKey,JSON.stringify(state));}catch{$("examNotice").textContent="Не удалось сохранить пробник в браузере.";}}
+function saveExam(){try{practiceStorage.setItem(storageKey,JSON.stringify(state));if(state?.status==="finished")archiveExam();}catch{$("examNotice").textContent="Не удалось сохранить пробник в браузере.";}}
 function readExam(){try{const x=JSON.parse(practiceStorage.getItem(storageKey)||"null");if(x&&Array.isArray(x.tasks)&&x.tasks.length===25&&x.tasks.every((id,i)=>ids[i].some(k=>String(k)===String(id)))&&["running","grading","finished"].includes(x.status)&&Number.isFinite(x.deadline)&&x.answers&&x.paper&&x.scores)return x;}catch{}return null;}
 state=readExam();
 function ensureExtras(){if(!state)return;state.flags=state.flags&&typeof state.flags==="object"?state.flags:{};state.spent=state.spent&&typeof state.spent==="object"?state.spent:{};delete state.liveGrades;}
 ensureExtras();
+if(state?.status==="finished")archiveExam();
 let timerHidden=false,focusStart=0;
 try{timerHidden=practiceStorage.getItem("oge-exam-timer-hidden-v1")==="true";}catch{}
 function accountTime(){
@@ -121,7 +123,8 @@ document.addEventListener("visibilitychange",()=>{accountTime();if(state?.status
 window.addEventListener("pagehide",()=>{accountTime();if(state?.status==="running")saveExam();});
 
 function newExam(){
-  if(state&&!confirm("Начать новый вариант? Предыдущий пробник будет заменён."))return;
+  if(state?.status==="finished"&&!archiveExam()){alert("Не удалось сохранить результат в историю. Освободи место в браузере и попробуй снова.");return;}
+  if(state&&!confirm(state.status==="finished"?"Начать новый вариант? Завершённый пробник останется в аналитике.":"Начать новый вариант? Незавершённый пробник будет заменён."))return;
   const pick=a=>a[Math.floor(Math.random()*a.length)], shared=pick(common);
   state={tasks:ids.map((a,i)=>i<5?shared:pick(a)),answers:{},paper:{},scores:{},grades:{},started:Date.now(),deadline:Date.now()+duration,status:"running",current:1};
   current=1;focusStart=0;resultTab="results";ensureExtras();cache.clear();saveExam();showRun();
@@ -137,11 +140,14 @@ function openExam(){
   for(const id of ["practiceView","progressView","teacherView","cloudView","mistakesView"])$(id).hidden=true;
   for(const id of ["practiceNav","progressNav","teacherNav","accountNav","mistakesNav"])$(id).classList.remove("active");
   $("examView").hidden=false;$("examNav").classList.add("active");
-  if(state?.status==="running"||state?.status==="grading"||state?.status==="finished"){current=Math.max(1,Math.min(25,Number(state.current)||1));showRun();}
-  else{$("examIntro").hidden=false;$("examRun").hidden=true;}
+  let stored="exam";try{stored=practiceStorage.getItem(sectionKey)||"exam";}catch{}
+  if(stored==="analytics"&&!isInProgress()){selectExamSection("analytics",false);}
+  else if(state?.status==="running"||state?.status==="grading"||state?.status==="finished"){current=Math.max(1,Math.min(25,Number(state.current)||1));showRun();}
+  else{selectExamSection("exam",false);}
   window.scrollTo({top:0,behavior:"smooth"});
 }
 function showRun(){
+  examSection="exam";setExamSectionUI();
   $("examIntro").hidden=true;$("examRun").hidden=false;
   if(state.status==="grading"||(state.status==="running"&&Date.now()>=state.deadline)){finish(false);return;}
   updateUI();if(state.status!=="finished"||resultTab==="review")showQuestion(current);
@@ -167,7 +173,7 @@ function updateUI(){
   $("examFinish").textContent=done?"Новый вариант":"Завершить";$("examFinish").setAttribute("aria-label",done?"Новый вариант":"Завершить экзамен");
   $("examFinish").disabled=locked;
   const results=done&&resultTab==="results";
-  $("examView").dataset.examMode=done?resultTab:"running";
+  $("examView").dataset.examMode=examSection==="analytics"?"analytics":done?resultTab:"running";setExamSectionUI();
   $("examResultTabs").hidden=!done;
   $("examResultsTab").setAttribute("aria-pressed",String(results));
   $("examReviewTab").setAttribute("aria-pressed",String(done&&!results));
@@ -342,6 +348,56 @@ $("examSheet").onclick=()=>{
 };
 const numberButtons={};
 for(let n=1;n<=25;n++){const b=button("exam-number",n,()=>goQuestion(n));numberButtons[n]=b;$(n<=19?"examNumbersOne":"examNumbersTwo").append(b);}
+
+function isInProgress(){return state?.status==="running"||state?.status==="grading";}
+function readHistory(){try{const raw=JSON.parse(practiceStorage.getItem(historyKey)||"[]");return Array.isArray(raw)?raw.filter(r=>r&&typeof r.id==="string"&&Number.isFinite(r.started)&&Number.isFinite(r.ended)&&Number.isInteger(r.first)&&r.first>=0&&r.first<=19&&Number.isInteger(r.second)&&r.second>=0&&r.second<=12&&Number.isInteger(r.checked)&&r.checked>=0&&r.checked<=6&&Array.isArray(r.answers)&&Array.isArray(r.secondPart)).sort((a,b)=>a.ended-b.ended||a.started-b.started):[];}catch{return [];}}
+function archiveExam(){
+ if(state?.status!=="finished")return true;
+ const started=Number(state.started),ended=Number(state.ended)||started;
+ if(!Number.isFinite(started)||!Number.isFinite(ended))return false;
+ const answers=Array.from({length:19},(_,i)=>{const n=i+1,g=state.grades?.[n]||{};return {n,given:String(state.answers?.[n]||""),correct:g.correct===true,expected:typeof g.expected==="string"?g.expected:""};});
+ const secondPart=Array.from({length:6},(_,i)=>{const n=i+20,v=state.scores?.[n];return {n,score:Number.isInteger(v)&&v>=0&&v<=2?v:null,paper:!!state.paper?.[n]};});
+ const entry={id:String(started)+":"+String(ended),started,ended,first:answers.filter(a=>a.correct).length,second:secondPart.reduce((a,b)=>a+(b.score??0),0),checked:secondPart.filter(a=>a.score!==null).length,answers,secondPart};
+ try{const items=readHistory(),index=items.findIndex(r=>r.id===entry.id);if(index>=0&&JSON.stringify(items[index])===JSON.stringify(entry)){historyWarning=false;return true;}if(index>=0)items[index]=entry;else items.push(entry);practiceStorage.setItem(historyKey,JSON.stringify(items));historyWarning=false;return true;}catch{historyWarning=true;return false;}
+}
+const totalScore=r=>r.first+r.second;
+function setExamSectionUI(){const analytics=examSection==="analytics",locked=isInProgress();$("examSectionTabs").hidden=locked;$("examSectionMain").classList.toggle("current",!analytics);$("examSectionAnalytics").classList.toggle("current",analytics);for(const [id,selected] of [["examSectionMain",!analytics],["examSectionAnalytics",analytics]])$(id).setAttribute("aria-pressed",String(selected));$("examAnalytics").hidden=!analytics;if(analytics){$("examIntro").hidden=true;$("examRun").hidden=true;}}
+function selectExamSection(section,scroll=true){
+ if(section==="analytics"&&isInProgress())return;
+ examSection=section;try{practiceStorage.setItem(sectionKey,section);}catch{}
+ if(section==="analytics"){request++;setExamSectionUI();$("examView").dataset.examMode="analytics";renderAnalytics();}
+ else{setExamSectionUI();if(state){current=Math.max(1,Math.min(25,Number(state.current)||1));showRun();}else{$("examIntro").hidden=false;$("examRun").hidden=true;$("examView").dataset.examMode="intro";}}
+ if(scroll)window.scrollTo({top:0,behavior:"instant"});
+}
+function makeAnalyticsChart(rows){
+ const ns="http://www.w3.org/2000/svg",make=(tag,attrs,text)=>{const node=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,String(v));if(text!==undefined)node.textContent=text;return node;};
+ const recent=rows.slice(-12),offset=rows.length-recent.length,w=320,h=165,l=26,r=307,t=12,b=140,x=i=>recent.length===1?(l+r)/2:l+(r-l)*i/(recent.length-1),y=score=>b-(b-t)*score/31;
+ const svg=make("svg",{viewBox:"0 0 320 165",class:"ea-chart",role:"img","aria-label":"Динамика баллов: "+recent.map((a,i)=>"№"+(offset+i+1)+" — "+totalScore(a)).join(", ")});
+ for(const val of [0,10,20,31]){const cy=y(val);svg.append(make("line",{x1:l,y1:cy,x2:r,y2:cy,class:"ea-grid-line"}),make("text",{x:l-6,y:cy+3,"text-anchor":"end",class:"ea-axis-text"},String(val)));}
+ if(recent.length>1)svg.append(make("polyline",{points:recent.map((a,i)=>x(i)+","+y(totalScore(a))).join(" "),class:"ea-line"}));
+ for(let i=0;i<recent.length;i++){const a=recent[i],cx=x(i),cy=y(totalScore(a)),point=make("circle",{cx,cy,r:3.3,class:a.checked===6?"ea-point":"ea-point ea-preliminary"});point.append(make("title",{},"Пробник №"+(offset+i+1)+": "+totalScore(a)+" / 31"+(a.checked<6?" (предварительно)":"")));svg.append(point);if(recent.length<=6||i===0||i===recent.length-1||i%Math.ceil(recent.length/5)===0)svg.append(make("text",{x:cx,y:155,"text-anchor":"middle",class:"ea-axis-text"},"№"+(offset+i+1)));}
+ return svg;
+}
+function makeHistoryEntry(entry,num){
+ const details=el("details","ea-history-item"),summary=el("summary","ea-history-summary"),info=el("div","ea-history-info"),right=el("div","ea-history-score");
+ const date=new Intl.DateTimeFormat("ru-RU",{day:"2-digit",month:"2-digit",year:"numeric"}).format(new Date(entry.ended));
+ info.append(el("strong","","Пробник №"+num),el("small","",date+(entry.checked<6?" · Предварительно":" · Самопроверка")));
+ right.append(el("strong","",totalScore(entry)+" / 31"),el("span","ea-chevron"));summary.append(info,right);details.append(summary);
+ const body=el("div","ea-history-detail");body.append(el("p","ea-breakdown","Первая часть: "+entry.first+" / 19 · Вторая: "+entry.second+" / 12"),el("p","muted","Проверено заданий второй части: "+entry.checked+" из 6"));
+ const table=el("div","ea-answer-list");for(const a of entry.answers){const line=el("div","ea-answer-line"),given=el("span","ea-answer-given",a.given||"Нет ответа"),status=el("span",a.correct?"ea-correct":"ea-neutral",a.correct?"Верно":a.given?"Неверно":"Пропущено");line.append(el("strong","","№"+a.n),given,status);if(a.expected&&!a.correct)line.append(el("small","ea-expected","Ответ: "+a.expected));table.append(line);}for(const a of entry.secondPart){const line=el("div","ea-answer-line");line.append(el("strong","","№"+a.n),el("span","ea-answer-given",a.paper?"На бумаге":"—"),el("span","ea-neutral",a.score===null?"Не проверено":a.score+" / 2"));table.append(line);}body.append(table);details.append(body);return details;
+}
+function renderAnalytics(){
+ if(state?.status==="finished")archiveExam();const rows=readHistory(),host=$("examAnalytics");host.replaceChildren();
+ const card=el("div","exam-card ea-overview");card.append(el("h3","","Динамика результатов"));
+ const stats=el("div","exam-result-metrics ea-metrics");const fmt=new Intl.NumberFormat("ru-RU",{maximumFractionDigits:1});
+ for(const [value,label] of [[String(rows.length),"Пробников"],[rows.length?Math.max(...rows.map(totalScore))+" / 31":"—","Лучший балл"],[rows.length?fmt.format(rows.reduce((sum,row)=>sum+totalScore(row),0)/rows.length):"—","Средний балл"]]){const metric=el("div");metric.append(el("strong","",value),el("span","",label));stats.append(metric);}card.append(stats);
+ if(rows.length){card.append(makeAnalyticsChart(rows));if(rows.length>12)card.append(el("p","muted ea-note","На графике последние 12 пробников."));if(rows.some(a=>a.checked<6))card.append(el("p","muted ea-note","Пустые точки — предварительные результаты. В статистике учитываются уже начисленные баллы."));}
+ else card.append(el("p","muted ea-empty","После первого завершённого пробника здесь появятся результаты и график."));host.append(card);
+ if(rows.length){const history=el("div","exam-card ea-history");history.append(el("h3","","История пробников"));for(let i=rows.length-1;i>=0;i--)history.append(makeHistoryEntry(rows[i],i+1));host.append(history);}
+ if(historyWarning)host.append(el("p","muted","Не удалось сохранить последний результат. Проверь доступность хранилища браузера."));host.append(el("p","muted ea-storage-note","История сохраняется в этом браузере для текущего аккаунта."));
+}
+$("examSectionMain").onclick=()=>selectExamSection("exam");$("examSectionAnalytics").onclick=()=>selectExamSection("analytics");
+
 $("examNav").onclick=openExam;
 $("examStart").onclick=newExam;
 $("examResume").onclick=showRun;
