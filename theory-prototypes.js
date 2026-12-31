@@ -2417,33 +2417,25 @@ function restoreFlash(snapshot,config){
  if(snapshot.phase==="card"&&snapshot.index===queue.length||snapshot.phase==="done"&&snapshot.index!==queue.length)return;
  flashState={phase:snapshot.phase,queue,index:snapshot.index,revealed:snapshot.revealed===true,repeated:Array.isArray(snapshot.repeated)?snapshot.repeated.filter(id=>flashMap.has(id)):[],known:Number.isInteger(snapshot.known)?snapshot.known:0,repeat:Number.isInteger(snapshot.repeat)?snapshot.repeat:0};
 }
-function openTheoryFlashcards(){
- $t("practiceNav").click();$t("practiceView").hidden=true;
- document.querySelectorAll(".nav").forEach(el=>el.classList.toggle("active",el.id==="theoryFlashcardsNav"));
- theoryMode="flashcards";$t("theorySheetsView").hidden=true;$t("theoryTrainerView").hidden=true;$t("theoryFlashcardsView").hidden=false;$t("theoryView").hidden=false;renderFlashcards();window.scrollTo({top:0,behavior:"smooth"});
-}
-$t("theoryFlashcardsNav").onclick=openTheoryFlashcards;
-
-function closeTheory(){$t("theoryView").hidden=true;$t("theoryNav").classList.remove("active");$t("theoryTrainerNav").classList.remove("active");$t("theoryFlashcardsNav").classList.remove("active");}
+function closeTheory(){$t("theoryView").hidden=true;$t("theoryNav").classList.remove("active");$t("theoryTrainerNav").classList.remove("active");}
 function openTheory(n=current){
   $t("practiceNav").click();
   $t("practiceView").hidden=true;
   document.querySelectorAll(".nav").forEach(el=>el.classList.toggle("active",el.id==="theoryNav"));
-  theoryMode="sheets";$t("theoryFlashcardsView").hidden=true;$t("theorySheetsView").hidden=false;$t("theoryTrainerView").hidden=true;$t("theoryView").hidden=false;setNumber(n);window.scrollTo({top:0,behavior:"smooth"});
+  theoryMode="sheets";$t("theorySheetsView").hidden=false;$t("theoryTrainerView").hidden=true;$t("theoryView").hidden=false;setNumber(n);window.scrollTo({top:0,behavior:"smooth"});
 }
 for(const id of ["practiceNav","homeworkNav","examNav","mistakesNav","accountNav","teacherNav","progressNav","cloudProgressLink"])$t(id)?.addEventListener("click",closeTheory);
 $t("theoryNav").onclick=()=>openTheory();
 function openTheoryTrainer(){
   $t("practiceNav").click();$t("practiceView").hidden=true;
   document.querySelectorAll(".nav").forEach(el=>el.classList.toggle("active",el.id==="theoryTrainerNav"));
-  theoryMode="trainer";$t("theoryFlashcardsView").hidden=true;$t("theorySheetsView").hidden=true;$t("theoryTrainerView").hidden=false;$t("theoryView").hidden=false;renderTheoryQuiz();window.scrollTo({top:0,behavior:"smooth"});
+  theoryMode="trainer";$t("theorySheetsView").hidden=true;$t("theoryTrainerView").hidden=false;$t("theoryView").hidden=false;renderTheoryQuiz();window.scrollTo({top:0,behavior:"smooth"});
 }
 $t("theoryTrainerNav").onclick=openTheoryTrainer;
 (function(){
  const trigger=$t("theoryTrigger"),tabs=[
    ["theoryTabSheets","theoryNav","theorySheetsView"],
-   ["theoryTabTrainer","theoryTrainerNav","theoryTrainerView"],
-   ["theoryTabFlashcards","theoryFlashcardsNav","theoryFlashcardsView"]
+   ["theoryTabTrainer","theoryTrainerNav","theoryTrainerView"]
  ];
  trigger.addEventListener("click",()=>$t("theoryNav").click());
  for(const [tab,nav] of tabs)$t(tab).addEventListener("click",()=>{if(!$t(nav).classList.contains("active"))$t(nav).click();});
@@ -2461,7 +2453,7 @@ $t("theoryTrainerNav").onclick=openTheoryTrainer;
 $t("theoryPrev").onclick=()=>setNumber(theoryOrder[theoryOrder.indexOf(current)-1]??current);
 $t("theoryNext").onclick=()=>setNumber(theoryOrder[theoryOrder.indexOf(current)+1]??current);
 $t("theoryPractice").onclick=()=>{const n=current;if(n===26||n===27)return;$t("practiceNav").click();selectTask(n);};
-window.OGETheoryNavigation={renderPractice:(container,n)=>fill(container,n,false),snapshot:()=>theoryMode==="flashcards"?{mode:"flashcards",flash:{...flashState},config:{...flashConfig}}:theoryMode==="trainer"?{mode:"trainer",quiz:{...quizState},config:{...quizConfig}}:current,restore:n=>{if(n?.mode==="flashcards"){restoreFlash(n.flash,n.config);openTheoryFlashcards();}else if(n?.mode==="trainer"){if(n.config&&["number","topic","random","errors","exam"].includes(n.config.mode)){quizConfig=validateQuizConfig({...quizConfig,...n.config});}restoreQuizSnapshot(n.quiz);openTheoryTrainer();}else openTheory(n);}};
+window.OGETheoryNavigation={renderPractice:(container,n)=>fill(container,n,false),snapshot:()=>theoryMode==="trainer"?{mode:"trainer",quiz:{...quizState},config:{...quizConfig}}:current,restore:n=>{if(n?.mode==="flashcards"){openTheory();}else if(n?.mode==="trainer"){if(n.config&&["number","topic","random","errors","exam"].includes(n.config.mode)){quizConfig=validateQuizConfig({...quizConfig,...n.config});}restoreQuizSnapshot(n.quiz);openTheoryTrainer();}else openTheory(n);}};
 function buildSheetNavigation(){
  const select=$t("theorySectionSelect");numbers.replaceChildren();select.replaceChildren();
  for(const [topic,sections] of sheetGroups){

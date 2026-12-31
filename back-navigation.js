@@ -3,7 +3,7 @@
  const NS="ogeScreenHistoryV1",get=id=>document.getElementById(id);
  const main=document.querySelector("main");if(!main)return;
  const button=document.createElement("button");button.type="button";button.className="oge-screen-back";button.textContent="← Назад";button.hidden=true;main.prepend(button);
- const navs={challenge:"challengeNav",homework:"homeworkNav",exam:"examNav",mistakes:"mistakesNav",account:"accountNav",theory:"theoryNav",trainer:"theoryTrainerNav",flashcards:"theoryFlashcardsNav",progress:"progressNav",teacher:"teacherNav"};
+ const navs={challenge:"challengeNav",homework:"homeworkNav",exam:"examNav",mistakes:"mistakesNav",account:"accountNav",theory:"theoryNav",trainer:"theoryTrainerNav",flashcards:"theoryNav",progress:"progressNav",teacher:"teacherNav"};
  const visible=id=>{const el=get(id);return !!el&&!el.hidden;};
  const workspaces=()=>[...document.querySelectorAll('#practiceView>section[id^="fipi"][id$="Workspace"]:not([hidden])')];
  const key=r=>r?JSON.stringify(r.kind==="teacher-student"?[r.kind,r.student]:[r.kind,r.number||0,r.group||""]):"";
@@ -18,7 +18,7 @@
    return {kind:"bank"};
   }
   if(visible("cloudView")){const teacherRoute=window.OGETeacherDashboard?.route();if(teacherRoute)return teacherRoute;}
-  if(visible("theoryView"))return {kind:visible("theoryTrainerView")?"trainer":visible("theoryFlashcardsView")?"flashcards":"theory"};
+  if(visible("theoryView"))return {kind:visible("theoryTrainerView")?"trainer":"theory"};
   for(const [kind,id] of [["challenge","challengeView"],["homework","homeworkView"],["exam","examView"],["mistakes","mistakesView"],["account","cloudView"],["progress","progressView"],["teacher","teacherView"]])if(visible(id))return {kind};
   return null;
  }

@@ -3364,7 +3364,6 @@ html[data-theme=dark]{--selection-hover-bg:#263a43;--selection-hover-ink:#62caef
       <div class="trainer-dropdown" id="theoryDropdown" hidden>
         <button type="button" class="nav" id="theoryNav">Шпаргалки ОГЭ</button>
         <button type="button" class="nav" id="theoryTrainerNav">Тренажёр по теории</button>
-        <button type="button" class="nav" id="theoryFlashcardsNav">Карточки формул</button>
       </div>
     </div>
     <button type="button" class="nav" id="examNav" aria-label="Пробный ОГЭ"><span class="nav-label-desktop">Пробный ОГЭ</span><span class="nav-label-mobile">Пробник</span></button>
@@ -3420,7 +3419,6 @@ html[data-theme=dark]{--selection-hover-bg:#263a43;--selection-hover-ink:#62caef
     <div class="catalog-nav theory-catalog-nav" role="group" aria-label="Разделы теории">
       <button type="button" class="catalog-nav-item current" id="theoryTabSheets" aria-current="page">Шпаргалки ОГЭ</button>
       <button type="button" class="catalog-nav-item" id="theoryTabTrainer">Тренажёр по теории</button>
-      <button type="button" class="catalog-nav-item" id="theoryTabFlashcards">Карточки формул</button>
     </div>
   </div>
   <div id="theorySheetsView"><div class="section-head"><div><h2>Шпаргалки ОГЭ</h2><p>Выбери номер, чтобы повторить основные правила и формулы.</p></div></div>
@@ -3436,7 +3434,6 @@ html[data-theme=dark]{--selection-hover-bg:#263a43;--selection-hover-ink:#62caef
     </div>
   </div></div>
   <div id="theoryTrainerView" hidden><div class="section-head"><div><h2>Тренажёр по теории</h2><p>Проверь, насколько хорошо ты помнишь правила и формулы.</p></div></div><article class="theory-card theory-quiz-card" id="theoryQuizCard"></article></div>
-  <div id="theoryFlashcardsView" hidden><div class="section-head"><div><h2>Карточки формул</h2><p>Вспоминай правила и формулы самостоятельно.</p></div></div><article class="theory-card theory-quiz-card" id="theoryFlashcardsCard"></article></div>
 </section>
 <section id="practiceView"><section id="favoritesView" hidden>
  <div class="favorites-heading"><div class="favorites-title"><h2>Избранное</h2><span id="favoritesCount"></span></div><button type="button" class="primary" id="favoritesStart" hidden>Решить все →</button></div>
@@ -4070,7 +4067,7 @@ window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OG
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory-prototypes.js?v=20261231-heading-case1"></script><script src="challenge-mobile.js?v=20261231-day-result2"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-history1"></script><script src="homework-notifications.js?v=20261229-noticedismiss1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261230-favrestore1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script><script src="student-activity.js?v=20261229-activity1"></script><script src="back-navigation.js?v=20261230-favreview1"></script>
+</script><script src="theory-prototypes.js?v=20261231-no-flashcards1"></script><script src="challenge-mobile.js?v=20261231-day-result2"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-history1"></script><script src="homework-notifications.js?v=20261229-noticedismiss1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261230-favrestore1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script><script src="student-activity.js?v=20261229-activity1"></script><script src="back-navigation.js?v=20261231-no-flashcards1"></script>
 <script src="lesson-notes.js?v=20261229-notenotice1"></script>
 <script src="teacher-dashboard.js?v=20261230-weakhw1"></script>
 <script src="student-dashboard.js?v=20261230-activity1"></script>
