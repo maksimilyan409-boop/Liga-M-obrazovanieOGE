@@ -1861,16 +1861,22 @@ qadd(7,"Какой приём помогает сравнивать положи
  q18("Какие прямые называются перпендикулярными?","Прямые, пересекающиеся под углом 90°",["Прямые, которые никогда не пересекаются","Прямые, пересекающиеся под любым острым углом"],"Перпендикулярные прямые образуют четыре прямых угла.","gridQuizPerp",{noSheet:true});
  q18("Какие прямые на плоскости называются параллельными?","Различные прямые, которые не пересекаются",["Прямые, пересекающиеся под углом 90°","Прямые, пересекающиеся под острым углом"],"Параллельные прямые лежат в одной плоскости и не пересекаются.","gridQuizParallel",{noSheet:true});
 }
-fact(19,`Чему равен sin 30°?|1/2|√3/2|1|0
-Чему равен cos 60°?|1/2|√2/2|√3/2|0
-Чему равен tg 45°?|1|0|√3|1/2
-Чему равен ctg 90°?|0|1|−1|не определён
-Чему равен sin 90°?|1|0|−1|1/2
-Чему равен cos 180°?|−1|1|0|1/2
-Чему равен tg 90°?|не определён|0|1|−1
-Чему равен sin 150°?|1/2|−1/2|√3/2|0
-Чему равен cos 120°?|−1/2|1/2|√3/2|0
-Чему равен ctg 45°?|1|0|√3|−1`);
+// №19: agreed 20 trigonometric table values, angles 0°–90°.
+{
+ const angles=[0,30,45,60,90];
+ const table={sin:["0","1/2","√2/2","√3/2","1"],cos:["1","√3/2","√2/2","1/2","0"],tg:["0","√3/3","1","√3","не определён"],ctg:["не определён","√3","1","√3/3","0"]};
+ const markup={"0":form("0"),"1":form("1"),"1/2":f("1","2"),"√2/2":f(r("2"),"2"),"√3/2":f(r("3"),"2"),"√3/3":f(r("3"),"3"),"√3":r("3"),"не определён":tag("mtext",esc("Не определён"))};
+ let serial=100;
+ for(const [fn,values] of Object.entries(table))for(let i=0;i<angles.length;i++){
+   const degree=angles[i]+"°",answer=values[i];
+   const candidates=[...new Set([table[fn==="sin"?"cos":fn==="cos"?"sin":fn==="tg"?"ctg":"tg"][i],values[(i+1)%5],values[(i+4)%5],...values])].filter(v=>v!==answer);
+   const wrong=candidates.slice(0,2),expression=fn+" "+degree;
+   let explanation=expression+" = "+answer+".";
+   if(answer==="не определён")explanation=fn==="tg"?"tg α = sin α / cos α. При 90° косинус равен 0, поэтому тангенс не определён.":"ctg α = cos α / sin α. При 0° синус равен 0, поэтому котангенс не определён.";
+   qadd(19,"Чему равен "+expression+"?",answer,wrong,explanation);
+   const item=quizBank[quizBank.length-1];item.id="19-"+(++serial);item.mathPromptText="Найди значение.";item.mathQuestion=form(fn," ",degree," = ?");item.mathAnswers=Object.fromEntries([answer,...wrong].map(v=>[v,markup[v]]));
+ }
+}
 fact(20,`Что отмечают на числовой прямой в методе интервалов?|нули числителя и знаменателя|только нули числителя|только положительные корни|только целые числа
 Как обозначают ноль знаменателя?|выколотая точка|закрашенная точка|любая точка|точка включается при ≥
 Как проверить знак на интервале?|подставить любое число из интервала|подставить только границу|всегда поставить плюс|посчитать длину интервала
@@ -1890,6 +1896,7 @@ for(let k=2;k<8;k++)num(22,"Найди значение функции y = |x−
 
 const groupOrder=[1,2,3,26,4,27,...Array.from({length:18},(_,i)=>i+5)];
 const quizGroupOrder=groupOrder.filter(n=>n!==14);
+const quizGroupLabel=n=>Number(n)===19?"Таблица углов 0°–90°":groups[n][0];
 const bankMap=new Map(quizBank.map(q=>[q.id,q]));
 const topics=[...new Set(quizGroupOrder.map(n=>groups[n][1]))];
 const statsKey="oge-theory-quiz-stats-v2";
@@ -1950,7 +1957,7 @@ function renderQuizSetup(panel){
   const categorySelect=quizSelect(fields,"Раздел",[["","Выбери раздел"],...topics.map(name=>[name,name+" · "+quizBank.filter(q=>groups[q.n][1]===name).length])],category,v=>{quizConfig.mode="topic";quizConfig.topic=v;quizConfig.group="";});
   categorySelect.id="quizCategorySelect";
   const sections=category?quizGroupOrder.filter(n=>groups[n][1]===category):[];
-  const topicSelect=quizSelect(fields,"Тема",[["",category?"Все темы раздела":"Сначала выбери раздел"],...sections.map(n=>[String(n),groups[n][0]])],quizConfig.mode==="number"?quizConfig.group:"",v=>{quizConfig.group=v;quizConfig.topic=category;quizConfig.mode=v?"number":"topic";});
+  const topicSelect=quizSelect(fields,"Тема",[["",category?"Все темы раздела":"Сначала выбери раздел"],...sections.map(n=>[String(n),quizGroupLabel(n)])],quizConfig.mode==="number"?quizConfig.group:"",v=>{quizConfig.group=v;quizConfig.topic=category;quizConfig.mode=v?"number":"topic";});
   topicSelect.id="quizTopicSelect";topicSelect.disabled=!category;
  }else{
   const desc={random:"Вопросы из всех разделов в случайном порядке.",errors:wrongCount?"Только вопросы, на которые ты ответил неверно.":"Ошибок пока нет. Они появятся здесь после неверного ответа.",exam:"Проверка знаний без подсказок и показа правильных ответов до результата."};
@@ -1959,7 +1966,7 @@ function renderQuizSetup(panel){
  if(byTopic)settings.append(fields);
  const action=element("div","theory-quiz-actions"),start=navButton(quizConfig.mode==="exam"?"Начать зачёт":quizConfig.mode==="errors"?"Повторить ошибки":"Начать тренировку","primary",startQuiz);
  start.disabled=!available;
- const chosen=byTopic?(quizConfig.mode==="number"?groups[Number(quizConfig.group)]?.[0]:category):quizConfig.mode==="exam"?"Зачёт":quizConfig.mode==="errors"?"Работа над ошибками":"Все темы";
+ const chosen=byTopic?(quizConfig.mode==="number"?quizGroupLabel(Number(quizConfig.group)):category):quizConfig.mode==="exam"?"Зачёт":quizConfig.mode==="errors"?"Работа над ошибками":"Все темы";
  const note=element("div","quiz-start-summary");
  note.append(element("strong","",available?chosen||"Тренировка":byTopic&&!category?"Выбери раздел математики":"Нет подходящих вопросов"));
  if(available)note.append(element("small","",available+" "+questionCountLabel(available)));
@@ -1979,7 +1986,7 @@ function renderQuizSetup(panel){
   const summary=element("summary","quiz-topic-summary"),title=element("div","quiz-topic-title"),info=element("span","quiz-topic-count",known+" / "+questions.length);
   title.append(element("strong","",topic),info,element("span","quiz-topic-chevron"));summary.append(title,quizProgressBar(known,questions.length));details.append(summary);
   const items=element("div","theory-quiz-progress-list");
-  for(const n of sections){const a=quizBank.filter(q=>q.n===n),k=a.filter(q=>quizStats[q.id]?.last===true).length,item=element("div","theory-quiz-progress-item"),label=element("div","theory-quiz-progress-label");label.append(element("span","",groups[n][0]),element("strong","",k+" / "+a.length));item.append(label,quizProgressBar(k,a.length));items.append(item);}
+  for(const n of sections){const a=quizBank.filter(q=>q.n===n),k=a.filter(q=>quizStats[q.id]?.last===true).length,item=element("div","theory-quiz-progress-item"),label=element("div","theory-quiz-progress-label");label.append(element("span","",quizGroupLabel(n)),element("strong","",k+" / "+a.length));item.append(label,quizProgressBar(k,a.length));items.append(item);}
   details.append(items);list.append(details);
  }
 
@@ -2020,7 +2027,7 @@ function renderTheoryQuiz(){
  if(quizState.phase==="done"||quizState.index>=quizState.queue.length){quizState.phase="done";panel.append(element("div","theory-quiz-summary","Результат: "+quizState.correct+" из "+quizState.results.length));const errors=quizState.results.filter(v=>!v.ok);if(errors.length){panel.append(element("h3","theory-quiz-heading","Ошибки"));const list=element("div","theory-quiz-review");for(const item of errors){const q=bankMap.get(item.id);const card=element("div","theory-quiz-review-item");card.append(quizQuestionElement(q,"strong","quiz-review-question"),...(q.eulerMask?[quizEulerFigure(q)]:q.graph?[quizGraphFigure(q)]:q.diagram?[quizGeometryFigure(q)]:[]),quizAnswerLine(q,"Твой ответ: ",item.value),quizAnswerLine(q,"Правильный ответ: ",q.answer),...(q.n===7||q.noSheet?[]:[navButton("Открыть шпаргалку","secondary",()=>openTheory(q.n))]));list.append(card);}panel.append(list);}
  const actions=element("div","theory-quiz-actions");actions.append(navButton("К выбору режима","secondary",()=>{quizState.phase="setup";renderTheoryQuiz();}),navButton("Новая тренировка","primary",startQuiz));panel.append(actions);return;}
  const q=bankMap.get(quizState.queue[quizState.index]);if(!q){quizState.phase="setup";renderTheoryQuiz();return;}
- panel.append(element("div","theory-quiz-muted",groups[q.n][0]),quizQuestionElement(q));
+ panel.append(element("div","theory-quiz-muted",quizGroupLabel(q.n)),quizQuestionElement(q));
  if(q.eulerMask)panel.append(quizEulerFigure(q));else if(q.graph)panel.append(quizGraphFigure(q));else if(q.diagram)panel.append(quizGeometryFigure(q));
  const useInput=q.typed&&(quizState.format==="input"||quizState.format==="mixed"&&(q.preferInput||quizState.index%2===1));
  const answered=quizState.selected!==null,showFeedback=answered&&!quizState.exam;
