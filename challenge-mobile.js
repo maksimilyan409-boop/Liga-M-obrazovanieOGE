@@ -50,7 +50,6 @@
   todayLabel.hidden=false;todayLabel.classList.toggle("cc-locked",future);todayLabel.dataset.outcome=closed?outcome(selected):"";
   todayLabel.textContent=future?"День недоступен":closed?resultText(selected):"Сегодня";
   if(future)todayLabel.prepend(lockIcon());rows.dataset.locked=String(future);rows.dataset.closed=String(closed);
-  get("challengeGoToday").hidden=!authenticated()||selected===now||future;get("challengeGoToday").textContent=raw>=days?"К последнему":"К сегодня";
   futureNote.hidden=editable;futureNote.dataset.closed=String(closed);futureNote.textContent=!authenticated()?"Войди по коду, чтобы начать вызов.":future?unlockText(selected-now):closed?(raw>=days&&selected===days-1?"Вызов завершён. Итог дня зафиксирован.":"День завершён. Отметки изменить нельзя."):"";
   const labels=[settings?"Подъём в "+settings.wake:"Подъём в запланированное время",settings?(settings.routine==="custom"?settings.custom:options[settings.routine]):"Утренняя рутина"];
   const subtitles=[settings?"Запланированное время сна — "+settings.sleep:"","Утренняя рутина"];
@@ -69,7 +68,7 @@
  form.addEventListener("change",customState);
  form.addEventListener("submit",e=>{e.preventDefault();const choice=form.querySelector('input[name="challengeRoutine"]:checked')?.value,s={wake:get("challengeWake").value,sleep:get("challengeSleep").value,routine:choice,custom:get("challengeCustom").value.trim()};if(!validTime(s.wake)||!validTime(s.sleep)||!Object.hasOwn(options,choice)||(choice==="custom"&&!s.custom)){get("challengeCustom").reportValidity();return;}if(!write(settingsKey,s))return;settings=s;startIfNeeded();render(false);dialog.close();});
  get("challengeReset").onclick=()=>{const day=today();if(!canMark(day)||!confirm("Сбросить отметки за сегодняшний день? Итоги предыдущих дней сохранятся."))return;if(!canMark(day)){render(false);return;}marks[day*2]=0;marks[day*2+1]=0;persist();setDay(day);dialog.close();};
- get("challengeDayPrev").onclick=()=>setDay(selected-1);get("challengeDayNext").onclick=()=>setDay(selected+1);get("challengeGoToday").onclick=()=>setDay(today());
+ get("challengeDayPrev").onclick=()=>setDay(selected-1);get("challengeDayNext").onclick=()=>setDay(selected+1);
  function tick(){if(view.hidden)return;const n=rawDay();if(n!==lastRawDay){if(selected===Math.min(days-1,lastRawDay))selected=today();render(true);}}
  document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick();});window.addEventListener("focus",tick);window.addEventListener("pageshow",tick);setInterval(tick,1000);
  function close(){if(dialog.open)dialog.close();view.hidden=true;nav.classList.remove("active");nav.removeAttribute("aria-current");}
