@@ -2066,9 +2066,9 @@ main>.hero.catalog-intro h1{font-size:clamp(29px,3.35vw,48px);font-weight:730;li
 main>.hero.catalog-intro .catalog-progress .bar{width:76px;height:4px;margin:0;background:var(--line);border-radius:3px}
 .catalog-progress .bar span{height:100%;display:block}
 .catalog-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-main:not(:has(>#practiceView:not([hidden])))>.hero.catalog-intro,
-main:has(>#practiceView .workspace:not([hidden]))>.hero.catalog-intro,
-main:has(>#practiceView.practice-topic-picking)>.hero.catalog-intro{display:none!important}
+main:not(:has(>#practiceView:not([hidden]),>#mistakesView:not([hidden])))>.hero.catalog-intro,
+main:has(>#practiceView:not([hidden]) .workspace:not([hidden]))>.hero.catalog-intro,
+main:has(>#practiceView.practice-topic-picking:not([hidden]))>.hero.catalog-intro{display:none!important}
 @media(max-width:600px){
  main>.hero.catalog-intro,html[data-theme=dark] main>.hero.catalog-intro{padding:27px 0 20px;gap:15px;margin-bottom:19px}
  main>.hero.catalog-intro h1{font-size:clamp(25px,6.6vw,34px);line-height:1.19}
@@ -2685,7 +2685,8 @@ html[data-theme=dark] .exam-flag[aria-pressed=true]{background:#4b3b22;color:#f3
 
 #practiceView.favorites-open>:not(#favoritesView){display:none!important}
 #favoritesView[hidden],#favoritesPagination[hidden]{display:none!important}
-main:has(#practiceView.favorites-open:not([hidden]))>.catalog-intro .catalog-summary{display:none}
+main:has(>#practiceView.favorites-open:not([hidden]),>#mistakesView:not([hidden]))>.catalog-intro .catalog-summary{display:none}
+main:has(>#mistakesView:not([hidden]))>.hero.catalog-intro{display:flex!important}
 .favorites-heading{margin:0 0 12px}.favorites-heading p{margin:4px 0 0;color:var(--muted)}
 .favorites-panel{background:var(--white);border:1px solid var(--line);border-radius:11px;padding:15px 19px}
 .favorites-filters{display:flex;align-items:center;gap:10px;padding-bottom:13px;border-bottom:1px solid var(--line)}.favorites-filters input{flex:1;min-width:0}.favorites-filters select{min-width:140px;align-self:stretch;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--white);color:var(--text);font:inherit}
@@ -3950,8 +3951,8 @@ html[data-theme=dark]{--nav-current-ink:#62caef;--nav-current-bg:#263a43}
     </div>
   </div>
 </section>
-<section id="mistakesView" hidden>
-  <div class="section-head mistake-heading catalog-return-heading"><div><h2>Работа над ошибками</h2><p>Задания исчезают из списка после правильного ответа.</p></div><button type="button" class="secondary catalog-return-button" id="mistakesCatalogReturn">← Вернуться к каталогу</button></div>
+<section id="mistakesView" aria-label="Работа над ошибками" hidden>
+  <p class="catalog-sr-only">Задания исчезают из списка после правильного ответа.</p>
   <div class="mistakes-dashboard">
     <aside class="mistakes-sidebar">
       <div class="mistake-overview"><div class="mistake-summary-main"><div><span class="mistake-caption">Осталось повторить</span><div class="mistake-count" id="mistakeCount">0</div><span id="mistakeNumberCount" class="mistake-caption"></span></div></div><div class="mistake-overview-actions"><button type="button" class="secondary" id="mistakeRefresh" aria-label="Обновить список ошибок" title="Обновить список ошибок">↻</button><button type="button" class="primary" id="mistakeStart">Начать повторение</button></div></div>
@@ -4042,7 +4043,7 @@ window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OG
 <script src="teacher-dashboard.js?v=20261230-weakhw1"></script>
 <script src="student-dashboard.js?v=20261230-activity1"></script>
 <script>
-document.getElementById("catalogMistakes").addEventListener("click",()=>document.getElementById("mistakesNav").click());
+
 </script><script>
 (function(){
   const api=window.OGEPracticeMastery,mastered=document.getElementById("mastered");
@@ -4079,8 +4080,30 @@ document.getElementById("catalogMistakes").addEventListener("click",()=>document
   syncProgress();
 })();
 </script><script>
-for(const id of ["examCatalogReturn","mistakesCatalogReturn"])document.getElementById(id).addEventListener("click",()=>{document.getElementById("practiceNav").click();for(const workspace of document.querySelectorAll('#practiceView > section[id^="fipi"][id$="Workspace"]:not([hidden])'))workspace.querySelector(".workspace-head .close")?.click();window.OGEPracticeTopicNavigation?.close(false);window.scrollTo({top:0,behavior:"instant"});});
-</script><script src="catalog-home.js?v=20261230-activity1"></script><script src="favorites.js?v=20261230-restore3"></script><script src="ui-motion.js?v=20261230-motion1"></script><script src="practice-compact-ui.js?v=20261230-focus1"></script><script src="practical-compact-ui.js?v=20261230-practical1"></script><nav id="mobileBottomNav" class="mobile-bottom-nav" aria-label="Основная мобильная навигация"><button type="button" class="mobile-bottom-item" data-mobile-route="bank" aria-label="Банк заданий"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="3" width="7" height="7" rx="1.3"/><rect x="3" y="14" width="7" height="7" rx="1.3"/><rect x="14" y="14" width="7" height="7" rx="1.3"/></svg><span>Задания</span></button><button type="button" class="mobile-bottom-item" data-mobile-route="theory" aria-label="Теория ОГЭ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v15M3 4h3a6 6 0 0 1 6 3 6 6 0 0 1 6-3h3v14h-3a6 6 0 0 0-6 3 6 6 0 0 0-6-3H3z"/></svg><span>Теория</span></button><button type="button" class="mobile-bottom-item" data-mobile-route="exam" aria-label="Пробный ОГЭ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="m9 13 2 2 4-4"/></svg><span>Пробник</span></button><button type="button" class="mobile-bottom-item" data-mobile-route="homework" aria-label="Домашние задания"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v11h14V9M10 20v-6h4v6"/></svg><span>ДЗ</span></button><button type="button" class="mobile-bottom-item" data-mobile-route="challenge" aria-label="Вызов"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4m0 1c6-4 9 4 14 0v10c-5 4-8-4-14 0"/></svg><span>Вызов</span></button></nav><script>
+for(const id of ["examCatalogReturn"])document.getElementById(id).addEventListener("click",()=>{document.getElementById("practiceNav").click();for(const workspace of document.querySelectorAll('#practiceView > section[id^="fipi"][id$="Workspace"]:not([hidden])'))workspace.querySelector(".workspace-head .close")?.click();window.OGEPracticeTopicNavigation?.close(false);window.scrollTo({top:0,behavior:"instant"});});
+</script><script src="catalog-home.js?v=20261230-activity1"></script><script src="favorites.js?v=20261230-restore3"></script><script src="ui-motion.js?v=20261230-motion1"></script><script src="practice-compact-ui.js?v=20261230-focus1"></script><script src="practical-compact-ui.js?v=20261230-practical1"></script><script id="catalog-shared-tabs">
+(()=>{
+ const get=id=>document.getElementById(id);
+ const practice=get("practiceView"),mistakes=get("mistakesView"),favorites=get("favoritesView");
+ const bankTab=get("catalogBankTab"),mistakesTab=get("catalogMistakes"),favoritesTab=get("catalogFavorites");
+ function sync(){
+   const active=!mistakes.hidden?mistakesTab:!practice.hidden&&!favorites.hidden?favoritesTab:bankTab;
+   for(const tab of [bankTab,mistakesTab,favoritesTab]){const yes=tab===active;tab.classList.toggle("current",yes);if(yes)tab.setAttribute("aria-current","page");else tab.removeAttribute("aria-current");}
+ }
+ bankTab.onclick=()=>{
+   if(practice.hidden||!mistakes.hidden)get("practiceNav").click();else window.OGEFavorites?.close();
+   for(const w of practice.querySelectorAll('section[id^="fipi"][id$="Workspace"]:not([hidden])'))w.querySelector(".workspace-head .close")?.click();
+   window.OGEPracticeTopicNavigation?.close(false);sync();window.scrollTo({top:0,behavior:"instant"});
+ };
+ mistakesTab.onclick=()=>{
+   if(!mistakes.hidden)return;
+   window.OGEFavorites?.close();get("mistakesNav").click();sync();window.scrollTo({top:0,behavior:"instant"});
+ };
+ favoritesTab.addEventListener("click",sync);
+ const observer=new MutationObserver(sync);for(const v of [practice,mistakes,favorites])observer.observe(v,{attributes:true,attributeFilter:["hidden"]});
+ sync();
+})();
+</script><nav id="mobileBottomNav" class="mobile-bottom-nav" aria-label="Основная мобильная навигация"><button type="button" class="mobile-bottom-item" data-mobile-route="bank" aria-label="Банк заданий"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="3" width="7" height="7" rx="1.3"/><rect x="3" y="14" width="7" height="7" rx="1.3"/><rect x="14" y="14" width="7" height="7" rx="1.3"/></svg><span>Задания</span></button><button type="button" class="mobile-bottom-item" data-mobile-route="theory" aria-label="Теория ОГЭ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v15M3 4h3a6 6 0 0 1 6 3 6 6 0 0 1 6-3h3v14h-3a6 6 0 0 0-6 3 6 6 0 0 0-6-3H3z"/></svg><span>Теория</span></button><button type="button" class="mobile-bottom-item" data-mobile-route="exam" aria-label="Пробный ОГЭ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="m9 13 2 2 4-4"/></svg><span>Пробник</span></button><button type="button" class="mobile-bottom-item" data-mobile-route="homework" aria-label="Домашние задания"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v11h14V9M10 20v-6h4v6"/></svg><span>ДЗ</span></button><button type="button" class="mobile-bottom-item" data-mobile-route="challenge" aria-label="Вызов"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4m0 1c6-4 9 4 14 0v10c-5 4-8-4-14 0"/></svg><span>Вызов</span></button></nav><script>
 (()=>{const nav=document.getElementById("mobileBottomNav"),get=id=>document.getElementById(id);
 const routes={bank:["practiceNav",["practiceView","mistakesView"]],theory:["theoryNav",["theoryView"]],exam:["examNav",["examView"]],homework:["homeworkNav",["homeworkView"]],challenge:["challengeNav",["challengeView"]]};
 const buttons=[...nav.querySelectorAll("button")];
