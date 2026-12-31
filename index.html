@@ -3418,6 +3418,16 @@ html.oge-student-session #homeworkView .sd-homework-back{display:inline-flex!imp
 html.oge-student-session #homeworkView .section-head{align-items:flex-start}
 @media(max-width:720px){#cloudView.student-dashboard-view #sdCabinetBack{font-size:12px;padding:7px 8px;min-height:34px}#cloudView.student-dashboard-view #logoutBtn.sd-home-logout{padding:11px 12px;min-height:46px;margin-top:12px}html.oge-student-session #homeworkView .sd-homework-back{font-size:12px;padding:7px 8px;min-height:34px}}
 </style>
+<style id="practical-mobile-arrows-fix">
+@media(max-width:720px){
+ /* Suppress the old top task arrows even before compact workspace scripts finish. */
+ #practiceView > section:is(#fipi1Workspace,#fipi2Workspace,#fipi3Workspace,#fipi4Workspace,#fipi5Workspace) .task-switch-row > .task-switch-button{display:none!important}
+ #practiceView > section:is(#fipi1Workspace,#fipi2Workspace,#fipi3Workspace,#fipi4Workspace,#fipi5Workspace) .task-switch-row > .task-switch-button::before,#practiceView > section:is(#fipi1Workspace,#fipi2Workspace,#fipi3Workspace,#fipi4Workspace,#fipi5Workspace) .task-switch-row > .task-switch-button::after{content:none!important}
+ /* iOS may render a double native select indicator; keep exactly one chevron. */
+ #practiceView > section:is(#fipi1Workspace,#fipi2Workspace,#fipi3Workspace,#fipi4Workspace,#fipi5Workspace) .practical-variant-select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='m4 6 4 4 4-4' stroke='%23656b73' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:14px 14px;background-position:right 7px center;padding-right:26px}
+ html[data-theme=dark] #practiceView > section:is(#fipi1Workspace,#fipi2Workspace,#fipi3Workspace,#fipi4Workspace,#fipi5Workspace) .practical-variant-select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='m4 6 4 4 4-4' stroke='%23c9c9c9' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+}
+</style>
 </head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
