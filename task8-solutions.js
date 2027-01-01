@@ -64,6 +64,7 @@
       case "+":case "-":return [...render(t.a),t.k==="-"?"−":"+",...render(t.b)];
     }
   }
+  function nestedPower(t){if(t.k==="^"&&t.a.k==="^")return B("^",t.a.a,N(t.a.b.n*t.b.n));if(t.b)return B(t.k,nestedPower(t.a),nestedPower(t.b));if(t.a)return U(t.k,nestedPower(t.a));return t;}
   function parts(t,k="*"){return t.k===k?[...parts(t.a,k),...parts(t.b,k)]:[t];}
   function replaceNum(t,dict){if(t.k==="n"&&dict[t.n])return dict[t.n];if(t.k==="n"||t.k==="v")return t;if(t.k==="^")return B("^",replaceNum(t.a,dict),t.b);return t.b?B(t.k,replaceNum(t.a,dict),replaceNum(t.b,dict)):U(t.k,replaceNum(t.a,dict));}
   // Keep the exponent arithmetic, including negative exponents and powers of powers.
@@ -127,7 +128,7 @@
       const out=p<0?bottom:top;
       if(mode==="radical")out.push([R([P([b],e)])]);
       else if(mode==="halving")out.push(abs([P([b],[fmt(e),":","2"])]));
-      else if(mode==="absolute")out.push(abs(e===2?[b]:[P([b],e/2)]));
+      else if(mode==="absolute"){const t=e===2?[b]:[P([b],e/2)];out.push((e/2)%2?abs(t):t);}
     }
     const a=top.length?times(top):["1"],d=times(bottom);
     return bottom.length?[F(a,d)]:a;
@@ -157,6 +158,9 @@
       }
       rule=(id>=248&&id<=257||[34,43,45,47,53,60,61,62,64,67,213,214,215,217].includes(id))?rules.powerProduct:id>=258?rules.negative:rules.powers;
       const data=collect(transformed,variable);start();if(transformed!==ast)chain(render(transformed));
+      if((id>=29&&id<=69||id>=213&&id<=217||id>=248&&id<=257)&&transformed.k==="/"){chain([F(monomial(collect(transformed.a,variable)),monomial(collect(transformed.b,variable)))]);}
+      if(id>=218&&id<=227||id>=238&&id<=247)chain(render(nestedPower(transformed)));
+      if(id>=258){const a=ast.a.b,b=ast.b.b;chain([F([P(render(a.a),-a.b.n)],render(b))]);}
       if(rule===rules.powers){
         const has=(t,k)=>!!t&&(t.k===k||has(t.a,k)||has(t.b,k));
         const nested=t=>!!t&&(t.k==="^"&&has(t.a,"^")||nested(t.a)||nested(t.b));
@@ -180,9 +184,10 @@
         chain([R(times(normalized.map(render)))]);
       }
       if(multiple)chain([R(monomial(data,"arithmetic"))],[R(monomial(data))]);
-      chain(rootFactors(data,"radical",productCoefficient),rootFactors(data,"halving",productCoefficient),rootFactors(data,"absolute",productCoefficient));
+      // Compact chain: simplify the radical, extract the root, and only then substitute.
+      chain(rootFactors(data,"absolute",productCoefficient));
       if(!Object.values(env).every(x=>x>0))throw Error("Nonpositive root variables");
-      chain(monomial(root),monomial(root,"simple",env));
+      chain(monomial(root,"simple",env));
       answer=monomialValue(root,env);chain([fmt(answer)]);
     }else if(id<=133){
       const a2=evalAst(ast.a,{a:1,b:0}),b2=evalAst(ast.a,{a:0,b:1}),mid=evalAst(ast.a,{a:1,b:1})-a2-b2;
@@ -204,7 +209,7 @@
       rule=["Раскрываем скобки и умножаем корни",[[ "(",R(["a"]),"±",R(["b"]),")","·",R(["c"]),"=",R(["a","·","c"]),"±",R(["b","·","c"])]]];
       start();chain([R([fmt(a),"·",fmt(c)]),op,R([fmt(b),"·",fmt(c)])],[R(a*c),op,R(b*c)],[fmt(Math.sqrt(a*c)),op,fmt(Math.sqrt(b*c))]);answer=Math.sqrt(a*c)+(op==="+"?1:-1)*Math.sqrt(b*c);chain([fmt(answer)]);
     }else if(id<=168){
-      const a=evalAst(ast.a.a),b=evalAst(ast.b.a);rule=rules.rootProduct;start();chain([R([...render(ast.a.a),"·",fmt(b)])],[R(a*b)]);answer=Math.sqrt(a*b);chain([fmt(answer)]);
+      const a=evalAst(ast.a.a),b=evalAst(ast.b.a);rule=rules.rootProduct;start();chain([R([...render(ast.a.a),"·",fmt(b)])]);const f=evalAst(parts(ast.a.a)[0]),remainder=a*b/(f*f),g=Math.sqrt(remainder);if(Number.isInteger(g)){chain([R([P([fmt(f)],2),"·",fmt(remainder)])],[fmt(f),"·",fmt(g)]);}else chain([R(a*b)]);answer=Math.sqrt(a*b);chain([fmt(answer)]);
     }else if(id<=172){
       const A=ast.a.b,Bv=ast.b.b,op=ast.k==="-"?"−":"+";
       const aa=render(A),bb=render(Bv);
@@ -223,10 +228,10 @@
       const numeratorPower=ast.a.k==="^",power=numeratorPower?ast.a:ast.b,ps=parts(power.a),coef=evalAst(ps[0]),rad=evalAst(ps[1].a),other=evalAst(numeratorPower?ast.b:ast.a);
       rule=["Квадрат произведения",[[P(par(["k",R(["a"])]),2),"=",P(["k"],2),"·","a"]]];
       start();chain([numeratorPower?F([P([fmt(coef)],2),"·",fmt(rad)],[fmt(other)]):F([fmt(other)],[P([fmt(coef)],2),"·",fmt(rad)])]);
-      const n=coef*coef*rad;chain([numeratorPower?F(n,other):F(other,n)]);answer=numeratorPower?n/other:other/n;chain([fmt(answer)]);
+      const n=coef*coef*rad;chain([numeratorPower?F(n,other):F(other,n)]);const g=gcd(n,other);if(g>1&&n/g!==1&&other/g!==1)chain([numeratorPower?F(n/g,other/g):F(other/g,n/g)]);answer=numeratorPower?n/other:other/n;chain([fmt(answer)]);
     }else if(id<=207){
       const all=parts(ast),coef=all.filter(t=>t.k==="n").map(t=>t.n),rad=all.filter(t=>t.k==="sqrt").map(t=>evalAst(t.a)),c=coef.reduce((a,b)=>a*b,1),p=rad.reduce((a,b)=>a*b,1);
-      rule=rules.rootProduct;start();chain([...times(coef.map(n=>[fmt(n)])),"·",R(times(rad.map(n=>[fmt(n)])))],[fmt(c),"·",R(p)],[fmt(c),"·",fmt(Math.sqrt(p))]);answer=c*Math.sqrt(p);chain([fmt(answer)]);
+      rule=rules.rootProduct;start();chain([...times(coef.map(n=>[fmt(n)])),"·",R(times(rad.map(n=>[fmt(n)])))],[fmt(c),"·",R(times(rad.map(n=>[fmt(n)])))],[fmt(c),"·",R([P([fmt(Math.sqrt(p))],2)])],[fmt(c),"·",fmt(Math.sqrt(p))]);answer=c*Math.sqrt(p);chain([fmt(answer)]);
     }else if(id<=212){
       const a=ast.a.a.n,n=ast.a.b.n;rule=rules.root;start();
       if(n%2===0){chain([P([fmt(a)],[fmt(n),":","2"])],[P([fmt(a)],n/2)]);answer=a**(n/2);}
@@ -243,22 +248,22 @@
   const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;};
   const root=el("section","task6-help");root.id="task8-help";root.hidden=true;
   const controls=el("div","task6-help-controls"),hintBtn=el("button","task6-help-btn","💡 Подсказка"),solBtn=el("button","task6-help-btn task6-help-primary","Показать решение"),hint=el("div","task6-hint"),sol=el("div","task6-solution");
-  controls.append(hintBtn,solBtn);root.append(controls,hint,sol);feedback.after(root);
+  sol.id="task8-solution";hint.id="task8-hint";controls.append(hintBtn,solBtn);root.append(controls,hint,sol);feedback.after(root);
   for(const [b,p,show,hide] of [[hintBtn,hint,"💡 Подсказка","Скрыть подсказку"],[solBtn,sol,"Показать решение","Скрыть решение"]]){
-    b.type="button";p.hidden=true;b.setAttribute("aria-expanded","false");b.onclick=()=>{p.hidden=!p.hidden;b.setAttribute("aria-expanded",String(!p.hidden));b.textContent=p.hidden?show:hide;};
+    b.type="button";p.hidden=true;b.setAttribute("aria-expanded","false");b.onclick=()=>{p.hidden=!p.hidden;b.setAttribute("aria-expanded",String(!p.hidden));b.textContent=p.hidden?show:hide;if(!sol.hidden)fitChain();};
   }
   const math=t=>{const m=renderMath8(t);m.setAttribute("display","inline");return m;};
   const line=t=>{const l=el("div","task6-math task8-math");l.append(math(t));return l;};
   function equationChain(rows){const wrap=el("div","task8-equation-chain");for(const [i,t] of rows.entries()){const part=el("span","task8-equation-part");part.append(math(i?["=",...t]:t));wrap.append(part);}return wrap;}
+  function fitChain(){if(sol.hidden)return;const wrap=sol.querySelector(".task8-equation-chain");if(!wrap||!wrap.clientWidth)return;const available=wrap.clientWidth;for(const part of wrap.children){part.style.fontSize="";const m=part.firstElementChild,base=parseFloat(getComputedStyle(part).fontSize),w=m.getBoundingClientRect().width;if(w>available-1)part.style.fontSize=Math.floor(base*(available-2)/w*10)/10+"px";}}
+  if(typeof ResizeObserver==="function"){let previous=0;new ResizeObserver(()=>{const w=sol.clientWidth;if(w&&w!==previous){previous=w;fitChain();}}).observe(sol);}else window.addEventListener("resize",fitChain);
   function renderRule(parent,r){parent.append(el("strong","",r[0]));for(const f of r[1])parent.append(line(f));}
   function reset(){
     root.hidden=true;hint.hidden=sol.hidden=true;hintBtn.textContent="💡 Подсказка";solBtn.textContent="Показать решение";hintBtn.setAttribute("aria-expanded","false");solBtn.setAttribute("aria-expanded","false");hint.replaceChildren();sol.replaceChildren();
     const q=sequence8[index8];if(!q)return;
     try{const s=build(q);if(Math.abs(numeric(s.answer)-numeric(q.answer))>1e-8)throw Error("Answer mismatch "+q.id);
       renderRule(hint,s.rule);
-      const principle=el("article","task6-step");principle.append(el("h4","","Основной принцип"));renderRule(principle,s.rule);sol.append(principle);
-      const exercise=el("article","task6-step");exercise.append(el("h4","","Решение"));
-      exercise.append(equationChain(s.rows));sol.append(exercise,el("div","task6-final","Ответ: "+s.answer));root.hidden=false;
+      sol.append(el("h3","","Решение"),equationChain(s.rows),el("div","task6-final","Ответ: "+s.answer));root.hidden=false;
     }catch(error){console.warn("Task 8 solution unavailable",error.message);}
   }
   const original=renderTask8;renderTask8=function(...args){const result=original.apply(this,args);reset();return result;};reset();
