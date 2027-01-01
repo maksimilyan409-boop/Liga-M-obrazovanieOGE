@@ -3504,6 +3504,21 @@ html.oge-student-session #homeworkView .section-head{align-items:flex-start}
 #task12-solution .task12-given{border:1px solid var(--line,#8884);border-radius:8px;padding:12px 14px;margin:0 0 14px;min-width:0}#task12-solution .task12-given h3{margin:0 0 8px}#task12-solution .task12-values{display:flex;flex-wrap:wrap;gap:7px 16px;align-items:center}#task12-solution .task12-data{font-size:17px;line-height:1.55;min-width:0;max-width:100%;overflow-x:auto}#task12-solution .task12-find{display:flex;gap:6px;align-items:center;margin-top:8px;color:var(--muted);font-size:14px}#task12-solution .task12-find math{color:var(--ink)}#task12-solution .task12-math{font-size:23px;max-width:100%;overflow-x:auto;line-height:1.55;padding:5px 2px;min-width:0}#task12-solution .task12-math math,#task12-solution .task12-data math{font-family:math,"Cambria Math",serif;font-size:1em;line-height:normal;display:inline-block}#task12-solution .task12-conversion{margin:0 0 14px}#task12-solution .task12-conversion p,#task12-solution .task12-note{font-size:14px;line-height:1.5;margin:5px 0}#task12-solution .task12-rows{display:flex;flex-direction:column;gap:3px;min-width:0}#task12-solution .task6-final{margin-top:12px}
 @media(max-width:600px){#task12-solution .task12-math{font-size:20px;padding:3px 0}#task12-solution .task12-given{padding:10px}#task12-solution .task12-data{font-size:16px}#task12-solution .task12-values{gap:5px 12px}}
 </style>
+<style id="task6-inline-styles">
+#task6-solution .task6-inline-chain{display:flex;flex-flow:row wrap;align-items:center;gap:8px 5px;min-width:0;max-width:100%;padding:5px 0}
+#task6-solution .task6-inline-chain>.task6-math{flex:0 0 auto;min-width:0;max-width:100%;margin:0;padding:2px 0;overflow:visible;font-size:22px;line-height:1.35}
+#task6-solution .task6-inline-chain>.task6-math>.math-row{font-size:1em;max-width:none;line-height:1.35}
+#task6-solution .task6-compact-step{padding:3px 0}
+@media(min-width:1000px){
+ #task6-solution .task6-inline-chain:has(>.task6-math:nth-child(7)){column-gap:3px}
+ #task6-solution .task6-inline-chain:has(>.task6-math:nth-child(7))>.task6-math{font-size:19px}
+ #task6-solution .task6-inline-chain:has(>.task6-math:nth-child(7)) .math-row{gap:.12em}
+}
+@media(max-width:600px){
+ #task6-solution .task6-inline-chain{gap:7px 4px;padding:4px 0}
+ #task6-solution .task6-inline-chain>.task6-math{font-size:19px}
+}
+</style>
 </head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -4198,7 +4213,7 @@ try{
   if(reload&&old?.scope===accountScope&&["practice","account","homework","exam","mistakes","theory","challenge","favorites"].includes(old.view))savedPagePosition=old;
   if(savedPagePosition?.view==="practice"&&!savedPagePosition.version&&!savedPagePosition.practice&&history.state?.ogeScreenHistoryV1?.route?.kind==="favorites")savedPagePosition={...savedPagePosition,view:"favorites"};
 }catch{}
-window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OGEFinishPageRestore?.();</script><script src="data6.js"></script><script src="data8.js"></script><script src="app.js?v=20261229-mastery1"></script><script src="trainer6.js"></script><script src="task6-solutions.js?v=20270101-compact4"></script><script src="trainer8.js?v=20261229-format2"></script><script src="task8-solutions.js?v=20261229-rootpower3"></script>
+window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OGEFinishPageRestore?.();</script><script src="data6.js"></script><script src="data8.js"></script><script src="app.js?v=20261229-mastery1"></script><script src="trainer6.js"></script><script src="task6-solutions.js?v=20270101-inline5"></script><script src="trainer8.js?v=20261229-format2"></script><script src="task8-solutions.js?v=20261229-rootpower3"></script>
 <script src="cloud-config.js?v=20261229-cloudflare1"></script><script src="accounts-smooth.js?v=20261229-teacherdash1"></script><script src="lazy-sections.js?v=20261229-root4"></script><script src="mistakes.js?v=20261230-collapsible1"></script><script src="exam.js?v=20261231-analytics1"></script><script src="exam-reference.js?v=20261230-graphite1"></script><script src="homework-custom.js?v=20261230-compactbuilder1"></script><script src="homework-student-names.js?v=20261230-taskstatus1"></script><div id="lazyStatus" class="lazy-status" role="status" aria-live="polite" hidden></div><script>
 (function(){
   const trigger=document.getElementById('trainerTrigger');

@@ -66,15 +66,34 @@
   if(typeof renderTask6!=='function'||typeof mathRow!=='function')return;
   const feedback=document.getElementById('feedback6');if(!feedback||document.getElementById('task6-help'))return;
   const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
-  const root=el('section','task6-help');root.id='task6-help';root.setAttribute('aria-label','Подсказка и решение');root.hidden=true;
-  const controls=el('div','task6-help-controls'),hintBtn=el('button','task6-help-btn','💡 Подсказка'),solBtn=el('button','task6-help-btn task6-help-primary','Показать решение');const hintPanel=el('div','task6-hint'),solPanel=el('div','task6-solution');hintPanel.id='task6-hint';solPanel.id='task6-solution';
-  for(const [button,panel] of [[hintBtn,hintPanel],[solBtn,solPanel]]){button.type='button';button.setAttribute('aria-controls',panel.id);button.setAttribute('aria-expanded','false');panel.hidden=true;}
-  function toggle(button,panel,label,hide){panel.hidden=!panel.hidden;button.setAttribute('aria-expanded',String(!panel.hidden));button.textContent=panel.hidden?label:hide;}
-  hintBtn.onclick=()=>toggle(hintBtn,hintPanel,'💡 Подсказка','Скрыть подсказку');solBtn.onclick=()=>toggle(solBtn,solPanel,'Показать решение','Скрыть решение');controls.append(hintBtn,solBtn);root.append(controls,hintPanel,solPanel);feedback.after(root);
+  const root=el('section','task6-help');root.id='task6-help';root.setAttribute('aria-label','Решение');root.hidden=true;
+  const controls=el('div','task6-help-controls'),solBtn=el('button','task6-help-btn task6-help-primary','Показать решение'),solPanel=el('div','task6-solution');solPanel.id='task6-solution';
+  solBtn.type='button';solBtn.setAttribute('aria-controls',solPanel.id);solBtn.setAttribute('aria-expanded','false');solPanel.hidden=true;
+  solBtn.onclick=()=>{solPanel.hidden=!solPanel.hidden;solBtn.setAttribute('aria-expanded',String(!solPanel.hidden));solBtn.textContent=solPanel.hidden?'Показать решение':'Скрыть решение';};controls.append(solBtn);root.append(controls,solPanel);feedback.after(root);
   function math(tokens){const e=el('div','task6-math');e.append(mathRow(tokens));return e;}
   function cancelView({old,now}){const row=el('div','task6-cancel-row');row.setAttribute('role','img');row.setAttribute('aria-label',`Сокращение: ${old[0]}/${old[1]} · ${old[2]}/${old[3]} = ${now[0]}/${now[1]} · ${now[2]}/${now[3]}`);const item=i=>{const s=el('span','task6-cancel-number',String(old[i]));if(old[i]!==now[i]){s.classList.add('task6-cancel-mark');s.append(el('span','task6-cancel-new',String(now[i])));}return s;};for(const i of [0,2]){if(i)row.append(el('span','task6-cancel-dot','·'));const f=el('span','task6-cancel-fraction'),n=el('span','task6-cancel-num'),d=el('span','task6-cancel-den');n.append(item(i));d.append(item(i+1));f.append(n,d);row.append(f);}return row;}
   function columnView(rows){const table=el('div','task6-column');table.setAttribute('role','img');table.setAttribute('aria-label','Вычисление в столбик: '+rows.map(r=>r.text.trim()).join('; '));for(const row of rows){const line=el('div','task6-column-row'+(row.rule?' task6-column-rule':'')+(row.result?' task6-column-result':'')+(row.annotations.length?' task6-column-annotated':''));Array.from(row.text).forEach((ch,i)=>{const a=row.annotations.find(x=>x.index===i),s=el('span','task6-column-char'+(ch===','?' task6-comma':'')+(a?.strike?' task6-borrowed':''),ch);if(a)s.append(el('span','task6-carry',a.text));line.append(s);});table.append(line);}return table;}
-  function renderFormula(formula){if(formula.cancel){const line=el('div','task6-math');line.append(cancelView(formula.cancel));return line;}if(formula.column){const line=el('div','task6-math');line.append(columnView(formula.column));return line;}if(formula.chain){const group=el('div','task6-vertical-chain');formula.chain.forEach((tokens,i)=>group.append(math(i?['=',...tokens]:tokens)));return group;}if(formula.decimal){const line=el('div','task6-math task6-decimal-highlight');for(const ch of formula.decimal)line.append(el('span',ch===','?'task6-comma':'',ch));return line;}return math(formula);}
-  function reset(){root.hidden=true;hintPanel.hidden=solPanel.hidden=true;hintBtn.textContent='💡 Подсказка';solBtn.textContent='Показать решение';hintBtn.setAttribute('aria-expanded','false');solBtn.setAttribute('aria-expanded','false');hintPanel.replaceChildren();solPanel.replaceChildren();const q=sequence6[index6];if(!q)return;try{const s=build(q);hintPanel.append(el('strong','','С чего начать'),el('p','',s.hint));solPanel.append(el('h3','','Решение'));for(const step of s.steps){const article=el('article','task6-compact-step');if(step.explanation)article.append(el('p','',step.explanation));for(const formula of step.formulas)article.append(renderFormula(formula));solPanel.append(article);}solPanel.append(el('div','task6-final','Ответ: '+s.answer));root.hidden=false;}catch(e){console.warn('Task 6 solution unavailable',e.message);}}
+  // Keep the equality and the following expression together at every line break.
+  function appendMath(group,tokens){
+    let segment=[];
+    for(const token of tokens){if(token==='='&&segment.length){group.append(math(segment));segment=[];}segment.push(token);}
+    if(segment.length)group.append(math(segment));
+  }
+  function renderSpecial(formula){if(formula.cancel){const line=el('div','task6-math');line.append(cancelView(formula.cancel));return line;}if(formula.column){const line=el('div','task6-math');line.append(columnView(formula.column));return line;}if(formula.decimal){const line=el('div','task6-math task6-decimal-highlight');for(const ch of formula.decimal)line.append(el('span',ch===','?'task6-comma':'',ch));return line;}}
+  function reset(){
+    root.hidden=true;solPanel.hidden=true;solBtn.textContent='Показать решение';solBtn.setAttribute('aria-expanded','false');solPanel.replaceChildren();const q=sequence6[index6];if(!q)return;
+    try{const s=build(q);solPanel.append(el('h3','','Решение'));let article=null,group=null;
+      for(const step of s.steps){
+        if(!article||step.explanation){article=el('article','task6-compact-step');solPanel.append(article);group=null;if(step.explanation)article.append(el('p','',step.explanation));}
+        for(const formula of step.formulas){
+          if(Array.isArray(formula)||formula.chain){
+            if(!group){group=el('div','task6-inline-chain');article.append(group);}
+            if(formula.chain)formula.chain.forEach((tokens,i)=>appendMath(group,i?['=',...tokens]:tokens));else appendMath(group,formula);
+          }else{article.append(renderSpecial(formula));group=null;}
+        }
+      }
+      solPanel.append(el('div','task6-final','Ответ: '+s.answer));root.hidden=false;
+    }catch(e){console.warn('Task 6 solution unavailable',e.message);}
+  }
   const original=renderTask6;renderTask6=function(...args){const result=original.apply(this,args);reset();return result;};reset();
 })();
