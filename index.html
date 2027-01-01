@@ -3631,6 +3631,19 @@ html[data-theme=dark] #task14-solution{--task14-blue:#65d2f3;--task14-soft:#203e
 @media(max-width:600px){#task8-solution .task8-equation-chain{font-size:19px;gap:6px 5px}}
 @media(max-width:350px){#task8-solution .task8-equation-chain{font-size:18px}}
 </style>
+<style id="task15-triangle-layout">
+#task15-solution{--task15-accent:#087eae;min-width:0}
+html[data-theme="dark"] #task15-solution{--task15-accent:#67c9f0}
+#task15-solution .task15-diagram{display:block;width:min(100%,360px);height:auto;margin:4px 0 12px;color:var(--text);overflow:visible}
+#task15-solution .task15-label{font:500 14px system-ui,sans-serif;paint-order:stroke;stroke:var(--task15-label-background,transparent);stroke-width:2px;stroke-linejoin:round}
+#task15-solution .task15-note{line-height:1.55;margin:9px 0 4px;overflow-wrap:anywhere}
+#task15-solution .task15-chain,#task15-solution .task15-equations{display:flex;flex-flow:row wrap;align-items:center;gap:6px;padding:4px 0 9px;min-width:0;max-width:100%;font-size:21px}
+#task15-solution .task15-equations{flex-direction:column;align-items:flex-start}
+#task15-solution .task15-part{display:inline-flex;flex:0 0 auto;align-items:center;min-width:0;max-width:100%;line-height:1.4;white-space:nowrap}
+#task15-solution .task15-part math{font-size:1em;max-width:none;flex:none;white-space:nowrap}
+@media(max-width:600px){#task15-solution .task15-chain,#task15-solution .task15-equations{font-size:19px;gap:5px}}
+@media(max-width:350px){#task15-solution .task15-chain,#task15-solution .task15-equations{font-size:17px}}
+</style>
 </head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -4353,7 +4366,7 @@ window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OG
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory-prototypes.js?v=20261231-pdf2"></script><script src="challenge-mobile.js?v=20261231-day-result2"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-history1"></script><script src="homework-notifications.js?v=20261231-unseen-notes1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261230-favrestore1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="task9-solutions.js?v=20270101-vertical3"></script><script src="task10-solutions.js?v=20270101-probability1"></script><script src="task11-solutions.js?v=20270101-graphs1"></script><script src="task12-solutions.js?v=20270101-formulas1"></script><script src="task13-solutions.js?v=20270101-vertical2"></script><script src="task14-solutions.js?v=20270101-visual1"></script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script><script src="student-activity.js?v=20261229-activity1"></script><script src="back-navigation.js?v=20261231-no-flashcards1"></script>
+</script><script src="theory-prototypes.js?v=20261231-pdf2"></script><script src="challenge-mobile.js?v=20261231-day-result2"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-history1"></script><script src="homework-notifications.js?v=20261231-unseen-notes1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261230-favrestore1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="task9-solutions.js?v=20270101-vertical3"></script><script src="task10-solutions.js?v=20270101-probability1"></script><script src="task11-solutions.js?v=20270101-graphs1"></script><script src="task12-solutions.js?v=20270101-formulas1"></script><script src="task13-solutions.js?v=20270101-vertical2"></script><script src="task14-solutions.js?v=20270101-visual1"></script><script src="task15-solutions.js?v=20270101-triangles1"></script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script><script src="student-activity.js?v=20261229-activity1"></script><script src="back-navigation.js?v=20261231-no-flashcards1"></script>
 <script src="lesson-notes.js?v=20261229-notenotice1"></script>
 <script src="teacher-dashboard.js?v=20261230-weakhw1"></script>
 <script src="student-dashboard.js?v=20261231-logout-back1"></script>
