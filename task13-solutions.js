@@ -40,15 +40,15 @@
  }
  const system=rows=>[{system:rows}];
  function build(q){let blocks=[],intervals,answer=q.answer;
-  const math=(rows,arrows=false)=>blocks.push({type:"math",rows,arrows});
+  const math=(rows,arrows=false,result=false)=>blocks.push({type:"math",rows,result});
   const note=text=>blocks.push({type:"note",text});
-  const result=()=>intervals.length?math(intervals.map((v,i)=>[i?"∪":"x∈",...intervalTokens([v])])):note("Решений нет.");
+  const result=()=>intervals.length?math(intervals.map((v,i)=>[i?"∪":"x∈",...intervalTokens([v])]),false,true):note("Решений нет.");
   if(q.id>=129){intervals=parseIntervals(imageResults[q.id]);const matches=q.options.map((o,i)=>same(quadratic(o.tokens).intervals,intervals)?i+1:0).filter(Boolean);if(matches.length!==1||matches[0]!==q.answer)throw Error("reverse #"+q.id);
    const target=q.options[answer-1].tokens,k=quadratic(target);
    note("Считываем с числовой прямой границы и тип точек.");
    blocks.push({type:"line",sets:[intervals],intervals,bounds:k.roots});result();
    const [l,h]=k.roots;note("Границы — корни квадратного трёхчлена.");
-   math(k.b===0?[[{base:["x"],sup:["2"]},"=", ...numberParts(h*h)],["x₁=", ...numberParts(l),"; x₂=", ...numberParts(h)]]:[["x(x-"+dec(h)+")=0"],["x₁=0; x₂=", ...numberParts(h)]]);
+   math(k.b===0?[[{base:["x"],sup:["2"]},"=", ...numberParts(h*h)],["x₁=", ...numberParts(l)],["x₂=", ...numberParts(h)]]:[["x(x-"+dec(h)+")=0"],["x₁=0"],["x₂=", ...numberParts(h)]]);
    note("Ветви параболы направлены вверх. Выбираем знак, соответствующий отмеченным промежуткам.");
    blocks.push({type:"parabola",...k});math([target]);
   }else if(q.id<=12){const s=linear(q.tokens);intervals=s.intervals;math(s.rows,true);if(s.negative)note("При делении на отрицательное число знак неравенства меняется.");blocks.push({type:"line",sets:[intervals],intervals,bounds:[s.root]});result();
@@ -56,8 +56,8 @@
   }else{const k=quadratic(q.tokens);intervals=k.intervals;const [l,h]=k.roots;math([q.tokens]);note("Находим корни.");
    if(k.product){const first=-Number(k.product[1]),second=-Number(k.product[2]);math([["x"+k.product[1]+"=0"],["x=", ...numberParts(first)]],true);math([["x"+k.product[2]+"=0"],["x=", ...numberParts(second)]],true);
     blocks.push({type:"line",sets:[intervals],intervals,bounds:k.roots,signs:["+", "−", "+"]});
-   }else if(k.b===0){const square=-k.c/k.a;const a=k.a===1?"":dec(k.a);const stages=[[...toTokens(a+"x^2="+dec(-k.c))]];if(k.a!==1)stages.push([{base:["x"],sup:["2"]},"=", ...numberParts(square)]);stages.push(["x₁=", ...numberParts(l),"; x₂=", ...numberParts(h)]);math(stages,true);note("a="+dec(k.a)+">0 — ветви параболы направлены вверх.");blocks.push({type:"parabola",...k});
-   }else{math([["x("+dec(k.b)+"-x)=0"],["x₁=0; x₂=", ...numberParts(h)]],true);note("a="+dec(k.a)+"<0 — ветви параболы направлены вниз.");blocks.push({type:"parabola",...k});}
+   }else if(k.b===0){const square=-k.c/k.a;const a=k.a===1?"":dec(k.a);const stages=[[...toTokens(a+"x^2="+dec(-k.c))]];if(k.a!==1)stages.push([{base:["x"],sup:["2"]},"=", ...numberParts(square)]);stages.push(["x₁=", ...numberParts(l)],["x₂=", ...numberParts(h)]);math(stages,true);note("a="+dec(k.a)+" — ветви параболы направлены вверх.");blocks.push({type:"parabola",...k});
+   }else{math([["x("+dec(k.b)+"-x)=0"],["x₁=0"],["x₂=", ...numberParts(h)]],true);note("a="+dec(k.a)+" — ветви параболы направлены вниз.");blocks.push({type:"parabola",...k});}
    note("Выбираем промежутки со знаком «"+(positive(k.o)?"+":"−")+"»"+(closed(k.o)?", включая корни.":", не включая корни."));result();
   }
   if(q.id<129){const opt=q.options[q.answer-1],expected=opt.image?parseIntervals(imageResults[q.id]):parseIntervals(plain(opt.tokens));if(!same(expected,intervals))throw Error("answer mismatch #"+q.id+" "+JSON.stringify(intervals));}
@@ -100,7 +100,7 @@
  }
  function mathBox(tokens){const box=el("div","task13-math"),m=renderMath13(tokens);m.setAttribute("display","inline");box.append(m);return box;}
  function reset(){root.hidden=true;panel.hidden=true;btn.setAttribute("aria-expanded","false");btn.textContent="Показать решение";panel.replaceChildren();if(typeof sequence13==="undefined"||typeof renderMath13!=="function")return;const q=sequence13[index13];if(!q)return;try{const s=build(q);panel.append(el("h3","","Решение"));for(const b of s.blocks){
-   if(b.type==="math"){const group=el("div","task13-chain");b.rows.forEach((r,i)=>{const unit=el("div","task13-unit");if(i&&b.arrows)unit.append(el("span","task13-arrow","⇒"));unit.append(mathBox(r));group.append(unit);});panel.append(group);}
+   if(b.type==="math"){const group=el("div","task13-chain"+(b.result?" task13-result":""));b.rows.forEach(r=>group.append(mathBox(r)));panel.append(group);}
    else if(b.type==="note")panel.append(el("p","task13-note",b.text));
    else{const graph=el("div","task13-graph");graph.append(b.type==="line"?numberLine(b):parabola(b));panel.append(graph);}
   }panel.append(el("div","task6-final","Ответ: "+s.answer));root.hidden=false;}catch(e){console.warn("Task 13 solution unavailable",e.message);}}
