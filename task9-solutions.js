@@ -14,7 +14,7 @@
  const combine=terms=>[{kind:'x',v:sum(terms,'x')},{kind:'c',v:sum(terms,'c')}];
  const negate=terms=>terms.map(t=>({...t,v:-t.v}));
  const equation=(l,r)=>termsText(l)+'='+termsText(r);
- function build(q){const source=q.tokens.map(t=>typeof t==='string'?t:t.base?.join('')+'^'+t.exp?.join('')).join('').replace(/\s/g,'').replace(/−/g,'-');let rows=[q.tokens],answer,method='',choice='';
+ function build(q){const source=q.tokens.map(t=>typeof t==='string'?t:t.base?.join('')+'^'+t.exp?.join('')).join('').replace(/\s/g,'').replace(/−/g,'-');let rows=[q.tokens],answer,method='',choice='',coefficients=null;
   const add=(...t)=>{if(JSON.stringify(rows.at(-1))!==JSON.stringify(t))rows.push(t);};
   if(q.direction==='single'){
    const sides=source.split('=');if(sides.length!==2)throw Error('Invalid equation');let L=parseTerms(sides[0]),R=parseTerms(sides[1]);let l=L.terms,r=R.terms;
@@ -29,14 +29,14 @@
    else if(match=/^(\d*)x\^2([+-]\d+)x([+-]\d+)=0$/.exec(source)){
     const a=Number(match[1]||1),b=Number(match[2]),c=Number(match[3]),D=b*b-4*a*c,d=Math.sqrt(D);if(D<0||!Number.isInteger(d))throw Error('Unexpected discriminant');roots=[(-b-d)/(2*a),(-b+d)/(2*a)];
     if(a===1){method='Теорема Виета';add(sub(1),'+',sub(2),'='+fmt(-b));add(sub(1),sub(2),'='+fmt(c));}
-    else{method='Дискриминант';add('D=',pow('b'),'−4ac');add('D=',pow('('+fmt(b)+')'),'−4·'+fmt(a)+'·'+fmt(c)+'='+fmt(D));add(sub(1),'=',frac([fmt(-b)+'−'+fmt(d)],[fmt(2*a)]),'='+fmt(roots[0]));add(sub(2),'=',frac([fmt(-b)+'+'+fmt(d)],[fmt(2*a)]),'='+fmt(roots[1]));}
+    else{method='Дискриминант';coefficients={a,b,c};add('D=',pow('b'),'−4ac');add('D=',pow('('+fmt(b)+')'),'−4·'+fmt(a)+'·'+fmt(c)+'='+fmt(D));add(sub(1),'=',frac([fmt(-b)+'−'+fmt(d)],[fmt(2*a)]),'='+fmt(roots[0]));add(sub(2),'=',frac([fmt(-b)+'+'+fmt(d)],[fmt(2*a)]),'='+fmt(roots[1]));}
     for(const x of roots)if(Math.abs(a*x*x+b*x+c)>1e-8)throw Error('Invalid quadratic result');
    }else throw Error('Unsupported quadratic '+source);
    roots.sort((a,b)=>a-b);if(method!=='Дискриминант')add(sub(1),'='+fmt(roots[0])+',  ',sub(2),'='+fmt(roots[1]));answer=q.direction==='min'?roots[0]:roots[1];choice=q.direction==='min'?'Выбираем меньший корень.':'Выбираем больший корень.';
   }else throw Error('Unsupported direction');
   // Never publish a generated solution whose result disagrees with the saved answer.
   if(!Number.isFinite(answer)||Math.abs(answer-number(q.answer))>1e-9)throw Error('Answer mismatch #'+q.id);
-  return {rows,answer:fmt(answer),method,choice};
+  return {rows,answer:fmt(answer),method,choice,coefficients};
  }
  if(typeof module!=='undefined'&&module.exports){module.exports={build};return;}
  const feedback=document.getElementById('feedback9'),formula=document.getElementById('formula9');if(!feedback||!formula)return;
@@ -44,8 +44,42 @@
  const root=el('section','task6-help');root.id='task9-help';root.hidden=true;root.setAttribute('aria-label','Решение уравнения');
  const controls=el('div','task6-help-controls'),btn=el('button','task6-help-btn task6-help-primary','Показать решение'),panel=el('div','task6-solution');panel.id='task9-solution';panel.hidden=true;btn.type='button';btn.setAttribute('aria-controls',panel.id);btn.setAttribute('aria-expanded','false');
  btn.onclick=()=>{panel.hidden=!panel.hidden;btn.setAttribute('aria-expanded',String(!panel.hidden));btn.textContent=panel.hidden?'Показать решение':'Скрыть решение';};controls.append(btn);root.append(controls,panel);feedback.after(root);
+ // Equations on different steps are linked by implication, not by an extra equals sign.
+ function mathBox(tokens,cls=''){const box=el('div','task9-math'+(cls?' '+cls:'')),m=renderMath8(tokens);m.setAttribute('display','inline');box.append(m);return box;}
+ function lineGroup(cls=''){return el('div','task9-rows'+(cls?' '+cls:''));}
+ function appendEquations(group,rows,arrows=false){rows.forEach((tokens,i)=>{const unit=el('div','task9-unit');if(arrows&&i)unit.append(el('span','task9-arrow','⇒'));unit.append(mathBox(tokens));group.append(unit);});}
+ // The numeric discriminant and each root have their own mathematical equality chain.
+ function equalityChain(group,tokens,firstSeparator=false){
+   let segment=[];const flush=()=>{if(segment.length){group.append(mathBox(segment));segment=[];}};
+   if(firstSeparator)segment.push('=');
+   for(const t of tokens){
+     if(typeof t!=='string'){segment.push(t);continue;}
+     const pieces=t.split('=');pieces.forEach((piece,i)=>{if(i){if(segment.length)flush();segment.push('=');}if(piece)segment.push(piece);});
+   }
+   flush();
+ }
  function reset(){root.hidden=true;panel.hidden=true;btn.setAttribute('aria-expanded','false');btn.textContent='Показать решение';panel.replaceChildren();if(typeof sequence9==='undefined'||typeof renderMath8!=='function')return;const q=sequence9[index9];if(!q)return;
-  try{const s=build(q);panel.append(el('h3','','Решение'));if(s.method)panel.append(el('p','task9-method',s.method));const lines=el('div','task9-rows');for(const tokens of s.rows){const box=el('div','task6-math task9-math'),m=renderMath8(tokens);m.setAttribute('display','inline');box.append(m);lines.append(box);}panel.append(lines);if(s.choice)panel.append(el('p','task9-choice',s.choice));panel.append(el('div','task6-final','Ответ: '+s.answer));root.hidden=false;}catch(e){console.warn('Task 9 solution unavailable',e.message);}
+  try{const s=build(q);panel.append(el('h3','','Решение'));
+   if(s.coefficients){
+     panel.append(mathBox(s.rows[0],'task9-original'));if(s.method)panel.append(el('p','task9-method',s.method));
+     const coefficients=lineGroup('task9-coefficients');
+     for(const key of ['a','b','c'])coefficients.append(mathBox([key+'='+fmt(s.coefficients[key])]));
+     panel.append(coefficients);
+     const discriminant=lineGroup('task9-discriminant');discriminant.append(mathBox(s.rows[1]));
+     // Continue D=b^2-4ac with its substituted expression, omitting the repeated D=.
+     const numeric=s.rows[2].slice();numeric[0]=numeric[0].replace(/^D=/,'');
+     equalityChain(discriminant,numeric,true);panel.append(discriminant);
+     const rootFormula=lineGroup('task9-root-formula');rootFormula.append(mathBox([sub('1,2'),'=',frac(['−b±',{rad:['D']}],['2a'])]));
+     panel.append(rootFormula);
+     const roots=lineGroup('task9-roots');for(const tokens of s.rows.slice(3)){const group=lineGroup('task9-root-chain');group.append(mathBox(tokens));roots.append(group);}panel.append(roots);
+   }else if(s.method){
+     panel.append(mathBox(s.rows[0],'task9-original'));panel.append(el('p','task9-method',s.method));
+     const lines=lineGroup();appendEquations(lines,s.rows.slice(1));panel.append(lines);
+   }else{
+     const lines=lineGroup();appendEquations(lines,s.rows,true);panel.append(lines);
+   }
+   if(s.choice)panel.append(el('p','task9-choice',s.choice));panel.append(el('div','task6-final','Ответ: '+s.answer));root.hidden=false;
+  }catch(e){console.warn('Task 9 solution unavailable',e.message);}
  }
  new MutationObserver(reset).observe(formula,{childList:true});reset();
 })();
