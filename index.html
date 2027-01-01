@@ -3563,6 +3563,67 @@ html[data-theme=dark] #task13-solution{--task13-blue:#65d2f3;--task13-surface:va
 #task9-solution .task9-roots{gap:3px}
 #task13-solution .task13-result{gap:4px}
 </style>
+<style id="task14-solutions-style">
+#task14-help{margin:16px 0 0;min-width:0;color:var(--ink)}#task14-help[hidden],#task14-help [hidden]{display:none!important}
+#task14-solution{--task14-blue:#087fa5;--task14-soft:#e5f4fa;--task14-border:#b9dbe7}
+html[data-theme=dark] #task14-solution{--task14-blue:#65d2f3;--task14-soft:#203e49;--task14-border:#386b7b}
+#task14-solution .task14-note{font-size:15px;line-height:1.55;margin:9px 0 7px;color:var(--ink)}
+#task14-solution .task14-caption{font-size:13px;color:var(--muted);margin:4px 0}
+#task14-solution .task14-diagram{margin:8px 0 12px;min-width:0;max-width:100%}
+#task14-solution .task14-grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:7px;max-width:760px}
+#task14-solution .task14-card{border:1px solid var(--line);border-radius:8px;background:var(--white);text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:0;min-height:54px;padding:7px 5px}
+#task14-solution .task14-label{font-size:12px;line-height:1.3;color:var(--muted);white-space:nowrap;display:block}
+#task14-solution .task14-value{font-size:17px;font-weight:650;line-height:1.45;white-space:nowrap;color:var(--ink)}
+#task14-solution .task14-highlight{background:var(--task14-soft);border-color:var(--task14-border)}
+#task14-solution .task14-highlight .task14-value{color:var(--task14-blue)}
+#task14-solution .task14-timeline{display:flex;flex-wrap:wrap;gap:8px 7px;align-items:stretch}
+#task14-solution .task14-timeline-unit{display:flex;gap:6px;align-items:center;flex:0 0 auto;min-width:0;max-width:100%}
+#task14-solution .task14-timeline-unit .task14-card{min-width:72px;padding:7px 8px}
+#task14-solution .task14-transition{display:flex;flex-direction:column;align-items:center;color:var(--task14-blue);font-size:12px;line-height:1.15}
+#task14-solution .task14-arrow{font-size:21px}
+#task14-solution .task14-table-wrap{max-width:440px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+#task14-solution .task14-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px;line-height:1.5;text-align:center}
+#task14-solution .task14-table th{font-weight:650;background:var(--task14-soft);color:var(--ink)}
+#task14-solution .task14-table td,#task14-solution .task14-table th{padding:7px 5px;border-bottom:1px solid var(--line)}
+#task14-solution .task14-table tr:last-child td{border-bottom:0}
+#task14-solution .task14-table td:nth-child(3),#task14-solution .task14-table th:nth-child(3){border-left:1px solid var(--line)}
+#task14-solution .task14-bars{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:8px 5px;max-width:760px}
+#task14-solution .task14-bar-cell{min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center}
+#task14-solution .task14-bar-axis{height:94px;width:100%;border-bottom:1px solid var(--muted);display:flex;align-items:flex-end;justify-content:center}
+#task14-solution .task14-bar-fill{width:65%;max-width:38px;min-width:10px;border-radius:4px 4px 0 0;background:var(--task14-blue);position:relative}
+#task14-solution .task14-bar-value{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px;line-height:1.3;padding-bottom:3px;color:var(--ink);font-weight:600}
+#task14-solution .task14-bar-cell .task14-label{margin-top:5px}
+#task14-solution .task14-bar-end .task14-bar-value{color:var(--task14-blue)}
+#task14-solution .task14-bounces{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:6px;max-width:850px}
+#task14-solution .task14-bounce{display:flex;flex-direction:column;align-items:center;min-width:0;padding:4px 2px 6px;border:1px solid transparent;border-radius:6px}
+#task14-solution .task14-bounce.task14-highlight{border-color:var(--task14-border)}
+#task14-solution .task14-bounce-plot{display:block;width:100%;height:auto;color:var(--ink)}
+#task14-solution .task14-bounce .task14-value{font-size:14px}
+#task14-solution .task14-bounce .task14-label{font-size:11px}
+#task14-solution .task14-arithmetic{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;min-width:0;margin:7px 0 10px;font-size:19px;font-family:Cambria,"Times New Roman",serif;line-height:1.4}
+#task14-solution .task14-arithmetic>span{white-space:nowrap}
+#task14-solution .task14-calculation-result{font-weight:650}
+#task14-solution .task6-final{margin-top:12px}
+@media(max-width:600px){
+ #task14-solution .task14-grid,#task14-solution .task14-bars,#task14-solution .task14-bounces{grid-template-columns:repeat(var(--mobile-cols),minmax(0,1fr));gap:6px}
+ #task14-solution .task14-card{min-height:49px;padding:6px 3px}
+ #task14-solution .task14-value{font-size:16px}
+ #task14-solution .task14-label{font-size:11px}
+ #task14-solution .task14-arithmetic{font-size:18px;gap:4px}
+ #task14-solution .task14-bounce .task14-value{font-size:12px}
+ #task14-solution .task14-bounce .task14-label{font-size:10px}
+ #task14-solution .task14-bar-value{font-size:11px}
+ #task14-solution .task14-note{font-size:14px}
+}
+@media(max-width:350px){#task14-solution .task14-bounce .task14-value{font-size:11px}#task14-solution .task14-bounce .task14-label{font-size:9px}#task14-solution .task14-arithmetic{font-size:17px}}
+@media(max-width:600px){
+ #task14-solution .task14-timeline-rows{gap:7px 4px}
+ #task14-solution .task14-timeline-rows .task14-timeline-unit{gap:3px}
+ #task14-solution .task14-timeline-rows .task14-card{min-width:52px;padding:5px 4px}
+ #task14-solution .task14-timeline-rows .task14-arrow{font-size:17px}
+}
+@media(max-width:350px){#task14-solution .task14-bars{gap:5px 3px}}
+</style>
 </head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -4285,7 +4346,7 @@ window.OGEPageRestorePending=!!savedPagePosition;if(!savedPagePosition)window.OG
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!dropdown.hidden){event.preventDefault();setOpen(false,true);}});
   menu.addEventListener("focusout",event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
 })();
-</script><script src="theory-prototypes.js?v=20261231-pdf2"></script><script src="challenge-mobile.js?v=20261231-day-result2"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-history1"></script><script src="homework-notifications.js?v=20261231-unseen-notes1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261230-favrestore1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="task9-solutions.js?v=20270101-vertical3"></script><script src="task10-solutions.js?v=20270101-probability1"></script><script src="task11-solutions.js?v=20270101-graphs1"></script><script src="task12-solutions.js?v=20270101-formulas1"></script><script src="task13-solutions.js?v=20270101-vertical2"></script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script><script src="student-activity.js?v=20261229-activity1"></script><script src="back-navigation.js?v=20261231-no-flashcards1"></script>
+</script><script src="theory-prototypes.js?v=20261231-pdf2"></script><script src="challenge-mobile.js?v=20261231-day-result2"></script><script src="practice-prototypes.js?v=20261229-mastery1"></script><script src="practice-type-picker.js?v=20261229-history1"></script><script src="homework-notifications.js?v=20261231-unseen-notes1"></script><script src="practice-mastery.js?v=20261229-mastery1"></script><script src="practice-resume.js?v=20261229-resume1"></script><script src="page-position-challenge.js?v=20261230-favrestore1"></script><script>document.getElementById("practiceNav")?.addEventListener("click",event=>{if(event.isTrusted){document.querySelector('#practiceView>section[id^=fipi][id$=Workspace]:not([hidden]) .workspace-head .close')?.click();}});</script><script src="task7-solutions.js?v=20261229-root4"></script><script src="task9-solutions.js?v=20270101-vertical3"></script><script src="task10-solutions.js?v=20270101-probability1"></script><script src="task11-solutions.js?v=20270101-graphs1"></script><script src="task12-solutions.js?v=20270101-formulas1"></script><script src="task13-solutions.js?v=20270101-vertical2"></script><script src="task14-solutions.js?v=20270101-visual1"></script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script><script src="student-activity.js?v=20261229-activity1"></script><script src="back-navigation.js?v=20261231-no-flashcards1"></script>
 <script src="lesson-notes.js?v=20261229-notenotice1"></script>
 <script src="teacher-dashboard.js?v=20261230-weakhw1"></script>
 <script src="student-dashboard.js?v=20261231-logout-back1"></script>
