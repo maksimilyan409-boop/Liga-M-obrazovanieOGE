@@ -5809,6 +5809,52 @@ for(let n=1;n<=5;n++){
  new MutationObserver(reset).observe(label,{childList:true,characterData:true,subtree:true});reset();
 }
 })();
+</script><style>/* The practical topic is selected in the catalogue. It stays fixed until returning there. */
+#practiceView .practical-fixed-topic .practice-type-choice,
+#practiceView .practical-fixed-topic .practical-variant-select,
+#practiceView .practical-fixed-topic .practice-ui-counter [id^="label"]{display:none!important}
+#practiceView .practical-fixed-topic .practical-fixed-topic-name{display:block;color:var(--ink);font-size:15px;line-height:1.35;font-weight:700;min-width:0;overflow-wrap:anywhere;cursor:default}
+#practiceView .practical-fixed-topic .practical-fixed-task-label{display:block;color:var(--muted);font-size:13px;font-weight:600;line-height:1.35}
+#practiceView .practical-fixed-topic .practical-fixed-task-label[hidden]{display:none!important}
+#practiceView .practical-fixed-topic .practice-ui-counter .task-switch-meta{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:flex-start!important;justify-content:center!important;gap:4px;min-width:0;flex:1}
+#practiceView .practical-fixed-topic .practice-ui-counter :is(#counter1,#counter2,#counter3,#counter4,#counter5){display:inline!important;color:var(--muted);font-size:12px;line-height:1.3}
+@media(max-width:600px){
+ #practiceView .practical-fixed-topic .practical-fixed-topic-name{font-size:13px}
+ #practiceView .practical-fixed-topic .practical-fixed-task-label{font-size:12px}
+}
+</style><script>(function(){
+'use strict';
+const get=id=>document.getElementById(id);
+for(let n=1;n<=5;n++){
+ const w=get('fipi'+n+'Workspace'),label=get('label'+n),counter=get('counter'+n);
+ if(!w||!label||!counter)continue;
+ w.classList.add('practical-fixed-topic');
+ const choice=w.querySelector('.practice-type-choice'),name=choice?.querySelector('.practice-type-choice-name');
+ if(choice&&name){
+  const title=document.createElement('strong');title.className='practical-fixed-topic-name';
+  choice.before(title);choice.hidden=true;choice.disabled=true;choice.tabIndex=-1;choice.setAttribute('aria-hidden','true');
+  const paint=()=>{title.textContent=name.textContent;};new MutationObserver(paint).observe(name,{childList:true,subtree:true,characterData:true});paint();
+ }
+ const clean=document.createElement('span');clean.className='practical-fixed-task-label';
+ label.after(clean);label.setAttribute('aria-hidden','true');
+ const variant=w.querySelector('.practical-variant-select');
+ if(variant){variant.hidden=true;variant.tabIndex=-1;variant.setAttribute('aria-hidden','true');}
+ function paintLabel(){
+  const title=label.textContent.replace(/\s*[·—–-]\s*вариант\s*\d+\s*$/iu,'').trim();
+  if(clean.textContent!==title)clean.textContent=title;
+  clean.hidden=!title;
+  if(variant&&!variant.disabled)variant.disabled=true;
+  const review=w.classList.contains('mistake-review-workspace')||w.classList.contains('favorite-review-workspace');
+  if(!review){
+   const prev=get('previous'+n),next=get('next'+n);
+   if(prev&&prev.textContent==='Предыдущий вариант')prev.textContent='Предыдущее задание';
+   if(next&&next.textContent==='Следующий вариант')next.textContent='Следующее задание';
+  }
+ }
+ new MutationObserver(paintLabel).observe(label,{childList:true,subtree:true,characterData:true});
+ new MutationObserver(paintLabel).observe(w,{attributes:true,attributeFilter:['hidden','class']});paintLabel();
+}
+})();
 </script></body></html>
 
 
