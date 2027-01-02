@@ -17,8 +17,11 @@ clearAccountHash();
 document.addEventListener('click',e=>{if(e.isTrusted)accountUserInteracted=true;},{capture:true});
 
 function clearCloudSession(){const current=sessionStorage.getItem(cloudSessionKey);try{const remembered=readRememberedLogin();if(remembered&&remembered.token===current)localStorage.removeItem(rememberedLoginKey);}catch{}sessionStorage.removeItem(cloudSessionKey);sessionStorage.removeItem(cloudUserKey);}
-function saveRememberedLogin(d,remember){try{if(remember){localStorage.setItem(rememberedLoginKey,JSON.stringify({token:d.token,user:d.user,expires:Date.now()+8*3600000}));}else localStorage.removeItem(rememberedLoginKey);}catch{}}
-const api=async(path,data)=>{if(!window.OGE_CLOUD_ENDPOINT)throw Error('Облачная база ещё не подключена');const [action,query='']=path.split('?');let url=new URL(window.OGE_CLOUD_ENDPOINT);url.searchParams.set('action',action);for(const [k,v] of new URLSearchParams(query))url.searchParams.set(k,v);const token=sessionStorage.getItem(cloudSessionKey);const headers={...(token?{Authorization:'Bearer '+token}:{}),...(data===undefined?{}:{'Content-Type':'application/json'})};const r=await fetch(url,{method:data===undefined?'GET':'POST',headers,cache:'no-store',...(data===undefined?{}:{body:JSON.stringify(data)})});const result=await r.json();if(!r.ok){const e=Error(result.error||'Ошибка сервера');e.status=r.status;throw e;}return result;};
+function saveRememberedLogin(d,remember){try{if(d.user.role==='student'||remember){const record=JSON.stringify({token:d.token,user:d.user,expires:Number.isFinite(d.expires)?d.expires:Date.now()+8*3600000});if(localStorage.getItem(rememberedLoginKey)!==record)localStorage.setItem(rememberedLoginKey,record);}else localStorage.removeItem(rememberedLoginKey);}catch{}}
+let sessionReloading=false;
+function expireCloudSession(){if(sessionReloading)return;sessionReloading=true;clearCloudSession();location.reload();}
+window.addEventListener('storage',e=>{if(e.key!==rememberedLoginKey&&e.key!==null)return;try{const old=JSON.parse(e.oldValue||'null'),next=JSON.parse(e.newValue||'null');if(old?.token===sessionStorage.getItem(cloudSessionKey)&&next?.token!==old.token){sessionStorage.removeItem(cloudSessionKey);sessionStorage.removeItem(cloudUserKey);if(!sessionReloading){sessionReloading=true;location.reload();}}}catch{}});
+const api=async(path,data)=>{if(!window.OGE_CLOUD_ENDPOINT)throw Error('Облачная база ещё не подключена');const [action,query='']=path.split('?');let url=new URL(window.OGE_CLOUD_ENDPOINT);url.searchParams.set('action',action);for(const [k,v] of new URLSearchParams(query))url.searchParams.set(k,v);const token=sessionStorage.getItem(cloudSessionKey);const headers={...(token?{Authorization:'Bearer '+token}:{}),...(data===undefined?{}:{'Content-Type':'application/json'})};const r=await fetch(url,{method:data===undefined?'GET':'POST',headers,cache:'no-store',...(data===undefined?{}:{body:JSON.stringify(data)})});const result=await r.json();if(!r.ok){const e=Error(result.error||'Ошибка сервера');e.status=r.status;if(r.status===401&&token&&action!=='login'&&action!=='logout')expireCloudSession();throw e;}return result;};
 function accountText(id,value){$(id).textContent=value;}
 let sending=null,flushTimer=0,retryDelay=1000,batchSupported=true;
 function pendingEvents(){try{const q=JSON.parse(practiceStorage.getItem(pendingKey)||'[]');return Array.isArray(q)?q:[];}catch{return [];}}
@@ -53,4 +56,19 @@ $('logoutBtn').onclick=async()=>{try{await flushEvents();try{await api('logout',
 $('studentForm').onsubmit=async e=>{e.preventDefault();try{const d=await api('students',{alias:$('studentAlias').value});$('studentAlias').value='';$('issuedCode').hidden=false;accountText('issuedAlias',d.alias);accountText('issuedValue',d.code);loadStudents();}catch(e){accountText('accountMessage',e.message);}};
 $('copyCode').onclick=async()=>{try{await navigator.clipboard.writeText($('issuedValue').textContent);accountText('accountMessage','Код скопирован');}catch(e){accountText('accountMessage','Скопируйте код вручную');}};
 $('refreshStudents').onclick=loadStudents;$('refreshProgress').onclick=loadProgress;
-window.OGEAccountReady=api('me').then(d=>{if(accountScope&&!d.user){clearCloudSession();location.reload();return;}if(d.user&&d.user.id!==accountScope){sessionStorage.setItem(cloudUserKey,JSON.stringify(d.user));const remembered=readRememberedLogin();if(remembered&&remembered.token===sessionStorage.getItem(cloudSessionKey)){try{localStorage.setItem(rememberedLoginKey,JSON.stringify({...remembered,user:d.user}));}catch{}}location.reload();return;}signedIn=d.user;refreshAccount();if(!accountRestoreAtBoot&&!accountUserInteracted&&(accountIntent===d.user?.id||accountDeepLink))$('accountNav').click();}).catch(()=>{accountText('accountStatus','Сервер личных кабинетов недоступен');});
+let accountBootFailed=false;
+const bootToken=sessionStorage.getItem(cloudSessionKey);
+if(bootToken)$('loginPanel').hidden=true;
+window.OGEAccountReady=api('me').then(d=>{
+ if(bootToken&&!d.user){expireCloudSession();return;}
+ if(d.user){
+   const remembered=readRememberedLogin();
+   if(d.user.role==='student'||remembered?.token===bootToken)saveRememberedLogin({user:d.user,token:bootToken,expires:d.expires??remembered?.expires},true);
+   if(d.user.id!==accountScope){sessionStorage.setItem(cloudUserKey,JSON.stringify(d.user));location.reload();return;}
+   sessionStorage.setItem(cloudUserKey,JSON.stringify(d.user));
+ }
+ signedIn=d.user;refreshAccount();if(!accountRestoreAtBoot&&!accountUserInteracted&&(accountIntent===d.user?.id||accountDeepLink))$('accountNav').click();
+}).catch(()=>{accountBootFailed=true;accountText('accountStatus','Сервер личных кабинетов недоступен. Вход сохранён.');if(!bootToken)$('loginPanel').hidden=false;});
+window.addEventListener('online',()=>{if(accountBootFailed&&bootToken&&!sessionReloading){sessionReloading=true;location.reload();}});
+let lastAccountRetry=Date.now();
+window.addEventListener('focus',()=>{if(accountBootFailed&&bootToken&&!sessionReloading&&Date.now()-lastAccountRetry>30000){lastAccountRetry=Date.now();sessionReloading=true;location.reload();}});
