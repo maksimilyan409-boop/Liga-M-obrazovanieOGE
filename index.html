@@ -3880,6 +3880,35 @@ html[data-theme="dark"] .task24-solution{--task24-blue:#75cde9;--task24-bg:#1c25
 @media(max-width:350px){.task24-equation{font-size:16px}.task24-final{font-size:16px}.task24-diagram-head button{font-size:.76rem;padding:5px 7px}}
 @media(prefers-reduced-motion:reduce){.task24-stage,.task24-progress-fill{transition:none}}
 
+</style><style id="task25-solutions-style">
+/* №25 — written solution and progressive geometric constructions */
+.task25-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0}
+.task25-actions button{margin:0!important}
+.task25-solution{--task25-blue:#087da1;--task25-bg:#fff;--task25-grid:#dce4e8;min-width:0;max-width:100%;overflow-wrap:anywhere}
+html[data-theme="dark"] .task25-solution{--task25-blue:#75cde9;--task25-bg:#1c2530;--task25-grid:#3b4b58}
+.task25-solution .task25-note{margin:14px 0 7px;line-height:1.55}
+.task25-equation{display:flex;align-items:center;min-width:0;max-width:100%;margin:3px 0;padding:6px 0;font-size:23px;line-height:1.55;overflow-x:auto;scrollbar-width:thin}
+.task25-equation math,.task25-final math{font-size:1em;flex:none;white-space:nowrap;max-width:none}
+.task25-diagram{border:1px solid var(--task25-grid);border-radius:11px;padding:12px;margin:12px 0 18px;max-width:560px;box-sizing:border-box}
+.task25-diagram-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.task25-diagram-head button,.task25-controls button{font-size:.84rem;padding:7px 10px;min-height:34px}
+.task25-svg{display:block;width:100%;height:auto;max-height:430px;margin:2px auto 8px;overflow:visible}
+.task25-stage{opacity:0;transition:opacity .45s ease}
+.task25-stage.task25-visible{opacity:1}
+.task25-step-status{font-size:.82rem;display:block;margin:6px 0;color:var(--task25-blue);font-weight:550}
+.task25-progress{height:4px;border-radius:4px;background:var(--task25-grid);overflow:hidden}
+.task25-progress-fill{height:100%;background:var(--task25-blue);border-radius:4px;transition:width .3s ease}
+.task25-step-description{font-size:.9rem;line-height:1.5;min-height:2.9em;margin:8px 0 10px}
+.task25-controls{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.task25-controls .task25-play{flex:1 1 190px;background:var(--task25-blue);color:var(--task25-bg);border-color:var(--task25-blue);font-weight:600}
+.task25-controls button:disabled{opacity:.42;cursor:default}
+.task25-controls button:not(.task25-play){min-width:36px}
+.task25-final{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:16px;min-width:0;line-height:1.5;font-size:20px}
+.task25-diagram-body[hidden],.task25-solution[hidden],#task25-help[hidden],#showSolution25[hidden]{display:none!important}
+@media(max-width:600px){.task25-diagram{padding:9px}.task25-equation{font-size:19px;padding:5px 0}.task25-final{font-size:18px}.task25-controls .task25-play{flex-basis:100%}.task25-controls button:not(.task25-play){flex:1}.task25-step-description{font-size:.84rem}.task25-actions button{flex:1 1 auto}}
+@media(max-width:350px){.task25-equation{font-size:16px}.task25-final{font-size:16px}.task25-diagram-head button{font-size:.76rem;padding:5px 7px}}
+@media(prefers-reduced-motion:reduce){.task25-stage,.task25-progress-fill{transition:none}}
+
 </style></head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -5356,6 +5385,268 @@ function fit(){if(panel.hidden)return;for(const e of panel.querySelectorAll('.ta
 function toggle(open){panel.hidden=!open;button.textContent=open?'Скрыть решение':'Показать решение';button.setAttribute('aria-expanded',String(open));if(open)fit();else active?.stop();}
 button.onclick=()=>toggle(panel.hidden);window.addEventListener('resize',fit,{passive:true});
 function reset(){active?.stop();active=null;toggle(false);panel.replaceChildren();root.hidden=button.hidden=true;if(typeof sequence24==='undefined')return;const q=sequence24[index24];if(!q)return;root.hidden=button.hidden=false;try{const s=build(q);panel.append(el('h3','','Доказательство'));active=diagram(s);panel.append(active.wrap);for(const b of s.blocks){if(b.type==='note')panel.append(el('p','task24-note',b.text));else panel.append(equation(b.text));}const final=el('div','task6-final task24-final');final.append(el('strong','','Что и требовалось доказать.'));panel.append(final);}catch(e){panel.replaceChildren(el('h3','','Решение'),el('p','task24-note','Не удалось построить решение. Обновите страницу.'));console.warn('Task 24 solution unavailable',q.id,e.message);}}
+new MutationObserver(reset).observe(label,{childList:true,characterData:true,subtree:true});if(workspace)new MutationObserver(()=>{if(workspace.hidden)active?.stop();}).observe(workspace,{attributes:true,attributeFilter:['hidden']});reset();
+})();
+
+</script><script id="task25-solutions-inline">
+(()=>{
+'use strict';
+const N=x=>String(+Number(x).toFixed(10)).replace('-', '−').replace('.',','),gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a)||1;
+const frac=(a,b)=>'('+a+')/('+b+')';
+function rational(a,b){const g=gcd(a,b);a/=g;b/=g;let d=b;while(d%2===0)d/=2;while(d%5===0)d/=5;return d===1?N(a/b):frac(N(a),N(b));}
+function radical(n,r,d=1){for(let k=Math.floor(Math.sqrt(r));k>=2;k--)if(r%(k*k)===0){n*=k;r/=k*k;break;}const g=gcd(n,d);n/=g;d/=g;const s=(n===1&&r!==1?'':String(n))+(r===1?'':'√'+r);return d===1?s:frac(s,d);}
+const P=(x,y)=>[x,y],add=(a,b)=>P(a[0]+b[0],a[1]+b[1]),sub=(a,b)=>P(a[0]-b[0],a[1]-b[1]),mul=(a,k)=>P(a[0]*k,a[1]*k),dot=(a,b)=>a[0]*b[0]+a[1]*b[1],norm=a=>Math.hypot(...a),unit=a=>mul(a,1/norm(a)),mix=(a,b,t)=>add(a,mul(sub(b,a),t)),mid=(a,b)=>mix(a,b,.5),project=(p,a,b)=>add(a,mul(sub(b,a),dot(sub(p,a),sub(b,a))/dot(sub(b,a),sub(b,a)))),polar=(r,a)=>P(r*Math.cos(a*Math.PI/180),r*Math.sin(a*Math.PI/180));
+function center(a,b,c){const d=2*(a[0]*(b[1]-c[1])+b[0]*(c[1]-a[1])+c[0]*(a[1]-b[1])),a2=dot(a,a),b2=dot(b,b),c2=dot(c,c);return P((a2*(b[1]-c[1])+b2*(c[1]-a[1])+c2*(a[1]-b[1]))/d,(a2*(c[0]-b[0])+b2*(a[0]-c[0])+c2*(b[0]-a[0]))/d);}
+function build(q){
+ const id=q.id,raw=q.parts.filter(t=>typeof t==='string').join(''),nums=(raw.match(/\d+(?:,\d+)?/g)||[]).map(x=>Number(x.replace(',','.'))),blocks=[],stages=[],shapes=[];let answer,answerText,stage=0;
+ const note=text=>blocks.push({type:'note',text}),math=(...rows)=>rows.forEach(text=>blocks.push({type:'math',text:String(text)}));
+ const F=frac, n=N, R=radical, fmt=(a,b)=>{if(Number.isInteger(a)&&Number.isInteger(b))return rational(a,b);return n(a/b);};
+ function step(text,fn){stage=stages.length;stages.push(text);fn();}
+ const shape=(kind,data)=>shapes.push({kind,stage,...data});
+ const edges=(ps,closed=true,accent=false,fill=false)=>shape('poly',{ps,closed,accent,fill});
+ const line=(a,b,accent=true,dash=false)=>shape('line',{a,b,accent,dash});
+ const pt=(p,name,dx,dy)=>shape('point',{p,name,dx,dy});
+ const len=(a,b,text,side=1)=>shape('length',{a,b,text:String(text),side});
+ const right=(v,a,b)=>shape('right',{v,a,b});
+ const angle=(v,a,b,text='',r=20,k=1)=>shape('angle',{v,a,b,text,r,n:k});
+ const circle=(o,r)=>shape('circle',{o,r});
+ const equal=(a,b,k=1)=>shape('tick',{a,b,n:k});
+ const result=(x,t=n(x))=>{answer=x;answerText=t;};
+ const cross=(a,b)=>a[0]*b[1]-a[1]*b[0];
+ const intersect=(a,b,c,d)=>add(a,mul(sub(b,a),cross(sub(c,a),sub(d,c))/cross(sub(b,a),sub(d,c))));
+ const tri=(A,B,C)=>{edges([A,B,C]);pt(A,'A',-11,13);pt(B,'B',0,-13);pt(C,'C',12,12);};
+ const quad=(A,B,C,D)=>{edges([A,B,C,D]);pt(A,'A',-11,13);pt(B,'B',-11,-12);pt(C,'C',11,-12);pt(D,'D',11,13);};
+ const degrees=x=>x*180/Math.PI;
+ if(id<=10){
+  const [l]=nums,x=l*3/4,y=l/2,A=P(x,y),B=P(0,0),C=P(2*x,-2*y),D=P(x,-y),K=P(x,0),E=P(l,0),G=P(2*x,0),V=P(2*x,y);
+  step('Строим треугольник ABC, отмечаем середину D стороны BC.',()=>{edges([A,B,C]);pt(A,'A',0,-13);pt(B,'B',-11,0);pt(C,'C',11,13);pt(D,'D',10,10);equal(B,D);equal(D,C);});
+  step('Проводим медиану AD и биссектрису BE. Отмечаем их пересечение K.',()=>{line(A,D);line(B,E);pt(K,'K',-11,-10);pt(E,'E',9,-10);right(K,A,B);angle(B,A,E);angle(B,E,C);});
+  step('AK = KD, проводим CF перпендикулярно продолжению BE.',()=>{equal(A,K,2);equal(K,D,2);line(E,G,true,true);line(G,C);right(G,E,C);pt(G,'F',10,-10);len(A,K,n(y),1);len(K,D,n(y),1);});
+  step('Выделяем подобные прямоугольные треугольники AKE и CFE.',()=>{edges([A,K,E],true,true,true);edges([C,G,E],true,true,true);});
+  step('Для стороны AC проводим горизонталь AV и продолжение CF до V.',()=>{line(A,V,true,true);line(G,V,true,true);pt(V,'V',10,-10);right(V,A,C);});
+  note('Пусть K — точка пересечения AD и BE. В треугольнике ABD отрезок BK является одновременно высотой и биссектрисой, поэтому треугольник ABD равнобедренный, а K — середина AD.');math('AK=KD='+n(l)+':2='+n(y),'AB=BD=DC');
+  note('Опустим CF перпендикулярно продолжению BE. Так как D — середина BC, а DK ∥ CF, DK — средняя линия треугольника BCF.');math('BF=2BK','CF=2DK='+n(l));
+  note('Пусть BK = x. Тогда KE = '+n(l)+' − x, EF = 2x − '+n(l)+'. По построению оба отрезка положительны.');math(n(y)+'<x<'+n(l));
+  note('Прямоугольные треугольники AKE и CFE подобны по вертикальному углу при E и прямому углу.');math(F('KE','EF')+'='+F('AK','CF'),F(n(l)+'−x','2x−'+n(l))+'='+F(1,2),'2('+n(l)+'−x)=2x−'+n(l),n(2*l)+'−2x=2x−'+n(l),'4x='+n(3*l),'x='+n(x));
+  note('Найденное значение удовлетворяет условию. По теореме Пифагора для ABK найдём AB. Для AC проведём через A горизонталь AV до продолжения CF. Тогда AV = BK, VC = AK + CF. По теореме Пифагора для AVC:');math('AB=√('+n(x)+'²+'+n(y)+'²)','AB='+R(l/4,13),'BC=2AB='+R(l/2,13),'AC=√('+n(x)+'²+'+n(3*y)+'²)','AC='+R(3*l/4,5));
+  result([l*Math.sqrt(13)/4,l*Math.sqrt(13)/2,3*l*Math.sqrt(5)/4],'AB='+R(l/4,13)+'; BC='+R(l/2,13)+'; AC='+R(3*l/4,5));
+ }else if(id<=20){
+  const [p,k,bc]=nums,w=Math.sqrt(p*p-k*k),a=Math.acos(k/p),r=bc*p/(2*w),ab=1.5*r,A=P(0,0),B=P(ab*k/p,ab*w/p),H=P(B[0],0),C=P(B[0]+Math.sqrt(bc*bc-B[1]*B[1]),0),M=mix(B,H,p/(p+k)),O=center(A,B,C);
+  step('Строим треугольник ABC, отмечаем сторону BC.',()=>{tri(A,B,C);len(B,C,n(bc),1);});
+  step('Проводим высоту BH и биссектрису AM.',()=>{line(B,H);line(A,M);pt(H,'H',0,13);pt(M,'M',11,0);right(H,A,B);angle(A,H,M);angle(A,M,B);});
+  step('Отмечаем отношение BM : MH = '+p+' : '+k+'. Строим описанную окружность.',()=>{if(id!==12&&id!==18){len(B,M,n(p),1);len(M,H,n(k),1);}circle(O,r);pt(O,'O',9,-12);line(O,C);});
+  note('Пусть BH — высота, M — точка пересечения биссектрисы угла A с высотой BH. По свойству биссектрисы в прямоугольном треугольнике ABH');math(F('AB','AH')+'='+F('BM','MH')+'='+F(p,k));
+  note('По определению косинуса и основному тригонометрическому тождеству:');math('cos∠A='+F('AH','AB')+'='+F(k,p),'sin∠A=√(1−('+F(k,p)+')²)','sin∠A='+F(w,p));
+  note('По теореме синусов для треугольника ABC:');math(F('BC','sin∠A')+'=2R','R='+F('BC','2sin∠A'),'R='+F(bc,'2·'+F(w,p)),'R='+n(r));result(r);
+ }else if(id<=30){
+  const [ab,ac]=nums,A=P(0,0),C=P(ac,0),B=polar(ab,55+(id%4)*5),D=P(ab*ab/ac,0),O=center(A,B,C),r=norm(sub(O,A)),u=unit(sub(D,B)),t1=add(A,mul(u,-ac*.36)),t2=add(A,mul(u,ac*.36)),v=project(O,B,D);
+  step('Строим треугольник ABC и описанную окружность.',()=>{tri(A,B,C);circle(O,r);pt(O,'O',11,-9);len(A,B,n(ab),1);len(A,C,n(ac),-1);});
+  step('Проводим AO и прямую BD, перпендикулярную AO.',()=>{line(A,O);line(B,D);pt(D,'D',0,13);});
+  step('Проводим касательную в точке A, параллельную BD.',()=>{line(t1,t2,true,true);right(A,O,t2);});
+  step('Отмечаем равные углы и подобные треугольники ABD и ACB.',()=>{angle(B,A,D);angle(C,B,A);edges([A,B,D],true,true,true);});
+  note('Радиус AO перпендикулярен касательной, проведённой в точке A. По условию BD ⟂ AO, значит, BD параллельна этой касательной.');
+  note('По теореме об угле между касательной и хордой AB получаем ∠ABD = ∠ACB. Угол BAD совпадает с углом CAB. Поэтому △ABD ∼ △ACB по двум углам.');math(F('AD','AB')+'='+F('AB','AC'),'AD='+F('AB²','AC'),'AD='+F(n(ab)+'²',ac),'AD='+n(ab*ab/ac));
+  note('Точка D принадлежит стороне AC.');math('CD=AC−AD','CD='+n(ac)+'−'+n(ab*ab/ac),'CD='+n(ac-ab*ab/ac));result(ac-ab*ab/ac);
+ }else if(id<=40){
+  const [ad,md]=nums,bd=md*.8,dc=md*md/bd,D=P(0,0),A=P(0,ad),B=P(-bd,0),C=P(dc,0),M=P(0,md),H=P(0,md*md/ad),O=mid(B,C),r=norm(sub(B,C))/2,Ft=project(B,A,C);
+  step('Строим остроугольный треугольник ABC и высоту AD.',()=>{tri(A,B,C);line(A,D);pt(D,'D',0,13);right(D,A,C);len(A,D,n(ad),1);});
+  step('Строим полуокружность на диаметре BC; отмечаем точку M.',()=>{edges(Array.from({length:101},(_,i)=>add(O,polar(r,180-i*1.8))),false,true);pt(M,'M',-12,-6);line(B,M);line(M,C);right(M,B,C);len(M,D,n(md),-1);});
+  step('Проводим высоту из B; отмечаем ортоцентр H.',()=>{line(B,Ft);pt(H,'H',11,0);pt(Ft,'F',11,-8);right(Ft,B,C);});
+  step('Выделяем подобные треугольники BDH и ADC.',()=>{edges([B,D,H],true,true,true);edges([A,D,C],true,true);angle(B,D,H);angle(A,D,C);});
+  note('Угол BMC прямой, так как опирается на диаметр BC. MD — высота прямоугольного треугольника BMC, проведённая к гипотенузе. По свойству этой высоты');math('BD·DC=MD²','BD·DC='+n(md)+'²='+n(md*md));
+  note('H — ортоцентр, поэтому BH ⟂ AC и AD ⟂ BC. Треугольники BDH и ADC подобны по двум углам: ∠BDH = ∠ADC = 90°, ∠DBH = ∠DAC (углы со взаимно перпендикулярными сторонами).');math(F('DH','DC')+'='+F('BD','AD'),'DH·AD=BD·DC','DH='+F('MD²','AD'),'DH='+F(n(md)+'²',ad),'DH='+n(md*md/ad));
+  note('Так как H лежит между A и D,');math('AH=AD−DH','AH='+n(ad)+'−'+n(md*md/ad),'AH='+n(ad-md*md/ad));result(ad-md*md/ad);
+ }else if(id<=52){
+  const [m,k]=nums,f=q.parts.find(t=>t.math).math.find(t=>t.num),c=f.num.length===2?Number(f.num[0]):1,j=Number(f.num.at(-1).rad[0]),den=Number(f.den[0]),sinN=Math.sqrt(den*den-c*c*j),cs=c*Math.sqrt(j)/den,sn=sinN/den,t=Math.sqrt(m*k),u=(m+k)/2,r=(u-t*cs)/sn,A=P(0,0),M=P(m,0),N0=P(k,0),K=P(u,0),T=P(t*cs,t*sn),O=add(T,P(r*sn,-r*cs)),C=P(k+r*.5,0),B=mul(unit(T),t+r*.7),L=P(T[0],0),J=P(O[0],T[1]);
+  const tc=radical(1,m*k),prod=t*cs;
+  step('Строим угол BAC, отмечаем M и N на стороне AC.',()=>{tri(A,B,C);pt(M,'M',0,12);pt(N0,'N',0,12);len(A,M,n(m),-1);len(A,N0,n(k),-1);});
+  step('Строим окружность через M и N, касающуюся луча AB в T.',()=>{circle(O,r);pt(O,'O',11,-10);pt(T,'T',-9,-11);line(O,T);right(T,A,O);});
+  step('Отмечаем середину K хорды MN и перпендикуляр OK.',()=>{line(O,K);pt(K,'K',0,13);right(K,O,M);equal(M,K);equal(K,N0);});
+  step('Опускаем проекцию TL на AC и проводим горизонталь через T.',()=>{line(T,L,true,true);pt(L,'L',0,13);line(T,J,true,true);line(O,J,true,true);pt(J,'J',9,-11);right(L,T,A);angle(A,C,B);});
+  note('Пусть T — точка касания, O — центр окружности, K — середина MN. По теореме о касательной и секущей');math('AT²=AM·AN','AT=√('+m+'·'+k+')='+tc);
+  note('Так как перпендикуляр из центра к хорде делит её пополам, OK ⟂ AC.');math('AK='+F('AM+AN',2),'AK='+F(m+'+'+k,2)+'='+n(u));
+  note('Вычислим синус угла A.');math('sin∠A=√(1−cos²∠A)','sin∠A='+F(sinN,den));
+  note('Спроецируем AT и TO на прямую AC. AT образует с AC угол A, а TO перпендикулярен AT. Проекция AT равна AT·cos A, а абсолютная величина проекции TO равна R·sin A. Поскольку AK > AT·cos A, проекции направлены в одну сторону.');math('AK=AT·cos∠A+R·sin∠A','AT·cos∠A='+tc+'·'+F((c===1?'':c)+'√'+j,den)+'='+n(prod),'R='+F('AK−AT·cos∠A','sin∠A'),'R='+F(n(u)+'−'+n(prod),F(sinN,den)),'R='+n(r));result(r);
+ }else if(id<=62){
+  const [b,r]=nums,h=2*r,A=P(0,0),B=P(h*.22,h),D=P(b,0),C=add(B,D),K=P(B[0]/2+r*Math.hypot(1,.22),r),T=project(K,A,B),H=P(K[0],0),J=P(K[0],h);
+  step('Строим параллелограмм ABCD.',()=>{quad(A,B,C,D);len(B,C,n(b),1);});
+  step('Проводим биссектрисы AK и BK до их пересечения в K.',()=>{line(A,K);line(B,K);pt(K,'K',10,-8);angle(A,B,K);angle(A,K,D);angle(B,A,K,'',24,2);angle(B,K,C,'',24,2);});
+  step('Опускаем перпендикуляры KT, KH, KJ к прямым AB, AD и BC.',()=>{line(K,T);line(K,H);line(K,J);pt(T,'T',-12,0);pt(H,'H',0,13);pt(J,'J',0,-13);right(T,K,B);right(H,K,A);right(J,K,B);equal(K,T);equal(K,H);equal(K,J);len(K,T,n(r),1);});
+  note('K лежит на биссектрисе угла A, поэтому расстояния от K до прямых AB и AD равны. K лежит на биссектрисе угла B, поэтому расстояния от K до AB и BC также равны.');math('KT=KH=KJ='+n(r));
+  note('Точка K находится между параллельными прямыми AD и BC, следовательно, высота параллелограмма равна сумме этих расстояний.');math('h=KH+KJ','h='+n(r)+'+'+n(r)+'='+n(h));
+  note('По формуле площади параллелограмма');math('S=BC·h','S='+n(b)+'·'+n(h)+'='+n(b*h));result(b*h);
+ }else if(id<=72){
+  const [ao,z,r]=nums,h=z+r,x=Math.sqrt(ao*ao-r*r),base=2*r*x/(z-r),p=x+base,prod=r*r*p/x,y=(base-Math.sqrt(Math.max(0,base*base-4*prod)))/2,w=base-y,ab=x+y,ac=x+w,B=P(0,h),C=P(base,h),A=P((ab*ab-ac*ac+base*base)/(2*base),0),D=add(A,P(base,0)),O=P(y,h-r),T=project(O,A,B),U=project(O,A,C),H=P(O[0],0),J=P(O[0],h);
+  step('Строим параллелограмм ABCD и проводим диагональ AC.',()=>{quad(A,B,C,D);line(A,C);});
+  step('Вписываем окружность в треугольник ABC. Отмечаем центр O.',()=>{circle(O,r);pt(O,'O',10,-9);line(A,O);len(A,O,n(ao),1);});
+  step('Проводим радиусы к точкам касания и перпендикуляр OH к AD.',()=>{line(O,T);line(O,U);line(O,J);line(O,H,true,true);pt(T,'T',-12,0);pt(U,'U',9,-10);pt(H,'H',0,13);pt(J,'J',0,-13);right(T,O,A);right(U,O,A);right(J,O,B);right(H,O,A);len(O,H,n(z),1);if(id!==70)len(O,U,n(r),1);});
+  note('Радиус окружности равен расстоянию от O до стороны AC, то есть '+n(r)+'. Расстояние от O до BC равно радиусу. Так как BC ∥ AD, высота параллелограмма равна');math('h='+n(z)+'+'+n(r)+'='+n(h));
+  note('Пусть T и U — точки касания на AB и AC. Радиус OT перпендикулярен AB. По теореме Пифагора');math('AT=√(AO²−OT²)','AT=√('+n(ao)+'²−'+n(r)+'²)='+n(x));
+  note('Отрезки касательных из одной точки равны: AT = AU. Обозначим BC = a. Тогда полупериметр треугольника ABC равен a + '+n(x)+': сумма длин отрезков касательных из B и C равна BC.');math('p=a+'+n(x),'a>0');
+  note('Вычислим площадь треугольника ABC двумя способами: через основание и высоту, а также через радиус вписанной окружности и полупериметр.');math(F('a·'+n(h),2)+'='+n(r)+'(a+'+n(x)+')',n(h)+'a='+n(2*r)+'a+'+n(2*r*x),n(h-2*r)+'a='+n(2*r*x),'a='+n(base));
+  note('Площадь параллелограмма равна');math('S=BC·h','S='+n(base)+'·'+n(h)+'='+n(base*h));result(base*h);
+ }else if(id<=82){
+  const [a,b]=nums,r=a*.85,e=Math.sqrt(2*r*a-a*a),h=e+Math.sqrt(2*r*b-b*b),A=P(0,0),B=P(0,h),C=P(b,h),D=P(a,0),E=P(0,e),O=P(r,e),G=P(2*r,e),H=project(E,C,D),J=P(C[0],e),K=P(D[0],e);
+  step('Строим прямоугольную трапецию ABCD с основаниями '+a+' и '+b+'.',()=>{quad(A,B,C,D);right(A,B,D);right(B,A,C);len(A,D,n(a),-1);len(B,C,n(b),1);});
+  step('Строим окружность через C и D, касающуюся AB в E.',()=>{circle(O,r);pt(E,'E',-13,0);pt(O,'O',8,-10);line(E,C);line(E,D);});
+  step('Проводим диаметр EF и перпендикуляры из C и D на EF.',()=>{line(E,G);pt(G,'F',11,0);line(C,G);line(D,G);line(C,J,true,true);line(D,K,true,true);pt(J,'J',0,-12);pt(K,'K',0,12);right(J,E,C);right(K,E,D);});
+  step('Опускаем перпендикуляр EH к CD — искомое расстояние.',()=>{line(E,H);pt(H,'H',12,0);right(H,C,E);edges([E,C,D],true,true,true);});
+  note('Пусть O — центр окружности, EF — диаметр, проходящий через точку касания E. Тогда EF ⟂ AB и EF ∥ AD, EF ∥ BC.');
+  note('Углы ECF и EDF прямые, так как опираются на диаметр EF. Проекции катетов EC и ED на гипотенузу EF равны BC и AD соответственно. По свойству катета прямоугольного треугольника');math('EC²=EF·BC=2R·'+n(b),'ED²=EF·AD=2R·'+n(a));
+  note('Обозначим EH = h — искомое расстояние. Площадь треугольника ECD можно вычислить двумя способами:');math('S(ECD)='+F('CD·h',2),'S(ECD)='+F('EC·ED·CD','4R'));
+  note('Приравняем площади и сократим CD.');math(F('CD·h',2)+'='+F('EC·ED·CD','4R'),'h='+F('EC·ED','2R'),'h=√('+n(a)+'·'+n(b)+')','h='+R(1,a*b));result(Math.sqrt(a*b),R(1,a*b));
+ }else if(id<=92){
+  const [p,s]=nums,sum=p/2,leg=p/4,h=2*s/sum,k=Math.sqrt(leg*leg-h*h),a=sum/2+k,b=sum/2-k,A=P(-a/2,0),D=P(a/2,0),B=P(-b/2,h),C=P(b/2,h),O=P(0,h/2),K=intersect(A,C,B,D),H=P(K[0],h),L=P(B[0],0),dist=h*b/sum;
+  step('Строим равнобедренную трапецию с вписанной окружностью.',()=>{quad(A,B,C,D);circle(O,h/2);pt(O,'O',11,0);equal(A,B);equal(C,D);});
+  step('Проводим высоту BL, обозначаем половину разности оснований.',()=>{line(B,L);pt(L,'L',0,13);right(L,A,B);len(B,L,n(h),1);len(A,L,n(k),-1);len(A,B,n(leg),1);});
+  step('Проводим диагонали AC и BD до пересечения в точке K.',()=>{line(A,C);line(B,D);pt(K,'K',12,-9);len(A,D,n(a),-1);len(B,C,n(b),1);});
+  step('Проводим KH к меньшему основанию; отмечаем подобные треугольники.',()=>{line(K,H);pt(H,'H',0,-13);right(H,K,B);edges([K,B,C],true,true,true);edges([K,A,D],true,true);});
+  note('В трапецию можно вписать окружность, поэтому суммы противоположных сторон равны. Пусть a — большее основание, b — меньшее.');math('a+b='+n(p)+':2='+n(sum),'AB=CD='+n(sum)+':2='+n(leg));
+  note('По формуле площади трапеции');math('h='+F('2S','a+b'),'h='+F('2·'+n(s),sum)+'='+n(h));
+  note('Проведём высоты от концов меньшего основания. По теореме Пифагора половина разности оснований равна');math(F('a−b',2)+'=√('+n(leg)+'²−'+n(h)+'²)='+n(k),'a−b='+n(2*k),'a='+F(n(sum)+'+'+n(2*k),2)+'='+n(a),'b='+n(sum)+'−'+n(a)+'='+n(b));
+  note('Пусть K — точка пересечения диагоналей, KH = x — расстояние до меньшего основания. Треугольники KBC и KDA подобны по двум углам. Отношение их высот равно отношению оснований.');math(F('x',n(h)+'−x')+'='+F(b,a),n(a)+'x='+n(b)+'('+n(h)+'−x)',n(sum)+'x='+n(b*h),'x='+F(b*h,sum)+'='+n(dist));result(dist);
+ }else if(id<=102){
+  const [a,b,_,ab]=nums,at=ab*a/(a-b),dt=Math.sqrt(a*a-at*at),A=P(0,0),D=P(a,0),T=P(at*at/a,at*dt/a),B=mix(A,T,ab/at),C=mix(D,T,ab/at),M=mid(A,B),r=at-ab/2,u=unit(sub(D,T)),O=add(M,mul(u,Math.sqrt(Math.max(0,r*r-ab*ab/4)))),H=project(O,C,D);
+  step('Строим трапецию ABCD, отмечаем основания и боковую сторону AB.',()=>{quad(A,B,C,D);len(A,D,n(a),-1);len(B,C,n(b),1);len(A,B,n(ab),1);});
+  step('Продлеваем AB и CD до пересечения в точке T. Угол ATD прямой.',()=>{line(B,T,true,true);line(C,T,true,true);pt(T,'T',0,-13);right(T,A,D);});
+  step('Отмечаем середину M стороны AB и строим серединный перпендикуляр.',()=>{pt(M,'M',-12,0);equal(A,M);equal(M,B);line(M,O,true,true);right(M,A,O);});
+  step('Строим окружность через A и B, касающуюся CD; проводим радиус OH.',()=>{circle(O,r);pt(O,'O',10,-10);pt(H,'H',12,-1);line(O,H);right(H,O,D);});
+  note('Продлим AB и CD до пересечения в точке T. Сумма углов при AD равна 90°, следовательно, ∠ATD = 90° и AB ⟂ CD.');
+  note('Треугольники TBC и TAD подобны по двум углам, поскольку BC ∥ AD.');math(F('BT','AT')+'='+F(b,a));
+  note('Пусть AT = x. Тогда BT = x − '+n(ab)+', причём x > '+n(ab)+'.');math(F('x−'+n(ab),'x')+'='+F(b,a),n(a)+'(x−'+n(ab)+')='+n(b)+'x',n(a-b)+'x='+n(a*ab),'x='+n(at));
+  note('Центр окружности O лежит на серединном перпендикуляре к AB. Обозначим середину AB буквой M. Так как AB ⟂ CD, прямая OM параллельна CD, а расстояние от O до CD равно MT. Окружность касается CD, следовательно,');math('R=MT=AT−AM','R='+n(at)+'−'+n(ab)+' : 2','R='+n(r));result(r);
+ }else if(id<=112){
+  const [alpha,beta,v,w]=nums,m=Math.max(v,w),k=Math.min(v,w),a=m+k,b=m-k,A=P(0,0),D=P(a,0),T=polar(a*Math.cos(alpha*Math.PI/180),alpha),B=mix(A,T,1-b/a),C=mix(D,T,1-b/a),M=mid(A,B),N0=mid(C,D),P0=mid(A,D),Q=mid(B,C);
+  step('Строим трапецию ABCD с углами '+alpha+'° и '+beta+'° при большем основании.',()=>{quad(A,B,C,D);angle(A,D,B,alpha+'°');angle(D,A,C,beta+'°');});
+  step('Продлеваем боковые стороны до точки T, отмечаем прямой угол.',()=>{line(B,T,true,true);line(C,T,true,true);pt(T,'T',0,-13);right(T,A,D);});
+  step('Отмечаем середины боковых сторон и оснований трапеции.',()=>{pt(M,'M',-12,0);pt(N0,'N',12,0);pt(P0,'P',0,13);pt(Q,'Q',0,-12);line(M,N0);line(P0,Q);len(M,N0,n(m),1);len(P0,Q,n(k),-1);});
+  step('Проводим медианы TP и TQ прямоугольных треугольников.',()=>{line(T,Q,true,true);});
+  note('Продлим боковые стороны трапеции до пересечения в точке T. Сумма углов при основании равна '+alpha+'° + '+beta+'° = 90°, значит, угол T прямой.');
+  note('Пусть a — большее основание, b — меньшее. Отрезок MN, соединяющий середины боковых сторон, — средняя линия трапеции.');math('MN='+F('a+b',2));
+  note('P и Q — середины гипотенуз AD и BC подобных прямоугольных треугольников TAD и TBC. Точки T, Q, P лежат на одной прямой. Медиана к гипотенузе равна половине гипотенузы.');math('TP=a/2','TQ=b/2','PQ=TP−TQ='+F('a−b',2));
+  note('Так как a > b > 0, средняя линия длиннее отрезка PQ. По условию');math(F('a+b',2)+'='+n(m),F('a−b',2)+'='+n(k),'a+b='+n(2*m),'a−b='+n(2*k),'2a='+n(2*(m+k)),'a='+n(a),'b='+n(2*m)+'−'+n(a)+'='+n(b));result([a,b],n(a)+'; '+n(b));
+ }else if(id<=122){
+  const [ab,cd,b]=nums,a=cd-b,h=ab,p=a-b,A=P(0,0),B=P(0,h),C=P(b,h),D=P(a,0),K=mid(A,B),M=mid(C,D),E=P(p,0);
+  step('Строим трапецию ABCD с указанными сторонами.',()=>{quad(A,B,C,D);len(A,B,n(ab),1);len(C,D,n(cd),-1);len(B,C,n(b),1);});
+  step('Отмечаем середину K стороны AB, проводим биссектрису DK и среднюю линию KM.',()=>{pt(K,'K',-12,0);pt(M,'M',12,0);line(D,K);line(K,M);equal(A,K);equal(K,B);equal(C,M,2);equal(M,D,2);angle(D,A,K);angle(D,K,C);angle(K,D,M);});
+  step('Отмечаем равнобедренный треугольник DKM.',()=>{edges([D,K,M],true,true,true);equal(K,M,3);equal(M,D,3);});
+  step('Через B проводим BE ∥ CD до пересечения с AD.',()=>{line(B,E);pt(E,'E',0,13);len(A,E,n(p),-1);});
+  note('Пусть M — середина CD. KM — средняя линия трапеции, поэтому KM ∥ AD. По условию DK — биссектриса угла ADC.');math('∠ADK=∠KDM');
+  note('По параллельности KM и AD угол ADK равен углу DKM. Поэтому треугольник DKM равнобедренный.');math('KM=DM=CD/2','KM='+n(cd)+':2='+n(cd/2));
+  note('По формуле средней линии трапеции');math('AD=2KM−BC','AD='+n(cd)+'−'+n(b)+'='+n(a));
+  note('Проведём через B прямую BE, параллельную CD, до пересечения с AD. BCDE — параллелограмм, значит, ED = BC, BE = CD.');math('AE=AD−BC='+n(a)+'−'+n(b)+'='+n(p));
+  note('В треугольнике ABE стороны равны '+n(ab)+', '+n(cd)+' и '+n(p)+'. Проверим обратную теорему Пифагора.');math(n(ab)+'²+'+n(p)+'²='+n(cd)+'²');
+  note('Следовательно, угол BAE прямой, и высота трапеции равна AB.');math('h='+n(h),'S=KM·h','S='+n(cd/2)+'·'+n(h)+'='+n(cd*h/2));result(cd*h/2);
+ }else if(id<=132){
+  const [bc,beta,gamma]=nums,aa=180-gamma,dd=180-beta,ca=90-dd,ang=aa-ca,rad=bc/(2*Math.sin(ang*Math.PI/180)),O=P(0,0),A=polar(rad,180),D=polar(rad,0),B=polar(rad,2*aa),C=polar(rad,180-2*dd);
+  const sin=ang===30?F(1,2):ang===45?F('√2',2):F('√3',2),out=ang===30?n(2*bc):ang===45?R(bc,2):R(2*bc,3,3);
+  step('Строим выпуклый четырёхугольник ABCD и отмечаем середину M стороны AD.',()=>{quad(A,B,C,D);pt(O,'M',0,13);equal(A,O);equal(O,D);len(B,C,n(bc),1);angle(B,A,C,beta+'°');angle(C,B,D,gamma+'°');});
+  step('Строим окружность с центром M; AD — диаметр.',()=>{circle(O,rad);line(O,B);line(O,C);equal(O,B,2);equal(O,C,2);});
+  step('Проводим диагональ AC, отмечаем прямой угол ACD.',()=>{line(A,C);right(C,A,D);angle(A,C,D);angle(D,A,C);});
+  step('Отмечаем угол BAC, опирающийся на хорду BC.',()=>{angle(A,B,C,ang+'°',25,2);});
+  note('Точка M равноудалена от всех вершин. Следовательно, около ABCD можно описать окружность с центром M. AD — диаметр.');
+  note('Противоположные углы вписанного четырёхугольника в сумме равны 180°.');math('∠BAD=180°−'+gamma+'°='+aa+'°','∠ADC=180°−'+beta+'°='+dd+'°');
+  note('Угол ACD прямой, так как опирается на диаметр AD.');math('∠CAD=90°−'+dd+'°='+ca+'°','∠BAC='+aa+'°−'+ca+'°='+ang+'°');
+  note('По теореме синусов для треугольника ABC диаметр описанной окружности равен');math('AD='+F('BC','sin∠BAC'),'AD='+F(bc,sin),'AD='+out);result(2*rad,out);
+ }else if(id<=142){
+  const [a,b,ang]=nums,rad=Math.sqrt((a*a+b*b+a*b)/3),alpha=2*degrees(Math.asin(a/(2*rad))),beta=2*degrees(Math.asin(b/(2*rad))),O=P(0,0),A=polar(rad,180),B=polar(rad,180-alpha),C=polar(rad,180-alpha-140),D=polar(rad,180-alpha-140-beta),E=polar(rad,180-alpha-beta),K=intersect(A,C,B,D),out=R(1,(a*a+b*b+a*b)/3);
+  step('Строим вписанный четырёхугольник ABCD с указанными хордами.',()=>{circle(O,rad);edges([A,B,C,D]);pt(A,'A',-12,3);pt(B,'B',0,-13);pt(C,'C',12,0);pt(D,'D',0,13);len(A,B,n(a),1);len(C,D,n(b),1);});
+  step('Проводим диагонали и отмечаем угол AKB = '+ang+'°.',()=>{line(A,C);line(B,D);pt(K,'K',11,-9);angle(K,A,B,ang+'°');});
+  step('На дуге BC отмечаем E так, чтобы дуга BE равнялась дуге CD.',()=>{pt(E,'E',10,-10);line(B,E);line(A,E);equal(B,E);equal(C,D);});
+  step('Выделяем треугольник ABE; угол ABE равен 120°.',()=>{edges([A,B,E],true,true,true);angle(B,A,E,'120°',26);});
+  note('Угол между пересекающимися хордами AC и BD равен половине суммы дуг AB и CD. Поэтому сумма градусных мер этих дуг равна '+(2*ang)+'°.');
+  note('На дуге от B к C к D (не содержащей A) выберем E так, чтобы дуга BE равнялась дуге CD. Тогда BE = CD = '+n(b)+', а дуга ABE имеет градусную меру '+(2*ang)+'°.');
+  note('Вписанный угол ABE опирается на оставшуюся дугу AE, не содержащую B.');math('∠ABE='+F('360°−'+(2*ang)+'°',2)+'=120°');
+  note('По теореме косинусов в треугольнике ABE');math('AE²=AB²+BE²−2·AB·BE·cos120°','AE²='+a+'²+'+b+'²−2·'+a+'·'+b+'·('+F('−1',2)+')','AE²='+n(a*a+b*b+a*b));
+  note('По теореме синусов');math('R='+F('AE','2sin120°'),'R='+F(R(1,a*a+b*b+a*b),'√3'),'R='+out);result(rad,out);
+ }else if(id<=152){
+  const [r,R0]=nums,d=r+R0,sn=(R0-r)/d,cs=Math.sqrt(1-sn*sn),O=P(0,0),Q=P(d,0),A=P(-r*sn,r*cs),B=P(-r*sn,-r*cs),C=add(Q,P(-R0*sn,R0*cs)),D=add(Q,P(-R0*sn,-R0*cs)),H=P(A[0],0),J=P(C[0],0),L=project(O,Q,C),dist=d-(R0-r)*sn;
+  step('Строим две окружности, касающиеся внешним образом.',()=>{circle(O,r);circle(Q,R0);pt(O,'O₁',-9,13);pt(Q,'O₂',9,13);line(O,Q,false);});
+  step('Проводим общие внешние касательные AC и BD.',()=>{line(A,C);line(B,D);pt(A,'A',-10,-12);pt(B,'B',-10,13);pt(C,'C',10,-12);pt(D,'D',10,13);line(O,A);line(Q,C);right(A,O,C);right(C,Q,A);len(O,A,n(r),1);len(Q,C,n(R0),-1);});
+  step('Проводим хорды AB и CD, отмечаем их пересечения с линией центров.',()=>{line(A,B);line(C,D);pt(H,'H',-10,-12);pt(J,'J',12,-12);right(H,A,Q);right(J,C,O);});
+  step('Опускаем перпендикуляр O₁L на радиус O₂C. O₂L равен разности радиусов.',()=>{line(Q,L);pt(L,'L',12,-7);line(O,L,true,true);right(L,Q,O);});
+  note('Обозначим центры окружностей O₁ и O₂. При внешнем касании расстояние между центрами равно сумме радиусов.');math('O₁O₂='+r+'+'+R0+'='+d);
+  note('Радиусы O₁A и O₂C перпендикулярны общей касательной AC, поэтому параллельны. Пусть α — угол между AC и O₁O₂. Разность радиусов равна перпендикулярной составляющей O₁O₂ относительно касательной.');math('sinα='+F('R−r','R+r'),'sinα='+F(R0-r,d)+'='+fmt(R0-r,d));
+  note('По симметрии относительно линии центров хорды AB и CD перпендикулярны O₁O₂. Их пересечения с линией центров H и J являются проекциями A и C на эту линию.');
+  note('Проекции радиусов на линию центров направлены к меньшей окружности и имеют длины r·sin α и R·sin α. Расстояние между прямыми AB и CD равно HJ.');math('HJ=O₁O₂−(R−r)sinα','HJ='+d+'−'+(R0-r)+'·'+F(R0-r,d),'HJ='+n(dist));result(dist);
+ }else if(id===153){
+  const a=12,ex=8,l=a/2,r=l*l/ex,h=2*r/(1-r*r/(l*l)),A=P(-l,0),C=P(l,0),B=P(0,h),H=P(0,0),I=P(0,r),J=P(0,-ex),X=project(J,A,B),Y=project(J,C,B);
+  step('Строим равнобедренный треугольник ABC с основанием AC = 12.',()=>{tri(A,B,C);equal(A,B);equal(B,C);len(A,C,n(a),-1);});
+  step('Проводим ось симметрии BH и строим вписанную окружность.',()=>{line(B,H);pt(H,'H',0,13);circle(I,r);pt(I,'I',10,-9);line(A,I);});
+  step('Продлеваем боковые стороны и строим вневписанную окружность радиуса 8.',()=>{line(A,X,true,true);line(C,Y,true,true);circle(J,ex);pt(J,'J',10,10);line(A,J);line(H,J);len(H,J,n(ex),1);});
+  step('Отмечаем прямой угол IAJ, высоту AH в треугольнике AIJ.',()=>{right(A,I,J);right(H,A,I);equal(A,H);equal(H,C);len(A,H,n(l),-1);edges([A,I,J],true,true);});
+  note('Пусть H — середина AC, I — центр вписанной окружности, J — центр вневписанной окружности, касающейся AC. По симметрии I, H и J лежат на одной прямой, перпендикулярной AC.');math('AH=AC/2=6','IH=r','HJ=8');
+  note('AI — биссектриса внутреннего угла при A, AJ — биссектриса смежного с ним внешнего угла. Поэтому');math('∠IAJ=90°');
+  note('Треугольник AIJ прямоугольный, AH — высота к гипотенузе IJ. По свойству высоты');math('AH²=IH·HJ','6²=8r','8r=36','r=4,5');result(r);
+ }else throw Error('Unknown task '+id);
+ if(!answerText||!(Array.isArray(answer)?answer.every(Number.isFinite):Number.isFinite(answer)))throw Error('Invalid answer '+id);
+ return {id,answer,answerText,blocks,stages,shapes};
+}
+
+if(typeof module!=='undefined'&&module.exports){module.exports={build};return;}
+const by=id=>document.getElementById(id),label=by('label25'),answerBtn=by('showAnswer25'),reveal=by('revealAnswer25'),workspace=by('fipi25Workspace');
+if(!label||!answerBtn||!reveal||by('task25-help'))return;
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;};
+const sv=(tag,attrs,txt)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(txt!==undefined)e.textContent=txt;return e;};
+function parse(raw){
+ const s=String(raw).replace(/-/g,'−'),out=[];let i=0;
+ function atom(at){if(s[at]==='('){let d=1,j=at+1;for(;j<s.length&&d;j++){if(s[j]==='(')d++;if(s[j]===')')d--;}if(!d)return {v:s.slice(at+1,j-1),end:j,par:true};}const m=s.slice(at).match(/^(?:\d+(?:[,.]\d+)?|[A-Za-z])(?:[²³⁴])?/);return m?{v:m[0],end:at+m[0].length,par:false}:null;}
+ while(i<s.length){const a=atom(i);if(a&&s[a.end]==='/'){const b=atom(a.end+1);if(b){out.push({num:parse(a.v),den:parse(b.v)});i=b.end;continue;}}
+ if(a?.par){const power=s[a.end];if(power&&'²³⁴'.includes(power)){out.push({base:['(',...parse(a.v),')'],sup:[String('²³⁴'.indexOf(power)+2)]});i=a.end+1;continue;}out.push('(',...parse(a.v),')');i=a.end;continue;}
+ const m=s.slice(i).match(/^([A-Za-z]+|\d+)([²³⁴])/);if(m){out.push({base:[m[1]],sup:[String('²³⁴'.indexOf(m[2])+2)]});i+=m[0].length;continue;}
+ if(s[i]==='√'&&s[i+1]==='('){const z=atom(i+1);if(z?.par){out.push({rad:parse(z.v)});i=z.end;continue;}}
+ let r=s.slice(i).match(/^√(\d+(?:,\d+)?)/);if(r){out.push({rad:[r[1]]});i+=r[0].length;continue;}
+ r=s.slice(i).match(/^(?:\d+(?:,\d+)?|sin|cos|tan)/);if(r){out.push(r[0]);i+=r[0].length;continue;}
+ out.push(s[i++]);}
+ return out;
+}
+function mathNode(raw){let m=renderMath8(parse(raw));m.setAttribute('display','inline');return m;}
+function equation(raw){const e=el('div','task25-equation');e.append(mathNode(raw));return e;}
+function diagram(s){
+ const wrap=el('section','task25-diagram'),header=el('div','task25-diagram-head'),hide=el('button','secondary','Скрыть чертёж'),body=el('div','task25-diagram-body');hide.type='button';body.id='task25-diagram-body';hide.setAttribute('aria-controls',body.id);hide.setAttribute('aria-expanded','true');header.append(el('strong','','Чертёж'),hide);wrap.append(header,body);
+ const W=440,H=325,pad=43,svg=sv('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Чертёж к задаче '+s.id,'data-task':s.id,class:'task25-svg'}),shapes=s.shapes,all=[];
+ for(const a of shapes){if(a.ps)all.push(...a.ps);for(const k of ['a','b','p','v'])if(a[k])all.push(a[k]);if(a.o){all.push(add(a.o,P(a.r,a.r)),sub(a.o,P(a.r,a.r)));}}
+ const x0=Math.min(...all.map(x=>x[0])),x1=Math.max(...all.map(x=>x[0])),y0=Math.min(...all.map(x=>x[1])),y1=Math.max(...all.map(x=>x[1])),scale=Math.min((W-2*pad)/Math.max(x1-x0,1e-6),(H-2*pad)/Math.max(y1-y0,1e-6)),cx=(x0+x1)/2,cy=(y0+y1)/2,X=p=>P(W/2+(p[0]-cx)*scale,H/2-(p[1]-cy)*scale);
+ const lines=[],labels=[],occupied=[];
+ const ink='currentColor',accent='var(--task25-blue)',halo='var(--task25-bg)';
+ function group(stage){const g=sv('g',{'data-stage':stage,class:'task25-stage'});svg.append(g);return g;}
+ const lineSvg=(g,a,b,c=ink,w=1.8,dash=false)=>g.append(sv('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:c,'stroke-width':w,'stroke-linecap':'round',...(dash?{'stroke-dasharray':'5 4'}:{})}));
+ function labelAt(g,p,text,dx=0,dy=0,color=ink,size=15,weight=550,normal=null){
+  const w=Math.max(9,Array.from(text).length*size*.57),h=size+3,base=add(p,P(dx,dy)),candidates=[base];
+  for(let d of [7,14,22,32]){if(normal){candidates.push(add(base,mul(normal,d)),sub(base,mul(normal,d)),add(base,P(d,0)),add(base,P(-d,0)));}else for(const v of [[0,-d],[d,0],[-d,0],[0,d],[d,-d],[-d,-d],[d,d],[-d,d]])candidates.push(add(base,v));}
+  const box=q=>({x:q[0]-w/2,y:q[1]-h/2,w,h}),clamp=q=>P(Math.max(w/2+3,Math.min(W-w/2-3,q[0])),Math.max(h/2+3,Math.min(H-h/2-3,q[1]))),overlap=(a,b)=>a.x<b.x+b.w+2&&a.x+a.w+2>b.x&&a.y<b.y+b.h+2&&a.y+a.h+2>b.y;
+  let q=candidates.map(clamp).find(q=>occupied.every(b=>!overlap(box(q),b)))||clamp(base);occupied.push(box(q));g.append(sv('text',{x:q[0],y:q[1]+size*.34,'text-anchor':'middle',fill:color,'font-size':size,'font-weight':weight,'font-family':'system-ui,sans-serif',stroke:halo,'stroke-width':3,'stroke-linejoin':'round','paint-order':'stroke fill'},text));}
+ // Draw geometry first, labels on top. Both use the same staged timeline.
+ for(const a of shapes){if(a.kind==='point'||a.kind==='length'||a.kind==='angle'&&a.text)labels.push(a);else lines.push(a);}
+ function draw(a,onlyLabel=false){const g=group(a.stage),c=a.accent?accent:ink;
+  if(a.kind==='poly'){const pts=a.ps.map(X);g.append(sv(a.closed?'polygon':'polyline',{points:pts.map(p=>p.join(',')).join(' '),fill:a.fill?accent:'none','fill-opacity':a.fill?.12:0,stroke:c,'stroke-width':2,'stroke-linejoin':'round'}));}
+  else if(a.kind==='line')lineSvg(g,X(a.a),X(a.b),c,a.accent?2:1.75,a.dash);
+  else if(a.kind==='circle'){const o=X(a.o);g.append(sv('circle',{cx:o[0],cy:o[1],r:a.r*scale,fill:'none',stroke:ink,'stroke-width':1.8}));}
+  else if(a.kind==='point'){const p=X(a.p);g.append(sv('circle',{cx:p[0],cy:p[1],r:2.1,fill:ink}));const n=unit(sub(p,P(W/2,H/2)));labelAt(g,p,a.name,a.dx??(Number.isFinite(n[0])?n[0]*12:9),a.dy??(Number.isFinite(n[1])?n[1]*12:10),ink,15,600);}
+  else if(a.kind==='length'){const A=X(a.a),B=X(a.b),u=unit(sub(B,A)),n=P(u[1],-u[0]),side=a.side??1;labelAt(g,mid(A,B),a.text,n[0]*side*14,n[1]*side*14,accent,14,550,mul(n,side));}
+  else if(a.kind==='right'){const v=X(a.v),A=X(a.a),B=X(a.b),u=unit(sub(A,v)),w=unit(sub(B,v)),r=Math.min(11,norm(sub(A,v))*.28,norm(sub(B,v))*.28);const p=add(v,mul(u,r)),q=add(p,mul(w,r)),z=add(v,mul(w,r));g.append(sv('polyline',{points:[p,q,z].map(x=>x.join(',')).join(' '),fill:'none',stroke:accent,'stroke-width':1.5}));}
+  else if(a.kind==='angle'){const v=X(a.v),A=X(a.a),B=X(a.b),u=sub(A,v),w=sub(B,v),start=Math.atan2(u[1],u[0]),end=Math.atan2(w[1],w[0]);let d=end-start;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;const r=Math.min(a.r,norm(u)*.37,norm(w)*.37);for(let i=0;i<(a.n||1);i++){const ri=Math.max(3,r-i*4),p=add(v,mul(P(Math.cos(start),Math.sin(start)),ri)),q=add(v,mul(P(Math.cos(start+d),Math.sin(start+d)),ri));g.append(sv('path',{d:'M'+p.join(' ')+' A'+ri+' '+ri+' 0 0 '+(d>=0?1:0)+' '+q.join(' '),fill:'none',stroke:accent,'stroke-width':1.5}));}if(a.text){const n=P(Math.cos(start+d/2),Math.sin(start+d/2));labelAt(g,v,a.text,n[0]*(r+12),n[1]*(r+12),accent,13,550,n);}}
+  else if(a.kind==='tick'){const A=X(a.a),B=X(a.b),u=unit(sub(B,A)),n=P(u[1],-u[0]),p=mid(A,B);for(let i=0;i<a.n;i++){const m=add(p,mul(u,(i-(a.n-1)/2)*5));lineSvg(g,sub(m,mul(n,5)),add(m,mul(n,5)),accent,1.8);}}
+ }
+ for(const a of lines)draw(a);
+ // Point labels take priority over numeric labels.
+ for(const a of labels.filter(a=>a.kind==='point'))draw(a);
+ for(const a of labels.filter(a=>a.kind!=='point'))draw(a);
+ const progress=el('div','task25-progress'),bar=el('div','task25-progress-fill'),status=el('span','task25-step-status'),description=el('p','task25-step-description'),controls=el('div','task25-controls'),play=el('button','secondary task25-play','▶ Воспроизвести построение'),prev=el('button','secondary','‹'),next=el('button','secondary','›'),restart=el('button','secondary','Сначала');
+ for(const b of [play,prev,next,restart])b.type='button';prev.setAttribute('aria-label','Предыдущий шаг');next.setAttribute('aria-label','Следующий шаг');restart.setAttribute('aria-label','Начать построение с первого шага');status.setAttribute('aria-live','polite');progress.append(bar);controls.append(play,prev,next,restart);body.append(svg,status,progress,description,controls);
+ let index=s.stages.length-1,timer=null,started=false;
+ function render(){for(const g of svg.querySelectorAll('[data-stage]'))g.classList.toggle('task25-visible',Number(g.dataset.stage)<=index);status.textContent='Шаг '+(index+1)+' из '+s.stages.length;bar.style.width=(100*(index+1)/s.stages.length)+'%';description.textContent=s.stages[index];prev.disabled=index===0;next.disabled=index===s.stages.length-1;}
+ function stop(){if(timer!==null){clearInterval(timer);timer=null;}play.textContent='▶ Воспроизвести построение';}
+ play.onclick=()=>{if(timer!==null){stop();return;}if(!started||index===s.stages.length-1)index=0;started=true;render();play.textContent='Ⅱ Пауза';timer=setInterval(()=>{if(index<s.stages.length-1){index++;render();if(index===s.stages.length-1)stop();}else stop();},2100);};
+ prev.onclick=()=>{stop();started=true;index=Math.max(0,index-1);render();};next.onclick=()=>{stop();started=true;index=Math.min(s.stages.length-1,index+1);render();};restart.onclick=()=>{stop();started=true;index=0;render();};hide.onclick=()=>{body.hidden=!body.hidden;if(body.hidden)stop();hide.textContent=body.hidden?'Показать чертёж':'Скрыть чертёж';hide.setAttribute('aria-expanded',String(!body.hidden));};
+ render();return {wrap,stop};
+}
+const root=el('section','task6-help'),actions=el('div','task25-actions'),button=el('button','secondary','Показать решение'),panel=el('section','task6-solution task25-solution');root.id='task25-help';panel.id='task25-solution';button.id='showSolution25';button.type='button';button.setAttribute('aria-controls',panel.id);answerBtn.before(actions);actions.append(answerBtn,button);reveal.after(root);root.append(panel);
+let active=null;
+function fit(){if(panel.hidden)return;for(const e of panel.querySelectorAll('.task25-equation,.task25-final')){const m=e.querySelector('math');if(!m)continue;m.style.fontSize='';const w=e.clientWidth,mw=m.getBoundingClientRect().width,ms=parseFloat(getComputedStyle(m).fontSize);if(w>0&&mw>w)m.style.fontSize=Math.max(11,ms*(w-5)/mw)+'px';}}
+function toggle(open){panel.hidden=!open;button.textContent=open?'Скрыть решение':'Показать решение';button.setAttribute('aria-expanded',String(open));if(open)fit();else active?.stop();}
+button.onclick=()=>toggle(panel.hidden);window.addEventListener('resize',fit,{passive:true});
+function reset(){active?.stop();active=null;toggle(false);panel.replaceChildren();root.hidden=button.hidden=true;if(typeof sequence25==='undefined')return;const q=sequence25[index25];if(!q)return;root.hidden=button.hidden=false;try{const s=build(q);panel.append(el('h3','','Решение'));active=diagram(s);panel.append(active.wrap);for(const b of s.blocks){if(b.type==='note')panel.append(el('p','task25-note',b.text));else panel.append(equation(b.text));}const final=el('div','task6-final task25-final');final.append(el('strong','','Ответ:'),mathNode(s.answerText));panel.append(final);}catch(e){panel.replaceChildren(el('h3','','Решение'),el('p','task25-note','Не удалось построить решение. Обновите страницу.'));console.warn('Task 25 solution unavailable',q.id,e.message);}}
 new MutationObserver(reset).observe(label,{childList:true,characterData:true,subtree:true});if(workspace)new MutationObserver(()=>{if(workspace.hidden)active?.stop();}).observe(workspace,{attributes:true,attributeFilter:['hidden']});reset();
 })();
 
