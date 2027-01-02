@@ -36,7 +36,7 @@
   const underRoot=n=>Number.isInteger(n)?[fmt(n,5),"=",{rad:[fmt(n,5)+"²"]},"=",radical(n*n)]:[fmt(n,5),"=",radical(n*n)];
   // Standard long division: process the dividend from left to right, then bring down zeros.
   // A finite prefix followed by an ellipsis is not rounded and never pretends to be exact.
-  function longDivision(t,precision=3){
+  function longDivision(t,precision=4){
     const n=num(t.num[0]),d=num(t.den[0]),source=String(n);
     if(!Number.isInteger(n)||n<0||!Number.isInteger(d)||d<=0)throw Error("Unsupported division");
     const rows=[{text:source,offset:1}],digits=source.split("").map(Number);
@@ -63,7 +63,7 @@
   }
   function divisionText(t){
     const a=longDivision(t);
-    return a.finished?"Деление закончилось: остаток равен нулю.":"Ставим запятую, приписываем нули. Достаточно трёх знаков после запятой.";
+    return a.finished?"Деление закончилось: остаток равен нулю.":"Ставим запятую, приписываем нули. Достаточно нескольких знаков после запятой.";
   }
 
   function build(q){
@@ -81,8 +81,7 @@
         add("Определяем соседние целые числа","Целая часть: "+l+".",[fmt(l),"<",longDivision(t).quotient,"<",fmt(r)]);
       }else{
         hint="Внеси соседние целые числа под корень и сравни подкоренные числа.";
-        add("Основной принцип","",["a","=",{rad:["a²"]},",","a","≥","0"]);
-        add("Решение","",underRoot(l),underRoot(r),[radical(l*l),"<",t,"<",radical(r*r)],[fmt(l),"<",t,"<",fmt(r)]);
+        add("Заносим соседние числа под корень","",underRoot(l),underRoot(r),[radical(l*l),"<",t,"<",radical(r*r)],[fmt(l),"<",t,"<",fmt(r)]);
 
 
       }
@@ -91,7 +90,6 @@
       answer=pick(x=>value(x)>=l&&value(x)<=r);
       if(root){
         hint="Занеси обе границы отрезка под квадратный корень и сравни подкоренные числа всех вариантов.";
-        add("Основной принцип","",["a","=",{rad:["a²"]},",","a","≥","0"]);
         add("Вносим границы под корень","",underRoot(l),underRoot(r),[radical(l*l),"≤","x","≤",radical(r*r)]);
         add("Сравниваем варианты","",...opts.map((x,i)=>{const n=num(x.rad[0]),ok=i+1===answer;const comparison=n<l*l?[x,"<",radical(l*l)]:n>r*r?[x,">",radical(r*r)]:[radical(l*l),"≤",x,"≤",radical(r*r)];return [(i+1)+")",...comparison,ok?" — подходит":" — нет"];}));
       }else{
@@ -130,7 +128,6 @@
       }else{
         hint="Внеси под корень целые числа, затем соседние десятые.";
         const low=Math.floor(v*10)/10,high=low+.1;
-        add("Основной принцип","",["a","=",{rad:["a²"]},",","a","≥","0"]);
         add("Вносим целые числа под корень","",underRoot(l),underRoot(r),[radical(l*l),"<",t,"<",radical(r*r)]);
         add("Уточняем до десятых","",underRoot(low),underRoot(high),[radical(low*low),"<",t,"<",radical(high*high)],[fmt(low),"<",t,"<",fmt(high)]);
       }
@@ -184,6 +181,38 @@
   const feedback=document.getElementById("feedback7"),label=document.getElementById("label7");
   if(!feedback||!label)return;
   const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;};
+  const svgNS="http://www.w3.org/2000/svg";
+  const sv=(tag,attrs,text)=>{const e=document.createElementNS(svgNS,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));if(text!==undefined)e.textContent=text;return e;};
+  function numberLine(q,s){
+    const t=q.question[0],opts=Object.values(q.options).map(x=>x[0]),k=q.images.length?Number(q.images[0].match(/\d+/)[0]):0;
+    let ticks=[],marks=[],segment=null,caption="";
+    const tick=(v,l=fmt(v,4))=>ticks.push({v,l});const mark=(v,l,active=false)=>marks.push({v,l,active});
+    const selected=opts[s.answer-1];const intTicks=(l,r)=>{for(let n=l;n<=r;n++)tick(n);};
+    if(q.g===1||q.g===2){const v=value(t),l=Math.floor(v),r=l+1;intTicks(l,r);mark(v,q.g===2?notation(t):longDivision(t).quotient,true);}
+    else if(q.g===3){const [l,r]=range(t);tick(l);tick(r);segment=[l,r];mark(value(selected),notation(selected),true);}
+    else if(q.g===4){const [l,r]=range(selected);tick(l);tick(r);segment=[l,r];mark(value(t),longDivision(t).quotient,true);}
+    else if(q.g===5){const x=value(q.question[0]),y=value(q.question[2]),l=Math.min(x,y),r=Math.max(x,y);tick(l,notation(x<y?q.question[0]:q.question[2]));tick(r,notation(x<y?q.question[2]:q.question[0]));segment=[l,r];mark(value(selected),String(selected),true);}
+    else if(q.g===6){const l=first[k-1];intTicks(l-1,l+1);mark(l+.5,"a",true);caption="Положение a между соседними целыми числами показано схематично.";}
+    else if(q.g===7||q.g===8){const v=value(t),arr=points[k-13];intTicks(Math.floor(Math.min(...arr)),Math.ceil(Math.max(...arr)));arr.forEach((v,i)=>mark(v,letters[i],letters[i]===selected));caption="Положение точек восстановлено по рисунку задания.";}
+    else if(q.g===9||q.g===10){const seq=order[k-32];[...seq].forEach((ch,i)=>mark(i,ch));caption="Порядок чисел на прямой (схематично).";}
+    else if(q.g===11){const [neg,pos,dl,dr]=signs[k-43];tick(0);mark(-dl,neg);mark(dr,pos);caption="Слева от нуля — отрицательное число, справа — положительное.";}
+    else if(q.g===12||q.g===13){const v=coordinates[k-53];if(q.g===12)intTicks(0,1);else intTicks(Math.floor(v)-1,Math.floor(v)+1);mark(v,"A",true);caption="Положение точки A определено приближённо по рисунку.";}
+    else if(q.g===14){const [str]=t.split(". "),a=str.split("; ").map(num).sort((a,b)=>a-b);a.forEach((v,i)=>{mark(i,letters[i],letters[i]===selected);tick(i,fmt(v,5));});caption="Порядок чисел (схематично, без масштаба).";}
+    const values=[...ticks,...marks].map(p=>p.v),lo=Math.min(...values),hi=Math.max(...values),span=hi-lo||1;
+    const x=v=>44+(v-lo)/span*272,y=43;
+    const svg=sv("svg",{viewBox:"0 0 360 92",class:"task7-numberline",role:"img","aria-label":"Числовая прямая: "+[...ticks,...marks].map(t=>t.l).join(", ")});
+    const line=(x1,y1,x2,y2,stroke,w)=>svg.append(sv("line",{x1,y1,x2,y2,stroke,"stroke-width":w,"stroke-linecap":"round"}));
+    const text=(x,y,l,active=false)=>svg.append(sv("text",{x,y,"text-anchor":"middle",fill:active?"var(--task7-accent)":"currentColor",class:"task7-axis-label","font-weight":active?650:500},l));
+    line(15,y,345,y,"currentColor",1.7);if(segment)line(x(segment[0]),y,x(segment[1]),y,"var(--task7-accent)",3.5);
+    ticks.forEach(p=>{line(x(p.v),y-6,x(p.v),y+6,"currentColor",1.7);text(x(p.v),y+24,p.l);});
+    marks.forEach(p=>{svg.append(sv("circle",{cx:x(p.v),cy:y,r:4.7,fill:p.active?"var(--task7-accent)":"currentColor"}));text(x(p.v),y-13,p.l,p.active);});
+    const box=el("div","task7-diagram-wrap");box.append(svg);if(caption)box.append(el("p","task7-diagram-caption",caption));return box;
+  }
+  function divisionBox(d){const box=el("div","task7-division"),left=el("div","task7-div-left"),right=el("div","task7-div-right");box.setAttribute("role","img");box.setAttribute("aria-label","Деление уголком. "+d.rows[0].text+" разделить на "+d.divisor+", частное "+d.quotient);for(const row of d.rows){const wrap=el("div","task7-div-row"),span=el("span",row.rule?"task7-div-rule":"",row.text);wrap.style.paddingLeft=row.offset+"ch";wrap.append(span);left.append(wrap);}right.append(el("div","task7-divisor",d.divisor),el("div","task7-quotient",d.quotient));box.append(left,right);return box;}
+  function optionTable(q,s){
+    const table=el("table","task7-option-table"),thead=document.createElement("thead"),head=document.createElement("tr");["Вариант","Вычисление",""].forEach(v=>head.append(el("th","",v)));thead.append(head);table.append(thead);const body=document.createElement("tbody");
+    Object.values(q.options).forEach((o,i)=>{const tr=el("tr",i+1===s.answer?"task7-option-selected":""),a=el("td","",String(i+1)),b=el("td",""),c=el("td","task7-option-status",i+1===s.answer?"✓":"×");const v=value(o[0]);b.append(mathRow7([o[0],Math.abs(v-Number(v.toFixed(3)))<1e-10?"=":"≈",fmt(v)]));c.setAttribute("aria-label",i+1===s.answer?"Подходит":"Не подходит");tr.append(a,b,c);body.append(tr);});table.append(body);return table;
+  }
   const root=el("section","task6-help");root.id="task7-help";root.hidden=true;root.setAttribute("aria-label","Подсказка и решение");
   const controls=el("div","task6-help-controls"),hintBtn=el("button","task6-help-btn","💡 Подсказка"),solBtn=el("button","task6-help-btn task6-help-primary","Показать решение"),hintPanel=el("div","task6-hint"),solPanel=el("div","task6-solution");
   hintPanel.id="task7-hint";solPanel.id="task7-solution";controls.append(hintBtn,solBtn);root.append(controls,hintPanel,solPanel);feedback.after(root);
@@ -196,8 +225,10 @@
     root.hidden=true;hintPanel.hidden=solPanel.hidden=true;hintBtn.textContent="💡 Подсказка";solBtn.textContent="Показать решение";hintBtn.setAttribute("aria-expanded","false");solBtn.setAttribute("aria-expanded","false");hintPanel.replaceChildren();solPanel.replaceChildren();
     try{
       const s=build(q);if(s.answer!==q.answer)throw Error("Answer mismatch "+q.id);
-      hintPanel.append(el("strong","","С чего начать"),el("p","",s.hint));solPanel.append(el("h3","","Пошаговое решение"));
-      s.steps.forEach((step,i)=>{const article=el("article","task6-step");article.append(el("h4","",`${i+1}. ${step.title}`));if(step.explanation)article.append(el("p","",step.explanation));for(const formula of step.formulas){const line=el("div","task6-math");if(formula.division){const d=formula.division,box=el("div","task7-division"),left=el("div","task7-div-left"),right=el("div","task7-div-right");box.setAttribute("role","img");box.setAttribute("aria-label","Деление уголком. "+d.rows[0].text+" разделить на "+d.divisor+", частное "+d.quotient);for(const row of d.rows){const wrap=el("div","task7-div-row"),span=el("span",row.rule?"task7-div-rule":"",row.text);wrap.style.paddingLeft=row.offset+"ch";wrap.append(span);left.append(wrap);}right.append(el("div","task7-divisor",d.divisor),el("div","task7-quotient",d.quotient));box.append(left,right);line.append(box);}else line.append(mathRow7(formula));article.append(line);}solPanel.append(article);});
+      hintPanel.append(el("strong","","С чего начать"),el("p","",s.hint));solPanel.append(el("h3","","Решение"),numberLine(q,s));
+      const tabular=q.g===12||q.g===13||q.g===3&&!q.options[1][0].rad;
+      if(tabular){const intro=s.steps[0];if(intro.explanation)solPanel.append(el("p","task7-intro",intro.explanation));solPanel.append(optionTable(q,s));const details=el("details","task7-division-details"),summary=el("summary","","Деление уголком"),grid=el("div","task7-division-grid");Object.values(q.options).forEach((o,i)=>{const card=el("div","task7-division-card");card.append(el("strong","","Вариант "+(i+1)),divisionBox(longDivision(o[0]).division));grid.append(card);});details.append(summary,grid);solPanel.append(details);}
+      else s.steps.forEach((step,i)=>{const article=el("article","task6-step");const option=step.title.match(/^Вариант (\d+)/);if(option&&Number(option[1])===s.answer)article.classList.add("task7-correct-step");article.append(el("h4","",step.title));if(step.explanation)article.append(el("p","",step.explanation));const formulas=el("div","task7-formula-list");for(const formula of step.formulas){const line=el("div","task6-math");if(formula.division){line.classList.add("task7-division-line");line.append(divisionBox(formula.division));}else line.append(mathRow7(formula));formulas.append(line);}article.append(formulas);solPanel.append(article);});
       const final=el("div","task6-final","Ответ: вариант "+s.answer);const line=el("div","task6-math");line.append(mathRow7(q.options[s.answer]));final.append(line);solPanel.append(final);root.hidden=false;
     }catch(error){console.warn("Task 7 solution unavailable",error.message);}
   }
