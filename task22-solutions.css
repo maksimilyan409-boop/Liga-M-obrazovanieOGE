@@ -1,0 +1,33 @@
+/* Task 22: graph and parameter controls */
+.task22-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.task22-actions button{margin:0!important}
+.task22-solution{--task22-bg:#fff;--task22-grid:#dce4e8;--task22-curve:#087da1;--task22-line:#c46b25;--task22-dot:#16804f;min-width:0;max-width:100%;overflow-wrap:anywhere}
+[data-theme="dark"] .task22-solution{--task22-bg:#1c2530;--task22-grid:#354453;--task22-curve:#6acde9;--task22-line:#ffbd73;--task22-dot:#78dcad}
+.task22-solution h4{font-size:1rem;margin:18px 0 8px}
+.task22-note{margin:8px 0;line-height:1.55}
+.task22-formulas{display:grid;gap:6px;margin:12px 0}
+.task22-formula{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline;padding:8px 12px;border:1px solid var(--task22-grid);border-radius:8px;font-size:1.05rem}
+.task22-formula span{font-size:.92em;opacity:.85}
+.task22-table{border-collapse:collapse;max-width:100%;width:min(100%,520px);margin:10px 0;font-size:.95rem;table-layout:fixed}
+.task22-table th,.task22-table td{border:1px solid var(--task22-grid);padding:6px 9px;text-align:center;overflow-wrap:anywhere;font-weight:400}
+.task22-table thead th{font-weight:650;background:color-mix(in srgb,var(--task22-grid) 35%,transparent)}
+.task22-graph{border:1px solid var(--task22-grid);border-radius:12px;padding:12px;margin:14px 0;max-width:620px;box-sizing:border-box}
+.task22-graph-head,.task22-status{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.task22-graph-head button,.task22-special button,.task22-zoom button{font-size:.83rem;padding:6px 10px;min-height:32px}
+.task22-plot{display:block;width:100%;height:auto;max-height:470px;margin:8px auto 0;color:inherit}
+.task22-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.8rem;margin:8px 0}
+.task22-legend span{display:inline-flex;align-items:center;gap:5px}
+.task22-legend span:before{content:"";width:15px;height:3px;background:var(--task22-curve);border-radius:2px}
+.task22-legend .task22-line-key:before{height:0;border-top:2px dashed var(--task22-line);background:transparent}
+.task22-legend .task22-dot-key:before{width:7px;height:7px;border-radius:50%;background:var(--task22-dot)}
+.task22-zoom,.task22-special{display:flex;flex-wrap:wrap;gap:6px}
+.task22-zoom{justify-content:flex-end;margin-bottom:12px}
+.task22-control{border-top:1px solid var(--task22-grid);padding-top:12px}
+.task22-current{font-size:1rem;font-variant-numeric:tabular-nums}
+.task22-count{font-size:.88rem;font-weight:600}
+.task22-count[data-match="true"]{color:var(--task22-dot)}
+.task22-slider{display:block;width:100%;margin:12px 0;accent-color:var(--task22-curve);min-height:28px;cursor:pointer}
+.task22-special button[aria-pressed="true"]{border-color:var(--task22-curve);color:var(--task22-curve)}
+.task22-final{flex-wrap:wrap;font-size:1.04rem}
+.task22-graph-body[hidden],.task22-solution[hidden],#task22-help[hidden],#showSolution22[hidden]{display:none!important}
+@media(max-width:480px){.task22-graph{padding:8px}.task22-graph-head button{font-size:.78rem;padding:5px 7px}.task22-table th,.task22-table td{padding:5px}.task22-formula{padding:7px 8px}.task22-actions button{flex:1 1 auto}.task22-legend{font-size:.72rem;gap:5px 9px}}
