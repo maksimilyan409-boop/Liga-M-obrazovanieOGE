@@ -5786,7 +5786,7 @@ function buildVillage(n,q){
  const route=(a,b,c,label='',dash=false)=>lines.push({a,b,c,label,dash});
  const scale=()=>note('Одна клетка на плане — '+u+' км.');
  const road=(a,b,cells,draw=true)=>{const len=cells*u;note(name(a)+' — '+name(b)+': '+cells+' кл.');eq(cells+' · '+u+' = '+f(len)+' (км)');if(draw)route(a,b,colors[0],f(len)+' км');return len;};
- const direct=(start,draw=true)=>{const a=start===0?p.a:p.c,b=p.b,d=Math.hypot(a,b);note('Используем теорему Пифагора: c² = a² + b². Катеты треугольника — '+a+' и '+b+' кл.');eq('c = √('+a+'² + '+b+'²) = √'+(a*a+b*b)+' = '+f(d)+' (кл.)');if(u!==1)eq(f(d)+' · '+u+' = '+f(d*u)+' (км)');else note('Масштаб — 1 км на клетку, значит длина '+f(d)+' км.');if(draw){route(start,2,colors[2],a+' кл.',true);route(2,3,colors[2],b+' кл.',true);route(start,3,colors[1],f(d*u)+' км');}return d*u;};
+ const direct=(start,draw=true)=>{const a=start===0?p.a:p.c,b=p.b,d=Math.hypot(a,b);note('Используем теорему Пифагора:');eq('c² = a² + b²');note('Катеты треугольника — '+a+' и '+b+' кл.');eq('c = √('+a+'² + '+b+'²) = √'+(a*a+b*b)+' = '+f(d)+' (кл.)');if(u!==1)eq(f(d)+' · '+u+' = '+f(d*u)+' (км)');else note('Масштаб — 1 км на клетку, значит длина '+f(d)+' км.');if(draw){route(start,2,colors[2],a+' кл.',true);route(2,3,colors[2],b+' кл.',true);route(start,3,colors[1],f(d*u)+' км');}return d*u;};
  if(n===1){const names=q.blocks.find(b=>b.kind==='table'&&b.role==='question').rows[0].slice(1).map(c=>c.text.trim());const normalize=s=>s.toLowerCase().replace(/^[дсc]\.\s*/,'').trim();const ids=names.map(t=>p.names.findIndex(z=>normalize(z)===normalize(t)));const clues=['Начало пути, от него идёт длинная прямая дорога к селу','На шоссе между началом пути и поворотом, здесь сворачивают у водоёма','Поворот шоссе под прямым углом','Конечный пункт, сюда ведут обе прямые дороги'];intro='Сопоставляем описание маршрутов с расположением населённых пунктов.';table=[['Населённый пункт','Как найти на плане','№'],...ids.map((i,k)=>[names[k],clues[i],String(p.ids[i])])];answer=ids.map(i=>p.ids[i]).join('');marks.push(...ids);note('Записываем цифры в порядке населённых пунктов из таблицы.');}
  else if(n===2||n===3){const start=[2,4,6,7,8,10,12,14,18,20,21].includes(v)?1:0;scale();if(n===2){note('Едем по шоссе через '+name(2)+'.');const a=road(start,2,start===0?p.a:p.c),b=road(2,3,p.b);answer=a+b;eq(f(a)+' + '+f(b)+' = '+f(answer)+' (км)');}else answer=direct(start);}
  else if(n===4){scale();const mode=[3,11,15].includes(v)?'highway':[2,5,9,13,17,19].includes(v)?'direct':'mixed';const parts=[];if(mode==='highway'){const a=road(0,2,p.a),b=road(2,3,p.b);eq(f(a)+' + '+f(b)+' = '+f(a+b)+' (км)');parts.push(['Шоссе',a+b,p.h]);}else if(mode==='direct'){parts.push(['Прямая дорога',direct(0),p.g]);}else{parts.push(['Шоссе',road(0,1,p.a-p.c),p.h]);parts.push(['Дорога мимо водоёма',direct(1),p.g]);}steps.push({table:[['Участок','Расстояние','Скорость'],...parts.map(([t,s,v])=>[t,f(s)+' км',f(v)+' км/ч'])]});frac('t = ','S','v','');note('Переводим часы в минуты: умножаем на 60.');const times=parts.map(([,s,v])=>round(s/v*60));parts.forEach(([t,s,v],i)=>frac(parts.length>1?'t'+(i+1)+' = ':'t = ',f(s),f(v),' · 60 = '+f(times[i])+' (мин)'));answer=round(times.reduce((a,b)=>a+b,0));if(parts.length>1)eq(times.map(f).join(' + ')+' = '+f(answer)+' (мин)');}
@@ -5887,6 +5887,28 @@ function build(n,q){
 }
 if(typeof module!=='undefined'&&module.exports){module.exports={build};return;}
 const el=(tag,cls='',txt='')=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e;};
+const villageMathNS='http://www.w3.org/1998/Math/MathML';
+function villageMathNode(tag,children=[]){const e=document.createElementNS(villageMathNS,tag);if(typeof children==='string')e.textContent=children;else e.append(...children);return e;}
+function villageMathTokens(source){
+ const result=[];let text=source.trim();const push=(tag,t)=>result.push(villageMathNode(tag,t));
+ while(text.length){if(/^\s/.test(text)){text=text.slice(1);continue;}
+  const unit=text.match(/^\(([а-яё. /]+)\)/i);if(unit){push('mtext',' ('+unit[1]+')');text=text.slice(unit[0].length);continue;}
+  if(text[0]==='√'){let radicand='',end=1;if(text[1]==='('){let depth=1,i=2;for(;i<text.length&&depth;i++){if(text[i]==='(')depth++;if(text[i]===')')depth--;}radicand=text.slice(2,i-1);end=i;}else{const m=text.slice(1).match(/^\d+(?:,\d+)?/);if(m){radicand=m[0];end=1+m[0].length;}}if(radicand){result.push(villageMathNode('msqrt',[villageMathNode('mrow',villageMathTokens(radicand))]));text=text.slice(end);continue;}}
+  const token=text.match(/^(\d+(?:,\d+)?|[A-Za-z])([²³]|\d+)?/);if(token){const base=token[1],node=villageMathNode(/^\d/.test(base)?'mn':'mi',base);if(token[2]==='²'||token[2]==='³'){result.push(villageMathNode('msup',[node,villageMathNode('mn',token[2]==='²'?'2':'3')]));}else if(token[2]&&/^[A-Za-z]$/.test(base)){result.push(villageMathNode('msub',[node,villageMathNode('mn',token[2])]));}else result.push(node);text=text.slice(token[0].length);continue;}
+  push('mo',text[0]);text=text.slice(1);
+ }
+ return result;
+}
+function villageMathSegment(nodes){const math=villageMathNode('math',[villageMathNode('mrow',nodes)]);math.setAttribute('display','inline');return math;}
+function renderVillageStep(b){
+ if(!b.math&&!b.fraction)return renderStep(b);
+ const row=el('div','plan-solution-equation village-math-row');
+ if(b.math){const segments=b.math.split('=');segments.forEach((s,i)=>row.append(villageMathSegment(villageMathTokens((i?'= ':'')+s))));return row;}
+ const {prefix,numerator,denominator,suffix}=b.fraction;
+ const f=villageMathNode('mfrac',[villageMathNode('mrow',villageMathTokens(numerator)),villageMathNode('mrow',villageMathTokens(denominator))]);
+ const [first,...rest]=suffix.split('=');row.append(villageMathSegment([...villageMathTokens(prefix),f,...villageMathTokens(first)]));rest.forEach(s=>row.append(villageMathSegment(villageMathTokens('= '+s))));return row;
+}
+
 function renderStep(b){
  if(b.table)return makeTable(b.table);
  if(b.wordFraction){const {prefix,numerator,denominator}=b.wordFraction,row=el('div','plan-solution-equation plan-word-fraction-equation'),ratio=el('span','plan-word-fraction');ratio.append(el('span','plan-word-numerator',numerator),el('span','plan-word-denominator',denominator));row.append(el('span','plan-word-prefix',prefix),ratio);return row;}
@@ -5938,7 +5960,7 @@ for(let n=1;n<=5;n++){
  const root=el('section','plan-solution-root'),btn=el('button','secondary','Показать решение'),panel=el('section','plan-solution-panel');root.id='planSolutionRoot'+n;btn.id='showPlanSolution'+n;panel.id='planSolution'+n;btn.type='button';btn.setAttribute('aria-controls',panel.id);root.append(btn,panel);feedback.after(root);
  let current=null;function close(){panel.hidden=true;btn.textContent='Показать решение';btn.setAttribute('aria-expanded','false');panel.replaceChildren();}
  function reset(){const q=get[n-1]();current=q&&q.blocks&&((q.group.toLowerCase().includes('участ')||q.group==='Квартиры')&&Number(q.variant)>=1&&Number(q.variant)<=9||q.group==='Деревни с клетками'&&villageByVariant[Number(q.variant)])?q:null;root.hidden=!current;close();}
- btn.onclick=()=>{if(!panel.hidden){close();return;}if(!current)return;const s=build(n,current);panel.append(el('h3','','Решение'));if(n!==5)panel.append(diagram(current,s));if(s.intro)panel.append(el('p','plan-solution-note',s.intro));if(s.table)panel.append(makeTable(s.table,s.best));for(const b of s.steps)panel.append(renderStep(b));const final=el('div','task6-final plan-solution-answer');final.append(el('strong','','Ответ: '),el('span','',s.answer));panel.append(final);panel.hidden=false;btn.textContent='Скрыть решение';btn.setAttribute('aria-expanded','true');};
+ btn.onclick=()=>{if(!panel.hidden){close();return;}if(!current)return;const s=build(n,current);panel.classList.toggle('village-solution-panel',!!s.village);panel.append(el('h3','','Решение'));if(n!==5)panel.append(diagram(current,s));if(s.intro)panel.append(el('p','plan-solution-note',s.intro));if(s.table)panel.append(makeTable(s.table,s.best));for(const b of s.steps)panel.append(s.village?renderVillageStep(b):renderStep(b));const final=el('div','task6-final plan-solution-answer');final.append(el('strong','','Ответ: '),el('span','',s.answer));panel.append(final);panel.hidden=false;btn.textContent='Скрыть решение';btn.setAttribute('aria-expanded','true');};
  new MutationObserver(reset).observe(label,{childList:true,characterData:true,subtree:true});reset();
 }
 })();
@@ -6198,6 +6220,8 @@ for(let n=1;n<=5;n++){
 .flat-machine-table th:first-child,.flat-machine-table td:first-child{text-align:center;width:16%}
 @media(max-width:600px){.plan-solution-table.flat-machine-table{font-size:.72rem;table-layout:auto}.plan-solution-table.flat-machine-table td,.plan-solution-table.flat-machine-table th{padding:5px 3px;white-space:nowrap;overflow-wrap:normal}.plan-solution-table.flat-machine-table th:first-child,.plan-solution-table.flat-machine-table th:last-child{width:auto}}
 .village-solution-svg{background:#fff!important;max-width:680px!important}.village-cost-table{table-layout:auto;font-variant-numeric:tabular-nums}.village-cost-table td:not(:first-child),.village-cost-table th:not(:first-child){text-align:right}.village-cost-table td:last-child{white-space:nowrap;overflow-wrap:normal}@media(max-width:600px){.plan-solution-table.village-cost-table{font-size:.72rem;table-layout:auto}.plan-solution-table.village-cost-table th:first-child,.plan-solution-table.village-cost-table th:last-child{width:auto}.plan-solution-table.village-cost-table td,.plan-solution-table.village-cost-table th{padding:5px 3px}.plan-solution-table.village-cost-table td:not(:first-child){overflow-wrap:normal;word-break:normal}.plan-solution-table.village-cost-table td:first-child{max-width:80px}}
+.village-solution-panel .plan-solution-note{font-size:1.04rem;line-height:1.65}.village-solution-panel .village-math-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:1.38rem;line-height:1.55;margin:9px 0 13px}.village-solution-panel .village-math-row math{font-size:inherit;font-family:"Cambria Math","STIX Two Math",math;flex:0 0 auto;max-width:100%;color:inherit}.village-solution-panel .plan-solution-table{font-size:.98rem}.village-solution-panel .plan-solution-answer{font-size:1.15rem}@media(max-width:600px){.village-solution-panel .plan-solution-note{font-size:1rem}.village-solution-panel .village-math-row{font-size:1.22rem;gap:5px;margin:9px 0 12px}.village-solution-panel .plan-solution-table{font-size:.88rem}.village-solution-panel .plan-solution-table.village-cost-table{font-size:.78rem}}
+
 
 </style></body></html>
 
