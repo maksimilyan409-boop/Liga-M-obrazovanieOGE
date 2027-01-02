@@ -5855,6 +5855,68 @@ for(let n=1;n<=5;n++){
  new MutationObserver(paintLabel).observe(w,{attributes:true,attributeFilter:['hidden','class']});paintLabel();
 }
 })();
+</script><style>#practiceView .practical-compact-header .practice-type-controls{gap:7px!important;margin-bottom:14px!important;padding-bottom:0!important;border:0!important}
+#practiceView .practical-compact-header .practice-ui-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px}
+#practiceView .practical-compact-header .practical-fixed-topic-name{font-size:16px;flex:1;min-width:0;line-height:1.3}
+#practiceView .practical-compact-header .practice-ui-tools{gap:6px;flex:none;align-items:center}
+#practiceView .practical-compact-header .practice-ui-tools :is(#counter1,#counter2,#counter3,#counter4,#counter5){order:0;white-space:nowrap;flex:none;font-size:13px;font-weight:600;line-height:1.3;margin-right:2px}
+#practiceView .practical-compact-header .practice-ui-tools .favorite-bookmark{order:1;position:relative;flex:none;display:grid;place-items:center}
+#practiceView .practical-compact-header .practice-ui-tools .practice-ui-tool{order:2;flex:none}
+#practiceView .practical-compact-header .practice-ui-tools .practice-ui-tool[aria-label="Настройки тренировки"]{order:3}
+#practiceView .practical-compact-header .practice-ui-tools .practice-ui-tool:not([aria-label="Настройки тренировки"]) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#practiceView .practical-compact-header .practice-ui-tools .practice-ui-tool[hidden],
+#practiceView .practical-compact-header .practice-ui-tools .favorite-bookmark[hidden],
+#practiceView .practical-compact-header .practice-ui-count,
+#practiceView .practical-compact-header .practice-ui-counter{display:none!important}
+#practiceView .practical-compact-header .practical-position-track{height:4px;width:100%;border-radius:8px;background:var(--line,#e2e5e9);overflow:hidden}
+#practiceView .practical-compact-header .practical-position-track[hidden]{display:none!important}
+#practiceView .practical-compact-header .practical-position-fill{height:100%;border-radius:8px;background:#2799ba;transition:width .18s ease}
+@media(max-width:600px){
+ #practiceView .practical-compact-header .practice-type-controls{gap:5px!important;margin-bottom:11px!important}
+ #practiceView .practical-compact-header .practice-ui-top{min-height:37px;gap:5px}
+ #practiceView .practical-compact-header .practical-fixed-topic-name{font-size:14px}
+ #practiceView .practical-compact-header .practice-ui-tools{gap:1px}
+ #practiceView .practical-compact-header .practice-ui-tools :is(#counter1,#counter2,#counter3,#counter4,#counter5){font-size:12px;margin-right:2px}
+ #practiceView .practical-compact-header .practice-ui-tools .favorite-bookmark,#practiceView .practical-compact-header .practice-ui-tools .practice-ui-tool{width:34px;min-width:34px;min-height:36px;padding:5px!important}
+ #practiceView .practical-compact-header .practical-position-track{height:3px}
+}
+@media(prefers-reduced-motion:reduce){#practiceView .practical-compact-header .practical-position-fill{transition:none}}
+#practiceView .practical-fixed-topic.practical-compact-header .practice-ui-counter.task-switch-row{display:none!important;margin:0!important;padding:0!important;border:0!important}
+</style><script>(function(){
+'use strict';
+const get=id=>document.getElementById(id);
+for(let n=1;n<=5;n++){
+ const w=get('fipi'+n+'Workspace'),counter=get('counter'+n),bookmark=get('favoriteBookmark'+n);
+ const panel=w?.querySelector('.practice-type-controls'),top=panel?.querySelector('.practice-ui-top'),tools=top?.querySelector('.practice-ui-tools'),title=top?.querySelector('.practical-fixed-topic-name');
+ const row=w?.querySelector('.practice-ui-counter'),meta=row?.querySelector('.task-switch-meta');
+ if(!w||!counter||!panel||!tools||!title||!row||!meta)continue;
+ const counterAnchor=document.createComment('counter-position'),bookmarkAnchor=document.createComment('bookmark-position');
+ counter.before(counterAnchor);if(bookmark)bookmark.before(bookmarkAnchor);
+ const progress=document.createElement('div'),fill=document.createElement('div');
+ progress.className='practical-position-track';fill.className='practical-position-fill';progress.append(fill);progress.setAttribute('role','progressbar');progress.setAttribute('aria-label','Позиция в тренировке');top.after(progress);
+ const toolsFirst=tools.firstChild;
+ function paint(){
+  const m=counter.textContent.match(/(\d+)\s*из\s*(\d+)/iu);const pos=m?Number(m[1]):0,total=m?Number(m[2]):0;
+  progress.hidden=!total;fill.style.width=(total?Math.min(100,pos/total*100):0)+'%';
+  progress.setAttribute('aria-valuemin','0');progress.setAttribute('aria-valuemax',String(total||1));progress.setAttribute('aria-valuenow',String(pos));progress.setAttribute('aria-valuetext',counter.textContent.trim());
+ }
+ function layout(){
+  const review=w.classList.contains('mistake-review-workspace')||w.classList.contains('favorite-review-workspace');
+  w.classList.toggle('practical-compact-header',!review);
+  if(review){
+   if(counter.parentNode!==counterAnchor.parentNode)counterAnchor.after(counter);
+   if(bookmark&&bookmark.parentNode!==bookmarkAnchor.parentNode)bookmarkAnchor.after(bookmark);
+  }else{
+   if(counter.parentNode!==tools)tools.insertBefore(counter,toolsFirst);
+   if(bookmark&&bookmark.parentNode!==tools)tools.insertBefore(bookmark,toolsFirst);
+  }
+  paint();
+ }
+ new MutationObserver(paint).observe(counter,{childList:true,subtree:true,characterData:true});
+ new MutationObserver(layout).observe(w,{attributes:true,attributeFilter:['class']});
+ layout();
+}
+})();
 </script></body></html>
 
 
