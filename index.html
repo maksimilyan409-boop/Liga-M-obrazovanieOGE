@@ -6046,7 +6046,29 @@ window.addEventListener('click',e=>{
 .plan-word-numerator{border-bottom:1px solid currentColor;padding:3px 7px 5px}
 .plan-word-denominator{padding:5px 7px 3px}
 @media(max-width:600px){.plan-word-fraction-equation{font-size:.92rem;gap:5px}.plan-word-fraction{width:max-content;max-width:100%}}
-</style></body></html>
+</style><script>(function(){
+'use strict';
+for(let n=1;n<=5;n++){
+ const w=document.getElementById('fipi'+n+'Workspace'),prev=document.getElementById('previous'+n),next=document.getElementById('next'+n);
+ if(!w||!prev||!next)continue;
+ function paint(){
+  const review=w.classList.contains('mistake-review-workspace')||w.classList.contains('favorite-review-workspace');
+  if(review)return;
+  if(prev.textContent!=='← Предыдущий')prev.textContent='← Предыдущий';
+  prev.setAttribute('aria-label','Предыдущий прототип');
+  const last=/новый круг|начать заново|начать сначала/i.test(next.textContent);
+  if(last){next.setAttribute('aria-label','Новый круг');return;}
+  if(next.textContent!=='Следующий →')next.textContent='Следующий →';
+  next.setAttribute('aria-label','Следующий прототип');
+ }
+ const observer=new MutationObserver(paint);
+ observer.observe(prev,{childList:true,subtree:true,characterData:true});
+ observer.observe(next,{childList:true,subtree:true,characterData:true});
+ observer.observe(w,{attributes:true,attributeFilter:['class','hidden']});
+ paint();
+}
+})();
+</script></body></html>
 
 
 
