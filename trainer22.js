@@ -9,5 +9,11 @@ function open22(){if($("fipi25Workspace"))$("fipi25Workspace").hidden=true;if($(
 function close22(){selected=0;$("fipi22Workspace").hidden=true;renderCards();$("partTwo").scrollIntoView({behavior:"smooth",block:"start"});}
 function nextTask22(){if(index22===sequence22.length-1){makeSequence22();return;}index22++;renderTask22();}
 $("type22").onchange=makeSequence22;$("mode22").onchange=makeSequence22;$("close22").onclick=close22;$("close22Bottom").onclick=close22;$("previous22").onclick=()=>{if(index22>0){index22--;renderTask22()}};$("skip22").onclick=nextTask22;$("next22").onclick=nextTask22;
-$("showAnswer22").onclick=()=>{const q=sequence22[index22],box=$("revealAnswer22"),btn=$("showAnswer22");if(!box.hidden){box.hidden=true;box.replaceChildren();btn.textContent="Показать ответ";btn.setAttribute("aria-expanded","false");return;}box.replaceChildren(node("strong","","Ответ:"),renderMath8(solutionTokens20(q.answer)));box.hidden=false;if(typeof recordView==='function')recordView(22,q.id,'reveal');btn.textContent="Скрыть ответ";btn.setAttribute("aria-expanded","true");};
+$("showAnswer22").onclick=()=>{const q=sequence22[index22],box=$("revealAnswer22"),btn=$("showAnswer22");if(!box.hidden){box.hidden=true;box.replaceChildren();btn.textContent="Показать ответ";btn.setAttribute("aria-expanded","false");return;}box.replaceChildren(node("strong","","Ответ:"),renderMath8(answerTokens22(q.answer)));box.hidden=false;btn.textContent="Скрыть ответ";btn.setAttribute("aria-expanded","true");};
 
+
+function answerTokens22(s){
+ const out=[];let i=0;
+ while(i<s.length){const m=s.slice(i).match(/^(\d+)\/(\d+)/);if(m){out.push({num:[m[1]],den:[m[2]]});i+=m[0].length;}else out.push(s[i++]);}
+ return out;
+}

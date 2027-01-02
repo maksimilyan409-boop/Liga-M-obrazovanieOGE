@@ -80,7 +80,7 @@ function loadTrainerScript(src){
 }
 function loadSection(n){
   if(loadedSections.has(n))return loadedSections.get(n);
-  const p=(async()=>{for(const dep of dependency[n]||[])await loadSection(dep);if(practiceLiteSections.has(n)){try{await loadTrainerScript('practice-data'+n+'.js'+(n===18?'?v=20270102-grid18':''));}catch{await loadTrainerScript('data'+n+'.js'+(n===18?'?v=20270102-grid18':''));}}else await loadTrainerScript('data'+n+'.js'+(n===18?'?v=20270102-grid18':''));await loadTrainerScript('trainer'+n+'.js'+(n===7?'?v=20261229-root4':''));if(typeof window['open'+n]!=='function')throw Error('Раздел не загрузился');})();
+  const p=(async()=>{for(const dep of dependency[n]||[])await loadSection(dep);if(practiceLiteSections.has(n)){try{await loadTrainerScript('practice-data'+n+'.js'+(n===18?'?v=20270102-grid18':''));}catch{await loadTrainerScript('data'+n+'.js'+(n===18?'?v=20270102-grid18':''));}}else await loadTrainerScript('data'+n+'.js'+(n===18?'?v=20270102-grid18':''));await loadTrainerScript('trainer'+n+'.js'+(n===7?'?v=20261229-root4':n===22?'?v=20270102-graph1':''));if(typeof window['open'+n]!=='function')throw Error('Раздел не загрузился');})();
   loadedSections.set(n,p);p.catch(()=>{if(loadedSections.get(n)===p)loadedSections.delete(n);});return p;
 }
 const openLoadedSection=selectTask;let sectionRequest=0;
