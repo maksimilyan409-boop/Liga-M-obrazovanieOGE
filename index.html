@@ -5673,6 +5673,13 @@ new MutationObserver(reset).observe(label,{childList:true,characterData:true,sub
 .plan-objects-table th:first-child{width:34%}
 .plan-objects-table th:last-child{width:13%}
 @media(max-width:600px){.plan-solution-table:not(.plan-objects-table) th:first-child{width:29%}.plan-solution-table:not(.plan-objects-table) th:last-child{width:36%}}
+.plan-proportion{display:grid;grid-template-columns:max-content auto max-content;gap:6px 12px;width:max-content;max-width:100%;margin:12px 0;padding:10px 15px;border:1px solid var(--border,#d8dce2);border-radius:8px;font-size:1.04rem;line-height:1.45;font-variant-numeric:tabular-nums}
+.plan-proportion-value{text-align:right}
+.plan-proportion-dash{text-align:center}
+.plan-proportion-percent{text-align:right;font-weight:600}
+.plan-fraction-equation{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:11px 0;font-size:1.08rem}
+.plan-fraction-equation math{font-size:1.25em;display:inline-block}
+@media(max-width:600px){.plan-proportion{font-size:.98rem;gap:5px 10px;padding:8px 12px}.plan-fraction-equation{font-size:1rem}}
 </style><script>(function(){
 'use strict';
 const f=n=>String(Number(n.toFixed(5))).replace('.',',');
@@ -5688,6 +5695,24 @@ const areaR=r=>r.reduce((a,b)=>a+4*b[2]*b[3],0);
 function build(n,q){
  const v=Number(q.variant),p=plans[v<=4?0:v<=7?1:2],steps=[],marks=[],lines=[],legend=[];let answer,table=null;
  const note=t=>steps.push({text:t}),eq=t=>steps.push({math:t});
+ const frac=(prefix,numerator,denominator,suffix)=>steps.push({fraction:{prefix,numerator:String(numerator),denominator:String(denominator),suffix}});
+ const proportions=(first,second,comparison=false)=>{
+  const x=first*100/second;
+  if(comparison){
+   note('На сколько процентов? Первую величину принимаем за x%, вторую — за 100%.');
+   steps.push({proportion:[[first+' м²','x%'],[second+' м²','100%']]});
+  }else{
+   note('Сколько процентов? Большую величину принимаем за 100%, искомую часть — за x%.');
+   steps.push({proportion:[[second+' м²','100%'],[first+' м²','x%']]});
+  }
+  frac('x = ',first+' · 100',second,(Number.isInteger(x)?' = ':' ≈ ')+f(Number(x.toFixed(2)))+' (%)');
+  if(comparison){
+   note('Из большего процента вычитаем меньший.');
+   eq(Math.max(x,100)+' − '+Math.min(x,100)+' = '+Math.abs(x-100)+' (%)');
+   return Math.abs(x-100);
+  }
+  return x;
+ };
  const mark=(id,c=colors[0])=>marks.push({poly:p.objects[id],color:c});
  const box=(r,c=colors[0])=>marks.push({poly:rect(...r),color:c});
  const seg=(a,b,c=colors[0],label='',dash=false)=>lines.push({a,b,c,label,dash});
@@ -5695,7 +5720,7 @@ function build(n,q){
  const unit=()=>note('Сторона клетки — 2 м, площадь одной клетки: 2 · 2 = 4 м².');
  const size=(id,w,h,name)=>{mark(id);eq(w+' · '+h+' = '+(w*h)+' (м²) — '+name);};
  const distance=(a,b,dx,dy,ids)=>{for(const id of ids)mark(id,colors[1]);seg(a,b,colors[0],(Math.hypot(dx,dy)*2)+' м');if(dx&&dy){const k=[b[0],a[1]];seg(a,k,colors[2],dx*2+' м',true);seg(k,b,colors[2],dy*2+' м',true);note('Соединяем ближайшие точки. Получается прямоугольный треугольник.');eq('d = √('+ (dx*2)+'² + '+(dy*2)+'²) = '+Math.hypot(dx*2,dy*2)+' (м)');}else{note('Между ближайшими точками — '+Math.max(dx,dy)+' клетки.');eq(Math.max(dx,dy)+' · 2 = '+Math.hypot(dx*2,dy*2)+' (м)');}return Math.hypot(dx*2,dy*2);};
- const garden=(gid,tid,w,h)=>{mark(gid,colors[1]);mark(tid,colors[2]);legend.push([colors[1],'Весь огород'],[colors[2],'Теплица (исключаем её площадь)']);eq(w+' · '+h+' = '+area(gid)+' (м²) — весь огород');eq('6 · 2 = '+area(tid)+' (м²) — теплица');};
+ const garden=(gid,tid,w,h)=>{mark(gid,colors[1]);mark(tid,colors[2]);legend.push([colors[1],'Весь огород'],[colors[2],n===3&&v===2?'Теплица':'Теплица (исключаем её площадь)']);eq(w+' · '+h+' = '+area(gid)+' (м²) — весь огород');eq('6 · 2 = '+area(tid)+' (м²) — теплица');};
  const house=(id,a,b,c,d,split)=>{mark(id);seg(split[0],split[1],colors[2],'',true);note('Разбиваем фундамент дома на два прямоугольника.');eq(a+' · '+b+' = '+a*b+' (м²)');eq(c+' · '+d+' = '+c*d+' (м²)');answer=a*b+c*d;eq(a*b+' + '+c*d+' = '+answer+' (м²)');};
  if(n===1){
   const names=q.blocks.find(b=>b.kind==='table').rows[0].slice(1).map(c=>c.text.trim());const ids=names.map(name=>p.names.indexOf(name));ids.forEach((id,i)=>{mark(id,colors[i]);legend.push([colors[i],names[i]+' — '+id]);});
@@ -5718,13 +5743,13 @@ function build(n,q){
  } else if(n===3){
   unit();
   switch(v){
-   case 1: [7,2,1,4].forEach(id=>mark(id)); box([0,0,15,10],colors[2]);note('Весь участок: 15 клеток в длину и 10 клеток в ширину.');eq('30 · 20 = 600 (м²) — площадь участка');eq('17 · 4 = 68 (м²) — дом');eq('12 · 4 = 48 (м²) — гараж');eq('6 · 4 = 24 (м²) — сарай');eq('9 · 4 = 36 (м²) — баня');eq('68 + 48 + 24 + 36 = 176 (м²)');eq('176 : 600 · 100 ≈ 29,33%');answer=Math.round((area(7)+area(2)+area(1)+area(4))/600*100);note('Округляем до целого процента.');break;
-   case 2: garden(6,5,10,12);eq('12 : 120 · 100 = 10%');answer=area(5)/area(6)*100;break;
-   case 3: case 4: mark(5,colors[0]);mark(2,colors[1]);legend.push([colors[0],'Теплица'],[colors[1],'Гараж']);eq('6 · 2 = 12 (м²) — теплица');eq('8 · 6 = 48 (м²) — гараж');eq('48 − 12 = 36 (м²) — разница');note(v===3?'За 100% принимаем площадь гаража.':'За 100% принимаем площадь теплицы.');eq(v===3?'36 : 48 · 100 = 75%':'36 : 12 · 100 = 300%');answer=(area(2)-area(5))/(v===3?area(2):area(5))*100;break;
+   case 1: [7,2,1,4].forEach(id=>mark(id)); box([0,0,15,10],colors[2]);note('Весь участок: 15 клеток в длину и 10 клеток в ширину.');eq('30 · 20 = 600 (м²) — площадь участка');eq('17 · 4 = 68 (м²) — дом');eq('12 · 4 = 48 (м²) — гараж');eq('6 · 4 = 24 (м²) — сарай');eq('9 · 4 = 36 (м²) — баня');eq('68 + 48 + 24 + 36 = 176 (м²)');answer=Math.round(proportions(area(7)+area(2)+area(1)+area(4),600));note('Округляем до целого процента.');break;
+   case 2: garden(6,5,10,12);answer=proportions(area(5),area(6));break;
+   case 3: case 4: mark(5,colors[0]);mark(2,colors[1]);legend.push([colors[0],'Теплица'],[colors[1],'Гараж']);eq('6 · 2 = 12 (м²) — теплица');eq('8 · 6 = 48 (м²) — гараж');note(v===3?'В вопросе первая величина — теплица, вторая — гараж.':'В вопросе первая величина — гараж, вторая — теплица.');answer=v===3?proportions(area(5),area(2),true):proportions(area(2),area(5),true);break;
    case 5: house(3,10,6,4,2,[[8,4],[10,4]]);break;
    case 6: garden(2,1,14,6);answer=area(2)-area(1);eq('84 − 12 = 72 (м²) — открытый грунт');break;
-   case 7: mark(1);eq('30 · 20 = 600 (м²) — весь участок');eq('6 · 2 = 12 (м²) — теплица');eq('12 : 600 · 100 = 2%');answer=area(1)/600*100;break;
-   case 8: mark(1);eq('30 · 20 = 600 (м²) — весь участок');eq('6 · 4 = 24 (м²) — сарай');eq('24 : 600 · 100 = 4%');answer=area(1)/600*100;break;
+   case 7: mark(1);eq('30 · 20 = 600 (м²) — весь участок');eq('6 · 2 = 12 (м²) — теплица');answer=proportions(area(1),600);break;
+   case 8: mark(1);eq('30 · 20 = 600 (м²) — весь участок');eq('6 · 4 = 24 (м²) — сарай');answer=proportions(area(1),600);break;
    case 9: house(6,10,8,4,2,[[10.5,5],[12.5,5]]);break;
   }
  } else if(n===4){
@@ -5734,8 +5759,8 @@ function build(n,q){
   eq(p.roads.map(r=>f(2*r[2])+' · '+f(2*r[3])).join(' + ')+' = '+road+' (м²)');
   if(all){eq(p.plazas.map(r=>f(2*r[2])+' · '+f(2*r[3])).join(' + ')+' = '+plaza+' (м²) — площадки');eq(road+' + '+plaza+' = '+total+' (м²) — всего');}
   const quantity=v===8?total:total/tile;
-  if(v!==8){note('Одна плитка имеет площадь '+(tile===1?'1 · 1 = 1':'0,5 · 0,5 = 0,25')+' м².');eq(total+' : '+f(tile)+' = '+quantity+' (плиток)');}
-  answer=Math.ceil(quantity/pack);eq(quantity+' : '+f(pack)+' '+(Math.abs(quantity/pack-Number((quantity/pack).toFixed(2)))<1e-8?'= ':'≈ ')+f(Number((quantity/pack).toFixed(2)))+' (уп.)');note('Покупаем целые упаковки, поэтому округляем вверх: '+answer+'.');
+  if(v!==8){note('Одна плитка имеет площадь '+(tile===1?'1 · 1 = 1':'0,5 · 0,5 = 0,25')+' м².');frac('',total,f(tile),' = '+quantity+' (плиток)');}
+  answer=Math.ceil(quantity/pack);frac('',quantity,f(pack),(Math.abs(quantity/pack-Number((quantity/pack).toFixed(2)))<1e-8?' = ':' ≈ ')+f(Number((quantity/pack).toFixed(2)))+' (уп.)');note('Покупаем целые упаковки, поэтому округляем вверх: '+answer+'.');
  } else if(n===5){
   const r=q.blocks.find(b=>b.kind==='table').rows;
   const val=t=>Number(t.replace(/\s/g,'').match(/\d+(?:,\d+)?/)[0].replace(',','.'));
@@ -5744,12 +5769,23 @@ function build(n,q){
   table=[['Расходы','Газ','Электро­отопление'],['Покупка и монтаж',f(g[0])+' + '+f(g[1])+' = '+f(g0)+' руб.',f(e[0])+' + '+f(e[1])+' = '+f(e0)+' руб.'],['За час работы',f(g[2])+' · '+f(g[3])+' = '+f(g1)+' руб.',f(e[2])+' · '+f(e[3])+' = '+f(e1)+' руб.']];
   note('Находим, на сколько дороже покупка и установка газового отопления.');eq(f(g0)+' − '+f(e0)+' = '+f(diff)+' (руб.)');
   note('Находим экономию газа вместо электричества за один час.');eq(f(e1)+' − '+f(g1)+' = '+f(saving)+' (руб.)');
-  note('Делим разницу первоначальных затрат на экономию за час.');answer=Math.round(diff/saving);eq(f(diff)+' : '+f(saving)+' = '+f(answer)+' (ч)');
+  note('Делим разницу первоначальных затрат на экономию за час.');answer=Math.round(diff/saving);frac('',f(diff),f(saving),' = '+f(answer)+' (ч)');
  }
  return {p,steps,marks,lines,legend,table,answer:String(answer)};
 }
 if(typeof module!=='undefined'&&module.exports){module.exports={build};return;}
 const el=(tag,cls='',txt='')=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e;};
+function renderStep(b){
+ if(b.proportion){const grid=el('div','plan-proportion');grid.setAttribute('aria-label','Пропорция');for(const [left,right] of b.proportion){grid.append(el('span','plan-proportion-value',left),el('span','plan-proportion-dash','—'),el('span','plan-proportion-percent',right));}return grid;}
+ if(b.fraction){
+  const {prefix,numerator,denominator,suffix}=b.fraction,row=el('div','plan-solution-equation plan-fraction-equation');
+  const math=document.createElementNS('http://www.w3.org/1998/Math/MathML','math');math.setAttribute('aria-label',numerator+' делить на '+denominator);
+  const mfrac=document.createElementNS(math.namespaceURI,'mfrac');
+  for(const str of [numerator,denominator]){const mr=document.createElementNS(math.namespaceURI,'mrow');for(const token of str.match(/\d+(?:,\d+)?|[^\s]/g)||[]){const node=document.createElementNS(math.namespaceURI,/^\d/.test(token)?'mn':'mo');node.textContent=token;mr.append(node);}mfrac.append(mr);}
+  math.append(mfrac);if(prefix)row.append(el('span','',prefix));row.append(math);if(suffix)row.append(el('span','',suffix));return row;
+ }
+ return el(b.math?'div':'p',b.math?'plan-solution-equation':'plan-solution-note',b.math||b.text);
+}
 const sv=(tag,attrs,txt)=>{const a=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))a.setAttribute(k,v);if(txt)a.textContent=txt;return a;};
 function diagram(q,s){
  const p=s.p,W=p.size[0],H=p.size[1],wrap=el('div','plan-solution-diagram'),head=el('div','plan-solution-head'),toggle=el('button','secondary','Скрыть план'),body=el('div','plan-solution-drawing');toggle.type='button';toggle.setAttribute('aria-expanded','true');head.append(el('strong','','План с выделениями'),toggle);wrap.append(head,body);
@@ -5769,7 +5805,7 @@ for(let n=1;n<=5;n++){
  const root=el('section','plan-solution-root'),btn=el('button','secondary','Показать решение'),panel=el('section','plan-solution-panel');root.id='planSolutionRoot'+n;btn.id='showPlanSolution'+n;panel.id='planSolution'+n;btn.type='button';btn.setAttribute('aria-controls',panel.id);root.append(btn,panel);feedback.after(root);
  let current=null;function close(){panel.hidden=true;btn.textContent='Показать решение';btn.setAttribute('aria-expanded','false');panel.replaceChildren();}
  function reset(){const q=get[n-1]();current=q&&q.blocks&&q.group.toLowerCase().includes('участ')&&Number(q.variant)>=1&&Number(q.variant)<=9?q:null;root.hidden=!current;close();}
- btn.onclick=()=>{if(!panel.hidden){close();return;}if(!current)return;const s=build(n,current);panel.append(el('h3','','Решение'));if(n!==5)panel.append(diagram(current,s));if(s.table)panel.append(makeTable(s.table));for(const b of s.steps)panel.append(el(b.math?'div':'p',b.math?'plan-solution-equation':'plan-solution-note',b.math||b.text));const final=el('div','task6-final plan-solution-answer');final.append(el('strong','','Ответ: '),el('span','',s.answer));panel.append(final);panel.hidden=false;btn.textContent='Скрыть решение';btn.setAttribute('aria-expanded','true');};
+ btn.onclick=()=>{if(!panel.hidden){close();return;}if(!current)return;const s=build(n,current);panel.append(el('h3','','Решение'));if(n!==5)panel.append(diagram(current,s));if(s.table)panel.append(makeTable(s.table));for(const b of s.steps)panel.append(renderStep(b));const final=el('div','task6-final plan-solution-answer');final.append(el('strong','','Ответ: '),el('span','',s.answer));panel.append(final);panel.hidden=false;btn.textContent='Скрыть решение';btn.setAttribute('aria-expanded','true');};
  new MutationObserver(reset).observe(label,{childList:true,characterData:true,subtree:true});reset();
 }
 })();
