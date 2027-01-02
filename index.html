@@ -5753,14 +5753,22 @@ function build(n,q){
    case 9: house(6,10,8,4,2,[[10.5,5],[12.5,5]]);break;
   }
  } else if(n===4){
-  const all=[1,2,5,8].includes(v),road=areaR(p.roads),plaza=areaR(p.plazas),total=road+(all?plaza:0),tile=v>=8?.25:1,pack=[10,8,6,4,4,5,6,3.5,8][v-1];
-  p.roads.forEach(r=>box(r));legend.push([colors[0],'Дорожки']);if(all){p.plazas.forEach(r=>box(r,colors[1]));legend.push([colors[1],'Площадки']);}
-  note('Выделяем только ту плитку, которую требуется учесть. Суммируем площади неперекрывающихся прямоугольных участков дорожек.');
-  eq(p.roads.map(r=>f(2*r[2])+' · '+f(2*r[3])).join(' + ')+' = '+road+' (м²)');
-  if(all){eq(p.plazas.map(r=>f(2*r[2])+' · '+f(2*r[3])).join(' + ')+' = '+plaza+' (м²) — площадки');eq(road+' + '+plaza+' = '+total+' (м²) — всего');}
-  const quantity=v===8?total:total/tile;
-  if(v!==8){note('Одна плитка имеет площадь '+(tile===1?'1 · 1 = 1':'0,5 · 0,5 = 0,25')+' м².');frac('',total,f(tile),' = '+quantity+' (плиток)');}
-  answer=Math.ceil(quantity/pack);frac('',quantity,f(pack),(Math.abs(quantity/pack-Number((quantity/pack).toFixed(2)))<1e-8?' = ':' ≈ ')+f(Number((quantity/pack).toFixed(2)))+' (уп.)');note('Покупаем целые упаковки, поэтому округляем вверх: '+answer+'.');
+  const all=[1,2,5,8].includes(v),perCell=v>=8?4:2;
+  const tileCount=r=>r.reduce((sum,b)=>sum+b[2]*perCell*b[3]*perCell,0);
+  const countExpr=r=>r.map(b=>{const w=b[2]*perCell,h=b[3]*perCell;return w===1?String(h):h===1?String(w):w+' · '+h;}).join(' + ');
+  const road=tileCount(p.roads),plaza=tileCount(p.plazas),quantity=road+(all?plaza:0);
+  const pack=[10,8,6,4,4,5,6,14,8][v-1];
+  p.roads.forEach(r=>box(r));legend.push([colors[0],'Дорожки: '+road+' шт.']);
+  if(all){p.plazas.forEach(r=>box(r,colors[1]));legend.push([colors[1],'Площадки: '+plaza+' шт.']);}
+  steps.push({wordFraction:{prefix:'Количество упаковок =',numerator:'Общее количество плиток',denominator:'Количество плиток в одной упаковке'}});
+  note('Считаем плитки по рисунку.');
+  eq(countExpr(p.roads)+' = '+road+' (шт.) — дорожки');
+  if(all){eq(countExpr(p.plazas)+' = '+plaza+' (шт.) — '+(p.plazas.length===1?'площадка':'площадки'));eq(road+' + '+plaza+' = '+quantity+' (шт.) — всего');}
+  if(v===8){note('По условию упаковка рассчитана на 3,5 м², одна плитка — 0,25 м².');frac('','3,5','0,25',' = 14 (шт.) — в упаковке');}
+  else note('По условию в одной упаковке — '+pack+' шт.');
+  answer=Math.ceil(quantity/pack);
+  frac('',quantity,pack,(Math.abs(quantity/pack-Number((quantity/pack).toFixed(2)))<1e-8?' = ':' ≈ ')+f(Number((quantity/pack).toFixed(2)))+' (уп.)');
+  if(quantity%pack!==0)note('Округляем вверх: '+answer+' уп.');
  } else if(n===5){
   const r=q.blocks.find(b=>b.kind==='table').rows;
   const val=t=>Number(t.replace(/\s/g,'').match(/\d+(?:,\d+)?/)[0].replace(',','.'));
@@ -5776,6 +5784,7 @@ function build(n,q){
 if(typeof module!=='undefined'&&module.exports){module.exports={build};return;}
 const el=(tag,cls='',txt='')=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e;};
 function renderStep(b){
+ if(b.wordFraction){const {prefix,numerator,denominator}=b.wordFraction,row=el('div','plan-solution-equation plan-word-fraction-equation'),ratio=el('span','plan-word-fraction');ratio.append(el('span','plan-word-numerator',numerator),el('span','plan-word-denominator',denominator));row.append(el('span','plan-word-prefix',prefix),ratio);return row;}
  if(b.proportion){const grid=el('div','plan-proportion');grid.setAttribute('aria-label','Пропорция');for(const [left,right] of b.proportion){grid.append(el('span','plan-proportion-value',left),el('span','plan-proportion-dash','—'),el('span','plan-proportion-percent',right));}return grid;}
  if(b.fraction){
   const {prefix,numerator,denominator,suffix}=b.fraction,row=el('div','plan-solution-equation plan-fraction-equation');
@@ -6031,7 +6040,13 @@ window.addEventListener('click',e=>{
  e.preventDefault();e.stopImmediatePropagation();b.click(); const fold=document.getElementById('catalogFoldPractical');if(fold?.getAttribute('aria-expanded')==='false')fold.click();requestAnimationFrame(()=>document.getElementById('practicalPrototypeBank')?.scrollIntoView({block:'start',behavior:'smooth'}));
 },true);
 })();
-</script></body></html>
+</script><style>.plan-word-fraction-equation{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:15px 0 17px;font-size:1.04rem;line-height:1.35}
+.plan-word-prefix{font-weight:600}
+.plan-word-fraction{display:inline-grid;grid-template-rows:auto auto;text-align:center;max-width:100%;min-width:0;line-height:1.35}
+.plan-word-numerator{border-bottom:1px solid currentColor;padding:3px 7px 5px}
+.plan-word-denominator{padding:5px 7px 3px}
+@media(max-width:600px){.plan-word-fraction-equation{font-size:.92rem;gap:5px}.plan-word-fraction{width:max-content;max-width:100%}}
+</style></body></html>
 
 
 
