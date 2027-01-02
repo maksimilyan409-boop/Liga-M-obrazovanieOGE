@@ -5788,7 +5788,7 @@ function renderStep(b){
 }
 const sv=(tag,attrs,txt)=>{const a=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))a.setAttribute(k,v);if(txt)a.textContent=txt;return a;};
 function diagram(q,s){
- const p=s.p,W=p.size[0],H=p.size[1],wrap=el('div','plan-solution-diagram'),head=el('div','plan-solution-head'),toggle=el('button','secondary','Скрыть план'),body=el('div','plan-solution-drawing');toggle.type='button';toggle.setAttribute('aria-expanded','true');head.append(el('strong','','План с выделениями'),toggle);wrap.append(head,body);
+ const p=s.p,W=p.size[0],H=p.size[1],wrap=el('div','plan-solution-diagram'),head=el('div','plan-solution-head'),toggle=el('button','secondary','Показать план'),body=el('div','plan-solution-drawing');body.hidden=true;toggle.type='button';toggle.setAttribute('aria-expanded','false');head.append(el('strong','','План с выделениями'),toggle);wrap.append(head,body);
  const image=q.blocks.find(b=>b.kind==='image'&&b.image.startsWith('plan/'));if(!image)return wrap;
  const cropW=p===plans[0]?1880:p===plans[1]?1700:1130; const frame=el('div','plan-solution-frame');frame.style.aspectRatio=cropW+' / '+H; const img=el('img');img.src=IMG1[image.image];img.alt='Исходный план участка';img.style.width=(100*W/cropW)+'%';frame.append(img); const svg=sv('svg',{viewBox:'0 0 '+cropW+' '+H,role:'img','aria-label':'Выделения на исходном плане'});
  
