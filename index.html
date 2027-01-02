@@ -3804,6 +3804,25 @@ html[data-theme="dark"] #task21-solution{--task21-blue:#73d0f4;--task21-orange:#
 .task22-graph-body[hidden],.task22-solution[hidden],#task22-help[hidden],#showSolution22[hidden]{display:none!important}
 @media(max-width:480px){.task22-graph{padding:8px}.task22-graph-head button{font-size:.78rem;padding:5px 7px}.task22-table th,.task22-table td{padding:5px}.task22-formula{padding:7px 8px}.task22-actions button{flex:1 1 auto}.task22-legend{font-size:.72rem;gap:5px 9px}}
 
+/* Exam-format solution. Keep the written part free of interactive controls. */
+.task22-solution .task22-note{margin:12px 0 7px;line-height:1.55}
+.task22-solution .task22-equation{display:flex;align-items:center;min-width:0;max-width:100%;margin:4px 0;padding:5px 0;font-size:23px;line-height:1.55;overflow-x:auto;scrollbar-width:thin}
+.task22-solution .task22-equation math,.task22-solution .task22-final math{font-size:1em;flex:none;white-space:nowrap;max-width:none}
+.task22-point-table{width:min(100%,520px);margin:10px 0 17px;border-collapse:collapse;table-layout:fixed}
+.task22-point-table th{width:44px;font-weight:600;background:color-mix(in srgb,var(--task22-grid) 35%,transparent)}
+.task22-point-table td math{font-size:1em;max-width:none;white-space:nowrap}
+.task22-static{border:0;padding:0;max-width:520px;margin:6px 0 16px}
+.task22-static .task22-graph-head{justify-content:flex-end}
+.task22-static .task22-graph-head button{font-size:.77rem;min-height:26px;padding:4px 8px}
+.task22-static-label{font-size:.83rem;color:var(--task22-line);margin:0 12px 6px}
+.task22-explore{max-width:620px;margin-top:18px;padding:10px 12px}
+.task22-explore .task22-graph-head{justify-content:stretch}
+.task22-explore .task22-explore-toggle{width:100%;text-align:left;font-weight:600;padding:11px 12px;min-height:42px}
+.task22-explore-toggle[aria-expanded="false"]::after{content:"＋";float:right}
+.task22-explore-toggle[aria-expanded="true"]::after{content:"−";float:right}
+.task22-final{display:flex;align-items:center;gap:8px;margin:14px 0 12px;line-height:1.55;font-size:20px;min-width:0}
+@media(max-width:600px){.task22-solution .task22-equation{font-size:19px;padding:5px 0;margin:3px 0}.task22-final{font-size:17px}.task22-point-table{font-size:14px}.task22-point-table th{width:28px}.task22-point-table td{padding:5px 3px}}
+@media(max-width:350px){.task22-solution .task22-equation{font-size:16px}.task22-point-table{font-size:12px}.task22-final{font-size:16px}.task22-point-table th{width:22px}}
 </style></head>
 <body>
 <div id="ogeRestoreCover" role="status" aria-live="polite"><div class="oge-restore-content"><span class="oge-restore-indicator" aria-hidden="true"></span><span>Восстанавливаем страницу…</span></div></div>
@@ -4555,6 +4574,7 @@ function build(q){
  }else if(id<=139){const f=t[0],a=Number(flat(f.num).split('|')[0]||1),h=1/a;holes=[-h,h];parts=[R(1,0,-Infinity,0),R(-1,0,0,Infinity)];notes.push('Используем x² = |x|². Знаменатель: |x|·(1 − '+F(a)+'|x|). ОДЗ: x ≠ 0, x ≠ ±'+F(h)+'. Сокращаем множитель, учитывая противоположные знаки: y = −1/|x|.');notes.push('При k = 0 пересечений нет. При k > 0 корень лежит слева, при k < 0 — справа. Он исчезает, когда x = ±'+F(h)+', то есть k = ±'+F(a*a)+'.');
  }else if(id<=149){const c=poly(s.replace(/\|/g,'')),[l,r]=roots(c[2],c[1],c[0]).sort((a,b)=>a-b);parts=[P(c,-Infinity,l,false,false),P(c.map(v=>-v),l,r,true,true),P(c,r,Infinity,false,false)];notes.push('Найдём нули подмодульного выражения: '+expr(c)+' = 0; x₁ = '+F(l)+', x₂ = '+F(r)+'. Часть параболы ниже Ox отражаем относительно оси Ox.');notes.push('Вершина отражённой части имеет ординату '+F(value(parts[1],-c[1]/(2*c[2])))+'. Горизонтальная прямая между уровнем 0 и этой вершиной пересекает график в четырёх точках.');
  }else{const a=Number(flat(t.filter(v=>v.num)[1].den));parts=[R(a,0,-Infinity,-a,false,false),P([0,1/a,0],-a,0,true,false),R(a,0,0,a,false,false),P([0,1/a,0],a,Infinity,true,false)];notes.push('ОДЗ: x ≠ 0. Используем равенство (|u−v|+u+v)/2 = max(u,v), где u = x/'+F(a)+', v = '+F(a)+'/x. Приравниваем выражения: x² = '+F(a*a)+', x = ±'+F(a)+'. На каждом промежутке выбираем большее выражение.');notes.push('Две ветви встречаются в точках ('+F(-a)+'; −1) и ('+F(a)+'; 1). Только на уровнях ±1 горизонтальная прямая имеет ровно одну общую точку.');}
+ const examParts=parts.map(p=>({...p}));
  // Split at removable holes so curves never bridge a missing point.
  for(const h of holes){parts=parts.flatMap(p=>inside(p,h)?[{...p,r:h,rc:false},{...p,l:h,lc:false}]:[p]);}
  const points=param=>uniq(parts.flatMap(p=>{let xs=p.c?roots(p.c[2],p.c[1]-(mode==='k'?param:0),p.c[0]-(mode==='m'?param:0)):roots(mode==='k'?param:0,(mode==='m'?param:0)-p.b,-p.a);return xs.filter(x=>inside(p,x)&&!holes.some(h=>near(h,x))&&(p.c||!near(x,0)));})).map(x=>[x,mode==='k'?param*x:param]);
@@ -4568,7 +4588,7 @@ function build(q){
  const bound=x=>Number.isFinite(x)?F(x):x<0?'−∞':'+∞',fmt=g=>g.a===g.b?'{'+F(g.a)+'}':(g.lc?'[':'(')+bound(g.a)+'; '+bound(g.b)+(g.rc?']':')');
  const answer=id>=140&&id<=149?String(Math.max(...cells.map(c=>c.n))):groups.every(g=>g.a===g.b)?groups.map(g=>F(g.a)).join('; '):groups.map(fmt).join(' ∪ ');
  const start=good.length?(good.find(c=>c.point)?.a??sample(good[0].a,good[0].b)):0;
- return {id,parts,holes,notes,mode,target,marks,levels,cells,answer,points,start,fmt,sample};
+ return {id,parts,examParts,holes,notes,mode,target,marks,levels,cells,answer,points,start,fmt,sample};
 }
 if(typeof module!=='undefined'&&module.exports){module.exports={build};return;}
  // Standalone token parser: do not require a freshly uploaded trainer22.js.
@@ -4578,26 +4598,26 @@ const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=
 const sv=(tag,attrs,txt)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(txt!==undefined)e.textContent=txt;return e;};
 const actions=el('div','task22-actions'),btn=el('button','secondary','Показать решение'),panel=el('section','task6-solution task22-solution'),root=el('section','task6-help');
 root.id='task22-help';panel.id='task22-solution';btn.id='showSolution22';btn.type='button';btn.setAttribute('aria-controls',panel.id);answerBtn.before(actions);actions.append(answerBtn,btn);reveal.after(root);root.append(panel);
-function toggle(open){panel.hidden=!open;btn.textContent=open?'Скрыть решение':'Показать решение';btn.setAttribute('aria-expanded',String(open));}
+function fitExam(){if(panel.hidden)return;for(const e of panel.querySelectorAll('.task22-equation,.task22-point-table td,.task22-final')){const m=e.querySelector('math');if(!m)continue;m.style.fontSize='';const cs=getComputedStyle(e),w=e.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),mw=m.getBoundingClientRect().width,ms=parseFloat(getComputedStyle(m).fontSize);if(w>0&&mw>w){m.style.fontSize=Math.max(10,ms*(w-5)/mw)+'px';if(e.scrollWidth>e.clientWidth+3)m.style.fontSize=Math.max(10,parseFloat(m.style.fontSize)*(w-5)/e.scrollWidth)+'px';}}}function toggle(open){panel.hidden=!open;btn.textContent=open?'Скрыть решение':'Показать решение';btn.setAttribute('aria-expanded',String(open));if(open)fitExam();}window.addEventListener('resize',fitExam,{passive:true});
 btn.onclick=()=>toggle(panel.hidden);
 function table(headers,rows){const t=el('table','task22-table'),head=el('thead'),hr=el('tr');headers.forEach(x=>{const c=el('th','',x);c.scope='col';hr.append(c);});head.append(hr);t.append(head);const body=el('tbody');rows.forEach(row=>{const tr=el('tr');row.forEach((v,i)=>{const c=el(i===0?'th':'td','',v);if(!i)c.scope='row';tr.append(c);});body.append(tr);});t.append(body);return t;}
-function graph(s){
- const wrap=el('section','task22-graph'),head=el('div','task22-graph-head'),hide=el('button','secondary','Скрыть график'),body=el('div','task22-graph-body');hide.type='button';body.id='task22-graph-body';hide.setAttribute('aria-controls',body.id);hide.setAttribute('aria-expanded','true');head.append(el('strong','','График функции'),hide);wrap.append(head,body);hide.onclick=()=>{body.hidden=!body.hidden;hide.textContent=body.hidden?'Показать график':'Скрыть график';hide.setAttribute('aria-expanded',String(!body.hidden));};
- const svg=sv('svg',{viewBox:'0 0 480 420',class:'task22-plot',role:'img','aria-label':'Координатная сетка с графиком и подвижной прямой','data-task':s.id});
+function graph(s,interactive=true){
+ const wrap=el('section',interactive?'task22-graph task22-explore':'task22-graph task22-static'),head=el('div','task22-graph-head'),hide=el('button','secondary',interactive?'Исследовать график':'Скрыть график'),body=el('div','task22-graph-body');hide.type='button';body.id=interactive?'task22-explore-body':'task22-static-body';body.hidden=interactive;hide.setAttribute('aria-controls',body.id);hide.setAttribute('aria-expanded',String(!interactive));head.append(hide);if(interactive)hide.classList.add('task22-explore-toggle');wrap.append(head,body);hide.onclick=()=>{body.hidden=!body.hidden;hide.textContent=interactive?(body.hidden?'Исследовать график':'Скрыть исследование'):(body.hidden?'Показать график':'Скрыть график');hide.setAttribute('aria-expanded',String(!body.hidden));};
+ const svg=sv('svg',{viewBox:'0 0 480 420',class:'task22-plot',role:'img','aria-label':interactive?'Координатная сетка с графиком и подвижной прямой':'График функции на клетках','data-task':s.id});
  const legend=el('div','task22-legend');legend.append(el('span','task22-curve-key','График функции'),el('span','task22-line-key',s.mode==='m'?'Прямая y = m':'Прямая y = kx'),el('span','task22-dot-key','Пересечения'));
  const control=el('div','task22-control'),status=el('div','task22-status'),current=el('strong','task22-current'),count=el('span','task22-count'),input=el('input','task22-slider'),special=el('div','task22-special'),zoom=el('div','task22-zoom'),zoomIn=el('button','secondary','+'),zoomOut=el('button','secondary','−'),zoomReset=el('button','secondary','Автомасштаб');
- status.append(current,count);input.type='range';input.setAttribute('aria-label',s.mode==='m'?'Положение горизонтальной прямой m':'Наклон прямой k');count.setAttribute('aria-live','polite');zoomIn.type=zoomOut.type=zoomReset.type='button';zoomIn.setAttribute('aria-label','Увеличить график');zoomOut.setAttribute('aria-label','Уменьшить график');zoom.append(zoomOut,zoomIn,zoomReset);control.append(status,input,special);body.append(svg,legend,zoom,control);
+ status.append(current,count);input.type='range';input.setAttribute('aria-label',s.mode==='m'?'Положение горизонтальной прямой m':'Наклон прямой k');count.setAttribute('aria-live','polite');zoomIn.type=zoomOut.type=zoomReset.type='button';zoomIn.setAttribute('aria-label','Увеличить график');zoomOut.setAttribute('aria-label','Уменьшить график');zoom.append(zoomOut,zoomIn,zoomReset);control.append(status,input,special);if(interactive)body.append(svg,legend,zoom,control);else{body.append(svg);const caption=el('div','task22-static-label','Прямая ');caption.append(mathNode('y='+(s.mode==='m'?F(s.start):s.start===0?'0':s.start===1?'x':s.start===-1?'−x':F(s.start)+'x')));body.append(caption);}
  const min=Math.min(0,...s.levels),max=Math.max(0,...s.levels),margin=Math.max((max-min)*.22,Math.max(Math.abs(min),Math.abs(max))*.1,.5),rawStep=(max-min+2*margin)/300,stepPow=10**Math.floor(Math.log10(rawStep)),sliderStep=[1,2,5,10].map(v=>v*stepPow).find(v=>v>=rawStep),lo=Math.floor((min-margin)/sliderStep)*sliderStep,hi=Math.ceil((max+margin)/sliderStep)*sliderStep;
  input.min=lo;input.max=hi;input.step=sliderStep;let param=s.start,zoomFactor=1,fitScale;
  const visibleMarks=s.marks.filter(m=>Number.isFinite(m.x)&&Number.isFinite(m.y));let ax=[0,-2,2,...visibleMarks.map(m=>m.x)],ay=[0,-2,2,...visibleMarks.map(m=>m.y)];for(const p of s.parts)if(p.c&&p.c[2]){const x=-p.c[1]/(2*p.c[2]);if(inside(p,x)){ax.push(x);ay.push(value(p,x));}}
- const xMin=Math.min(...ax),xMax=Math.max(...ax),yMin=Math.min(...ay),yMax=Math.max(...ay),cx=(xMin+xMax)/2,cy=(yMin+yMax)/2,base=Math.max((xMax-xMin+3)/440,(yMax-yMin+3)/380,0.015);
+ if(!interactive){for(const [x,y] of s.plotPoints||[]){ax.push(x);ay.push(y);}}const xMin=Math.min(...ax),xMax=Math.max(...ax),yMin=Math.min(...ay),yMax=Math.max(...ay),cx=(xMin+xMax)/2,cy=(yMin+yMax)/2,base=Math.max((xMax-xMin+3)/440,(yMax-yMin+3)/380,0.015);
  function draw(){
   const intersections=s.points(param), W=480,H=420,L=24,T=14,Rt=462,B=396;
   const auto=Math.max(base,...intersections.map(([x,y])=>Math.max(Math.abs(x-cx)/195,Math.abs(y-cy)/168)),s.mode==='m'?Math.abs(param-cy)/168:0);
   // A finite plotting window; actual count is analytic, including points beyond a manually zoomed view.
   if(fitScale===undefined)fitScale=auto;const scale=fitScale*zoomFactor,x0=cx-(Rt-L)*scale/2,x1=cx+(Rt-L)*scale/2,y0=cy-(B-T)*scale/2,y1=cy+(B-T)*scale/2,X=x=>L+(x-x0)/scale,Y=y=>B-(y-y0)/scale;
   const step0=scale*30,pow=10**Math.floor(Math.log10(step0)),step=[1,2,2.5,5,10].map(v=>v*pow).find(v=>v>=step0)||10*pow,fmt=x=>N(Math.abs(x)<step*1e-8?0:x);
-  svg.replaceChildren();let defs=sv('defs',{}),clip=sv('clipPath',{id:'task22-clip'});clip.append(sv('rect',{x:L,y:T,width:Rt-L,height:B-T}));defs.append(clip);svg.append(defs);
+  svg.replaceChildren();let defs=sv('defs',{}),clip=sv('clipPath',{id:interactive?'task22-clip-explore':'task22-clip-static'});clip.append(sv('rect',{x:L,y:T,width:Rt-L,height:B-T}));defs.append(clip);svg.append(defs);
   svg.append(sv('rect',{x:L,y:T,width:Rt-L,height:B-T,fill:'var(--task22-bg)',stroke:'var(--task22-grid)'}));
   const line=(parent,x1,y1,x2,y2,stroke,w=1,dash)=>parent.append(sv('line',{x1,y1,x2,y2,stroke,'stroke-width':w,...(dash?{'stroke-dasharray':dash}:{})}));
   const text=(x,y,t,anchor='middle')=>svg.append(sv('text',{x,y,fill:'currentColor','font-size':12,'font-family':'system-ui, sans-serif','text-anchor':anchor},t));
@@ -4607,18 +4627,91 @@ function graph(s){
   if(x0<=0&&x1>=0){line(svg,X(0),T,X(0),B,'currentColor',1.45);svg.append(sv('path',{d:'M'+(X(0)-4)+' '+(T+7)+' L'+X(0)+' '+T+' L'+(X(0)+4)+' '+(T+7),fill:'none',stroke:'currentColor'}));text(X(0)+10,T+10,'y');}
   if(y0<=0&&y1>=0){line(svg,L,Y(0),Rt,Y(0),'currentColor',1.45);svg.append(sv('path',{d:'M'+(Rt-7)+' '+(Y(0)-4)+' L'+Rt+' '+Y(0)+' L'+(Rt-7)+' '+(Y(0)+4),fill:'none',stroke:'currentColor'}));text(Rt-8,Y(0)-9,'x');}
   if(x0<=0&&x1>=0&&y0<=0&&y1>=0)text(X(0)-7,Y(0)+14,'0');
-  const g=sv('g',{'clip-path':'url(#task22-clip)'});svg.append(g);
+  const g=sv('g',{'clip-path':interactive?'url(#task22-clip-explore)':'url(#task22-clip-static)'});svg.append(g);
   for(const p of s.parts){let a=Math.max(x0,p.l),b=Math.min(x1,p.r);if(a>=b)continue;let d='',pen=false;for(let i=0;i<=400;i++){let x=a+(b-a)*i/400,y=value(p,x);if(!Number.isFinite(y)){pen=false;continue;}y=Math.max(y0-4*(y1-y0),Math.min(y1+4*(y1-y0),y));d+=(pen?'L':'M')+X(x).toFixed(2)+' '+Y(y).toFixed(2)+' ';pen=true;}g.append(sv('path',{d,fill:'none',stroke:'var(--task22-curve)','stroke-width':2.6,'stroke-linejoin':'round','stroke-linecap':'round'}));}
   line(g,X(x0),Y(s.mode==='m'?param:param*x0),X(x1),Y(s.mode==='m'?param:param*x1),'var(--task22-line)',2,'7 4');
   const markers=visibleMarks.filter(m=>!m.vertex);
   for(const m of markers){if(m.closed||markers.some(n=>n.closed&&near(m.x,n.x)&&near(m.y,n.y)))continue;g.append(sv('circle',{cx:X(m.x),cy:Y(m.y),r:4.7,fill:'var(--task22-bg)',stroke:'var(--task22-curve)','stroke-width':2}));}
   for(const m of markers.filter(m=>m.closed))g.append(sv('circle',{cx:X(m.x),cy:Y(m.y),r:3.3,fill:'var(--task22-curve)'}));
-  for(const [x,y] of intersections)g.append(sv('circle',{cx:X(x),cy:Y(y),r:4.8,fill:'var(--task22-dot)',stroke:'var(--task22-bg)','stroke-width':1.4}));
+  if(!interactive)for(const [x,y] of s.plotPoints||[])g.append(sv('circle',{cx:X(x),cy:Y(y),r:2.4,fill:'var(--task22-curve)'}));for(const [x,y] of intersections)g.append(sv('circle',{cx:X(x),cy:Y(y),r:4.8,fill:'var(--task22-dot)',stroke:'var(--task22-bg)','stroke-width':1.4}));
   const exact=s.levels.some(v=>near(v,param));current.textContent=s.mode+' = '+(exact?F(param):N(param));const outside=intersections.filter(([x,y])=>x<x0||x>x1||y<y0||y>y1).length;count.textContent='Общих точек: '+intersections.length+(outside?' ('+outside+' вне области рисунка)':'');count.dataset.match=String(s.target.includes(intersections.length));count.dataset.count=intersections.length;input.value=String(param);input.setAttribute('aria-valuetext',exact?F(param):N(param));for(const b of special.querySelectorAll('button'))b.setAttribute('aria-pressed',String(near(+b.dataset.level,param)));
  }
  input.addEventListener('input',()=>{param=+input.value;draw();});
  for(const v of uniq([0,...s.levels,...(s.id>=140&&s.id<=149?[s.start]:[])])){const b=el('button','secondary',s.mode+' = '+F(v));b.type='button';b.dataset.level=v;b.onclick=()=>{param=v;draw();};special.append(b);}
  zoomIn.onclick=()=>{zoomFactor=Math.max(.2,zoomFactor/1.35);draw();};zoomOut.onclick=()=>{zoomFactor=Math.min(6,zoomFactor*1.35);draw();};zoomReset.onclick=()=>{zoomFactor=1;fitScale=undefined;draw();};draw();return wrap;
+}
+function mathTokens(raw){
+ const s=String(raw).replace(/-/g,'−'),out=[];let i=0;
+ function atom(at){if(s[at]==='('){let d=1,j=at+1;for(;j<s.length&&d;j++){if(s[j]==='(')d++;if(s[j]===')')d--;}if(!d)return {v:s.slice(at+1,j-1),end:j,par:true};}const m=s.slice(at).match(/^(?:\d+(?:[,.]\d+)?|[a-zA-Z])(?:[²³⁴])?/);return m?{v:m[0],end:at+m[0].length,par:false}:null;}
+ while(i<s.length){const a=atom(i);if(a&&s[a.end]==='/'){const b=atom(a.end+1);if(b){out.push({num:mathTokens(a.v),den:mathTokens(b.v)});i=b.end;continue;}}
+ if(a?.par){const power=s[a.end];if(power&&'²³⁴'.includes(power)){out.push({base:['(',...mathTokens(a.v),')'],sup:[String('²³⁴'.indexOf(power)+2)]});i=a.end+1;continue;}out.push('(',...mathTokens(a.v),')');i=a.end;continue;}
+ const m=s.slice(i).match(/^([a-zA-Z]|\d+)([²³⁴])/);if(m){out.push({base:[m[1]],sup:[String('²³⁴'.indexOf(m[2])+2)]});i+=m[0].length;continue;}
+ const num=s.slice(i).match(/^\d+(?:,\d+)?/);if(num){out.push(num[0]);i+=num[0].length;continue;}
+ const sub=s.slice(i).match(/^([a-zA-Z])([₁₂])/);if(sub){out.push({base:[sub[1]],sub:[sub[2]==='₁'?'1':'2']});i+=sub[0].length;continue;}
+ out.push(s[i++]);}
+ return out;
+}
+const frac=(a,b)=>'('+a+')/('+b+')';
+function mathNode(raw){let m=renderMath8(Array.isArray(raw)?raw:mathTokens(raw));m.setAttribute('display','inline');return m;}
+function equation(raw){const e=el('div','task22-equation');e.append(mathNode(raw));return e;}
+function signed(n){return n<0?'−'+F(-n):n>0?'+'+F(n):'';}
+function square(p){const [c,b,a]=p.c,h=-b/(2*a),v=value(p,h);return (a===1?'':a===-1?'−':F(a))+(h?'(x'+signed(-h)+')²':'x²')+signed(v);}
+function choosePoints(p,s){
+ const admissible=x=>Number.isFinite(x)&&inside(p,x)&&!s.holes.some(h=>near(h,x))&&(p.c||!near(x,0));
+ const vertex=p.c&&p.c[2]?-p.c[1]/(2*p.c[2]):null,finiteL=Number.isFinite(p.l),finiteR=Number.isFinite(p.r);
+ const center=vertex!==null&&inside(p,vertex)?vertex:finiteL&&finiteR?(p.l+p.r)/2:finiteL?p.l+1:finiteR?p.r-1:0;
+ const num=p.c?(p.c[2]?5:2):3,points=[];
+ const add=x=>{if(admissible(x)&&!points.some(y=>near(x,y)))points.push(x);};
+ if(finiteL&&p.lc)add(p.l);if(finiteR&&p.rc)add(p.r);
+ if(vertex!==null)add(vertex);
+ if(p.c&&p.c[2]&&vertex!==null){for(const x of [Math.floor(vertex),Math.ceil(vertex)])if(points.length<num)add(x);}
+ const integers=[];for(let i=-12;i<=12;i++)integers.push(Math.round(center)+i);
+ for(const x of integers.sort((a,b)=>Math.abs(a-center)-Math.abs(b-center)||a-b))if(points.length<num)add(x);
+ if(points.length<num&&finiteL&&finiteR)for(const d of [2,3,4,5,6,8])for(let i=1;i<d&&points.length<num;i++)add(p.l+(p.r-p.l)*i/d);
+ if(points.length<num)for(const x of [center,center-.5,center+.5,center-1,center+1])if(points.length<num)add(x);
+ return points.sort((a,b)=>a-b).map(x=>[x,value(p,x)]);
+}
+function pointTable(points){const t=el('table','task22-table task22-point-table'),body=el('tbody');for(let i=0;i<2;i++){const tr=el('tr'),th=el('th','',i===0?'x':'y');th.scope='row';tr.append(th);for(const point of points){const td=el('td');td.append(mathNode(F(point[i])));tr.append(td);}body.append(tr);}t.append(body);return t;}
+function renderExam(q,s){
+ const id=q.id,parts=s.examParts,note=t=>panel.append(el('p','task22-note',t)),math=(...lines)=>lines.forEach(t=>panel.append(equation(t))),t=q.tokens.slice(1),src=flat(q.tokens),first=parts[0],hole=s.holes[0];
+ panel.append(el('h3','','Решение'));
+ // All algebraic simplifications precede construction, as on a written exam.
+ if(id>=41&&id<=60){const m=src.match(/([+-]?\d*(?:\.\d+)?)\|([^|]+)\|/),v=poly(m[2]),h=-v[0]/v[1];math(expr(v)+'=0','x='+F(h));note('Раскроем модуль:');note('При x < '+F(h)+':');math('|'+expr(v)+'|=−('+expr(v)+')');note('При x ≥ '+F(h)+':');math('|'+expr(v)+'|='+expr(v));}
+ else if(id>=61&&id<=80){note('Раскроем модуль:');note('При x < 0:');math('|x|=−x');note('При x ≥ 0:');math('|x|=x');}
+ else if(id>=81&&id<=100){const f=t[0],den=poly(flat(f.den)),a=Math.abs(first.c[2]);note('ОДЗ:');math(expr(den)+'≠0','x≠'+F(hole));math('y='+frac((a===1?'':F(a)+'·')+'x('+expr(den)+')|x|',expr(den)),'y='+(a===1?'':F(a))+'x|x|');note('Раскроем модуль:');note('При x < 0:');math('|x|=−x');note('При x ≥ 0:');math('|x|=x');}
+ else if(id>=102&&id<=111){const f=t[0],den=poly(flat(f.den));note('ОДЗ:');math(expr(den)+'≠0','x≠'+F(hole));math('y='+frac('('+expr(first.c.map(v=>-v))+')('+expr(den.map(v=>-v))+')','−('+expr(den.map(v=>-v))+')'),'y='+expr(first.c));}
+ else if(id>=112&&id<=121){const den=poly(flat(t[0].num));note('ОДЗ:');math('x('+expr(den)+')≠0','x≠0; x≠'+F(hole));math('y='+frac(expr(den),'x('+expr(den)+')'),'y='+frac('1','x'));}
+ else if(id>=122&&id<=131){const f=t.find(v=>v.num),den=poly(flat(f.num)),b=first.b;note('ОДЗ:');math('x('+expr(den)+')≠0','x≠0; x≠'+F(hole));math('y='+F(b)+'−'+frac(expr(den),'x('+expr(den)+')'),'y='+F(b)+'−'+frac('1','x'));}
+ else if(id>=132&&id<=139){const a=Number(flat(t[0].num).split('|')[0]||1),h=1/a,factor=(a===1?'':F(a))+'|x|';note('ОДЗ:');math('|x|(1−'+factor+')≠0','x≠0; x≠±'+F(h));math('y='+frac('−(1−'+factor+')','|x|(1−'+factor+')'),'y=−'+frac('1','|x|'));note('Раскроем модуль.');}
+ else if(id>=140&&id<=149){const c=first.c;note('Рассмотрим параболу, соответствующую подмодульному выражению:');math('y='+expr(c));math('y='+square(first));note('Нули подмодульного выражения:');math(expr(c)+'=0','x₁='+F(first.r)+'; x₂='+F(parts[1].r));note('Часть параболы, расположенную ниже оси Ox, отразим относительно этой оси.');}
+ else if(id>=150){const a=parts[0].a;note('ОДЗ:');math('x≠0');note('Найдём нули выражения под модулем:');math(frac('x',F(a))+'−'+frac(F(a),'x')+'='+frac('x²−'+F(a*a),F(a)+'x'),frac('x²−'+F(a*a),F(a)+'x')+'=0','x²='+F(a*a),'x=±'+F(a));note('Раскроем модуль на промежутках, учитывая знак выражения. При положительном знаке получается y = x/'+F(a)+', при отрицательном — y = '+F(a)+'/x.');}
+ // Write branches individually. The uncut definitions avoid repeating a
+ // formula on both sides of a removable point.
+ s.plotPoints=[];const grouped=(id>=112&&id<=131)?[parts]:parts.map(p=>[p]);
+ for(let i=0;i<grouped.length;i++){const ps=grouped[i],p=ps[0],multi=grouped.length>1;
+  if(multi)note((i+1)+') При '+domain(p)+':');
+  if(id>=41&&id<=60){const m=src.match(/([+-]?\d*(?:\.\d+)?)\|([^|]+)\|/),a=m[1]===''||m[1]==='+'?1:m[1]==='-'?-1:+m[1],b=i===0?-a:a;let sub=src.replace(m[0],(b<0?'−':'+')+(Math.abs(b)===1?'':F(Math.abs(b)))+'('+m[2]+')').replace(/^\+/,'').replace(/\./g,',');math('y='+sub);}
+  else if(id>=61&&id<=80){let sub=src.replace(/\|x\|/g,i===0?'(−x)':'(x)').replace(/\./g,',');math('y='+sub);}
+  else if(id>=81&&id<=100){const a=Math.abs(p.c[2]);math('y='+(a===1?'':F(a)+'·')+'x·'+(i===0?'(−x)':'x'));}
+  if(id<=100||id>=132)math('y='+label(p));
+  if(p.c&&p.c[2]){const v=-p.c[1]/(2*p.c[2]),w=value(p,v),sq=square(p);if(sq!==expr(p.c)&&!(id>=140&&id<=149&&p===first))math('y='+sq);note('График — '+(multi?'часть ':'')+'парабол'+(multi?'ы':'а')+', ветви направлены '+(p.c[2]>0?'вверх':'вниз')+'.');if(inside(p,v)&&!s.holes.some(h=>near(h,v)))note('Вершина: ('+F(v)+'; '+F(w)+').');}
+  else if(p.c)note('График — '+(multi?'часть прямой.':'прямая.'));
+  else note('График — '+(multi?'часть гиперболы.':'гипербола.'));
+  const samples=ps.map(p=>choosePoints(p,s));for(const points of samples){if(points.length){panel.append(pointTable(points));s.plotPoints.push(...points);}}
+ }
+ if(s.holes.length){const hp=s.holes.map(x=>{const p=s.parts.find(p=>near(x,p.l)||near(x,p.r));return '('+F(x)+'; '+F(value(p,x))+')';});note('Выколотые точки: '+hp.join(', ')+'.');}
+ if(id<=40){const open=s.marks.filter(m=>!m.closed&&!s.marks.some(n=>n.closed&&near(m.x,n.x)&&near(m.y,n.y)));if(open.length)note('Выколотые точки: '+open.map(m=>'('+F(m.x)+'; '+F(m.y)+')').join(', ')+'.');}
+ note('Построим график функции.');panel.append(graph(s,false));
+ // Written conclusion: no intersection-count dashboard in the exam answer.
+ if(id>=102&&id<=111){const c=-first.c[0],h=s.holes[0];note('Найдём значения k, при которых прямая y = kx имеет с графиком одну общую точку.');math(expr(first.c)+'=kx','x²+kx+'+F(c)+'=0','D=k²−'+F(4*c),'D=0','k=±'+F(2*Math.sqrt(c)));note('Кроме того, один из двух корней исключается из ОДЗ, если прямая проходит через выколотую точку.');math('k='+frac(F(value(first,h)),F(h))+'='+F(value(first,h)/h));}
+ else if(id>=112&&id<=121){note('Приравняем уравнения графиков:');math(frac('1','x')+'=kx','kx²=1');note('При k≤0 общих точек нет. При k>0 одна из двух точек должна быть выколотой.');math('x='+F(hole),'k='+frac('1','('+F(hole)+')²')+'='+F(1/(hole*hole)));}
+ else if(id>=122&&id<=131){note('Прямая y = '+F(first.b)+' является горизонтальной асимптотой. Прямая, проходящая через выколотую точку, также не имеет общих точек с графиком.');}
+ else if(id>=132&&id<=139){const a=1/Math.abs(hole);note('При k=0 общих точек нет. При k≠0 прямая пересекает одну из ветвей гиперболы. Если эта точка выколота, пересечения нет.');math('kx=−'+frac('1','|x|'),'k=−'+frac('1','x|x|'),'k=±'+F(a*a));}
+ else if(id>=140&&id<=149){const height=s.levels.at(-1);note('Из графика видно, что прямая y = m пересекает график в четырёх точках при');math('0<m<'+F(height));note('При остальных значениях m число общих точек меньше четырёх.');}
+ else{const num=s.target.length===2?'одну или две общие точки':s.target[0]===1?'ровно одну общую точку':s.target[0]===2?'ровно две общие точки':'ровно три общие точки';note('Из графика видно, что прямая y = m '+(s.target[0]===0?'не имеет общих точек с графиком функции':'имеет с графиком функции '+num)+' при');}
+ const parameter=id>=140&&id<=149?false:s.mode,answer=parameter?(s.answer.includes('∪')||s.answer.startsWith('(')||s.answer.startsWith('[')?parameter+'∈'+s.answer:parameter+'='+s.answer):s.answer;
+ if(!(id>=140&&id<=149))math(answer);
+ const final=el('div','task6-final task22-final');final.append(el('strong','','Ответ:'),mathNode(answer));panel.append(final,graph(s,true));
 }
 function reset(){toggle(false);panel.replaceChildren();root.hidden=btn.hidden=true;if(typeof sequence22==='undefined')return;const q=sequence22[index22];if(!q)return;
  // The old trainer depended on trainer20 for displaying the answer. Replace
@@ -4626,21 +4719,9 @@ function reset(){toggle(false);panel.replaceChildren();root.hidden=btn.hidden=tr
  answerBtn.onclick=()=>{const open=reveal.hidden;reveal.replaceChildren();if(open){const math=typeof renderMath8==='function'?renderMath8(tokens22(q.answer)):el('span','',q.answer);reveal.append(el('strong','','Ответ:'),math);}reveal.hidden=!open;answerBtn.textContent=open?'Скрыть ответ':'Показать ответ';answerBtn.setAttribute('aria-expanded',String(open));};
  root.hidden=btn.hidden=false;
  try{
- const s=build(q);panel.append(el('h3','','Решение'),el('h4','','1. Преобразуем функцию'));for(const n of s.notes.slice(0,1))panel.append(el('p','task22-note',n));
- const formulas=el('div','task22-formulas');for(const p of s.parts){const row=el('div','task22-formula'),formula=el('strong');const tokens=['y','='];if(p.c){tokens.push(...tokens22(label(p)).flatMap((v,i,a)=>v==='²'?[]:v==='x'&&a[i+1]==='²'?[{base:['x'],sup:['2']}]:[v]));}else{if(p.b)tokens.push(F(p.b),p.a<0?'−':'+');else if(p.a<0)tokens.push('−');tokens.push({num:tokens22(F(Math.abs(p.a))),den:['x']});}const math=renderMath8(tokens);math.setAttribute('display','inline');formula.append(math);row.append(formula,el('span','',domain(p)));formulas.append(row);}panel.append(formulas);
- if(s.holes.length){const holes=s.holes.map(x=>{const p=s.parts.find(p=>near(x,p.l)||near(x,p.r));return '('+F(x)+'; '+F(value(p,x))+')';});panel.append(el('p','task22-note','Выколотые точки: '+holes.join(', ')+'. Они не принадлежат графику.'));}
- const vertices=s.marks.filter(m=>m.vertex);if(vertices.length)panel.append(el('p','task22-note','Вершины парабол: '+vertices.map(m=>'('+F(m.x)+'; '+F(m.y)+')').join(', ')+'.'));
- panel.append(el('h4','','2. Построим график по точкам'));
- // Each original formula has a small table of valid points, including a vertex when available.
- const rows=[];for(const p of s.parts){const candidates=uniq([...(p.c&&p.c[2]?[-p.c[1]/(2*p.c[2])]:[]),...(Number.isFinite(p.l)?[p.l,p.l+.5,p.l+1,p.l+2]:[]),...(Number.isFinite(p.r)?[p.r,p.r-.5,p.r-1,p.r-2]:[]),-3,-2,-1,-.5,0,.5,1,2,3]).filter(x=>inside(p,x)&&(p.c||x!==0)&&!s.holes.some(h=>near(h,x)));let mid=(Number.isFinite(p.l)&&Number.isFinite(p.r))?(p.l+p.r)/2:Number.isFinite(p.l)?p.l+1:Number.isFinite(p.r)?p.r-1:0;const picks=candidates.sort((a,b)=>Math.abs(a-mid)-Math.abs(b-mid)).slice(0,3).sort((a,b)=>a-b);for(const x of picks)rows.push([F(x),F(value(p,x))]);}if(rows.length)panel.append(table(['x','y'],rows));
- panel.append(graph(s),el('h4','','3. Ответим на дополнительный вопрос'));for(const n of s.notes.slice(1))panel.append(el('p','task22-note',n));
- panel.append(el('p','task22-note',s.mode==='m'?'Перемещаем прямую y = m параллельно оси Ox. Число общих точек меняется на следующих уровнях.':'Меняем наклон прямой y = kx. Учитываем касания и выколотые точки.'));
- panel.append(table([s.mode==='m'?'Значения m':'Значения k','Общих точек'],s.cells.map(c=>[c.point?F(c.a):s.fmt({...c,lc:false,rc:false}),String(c.n)])));
- const final=el('div','task6-final task22-final');final.append(el('strong','','Ответ:'),el('span','',s.answer+(q.id>=140&&q.id<=149?' точки.':'')));panel.append(final);root.hidden=btn.hidden=false;
- }catch(e){panel.replaceChildren(el('h3','','Решение'),el('p','task22-note','Не удалось построить решение для этой задачи. Обновите страницу и попробуйте ещё раз.'));root.hidden=btn.hidden=false;console.warn('Task 22 solution unavailable',q.id,e.message);}}
+ const s=build(q);renderExam(q,s);root.hidden=btn.hidden=false; }catch(e){panel.replaceChildren(el('h3','','Решение'),el('p','task22-note','Не удалось построить решение для этой задачи. Обновите страницу и попробуйте ещё раз.'));root.hidden=btn.hidden=false;console.warn('Task 22 solution unavailable',q.id,e.message);}}
 new MutationObserver(reset).observe(labelNode,{childList:true,characterData:true,subtree:true});reset();
 })();
-
 </script><script src="practice-task-navigation.js?v=20261229-tasknav2"></script><script src="student-activity.js?v=20261229-activity1"></script><script src="back-navigation.js?v=20261231-no-flashcards1"></script>
 <script src="lesson-notes.js?v=20261229-notenotice1"></script>
 <script src="teacher-dashboard.js?v=20261230-weakhw1"></script>
