@@ -5692,7 +5692,78 @@ const plans=[
 const colors=['#0284c7','#16834f','#a84e12','#8556c9'];
 const square=p=>Math.abs(p.reduce((a,v,i)=>a+v[0]*p[(i+1)%p.length][1]-v[1]*p[(i+1)%p.length][0],0))/2*4;
 const areaR=r=>r.reduce((a,b)=>a+4*b[2]*b[3],0);
+const flatPlan={size:[1494,742],origin:[91.5,46.5],step:34.42,stepY:35.69,cropW:1245,objects:{
+ 1:rect(0,12,5,6),2:[[5,12],[10,12],[10,13],[29,13],[29,18],[5,18]],3:rect(29,13,4,5),
+ 4:rect(22,4,11,9),5:rect(22,0,11,4),6:rect(10,0,12,13),7:rect(0,3,10,9),8:rect(0,0,10,3)},
+ names:['','Санузел','Коридор','Кладовая','Спальня','Большая лоджия','Гостиная','Кухня','Меньшая лоджия']};
+const flatDimensions={1:[5,6],3:[4,5],4:[11,9],5:[11,4],6:[12,13],7:[10,9],8:[10,3]};
+function buildFlat(n,q){
+ const v=Number(q.variant),p=flatPlan,steps=[],marks=[],lines=[],legend=[];let answer,table=null,intro='',best='';
+ const note=text=>steps.push({text}),eq=math=>steps.push({math});
+ const frac=(prefix,numerator,denominator,suffix)=>steps.push({fraction:{prefix,numerator:String(numerator),denominator:String(denominator),suffix}});
+ const rnd=x=>Number(x.toFixed(5)),unit=()=>note('Одна клетка на плане — 0,4 м.');
+ const mark=(id,color=colors[0],withLegend=true)=>{marks.push({poly:p.objects[id],color});if(withLegend)legend.push([color,p.names[id]]);};
+ const area=id=>id===2?20:rnd(flatDimensions[id][0]*flatDimensions[id][1]*.16);
+ const split=()=>{lines.push({a:[5,13],b:[10,13],c:colors[2],label:'',dash:true});};
+ const getArea=(id,detailed=false)=>{
+  if(id===2){split();note('Коридор делим на два прямоугольника.');eq('9,6 · 2 = 19,2 (м²)');eq('2 · 0,4 = 0,8 (м²)');eq('19,2 + 0,8 = 20 (м²) — коридор');return 20;}
+  const [w,h]=flatDimensions[id],a=rnd(w*.4),b=rnd(h*.4);
+  if(detailed){note('Используем формулу площади прямоугольника: S = a · b.');eq(w+' · 0,4 = '+f(a)+' (м)');eq(h+' · 0,4 = '+f(b)+' (м)');}
+  else note(p.names[id]+': '+w+' на '+h+' клеток.');
+  eq(f(a)+' · '+f(b)+' = '+f(area(id))+' (м²) — '+p.names[id].toLowerCase());return area(id);
+ };
+ if(n===1){
+  const names=q.blocks.find(b=>b.kind==='table'&&b.role==='question').rows[0].slice(1).map(c=>c.text.trim());
+  const ids=names.map(name=>p.names.indexOf(name));
+  const clues={1:'слева от входа',2:'здесь расположен вход в квартиру',3:'в противоположном конце коридора',4:'рядом с кладовой, выход на лоджию',6:'самое большое помещение',7:'из гостиной можно пройти сюда и на лоджию'};
+  ids.forEach((id,i)=>{mark(id,colors[i],false);legend.push([colors[i],names[i]+' — '+id]);});
+  table=[['Помещение','Как найти на плане','№'],...ids.map((id,i)=>[names[i],clues[id],String(id)])];
+  note('Записываем цифры в порядке помещений из таблицы.');answer=ids.join('');
+ }else if(n===2){
+  unit();if(v===9){mark(7);lines.push({a:[2,3],b:[5,3],c:colors[2],label:'1,2 м',dash:false});note('Окно на кухне занимает 3 клетки.');eq('3 · 0,4 = 1,2 (м)');answer=1.2;}
+  else{const id=[1,3,2,5,4,6,7,8][v-1];mark(id);answer=getArea(id,true);}
+ }else if(n===3){
+  const [a,b]=[[6,3],[7,1],[4,5],[7,8],[1,3],[8,3],[2,3],[7,3],[4,7]][v-1];unit();mark(a,colors[0]);mark(b,colors[1]);const A=getArea(a),B=getArea(b);
+  note('Первое — x%, второе — 100%.');
+  steps.push({proportion:[[f(A)+' м²','x%'],[f(B)+' м²','100%']]});
+  const x=rnd(A*100/B);frac('x = ',f(A)+' · 100',f(B),' = '+f(x)+' (%)');
+  answer=rnd(Math.abs(x-100));eq(f(Math.max(x,100))+' − '+f(Math.min(x,100))+' = '+f(answer)+' (%)');
+ }else if(n===4){
+  const ids=[[2],[6],[3],[1],[2],[7],[4],[1],[5,8]][v-1],isTile=[4,6,8,9].includes(v);
+  const a=isTile?.4:.2,b=isTile?.4:v===1?.4:.8,pack=[8,14,12,8,12,12,12,12,12][v-1],kind=isTile?'плитки':'доски',items=isTile?'плиток':'досок';
+  unit();ids.forEach((id,i)=>mark(id,colors[i]));const floor=rnd(ids.reduce((s,id)=>s+getArea(id),0));if(ids.length>1)eq(ids.map(id=>f(area(id))).join(' + ')+' = '+f(floor)+' (м²) — всего');
+  note('Находим площадь одной '+(isTile?'плитки':'доски')+'.');const single=rnd(a*b);eq(f(a)+' · '+f(b)+' = '+f(single)+' (м²)');
+  steps.push({wordFraction:{prefix:'Количество '+items+' =',numerator:'Площадь пола',denominator:'Площадь одной '+kind}});
+  const quantity=Math.ceil(rnd(floor/single));frac('',f(floor),f(single),' = '+quantity+' (шт.)');
+  steps.push({wordFraction:{prefix:'Количество упаковок =',numerator:'Общее количество '+items,denominator:'Количество в одной упаковке'}});
+  note('По условию в одной упаковке — '+pack+' шт.');
+  const result=quantity/pack;answer=Math.ceil(result);
+  frac('',quantity,pack,(Math.abs(result-rnd(result))<1e-8&&Number.isInteger(result*100)?' = ':' ≈ ')+f(Number(result.toFixed(2)))+' (уп.)');
+  if(quantity%pack!==0)note('Округляем вверх: '+answer+' уп.');
+ }else if(n===5){
+  const rows=q.blocks.find(b=>b.kind==='table'&&b.role==='question').rows.slice(1).map(row=>row.map(c=>c.text));
+  const val=t=>Number(String(t).replace(/\s/g,'').match(/\d+(?:,\d+)?/)?.[0]?.replace(',','.'));
+  if([1,3,4,5,9].includes(v)){
+   const possible=rows.map(r=>({name:r[0],cap:val(r[1]),vertical:r[2].toLowerCase().includes('верт'),price:val(r[3]),install:val(r[4]),delivery:r[5].includes('бесплатно')?0:rnd(val(r[3])*val(r[5])/100),deliveryPercent:r[5].includes('бесплатно')?0:val(r[5]),size:r[6].split('×').map(val)}));
+   const good=possible.filter(m=>v===1?m.vertical&&m.cap>=6:v===3?m.vertical&&m.size[0]<=85:v===4?!m.vertical&&m.cap>=6:!m.vertical&&m.size[2]<=42).map(m=>({...m,total:rnd(m.price+m.install+m.delivery)}));
+   intro=v===1?'Отбираем модели с вертикальной загрузкой и вместимостью не менее 6 кг.':v===3?'Отбираем модели с вертикальной загрузкой и высотой не более 85 см.':v===4?'Отбираем модели с фронтальной загрузкой и вместимостью не менее 6 кг.':'Отбираем модели с фронтальной загрузкой и глубиной не более 42 см.';
+   const winner=good.reduce((a,b)=>a.total<=b.total?a:b);answer=winner.total;best=winner.name;
+   table=[['Модель','Цена','Подкл.','Доставка','Итого'],...good.map(m=>[m.name,f(m.price),f(m.install),f(m.delivery),f(m.total)])];
+   note('Стоимость = цена машины + подключение + доставка. Все суммы в рублях.');for(const m of good.filter(m=>m.deliveryPercent>0))frac('Доставка '+m.name+' = ',f(m.price)+' · '+f(m.deliveryPercent),100,' = '+f(m.delivery)+' (руб.)');note('Наиболее дешёвая подходящая модель — '+best+'.');
+  }else{
+   const question=q.blocks.find(b=>b.role==='question'&&b.kind==='p').text;
+   const use=Number(question.match(/трафик составит\s+(\d+)/iu)[1]);
+   intro='Сравним стоимость всех тарифов при трафике '+use+' Мб.';
+   const costs=rows.map(r=>{const numbers=r[1].match(/\d+(?:,\d+)?/g).map(val),base=numbers[0],limit=numbers[1]??Infinity,over=Math.max(0,use-limit),rate=over?val(r[2]):0,total=rnd(base+over*rate);return {name:r[0].replace(/^План\s*/u,''),calc:over?f(base)+' + ('+use+' − '+limit+') · '+f(rate):f(base),total};});
+   const winner=costs.reduce((a,b)=>a.total<=b.total?a:b);answer=winner.total;best=winner.name;
+   table=[['Тариф','Расчёт, руб.','Итого, руб.'],...costs.map(r=>[r.name,r.calc,f(r.total)])];
+   note('Наиболее выгодный тариф — '+best+'.');
+  }
+ }
+ return {p,steps,marks,lines,legend,table,intro,best,answer:typeof answer==='number'?f(answer):String(answer)};
+}
 function build(n,q){
+ if(q.group==='Квартиры')return buildFlat(n,q);
  const v=Number(q.variant),p=plans[v<=4?0:v<=7?1:2],steps=[],marks=[],lines=[],legend=[];let answer,table=null;
  const note=t=>steps.push({text:t}),eq=t=>steps.push({math:t});
  const frac=(prefix,numerator,denominator,suffix)=>steps.push({fraction:{prefix,numerator:String(numerator),denominator:String(denominator),suffix}});
@@ -5798,23 +5869,23 @@ function renderStep(b){
 const sv=(tag,attrs,txt)=>{const a=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))a.setAttribute(k,v);if(txt)a.textContent=txt;return a;};
 function diagram(q,s){
  const p=s.p,W=p.size[0],H=p.size[1],wrap=el('div','plan-solution-diagram'),head=el('div','plan-solution-head'),toggle=el('button','secondary','Показать план'),body=el('div','plan-solution-drawing');body.hidden=true;toggle.type='button';toggle.setAttribute('aria-expanded','false');head.append(el('strong','','План с выделениями'),toggle);wrap.append(head,body);
- const image=q.blocks.find(b=>b.kind==='image'&&b.image.startsWith('plan/'));if(!image)return wrap;
- const cropW=p===plans[0]?1880:p===plans[1]?1700:1130; const frame=el('div','plan-solution-frame');frame.style.aspectRatio=cropW+' / '+H; const img=el('img');img.src=IMG1[image.image];img.alt='Исходный план участка';img.style.width=(100*W/cropW)+'%';frame.append(img); const svg=sv('svg',{viewBox:'0 0 '+cropW+' '+H,role:'img','aria-label':'Выделения на исходном плане'});
+ const image=q.blocks.find(b=>b.kind==='image'&&(b.image.startsWith('plan/')||b.image.startsWith('flat/')));if(!image)return wrap;
+ const cropW=p.cropW||(p===plans[0]?1880:p===plans[1]?1700:1130); const frame=el('div','plan-solution-frame');frame.style.aspectRatio=cropW+' / '+H; const img=el('img');img.src=IMG1[image.image];img.alt=q.group==='Квартиры'?'Исходный план квартиры':'Исходный план участка';img.style.width=(100*W/cropW)+'%';frame.append(img); const svg=sv('svg',{viewBox:'0 0 '+cropW+' '+H,role:'img','aria-label':'Выделения на исходном плане'});
  
- const pt=a=>[p.origin[0]+a[0]*p.step,p.origin[1]+a[1]*p.step];
+ const pt=a=>[p.origin[0]+a[0]*p.step,p.origin[1]+a[1]*(p.stepY||p.step)];
  for(const m of s.marks)svg.append(sv('polygon',{points:m.poly.map(a=>pt(a).join(',')).join(' '),fill:m.color,'fill-opacity':.14,stroke:m.color,'stroke-width':p.step*.065,'stroke-linejoin':'round'}));
  for(const l of s.lines){const a=pt(l.a),b=pt(l.b),w=p.step*.055;svg.append(sv('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'#fff','stroke-width':w*2.1}));svg.append(sv('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:l.c,'stroke-width':w,'stroke-linecap':'round',...(l.dash?{'stroke-dasharray':(p.step*.17)+' '+(p.step*.1)}:{})}));if(l.label){const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy),off=p.step*.3*(l.label==='2 м'&&l.a[0]===8&&l.b[0]===8||l.label==='4 м'&&l.a[1]===5&&l.b[1]===5?-1:1);svg.append(sv('text',{x:(a[0]+b[0])/2-dy/len*off,y:(a[1]+b[1])/2+dx/len*off,'text-anchor':'middle','dominant-baseline':'central',fill:l.c,stroke:'#fff','stroke-width':p.step*.075,'paint-order':'stroke fill','font-size':p.step*.60,'font-weight':700,'font-family':'system-ui'},l.label));}}
  frame.append(svg);body.append(frame);if(s.legend.length){const legend=el('div','plan-solution-legend');s.legend.forEach(([c,t])=>{const item=el('span'),dot=el('i');dot.style.backgroundColor=c;item.append(dot,document.createTextNode(t));legend.append(item);});body.append(legend);}
  toggle.onclick=()=>{body.hidden=!body.hidden;toggle.textContent=body.hidden?'Показать план':'Скрыть план';toggle.setAttribute('aria-expanded',String(!body.hidden));};return wrap;
 }
-function makeTable(rows){const table=el('table','plan-solution-table');if(rows[0][2]==='№')table.classList.add('plan-objects-table');rows.forEach((r,i)=>{const tr=el('tr');r.forEach(t=>tr.append(el(i?'td':'th','',t)));table.append(tr);});return table;}
+function makeTable(rows,best=''){const table=el('table','plan-solution-table');if(rows[0][2]==='№')table.classList.add('plan-objects-table');if(rows[0].length===5)table.classList.add('flat-machine-table');rows.forEach((r,i)=>{const tr=el('tr');if(i&&best&&r[0]===best)tr.classList.add('flat-best-row');r.forEach(t=>tr.append(el(i?'td':'th','',t)));table.append(tr);});return table;}
 const get=[()=>typeof sequence1==='undefined'?null:sequence1[index1],()=>typeof sequence2==='undefined'?null:sequence2[index2],()=>typeof sequence3==='undefined'?null:sequence3[index3],()=>typeof sequence4==='undefined'?null:sequence4[index4],()=>typeof sequence5==='undefined'?null:sequence5[index5]];
 for(let n=1;n<=5;n++){
  const label=document.getElementById('label'+n),feedback=document.getElementById('feedback'+n);if(!label||!feedback)continue;
  const root=el('section','plan-solution-root'),btn=el('button','secondary','Показать решение'),panel=el('section','plan-solution-panel');root.id='planSolutionRoot'+n;btn.id='showPlanSolution'+n;panel.id='planSolution'+n;btn.type='button';btn.setAttribute('aria-controls',panel.id);root.append(btn,panel);feedback.after(root);
  let current=null;function close(){panel.hidden=true;btn.textContent='Показать решение';btn.setAttribute('aria-expanded','false');panel.replaceChildren();}
- function reset(){const q=get[n-1]();current=q&&q.blocks&&q.group.toLowerCase().includes('участ')&&Number(q.variant)>=1&&Number(q.variant)<=9?q:null;root.hidden=!current;close();}
- btn.onclick=()=>{if(!panel.hidden){close();return;}if(!current)return;const s=build(n,current);panel.append(el('h3','','Решение'));if(n!==5)panel.append(diagram(current,s));if(s.table)panel.append(makeTable(s.table));for(const b of s.steps)panel.append(renderStep(b));const final=el('div','task6-final plan-solution-answer');final.append(el('strong','','Ответ: '),el('span','',s.answer));panel.append(final);panel.hidden=false;btn.textContent='Скрыть решение';btn.setAttribute('aria-expanded','true');};
+ function reset(){const q=get[n-1]();current=q&&q.blocks&&(q.group.toLowerCase().includes('участ')||q.group==='Квартиры')&&Number(q.variant)>=1&&Number(q.variant)<=9?q:null;root.hidden=!current;close();}
+ btn.onclick=()=>{if(!panel.hidden){close();return;}if(!current)return;const s=build(n,current);panel.append(el('h3','','Решение'));if(n!==5)panel.append(diagram(current,s));if(s.intro)panel.append(el('p','plan-solution-note',s.intro));if(s.table)panel.append(makeTable(s.table,s.best));for(const b of s.steps)panel.append(renderStep(b));const final=el('div','task6-final plan-solution-answer');final.append(el('strong','','Ответ: '),el('span','',s.answer));panel.append(final);panel.hidden=false;btn.textContent='Скрыть решение';btn.setAttribute('aria-expanded','true');};
  new MutationObserver(reset).observe(label,{childList:true,characterData:true,subtree:true});reset();
 }
 })();
@@ -6068,7 +6139,12 @@ for(let n=1;n<=5;n++){
  paint();
 }
 })();
-</script></body></html>
+</script><style>.plan-solution-table .flat-best-row{background:var(--l-accent-soft,#e9f4ed);font-weight:650}
+.plan-solution-table .flat-best-row td:last-child{color:var(--l-success,#177044);font-weight:750}
+.flat-machine-table td,.flat-machine-table th{text-align:right;font-variant-numeric:tabular-nums}
+.flat-machine-table th:first-child,.flat-machine-table td:first-child{text-align:center;width:16%}
+@media(max-width:600px){.plan-solution-table.flat-machine-table{font-size:.72rem;table-layout:auto}.plan-solution-table.flat-machine-table td,.plan-solution-table.flat-machine-table th{padding:5px 3px;white-space:nowrap;overflow-wrap:normal}.plan-solution-table.flat-machine-table th:first-child,.plan-solution-table.flat-machine-table th:last-child{width:auto}}
+</style></body></html>
 
 
 
