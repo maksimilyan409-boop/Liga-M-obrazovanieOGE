@@ -4,7 +4,7 @@ const ogePackPromises=new Map(),ogeOriginalPromises=new Map(),ogeImagePromises=n
 window.OGEReadPack=function(filename){
   if(!/^fast-bank-\d{2}\.json$/.test(filename))return Promise.reject(Error("Invalid pack"));
   if(!ogePackPromises.has(filename)){
-    const p=fetch(filename,{cache:"force-cache"}).then(r=>{if(!r.ok)throw Error("Pack unavailable");return r.json();});
+    const p=fetch(filename==='fast-bank-57.json'?filename+'?v=20270102-grid18':filename,{cache:"force-cache"}).then(r=>{if(!r.ok)throw Error("Pack unavailable");return r.json();});
     ogePackPromises.set(filename,p);p.catch(()=>{if(ogePackPromises.get(filename)===p)ogePackPromises.delete(filename);});
   }
   return ogePackPromises.get(filename);
@@ -15,7 +15,7 @@ function ogePracticeImageMap(n,files){
 }
 function ogeOriginalImages(n){
   if(!ogeOriginalPromises.has(n)){
-    const p=fetch("data"+n+".js",{cache:"force-cache"}).then(r=>{if(!r.ok)throw Error("Original unavailable");return r.text();}).then(src=>{
+    const p=fetch("data"+n+".js"+(n===18?'?v=20270102-grid18':''),{cache:"force-cache"}).then(r=>{if(!r.ok)throw Error("Original unavailable");return r.text();}).then(src=>{
       const match=src.match(/(?:const IMG\d+\s*=\s*|Object\.assign\(IMG1,\s*)(\{[^}]*\})/);
       if(!match)throw Error("Original images unavailable");
       return JSON.parse(match[1]);
@@ -80,7 +80,7 @@ function loadTrainerScript(src){
 }
 function loadSection(n){
   if(loadedSections.has(n))return loadedSections.get(n);
-  const p=(async()=>{for(const dep of dependency[n]||[])await loadSection(dep);if(practiceLiteSections.has(n)){try{await loadTrainerScript('practice-data'+n+'.js');}catch{await loadTrainerScript('data'+n+'.js');}}else await loadTrainerScript('data'+n+'.js');await loadTrainerScript('trainer'+n+'.js'+(n===7?'?v=20261229-root4':''));if(typeof window['open'+n]!=='function')throw Error('Раздел не загрузился');})();
+  const p=(async()=>{for(const dep of dependency[n]||[])await loadSection(dep);if(practiceLiteSections.has(n)){try{await loadTrainerScript('practice-data'+n+'.js'+(n===18?'?v=20270102-grid18':''));}catch{await loadTrainerScript('data'+n+'.js'+(n===18?'?v=20270102-grid18':''));}}else await loadTrainerScript('data'+n+'.js'+(n===18?'?v=20270102-grid18':''));await loadTrainerScript('trainer'+n+'.js'+(n===7?'?v=20261229-root4':''));if(typeof window['open'+n]!=='function')throw Error('Раздел не загрузился');})();
   loadedSections.set(n,p);p.catch(()=>{if(loadedSections.get(n)===p)loadedSections.delete(n);});return p;
 }
 const openLoadedSection=selectTask;let sectionRequest=0;

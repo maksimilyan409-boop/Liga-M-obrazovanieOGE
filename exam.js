@@ -85,7 +85,7 @@ async function fastQuestion(n,id){
   try{
     if(!filename)throw Error("Блок не найден");
     if(!fastPacks.has(filename)){
-      const p=fetch(filename,{cache:"force-cache"}).then(r=>{if(!r.ok)throw Error("Блок недоступен");return r.json();}).then(data=>{
+      const p=fetch(filename==='fast-bank-57.json'?filename+'?v=20270102-grid18':filename,{cache:"force-cache"}).then(r=>{if(!r.ok)throw Error("Блок недоступен");return r.json();}).then(data=>{
         for(const [number,q] of data.entries){fastTasks.set(number+":"+String(q.id),q);fastImages.set(q,data.images);}
       });
       fastPacks.set(filename,p);p.catch(()=>{if(fastPacks.get(filename)===p)fastPacks.delete(filename);});
