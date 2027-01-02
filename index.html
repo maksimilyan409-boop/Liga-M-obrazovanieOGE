@@ -5950,6 +5950,28 @@ for(let n=1;n<=5;n++){
 }
 })();
 </script><style>#practiceView :is(#fipi1Workspace,#fipi2Workspace,#fipi3Workspace,#fipi4Workspace,#fipi5Workspace) details.practical-common:not([open])>.practical-common-body{display:none!important}
+/* Native button controls the complete shared condition, with a keyboard-visible focus ring. */
+#practiceView :is(#fipi1Workspace,#fipi2Workspace,#fipi3Workspace,#fipi4Workspace,#fipi5Workspace) .practical-common-toggle{
+ display:flex!important;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;
+ margin:0 0 12px;padding:10px 13px;border:1px solid var(--line,#d9dee4);border-radius:8px;
+ background:var(--white,#fff);color:var(--ink,#232323);font:inherit;font-size:14px;font-weight:650;line-height:1.35;
+ text-align:left;cursor:pointer;box-shadow:none;user-select:none;-webkit-user-select:none;caret-color:transparent;
+}
+#practiceView :is(#fipi1Workspace,#fipi2Workspace,#fipi3Workspace,#fipi4Workspace,#fipi5Workspace) .practical-common-toggle:hover{
+ color:var(--selection-hover-ink,#087da7);background:var(--selection-hover-bg,#eaf6fb);border-color:var(--selection-hover-border,#c9e6f0)
+}
+#practiceView :is(#fipi1Workspace,#fipi2Workspace,#fipi3Workspace,#fipi4Workspace,#fipi5Workspace) .practical-common-toggle:focus:not(:focus-visible){outline:none!important;box-shadow:none!important}
+#practiceView :is(#fipi1Workspace,#fipi2Workspace,#fipi3Workspace,#fipi4Workspace,#fipi5Workspace) .practical-common-toggle:focus-visible{
+ outline:2px solid var(--selection-hover-ink,#087da7)!important;outline-offset:2px;box-shadow:none!important
+}
+#practiceView .practical-common-toggle .practical-common-arrow{display:block;width:8px;height:8px;flex:none;margin-right:3px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg);transition:transform .15s ease}
+#practiceView .practical-common-toggle[aria-expanded="true"] .practical-common-arrow{transform:rotate(225deg)}
+#practiceView .practical-common-toggle[aria-expanded="true"]{margin-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0}
+#practiceView details.practical-common>summary[hidden]{display:none!important}
+#practiceView details.practical-common:not([open]){display:none!important}
+#practiceView details.practical-common[open]{border:1px solid var(--line,#d9dee4)!important;border-top:0!important;border-radius:0 0 8px 8px!important;margin:0 0 12px;background:var(--white)}
+@media(max-width:600px){#practiceView :is(#fipi1Workspace,#fipi2Workspace,#fipi3Workspace,#fipi4Workspace,#fipi5Workspace) .practical-common-toggle{font-size:13px;min-height:42px;padding:9px 10px}}
+@media(prefers-reduced-motion:reduce){#practiceView .practical-common-toggle .practical-common-arrow{transition:none}}
 </style><script>(function(){
 'use strict';
 const get=id=>document.getElementById(id);
@@ -5978,11 +6000,36 @@ for(let n=1;n<=5;n++){
   if(initialized.has(details))return;
   initialized.add(details);details.open=false;
   const summary=details.querySelector(':scope > summary'),hasImage=q.blocks.some(b=>b.role==='common'&&b.kind==='image');
-  const paint=()=>{summary.textContent=(details.open?'Скрыть':'Показать')+' общее условие'+(hasImage?' и рисунок':'');};
-  if(summary){paint();details.addEventListener('toggle',paint);}
+  if(!summary)return;
+  summary.hidden=true;summary.setAttribute('aria-hidden','true');summary.tabIndex=-1;
+  details.id='practicalCondition'+n;
+  const button=el('button','practical-common-toggle'),caption=el('span','practical-common-caption'),arrow=el('span','practical-common-arrow');
+  button.type='button';button.setAttribute('aria-controls',details.id);arrow.setAttribute('aria-hidden','true');
+  button.append(caption,arrow);details.before(button);
+  const paint=()=>{caption.textContent=(details.open?'Скрыть':'Показать')+' общее условие'+(hasImage?' и рисунок':'');button.setAttribute('aria-expanded',String(details.open));};
+  button.addEventListener('click',()=>{details.open=!details.open;paint();});
+  details.addEventListener('toggle',paint);paint();
  }
  new MutationObserver(collapse).observe(problem,{childList:true});collapse();
 }
+})();
+</script><script>(function(){
+'use strict';
+const text='← К списку заданий';
+const review=w=>w.classList.contains('mistake-review-workspace')||w.classList.contains('favorite-review-workspace');
+for(let n=1;n<=5;n++){
+ const w=document.getElementById('fipi'+n+'Workspace'),b=document.getElementById('close'+n);if(!w||!b)continue;
+ const paint=()=>{if(review(w))return;if(b.textContent!==text)b.textContent=text;if(b.getAttribute('aria-label')!=='К списку заданий')b.setAttribute('aria-label','К списку заданий');};
+ new MutationObserver(paint).observe(b,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['aria-label']});
+ new MutationObserver(paint).observe(w,{attributes:true,attributeFilter:['class','hidden']});paint();
+}
+window.addEventListener('click',e=>{
+ if(!e.isTrusted)return;
+ const b=e.target.closest?.('button[id^="close"]'),n=Number(b?.id.replace('close',''));
+ if(!b||!Number.isInteger(n)||n<1||n>5)return;
+ const w=document.getElementById('fipi'+n+'Workspace');if(!w||review(w))return;
+ e.preventDefault();e.stopImmediatePropagation();b.click(); const fold=document.getElementById('catalogFoldPractical');if(fold?.getAttribute('aria-expanded')==='false')fold.click();requestAnimationFrame(()=>document.getElementById('practicalPrototypeBank')?.scrollIntoView({block:'start',behavior:'smooth'}));
+},true);
 })();
 </script></body></html>
 
