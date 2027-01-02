@@ -5917,6 +5917,38 @@ for(let n=1;n<=5;n++){
  layout();
 }
 })();
+</script><style>#practiceView .practical-compact-header.practical-one-card .practice-type-controls{gap:9px!important;margin-bottom:15px!important}
+#practiceView .practical-compact-header.practical-one-card .practice-type-controls .prototype-switch:not([hidden]){
+ display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;width:100%;padding:4px;margin:0;
+ background:var(--white);border:1px solid var(--line);border-radius:8px;box-sizing:border-box;
+}
+#practiceView .practical-compact-header.practical-one-card .practice-type-controls .prototype-tab{
+ min-width:0;width:100%;height:38px;min-height:38px;border:1px solid transparent;
+ border-radius:6px;color:var(--muted);background:transparent;font-size:14px;font-weight:650;
+}
+#practiceView .practical-compact-header.practical-one-card .practice-type-controls .prototype-tab.active,
+#practiceView .practical-compact-header.practical-one-card .practice-type-controls .prototype-tab:not(.active):hover{
+ background:var(--selection-hover-bg,#eaf6fb);color:var(--selection-hover-ink,#087da7);border-color:var(--selection-hover-border,#c9e6f0)
+}
+@media(max-width:600px){
+ #practiceView .practical-compact-header.practical-one-card .practice-type-controls{gap:6px!important;margin-bottom:11px!important}
+ #practiceView .practical-compact-header.practical-one-card .practice-type-controls .prototype-switch:not([hidden]){gap:3px;padding:3px}
+ #practiceView .practical-compact-header.practical-one-card .practice-type-controls .prototype-tab{height:34px;min-height:34px;font-size:13px;padding:3px}
+}
+</style><script>(function(){
+'use strict';
+for(let n=1;n<=5;n++){
+ const w=document.getElementById('fipi'+n+'Workspace'),panel=w?.querySelector('.practice-type-controls'),tabs=w?.querySelector('.prototype-switch'),progress=panel?.querySelector('.practical-position-track');
+ if(!w||!panel||!tabs||!progress)continue;
+ const anchor=document.createComment('practical-tab-position');tabs.before(anchor);
+ const update=()=>{
+  const review=w.classList.contains('mistake-review-workspace')||w.classList.contains('favorite-review-workspace');
+  if(review){if(tabs.parentNode!==anchor.parentNode)anchor.after(tabs);return;}
+  if(tabs.parentNode!==panel)progress.before(tabs);
+ };
+ new MutationObserver(update).observe(w,{attributes:true,attributeFilter:['class']});update();
+}
+})();
 </script></body></html>
 
 
