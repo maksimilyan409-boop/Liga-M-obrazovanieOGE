@@ -5762,7 +5762,40 @@ function buildFlat(n,q){
  }
  return {p,steps,marks,lines,legend,table,intro,best,answer:typeof answer==='number'?f(answer):String(answer)};
 }
+const villageMaps={
+ 1:{names:['Пирожки','Васильево','Рябиновка','Княжеское'],ids:[4,1,3,2],a:15,c:6,b:8,u:2,h:60,g:40,dir:[1,0,0,1]},
+ 2:{names:['Лягушкино','Куровка','Марусино','Вятское'],ids:[4,1,3,2],a:15,c:6,b:8,u:1,h:25,g:15,dir:[-1,0,0,-1]},
+ 3:{names:['Васильевка','Шарковка','Рассвет','Плодородное'],ids:[2,3,4,1],a:9,c:5,b:12,u:3,h:25,g:18,dir:[-1,0,0,1]},
+ 4:{names:['Дивная','Калиновка','Ровное','Ольгино'],ids:[1,2,3,4],a:28,c:20,b:21,u:1,h:15,g:10,dir:[1,0,0,-1]},
+ 5:{names:['Дивная','Калиновка','Ровное','Ольгино'],ids:[1,2,3,4],a:28,c:20,b:21,u:1,h:15,g:10,dir:[1,0,0,-1]},
+ 6:{names:['Васильково','Камышино','Журавушка','Иваново'],ids:[4,3,1,2],a:16,c:5,b:12,u:1,h:20,g:15,dir:[0,1,1,0]},
+ 7:{names:['Ясная','Камышёвка','Хомяково','Майское'],ids:[1,2,3,4],a:16,c:5,b:12,u:2,h:20,g:15,dir:[-1,0,0,-1]},
+ 8:{names:['Ясная','Камышёвка','Хомяково','Майское'],ids:[1,2,3,4],a:16,c:5,b:12,u:2,h:20,g:15,dir:[-1,0,0,-1]},
+ 9:{names:['Ёлочки','Сосенки','Жуки','Кленовое'],ids:[4,3,1,2],a:15,c:6,b:8,u:4,h:80,g:40,dir:[0,1,1,0]},
+ 10:{names:['Грушёвка','Таловка','Новая','Абрамово'],ids:[3,2,1,4],a:9,c:5,b:12,u:2,h:15,g:12,dir:[0,1,1,0]},
+ 11:{names:['Осиновка','Зябликово','Старая','Николаево'],ids:[4,2,1,3],a:20,c:8,b:15,u:1,h:15,g:10,dir:[0,1,1,0]},
+ 12:{names:['Масловка','Вёсенка','Полянка','Захарово'],ids:[1,2,3,4],a:21,c:15,b:20,u:1,h:20,g:15,dir:[0,1,1,0]},
+ 13:{names:['Берёзовка','Камышово','Дальняя','Луговое'],ids:[4,2,1,3],a:16,c:5,b:12,u:1,h:15,g:10,dir:[0,1,1,0]}
+};
+const villageByVariant={1:1,2:1,3:2,4:2,5:3,6:3,7:4,8:5,9:6,10:6,11:7,12:8,13:9,14:9,15:10,17:11,18:11,19:12,20:12,21:13};
+function buildVillage(n,q){
+ const v=Number(q.variant),p=villageMaps[villageByVariant[v]],steps=[],lines=[],marks=[],legend=[];let answer,table=null,intro='',best='';
+ const note=text=>steps.push({text}),eq=math=>steps.push({math});
+ const frac=(prefix,numerator,denominator,suffix)=>steps.push({fraction:{prefix,numerator:String(numerator),denominator:String(denominator),suffix}});
+ const round=x=>Number(x.toFixed(5)),name=i=>p.names[i],u=p.u;
+ const route=(a,b,c,label='',dash=false)=>lines.push({a,b,c,label,dash});
+ const scale=()=>note('Одна клетка на плане — '+u+' км.');
+ const road=(a,b,cells,draw=true)=>{const len=cells*u;note(name(a)+' — '+name(b)+': '+cells+' кл.');eq(cells+' · '+u+' = '+f(len)+' (км)');if(draw)route(a,b,colors[0],f(len)+' км');return len;};
+ const direct=(start,draw=true)=>{const a=start===0?p.a:p.c,b=p.b,d=Math.hypot(a,b);note('Используем теорему Пифагора: c² = a² + b². Катеты треугольника — '+a+' и '+b+' кл.');eq('c = √('+a+'² + '+b+'²) = √'+(a*a+b*b)+' = '+f(d)+' (кл.)');if(u!==1)eq(f(d)+' · '+u+' = '+f(d*u)+' (км)');else note('Масштаб — 1 км на клетку, значит длина '+f(d)+' км.');if(draw){route(start,2,colors[2],a+' кл.',true);route(2,3,colors[2],b+' кл.',true);route(start,3,colors[1],f(d*u)+' км');}return d*u;};
+ if(n===1){const names=q.blocks.find(b=>b.kind==='table'&&b.role==='question').rows[0].slice(1).map(c=>c.text.trim());const normalize=s=>s.toLowerCase().replace(/^[дсc]\.\s*/,'').trim();const ids=names.map(t=>p.names.findIndex(z=>normalize(z)===normalize(t)));const clues=['Начало пути, от него идёт длинная прямая дорога к селу','На шоссе между началом пути и поворотом, здесь сворачивают у водоёма','Поворот шоссе под прямым углом','Конечный пункт, сюда ведут обе прямые дороги'];intro='Сопоставляем описание маршрутов с расположением населённых пунктов.';table=[['Населённый пункт','Как найти на плане','№'],...ids.map((i,k)=>[names[k],clues[i],String(p.ids[i])])];answer=ids.map(i=>p.ids[i]).join('');marks.push(...ids);note('Записываем цифры в порядке населённых пунктов из таблицы.');}
+ else if(n===2||n===3){const start=[2,4,6,7,8,10,12,14,18,20,21].includes(v)?1:0;scale();if(n===2){note('Едем по шоссе через '+name(2)+'.');const a=road(start,2,start===0?p.a:p.c),b=road(2,3,p.b);answer=a+b;eq(f(a)+' + '+f(b)+' = '+f(answer)+' (км)');}else answer=direct(start);}
+ else if(n===4){scale();const mode=[3,11,15].includes(v)?'highway':[2,5,9,13,17,19].includes(v)?'direct':'mixed';const parts=[];if(mode==='highway'){const a=road(0,2,p.a),b=road(2,3,p.b);eq(f(a)+' + '+f(b)+' = '+f(a+b)+' (км)');parts.push(['Шоссе',a+b,p.h]);}else if(mode==='direct'){parts.push(['Прямая дорога',direct(0),p.g]);}else{parts.push(['Шоссе',road(0,1,p.a-p.c),p.h]);parts.push(['Дорога мимо водоёма',direct(1),p.g]);}steps.push({table:[['Участок','Расстояние','Скорость'],...parts.map(([t,s,v])=>[t,f(s)+' км',f(v)+' км/ч'])]});frac('t = ','S','v','');note('Переводим часы в минуты: умножаем на 60.');const times=parts.map(([,s,v])=>round(s/v*60));parts.forEach(([t,s,v],i)=>frac(parts.length>1?'t'+(i+1)+' = ':'t = ',f(s),f(v),' · 60 = '+f(times[i])+' (мин)'));answer=round(times.reduce((a,b)=>a+b,0));if(parts.length>1)eq(times.map(f).join(' + ')+' = '+f(answer)+' (мин)');}
+ else if(n===5){const rows=q.blocks.find(b=>b.kind==='table'&&b.role==='question').rows.map(r=>r.map(c=>c.text.trim()));const question=q.blocks.filter(b=>b.role==='question'&&b.kind==='p').at(-1).text;const productPatterns=[/(\d+(?:[,.]\d+)?)\s*л\s+молока/i,/(?:(\d+(?:[,.]\d+)?)\s+)?батон(?:а|ов)?\s+хлеба/i,/(\d+(?:[,.]\d+)?)\s*кг\s+сыра/i,/(\d+(?:[,.]\d+)?)\s*кг\s+говядины/i,/(\d+(?:[,.]\d+)?)\s*кг\s+картофеля/i];const labels=['Молоко','Хлеб','Сыр','Говядина','Картофель'];const items=productPatterns.map((r,i)=>{const m=question.match(r);return m?{i,qty:Number((m[1]||'1').replace(',','.')),label:labels[i]}:null;}).filter(Boolean);if(items.length!==3)throw new Error('Не найдены продукты: '+v);intro='Считаем стоимость набора: '+items.map(a=>a.label.toLowerCase()+' — '+f(a.qty)+(a.i===0?' л':a.i===1?' шт.':' кг')).join(', ')+'.';const stores=rows[0].slice(1).map((store,i)=>{const price=items.map(x=>Number(rows[x.i+1][i+1].replace(',','.')));const total=round(price.reduce((s,x,j)=>s+x*items[j].qty,0));return {store,price,total};});answer=Math.min(...stores.map(x=>x.total));best=stores.find(x=>x.total===answer).store;table=[['Магазин',...items.map(x=>x.label),'Итого'],...stores.map(x=>[x.store,...x.price.map((price,i)=>f(price)+' · '+f(items[i].qty)),f(x.total)])];note('Наименьшая стоимость набора в магазине «'+best+'» — '+f(answer)+' руб.');}
+ return {p,steps,lines,marks,legend,table,intro,best,answer:typeof answer==='number'?f(answer):String(answer),village:true};
+}
+
 function build(n,q){
+ if(q.group==='Деревни с клетками')return buildVillage(n,q);
  if(q.group==='Квартиры')return buildFlat(n,q);
  const v=Number(q.variant),p=plans[v<=4?0:v<=7?1:2],steps=[],marks=[],lines=[],legend=[];let answer,table=null;
  const note=t=>steps.push({text:t}),eq=t=>steps.push({math:t});
@@ -5855,19 +5888,39 @@ function build(n,q){
 if(typeof module!=='undefined'&&module.exports){module.exports={build};return;}
 const el=(tag,cls='',txt='')=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e;};
 function renderStep(b){
+ if(b.table)return makeTable(b.table);
  if(b.wordFraction){const {prefix,numerator,denominator}=b.wordFraction,row=el('div','plan-solution-equation plan-word-fraction-equation'),ratio=el('span','plan-word-fraction');ratio.append(el('span','plan-word-numerator',numerator),el('span','plan-word-denominator',denominator));row.append(el('span','plan-word-prefix',prefix),ratio);return row;}
  if(b.proportion){const grid=el('div','plan-proportion');grid.setAttribute('aria-label','Пропорция');for(const [left,right] of b.proportion){grid.append(el('span','plan-proportion-value',left),el('span','plan-proportion-dash','—'),el('span','plan-proportion-percent',right));}return grid;}
  if(b.fraction){
   const {prefix,numerator,denominator,suffix}=b.fraction,row=el('div','plan-solution-equation plan-fraction-equation');
   const math=document.createElementNS('http://www.w3.org/1998/Math/MathML','math');math.setAttribute('aria-label',numerator+' делить на '+denominator);
   const mfrac=document.createElementNS(math.namespaceURI,'mfrac');
-  for(const str of [numerator,denominator]){const mr=document.createElementNS(math.namespaceURI,'mrow');for(const token of str.match(/\d+(?:,\d+)?|[^\s]/g)||[]){const node=document.createElementNS(math.namespaceURI,/^\d/.test(token)?'mn':'mo');node.textContent=token;mr.append(node);}mfrac.append(mr);}
+  for(const str of [numerator,denominator]){const mr=document.createElementNS(math.namespaceURI,'mrow');for(const token of str.match(/\d+(?:,\d+)?|[^\s]/g)||[]){const node=document.createElementNS(math.namespaceURI,/^\d/.test(token)?'mn':/^[a-zA-Z]$/.test(token)?'mi':'mo');node.textContent=token;mr.append(node);}mfrac.append(mr);}
   math.append(mfrac);if(prefix)row.append(el('span','',prefix));row.append(math);if(suffix)row.append(el('span','',suffix));return row;
  }
  return el(b.math?'div':'p',b.math?'plan-solution-equation':'plan-solution-note',b.math||b.text);
 }
 const sv=(tag,attrs,txt)=>{const a=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))a.setAttribute(k,v);if(txt)a.textContent=txt;return a;};
+function villageDiagram(s){
+ const p=s.p,wrap=el('div','plan-solution-diagram'),head=el('div','plan-solution-head'),toggle=el('button','secondary','Показать план'),body=el('div','plan-solution-drawing');body.hidden=true;toggle.type='button';toggle.setAttribute('aria-expanded','false');head.append(el('strong','','План с выделениями'),toggle);wrap.append(head,body);
+ const [ax,ay,bx,by]=p.dir,raw=[[ax*p.a,ay*p.a],[ax*p.c,ay*p.c],[0,0],[bx*p.b,by*p.b]],minX=Math.min(...raw.map(a=>a[0])),maxX=Math.max(...raw.map(a=>a[0])),minY=Math.min(...raw.map(a=>a[1])),maxY=Math.max(...raw.map(a=>a[1]));
+ const k=Math.min(23,420/Math.max(maxX-minX,maxY-minY)),mx=84,my=55,W=Math.max(360,(maxX-minX)*k+2*mx),H=(maxY-minY)*k+2*my,x0=(W-(maxX-minX)*k)/2,y0=my;
+ const pts=raw.map(([x,y])=>[x0+(x-minX)*k,y0+(y-minY)*k]);const svg=sv('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Схема деревень на клетках с выделенным маршрутом'});svg.classList.add('village-solution-svg');
+ const add=(tag,attrs,txt)=>svg.append(sv(tag,attrs,txt));
+ for(let x=minX-1;x<=maxX+1;x++){const X=x0+(x-minX)*k;add('line',{x1:X,y1:y0-k,x2:X,y2:y0+(maxY-minY+1)*k,stroke:'#d6dde3','stroke-width':.75});}
+ for(let y=minY-1;y<=maxY+1;y++){const Y=y0+(y-minY)*k;add('line',{x1:x0-k,y1:Y,x2:x0+(maxX-minX+1)*k,y2:Y,stroke:'#d6dde3','stroke-width':.75});}
+ const segment=(i,j,c,width,dash)=>{const a=pts[i],b=pts[j];add('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:c,'stroke-width':width,'stroke-linecap':'round',...(dash?{'stroke-dasharray':'7 5'}:{})});};
+ segment(0,2,'#303944',2.4,false);segment(2,3,'#303944',2.4,false);segment(0,3,'#9b7952',1.8,true);segment(1,3,'#9b7952',1.8,true);
+ // Draw the full route over its auxiliary legs, then label the lengths.
+ for(const l of s.lines){segment(l.a,l.b,'#fff',5.5,false);segment(l.a,l.b,l.c,3.8,l.dash);}
+ for(const l of s.lines){if(!l.label)continue;const a=pts[l.a],b=pts[l.b],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy),off=12;let tx=(a[0]+b[0])/2-dy/len*off,ty=(a[1]+b[1])/2+dx/len*off;add('text',{x:tx,y:ty,fill:l.c,stroke:'#fff','stroke-width':4,'paint-order':'stroke fill','text-anchor':'middle','dominant-baseline':'central','font-size':14,'font-weight':700,'font-family':'system-ui'},l.label);}
+ pts.forEach(([x,y],i)=>{const active=s.marks.includes(i),nr=p.ids[i],r=11;add('circle',{cx:x,cy:y,r,fill:active?colors[0]:'#fff',stroke:active?colors[0]:'#26313c','stroke-width':1.8});add('text',{x,y:y+.6,'text-anchor':'middle','dominant-baseline':'central','font-size':12,'font-weight':750,fill:active?'#fff':'#26313c','font-family':'system-ui'},String(nr));let lx=x,ly=y,anchor='middle';if(ax===0){if(i===3){lx=x;ly=y-18;}else{lx=x-17;ly=y+4;anchor='end';}}else{ly=y+(y===Math.min(...pts.map(a=>a[1]))?-19:25);}add('text',{x:lx,y:ly,'text-anchor':anchor,fill:'#26313c',stroke:'#fff','stroke-width':3,'paint-order':'stroke fill','font-size':13,'font-weight':650,'font-family':'system-ui'},p.names[i]);});
+ body.append(svg);const legend=el('div','plan-solution-legend');const entries=s.lines.length?[[colors[0],'Шоссе'],[colors[1],'Прямая дорога'],[colors[2],'Катеты']].filter(([c])=>s.lines.some(l=>l.c===c)):[];for(const [c,t] of entries){const item=el('span'),dot=el('i');dot.style.backgroundColor=c;item.append(dot,document.createTextNode(t));legend.append(item);}legend.append(el('span','','1 клетка — '+p.u+' км'));body.append(legend);
+ toggle.onclick=()=>{body.hidden=!body.hidden;toggle.textContent=body.hidden?'Показать план':'Скрыть план';toggle.setAttribute('aria-expanded',String(!body.hidden));};return wrap;
+}
+
 function diagram(q,s){
+ if(s.village)return villageDiagram(s);
  const p=s.p,W=p.size[0],H=p.size[1],wrap=el('div','plan-solution-diagram'),head=el('div','plan-solution-head'),toggle=el('button','secondary','Показать план'),body=el('div','plan-solution-drawing');body.hidden=true;toggle.type='button';toggle.setAttribute('aria-expanded','false');head.append(el('strong','','План с выделениями'),toggle);wrap.append(head,body);
  const image=q.blocks.find(b=>b.kind==='image'&&(b.image.startsWith('plan/')||b.image.startsWith('flat/')));if(!image)return wrap;
  const cropW=p.cropW||(p===plans[0]?1880:p===plans[1]?1700:1130); const frame=el('div','plan-solution-frame');frame.style.aspectRatio=cropW+' / '+H; const img=el('img');img.src=IMG1[image.image];img.alt=q.group==='Квартиры'?'Исходный план квартиры':'Исходный план участка';img.style.width=(100*W/cropW)+'%';frame.append(img); const svg=sv('svg',{viewBox:'0 0 '+cropW+' '+H,role:'img','aria-label':'Выделения на исходном плане'});
@@ -5878,13 +5931,13 @@ function diagram(q,s){
  frame.append(svg);body.append(frame);if(s.legend.length){const legend=el('div','plan-solution-legend');s.legend.forEach(([c,t])=>{const item=el('span'),dot=el('i');dot.style.backgroundColor=c;item.append(dot,document.createTextNode(t));legend.append(item);});body.append(legend);}
  toggle.onclick=()=>{body.hidden=!body.hidden;toggle.textContent=body.hidden?'Показать план':'Скрыть план';toggle.setAttribute('aria-expanded',String(!body.hidden));};return wrap;
 }
-function makeTable(rows,best=''){const table=el('table','plan-solution-table');if(rows[0][2]==='№')table.classList.add('plan-objects-table');if(rows[0].length===5)table.classList.add('flat-machine-table');rows.forEach((r,i)=>{const tr=el('tr');if(i&&best&&r[0]===best)tr.classList.add('flat-best-row');r.forEach(t=>tr.append(el(i?'td':'th','',t)));table.append(tr);});return table;}
+function makeTable(rows,best=''){const table=el('table','plan-solution-table');if(rows[0][2]==='№')table.classList.add('plan-objects-table');if(rows[0].length===5)table.classList.add(rows[0][0]==='Магазин'?'village-cost-table':'flat-machine-table');rows.forEach((r,i)=>{const tr=el('tr');if(i&&best&&r[0]===best)tr.classList.add('flat-best-row');r.forEach(t=>tr.append(el(i?'td':'th','',t)));table.append(tr);});return table;}
 const get=[()=>typeof sequence1==='undefined'?null:sequence1[index1],()=>typeof sequence2==='undefined'?null:sequence2[index2],()=>typeof sequence3==='undefined'?null:sequence3[index3],()=>typeof sequence4==='undefined'?null:sequence4[index4],()=>typeof sequence5==='undefined'?null:sequence5[index5]];
 for(let n=1;n<=5;n++){
  const label=document.getElementById('label'+n),feedback=document.getElementById('feedback'+n);if(!label||!feedback)continue;
  const root=el('section','plan-solution-root'),btn=el('button','secondary','Показать решение'),panel=el('section','plan-solution-panel');root.id='planSolutionRoot'+n;btn.id='showPlanSolution'+n;panel.id='planSolution'+n;btn.type='button';btn.setAttribute('aria-controls',panel.id);root.append(btn,panel);feedback.after(root);
  let current=null;function close(){panel.hidden=true;btn.textContent='Показать решение';btn.setAttribute('aria-expanded','false');panel.replaceChildren();}
- function reset(){const q=get[n-1]();current=q&&q.blocks&&(q.group.toLowerCase().includes('участ')||q.group==='Квартиры')&&Number(q.variant)>=1&&Number(q.variant)<=9?q:null;root.hidden=!current;close();}
+ function reset(){const q=get[n-1]();current=q&&q.blocks&&((q.group.toLowerCase().includes('участ')||q.group==='Квартиры')&&Number(q.variant)>=1&&Number(q.variant)<=9||q.group==='Деревни с клетками'&&villageByVariant[Number(q.variant)])?q:null;root.hidden=!current;close();}
  btn.onclick=()=>{if(!panel.hidden){close();return;}if(!current)return;const s=build(n,current);panel.append(el('h3','','Решение'));if(n!==5)panel.append(diagram(current,s));if(s.intro)panel.append(el('p','plan-solution-note',s.intro));if(s.table)panel.append(makeTable(s.table,s.best));for(const b of s.steps)panel.append(renderStep(b));const final=el('div','task6-final plan-solution-answer');final.append(el('strong','','Ответ: '),el('span','',s.answer));panel.append(final);panel.hidden=false;btn.textContent='Скрыть решение';btn.setAttribute('aria-expanded','true');};
  new MutationObserver(reset).observe(label,{childList:true,characterData:true,subtree:true});reset();
 }
@@ -6144,6 +6197,8 @@ for(let n=1;n<=5;n++){
 .flat-machine-table td,.flat-machine-table th{text-align:right;font-variant-numeric:tabular-nums}
 .flat-machine-table th:first-child,.flat-machine-table td:first-child{text-align:center;width:16%}
 @media(max-width:600px){.plan-solution-table.flat-machine-table{font-size:.72rem;table-layout:auto}.plan-solution-table.flat-machine-table td,.plan-solution-table.flat-machine-table th{padding:5px 3px;white-space:nowrap;overflow-wrap:normal}.plan-solution-table.flat-machine-table th:first-child,.plan-solution-table.flat-machine-table th:last-child{width:auto}}
+.village-solution-svg{background:#fff!important;max-width:680px!important}.village-cost-table{table-layout:auto;font-variant-numeric:tabular-nums}.village-cost-table td:not(:first-child),.village-cost-table th:not(:first-child){text-align:right}.village-cost-table td:last-child{white-space:nowrap;overflow-wrap:normal}@media(max-width:600px){.plan-solution-table.village-cost-table{font-size:.72rem;table-layout:auto}.plan-solution-table.village-cost-table th:first-child,.plan-solution-table.village-cost-table th:last-child{width:auto}.plan-solution-table.village-cost-table td,.plan-solution-table.village-cost-table th{padding:5px 3px}.plan-solution-table.village-cost-table td:not(:first-child){overflow-wrap:normal;word-break:normal}.plan-solution-table.village-cost-table td:first-child{max-width:80px}}
+
 </style></body></html>
 
 
