@@ -5835,7 +5835,29 @@ function buildTariff(n,q){
  return {p,steps,marks,lines,legend,table,intro,best,graph,answer:typeof answer==='number'?f(answer):String(answer),village:true,tariff:true};
 }
 
+function buildTyre(n,q){
+ const v=Number(q.variant),steps=[],marks=[],lines=[],legend=[];let answer,table=null,intro='',best='',picture=n!==1;
+ const note=text=>steps.push({text}),eq=math=>steps.push({math});
+ const frac=(prefix,numerator,denominator,suffix)=>steps.push({fraction:{prefix,numerator:String(numerator),denominator:String(denominator),suffix}});
+ const rounded=x=>Number(x.toFixed(5));
+ const findSizes=t=>[...String(t).matchAll(/(\d{3})\s*\/\s*(\d{2})\s*R\s*(\d{2})/g)].map(m=>{const [B,p,R]=m.slice(1).map(Number),H=rounded(B*p/100),d=rounded(R*25.4),D=rounded(2*H+d);return {B,p,R,H,d,D,name:B+'/'+p+' R'+R};});
+ const factory=findSizes(q.blocks.filter(b=>b.role==='common'&&b.kind==='p').find(b=>/Завод производит/.test(b.text))?.text||'')[0];
+ const question=q.blocks.filter(b=>b.role==='question'&&b.kind==='p').at(-1)?.text||'',sizes=findSizes(question);
+ const h=(a,i='')=>frac('H'+i+' = ',a.B+' · '+a.p,100,' = '+f(a.H)+' (мм)');
+ const diameter=(a,i='')=>{h(a,i);eq('d'+i+' = '+a.R+' · 25,4 = '+f(a.d)+' (мм)');eq('D'+i+' = 2 · '+f(a.H)+' + '+f(a.d)+' = '+f(a.D)+' (мм)');};
+ const compare=(a,b)=>{note('Диаметр колеса: D = 2H + d. В одном дюйме 25,4 мм.');note('Заводская маркировка — '+a.name+'.');diameter(a,'1');note('Новая маркировка — '+b.name+'.');diameter(b,'2');steps.push({table:[['Размер','Заводское','Новое'],['Высота боковины',f(a.H)+' мм',f(b.H)+' мм'],['Диаметр диска',f(a.d)+' мм',f(b.d)+' мм'],['Диаметр колеса',f(a.D)+' мм',f(b.D)+' мм']]});};
+ const diff=(a,b)=>{const d=rounded(Math.abs(a.D-b.D));eq(f(Math.max(a.D,b.D))+' − '+f(Math.min(a.D,b.D))+' = '+f(d)+' (мм)');return d;};
+ if(n===1){const diameter=Number(question.match(/(\d+)\s*дюйм/i)?.[1]),r=q.blocks.find(b=>b.kind==='table'&&b.role==='question').rows.map(row=>row.map(c=>c.text.trim()));const col=r[1].findIndex(x=>Number(x)===diameter);if(col<1)throw Error('Missing diameter column '+v);const cells=r.slice(2).map(row=>[row[0],row[col]||'—']);const allowed=cells.filter(([w,t])=>/\d/.test(t));answer=Math.max(...allowed.map(([w])=>Number(w)));best=String(answer);intro='Находим столбец с диаметром диска '+diameter+' дюйм. и выбираем наибольшую ширину среди заполненных строк.';table=[['Ширина (мм)',diameter+' дюйм.'],...cells];note('По таблице наибольшая подходящая ширина — '+answer+' мм.');}
+ else if(n===2&&sizes.length){const a=sizes[0];intro='Маркировка '+a.name+': ширина B = '+a.B+' мм, высота боковины составляет '+a.p+'% ширины.';note('Используем формулу высоты боковины:');frac('H = ','B · p',100,'');h(a);answer=a.H;}
+ else if((n===2||n===3)&&!sizes.length){intro='Заводская маркировка — '+factory.name+'.';note('Сначала находим высоту боковины.');frac('H = ','B · p',100,'');h(factory);note('Переводим диаметр диска из дюймов в миллиметры.');eq('d = '+factory.R+' · 25,4 = '+f(factory.d)+' (мм)');note('Найдём полный диаметр колеса:');eq('D = 2H + d');eq('D = 2 · '+f(factory.H)+' + '+f(factory.d)+' = '+f(factory.D)+' (мм)');answer=factory.D;}
+ else if(n===4&&/радиус/.test(question)){const [a,b]=sizes;intro='Диаметры дисков одинаковы — '+a.R+' дюйм. Поэтому разница радиусов равна разнице высот боковин.';h(a,'1');h(b,'2');answer=rounded(Math.abs(a.H-b.H));eq(f(Math.max(a.H,b.H))+' − '+f(Math.min(a.H,b.H))+' = '+f(answer)+' (мм)');}
+ else if(n===3||n===4){const a=factory,b=sizes[0];compare(a,b);note('Находим разницу диаметров.');answer=diff(a,b);}
+ else if(n===5){const a=factory,b=sizes[0];compare(a,b);note('За один оборот колесо проходит длину окружности L = πD. Процент изменения пробега равен проценту изменения диаметра. За 100% принимаем заводской диаметр.');note('Найдём положительную разницу диаметров.');const delta=diff(a,b);steps.push({wordFraction:{prefix:'Изменение в % =',numerator:'Разница диаметров',denominator:'Заводской диаметр',suffix:' · 100%'}});note('Умножаем полученное отношение на 100%.');answer=Math.round(delta/a.D*1000)/10;frac('',f(delta),f(a.D),' · 100% ≈ '+f(answer)+'%');note('Результат округляем до десятых.');}
+ return {steps,marks,lines,legend,table,intro,best,answer:typeof answer==='number'?f(answer):String(answer),tyre:true,picture,village:true};
+}
+
 function build(n,q){
+ if(q.group==='Шины')return buildTyre(n,q);
  if(q.group==='Тарифы')return buildTariff(n,q);
  if(q.group==='Деревни без клеток')return buildVillageNoGrid(n,q);
  if(q.group==='Деревни с клетками')return buildVillage(n,q);
@@ -5955,7 +5977,7 @@ function renderVillageStep(b){
 
 function renderStep(b){
  if(b.table)return makeTable(b.table);
- if(b.wordFraction){const {prefix,numerator,denominator}=b.wordFraction,row=el('div','plan-solution-equation plan-word-fraction-equation'),ratio=el('span','plan-word-fraction');ratio.append(el('span','plan-word-numerator',numerator),el('span','plan-word-denominator',denominator));row.append(el('span','plan-word-prefix',prefix),ratio);return row;}
+ if(b.wordFraction){const {prefix,numerator,denominator,suffix}=b.wordFraction,row=el('div','plan-solution-equation plan-word-fraction-equation'),ratio=el('span','plan-word-fraction');ratio.append(el('span','plan-word-numerator',numerator),el('span','plan-word-denominator',denominator));row.append(el('span','plan-word-prefix',prefix),ratio);if(suffix)row.append(el('span','plan-word-suffix',suffix));return row;}
  if(b.proportion){const grid=el('div','plan-proportion');grid.setAttribute('aria-label','Пропорция');for(const [left,right] of b.proportion){grid.append(el('span','plan-proportion-value',left),el('span','plan-proportion-dash','—'),el('span','plan-proportion-percent',right));}return grid;}
  if(b.fraction){
   const {prefix,numerator,denominator,suffix}=b.fraction,row=el('div','plan-solution-equation plan-fraction-equation');
@@ -6018,7 +6040,16 @@ function correctTariffBank(){
  if(typeof FIPI4!=='undefined')for(const q of FIPI4)if(q.group==='Тарифы'&&Number(q.variant)===6){const b=q.blocks.find(b=>b.kind==='p'&&b.role==='question');if(b)b.text='№4: Абонентская плата по тарифу «Стандартный» повысилась с 350 до 490 рублей. На сколько процентов повысилась абонентская плата?';}
 }
 
+function tyreDiagram(q){
+ const wrap=el('div','plan-solution-diagram'),head=el('div','plan-solution-head'),toggle=el('button','secondary','Показать рисунок'),body=el('div','plan-solution-drawing');body.hidden=true;toggle.type='button';toggle.setAttribute('aria-expanded','false');head.append(el('strong','','Рисунок из условия'),toggle);wrap.append(head,body);const source=q.blocks.find(b=>b.kind==='image'&&b.image.startsWith('tyre/'));if(source&&typeof IMG1!=='undefined'&&IMG1[source.image]){const img=el('img','tyre-original-picture');img.alt='Исходный рисунок шины: B — ширина, H — высота боковины, d — диаметр диска, D — диаметр колеса';img.loading='lazy';img.src=IMG1[source.image];body.append(img);}else body.append(el('p','plan-solution-note','Рисунок доступен в общем условии.'));toggle.onclick=()=>{body.hidden=!body.hidden;toggle.textContent=body.hidden?'Показать рисунок':'Скрыть рисунок';toggle.setAttribute('aria-expanded',String(!body.hidden));};return wrap;
+}
+function correctTyreBank(){
+ if(typeof FIPI4!=='undefined')for(const q of FIPI4)if(q.group==='Шины'&&[18,19].includes(Number(q.variant))){const b=q.blocks.find(b=>b.kind==='p'&&b.role==='question');if(b)b.text=b.text.replace('уменьшится','увеличится');}
+ if(typeof FIPI5!=='undefined')for(const q of FIPI5)if(q.group==='Шины'&&Number(q.variant)===6){const b=q.blocks.find(b=>b.kind==='p'&&b.role==='question');if(b)b.text=b.text.replace('увеличится','уменьшится');}
+}
+
 function diagram(q,s){
+ if(s.tyre)return tyreDiagram(q);
  if(s.tariff)return tariffDiagram(s);
  if(s.villageNoGrid)return villageNoGridDiagram(s);
  if(s.village)return villageDiagram(s);
@@ -6033,15 +6064,15 @@ function diagram(q,s){
  toggle.onclick=()=>{body.hidden=!body.hidden;toggle.textContent=body.hidden?'Показать план':'Скрыть план';toggle.setAttribute('aria-expanded',String(!body.hidden));};return wrap;
 }
 function makeTable(rows,best=''){const table=el('table','plan-solution-table');if(rows[0][2]==='№')table.classList.add('plan-objects-table');if(rows[0].length===5)table.classList.add(rows[0][0]==='Магазин'?'village-cost-table':'flat-machine-table');rows.forEach((r,i)=>{const tr=el('tr');if(i&&best&&r[0]===best)tr.classList.add('flat-best-row');r.forEach(t=>tr.append(el(i?'td':'th','',t)));table.append(tr);});return table;}
-if(typeof loadSection==='function'){const originalTariffLoad=loadSection;loadSection=async function(n){const result=await originalTariffLoad(n);correctTariffBank();return result;};}
-correctTariffBank();
+if(typeof loadSection==='function'){const originalTariffLoad=loadSection;loadSection=async function(n){const result=await originalTariffLoad(n);correctTariffBank();correctTyreBank();return result;};}
+correctTariffBank();correctTyreBank();
 const get=[()=>typeof sequence1==='undefined'?null:sequence1[index1],()=>typeof sequence2==='undefined'?null:sequence2[index2],()=>typeof sequence3==='undefined'?null:sequence3[index3],()=>typeof sequence4==='undefined'?null:sequence4[index4],()=>typeof sequence5==='undefined'?null:sequence5[index5]];
 for(let n=1;n<=5;n++){
  const label=document.getElementById('label'+n),feedback=document.getElementById('feedback'+n);if(!label||!feedback)continue;
  const root=el('section','plan-solution-root'),btn=el('button','secondary','Показать решение'),panel=el('section','plan-solution-panel');root.id='planSolutionRoot'+n;btn.id='showPlanSolution'+n;panel.id='planSolution'+n;btn.type='button';btn.setAttribute('aria-controls',panel.id);root.append(btn,panel);feedback.after(root);
  let current=null;function close(){panel.hidden=true;btn.textContent='Показать решение';btn.setAttribute('aria-expanded','false');panel.replaceChildren();}
- function reset(){const q=get[n-1]();current=q&&q.blocks&&((q.group.toLowerCase().includes('участ')||q.group==='Квартиры')&&Number(q.variant)>=1&&Number(q.variant)<=9||q.group==='Деревни с клетками'&&villageByVariant[Number(q.variant)]||q.group==='Деревни без клеток'&&Number(q.variant)>=1&&Number(q.variant)<=4||q.group==='Тарифы'&&Number(q.variant)>=1&&Number(q.variant)<=7)?q:null;root.hidden=!current;close();}
- btn.onclick=()=>{if(!panel.hidden){close();return;}if(!current)return;const s=build(n,current);panel.classList.toggle('village-solution-panel',!!s.village);panel.classList.toggle('village-no-grid-panel',!!s.villageNoGrid);panel.classList.toggle('tariff-solution-panel',!!s.tariff);panel.append(el('h3','','Решение'));if(s.tariff?s.graph:(n!==5||s.villageNoGrid))panel.append(diagram(current,s));if(s.intro)panel.append(el('p','plan-solution-note',s.intro));if(s.table)panel.append(makeTable(s.table,s.best));for(const b of s.steps)panel.append(s.village?renderVillageStep(b):renderStep(b));const final=el('div','task6-final plan-solution-answer');final.append(el('strong','','Ответ: '),el('span','',s.answer));panel.append(final);panel.hidden=false;btn.textContent='Скрыть решение';btn.setAttribute('aria-expanded','true');};
+ function reset(){const q=get[n-1]();current=q&&q.blocks&&((q.group.toLowerCase().includes('участ')||q.group==='Квартиры')&&Number(q.variant)>=1&&Number(q.variant)<=9||q.group==='Деревни с клетками'&&villageByVariant[Number(q.variant)]||q.group==='Деревни без клеток'&&Number(q.variant)>=1&&Number(q.variant)<=4||q.group==='Тарифы'&&Number(q.variant)>=1&&Number(q.variant)<=7||q.group==='Шины'&&Number(q.variant)>=1&&Number(q.variant)<=22)?q:null;root.hidden=!current;close();}
+ btn.onclick=()=>{if(!panel.hidden){close();return;}if(!current)return;const s=build(n,current);panel.classList.toggle('village-solution-panel',!!s.village);panel.classList.toggle('village-no-grid-panel',!!s.villageNoGrid);panel.classList.toggle('tariff-solution-panel',!!s.tariff);panel.classList.toggle('tyre-solution-panel',!!s.tyre);panel.append(el('h3','','Решение'));if(s.tyre?s.picture:s.tariff?s.graph:(n!==5||s.villageNoGrid))panel.append(diagram(current,s));if(s.intro)panel.append(el('p','plan-solution-note',s.intro));if(s.table)panel.append(makeTable(s.table,s.best));for(const b of s.steps)panel.append(s.village?renderVillageStep(b):renderStep(b));const final=el('div','task6-final plan-solution-answer');final.append(el('strong','','Ответ: '),el('span','',s.answer));panel.append(final);panel.hidden=false;btn.textContent='Скрыть решение';btn.setAttribute('aria-expanded','true');};
  new MutationObserver(reset).observe(label,{childList:true,characterData:true,subtree:true});reset();
 }
 })();
@@ -6304,6 +6335,10 @@ for(let n=1;n<=5;n++){
 .village-solution-panel .plan-solution-note{font-size:1.04rem;line-height:1.65}.village-solution-panel .village-math-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:1.38rem;line-height:1.55;margin:9px 0 13px}.village-solution-panel .village-math-row math{font-size:inherit;font-family:"Cambria Math","STIX Two Math",math;flex:0 0 auto;max-width:100%;color:inherit}.village-solution-panel .plan-solution-table{font-size:.98rem}.village-solution-panel .plan-solution-answer{font-size:1.15rem}@media(max-width:600px){.village-solution-panel .plan-solution-note{font-size:1rem}.village-solution-panel .village-math-row{font-size:1.22rem;gap:5px;margin:9px 0 12px}.village-solution-panel .plan-solution-table{font-size:.88rem}.village-solution-panel .plan-solution-table.village-cost-table{font-size:.78rem}}
 .village-no-grid-svg{max-width:620px!important}.village-no-grid-panel .plan-proportion{font-size:1.13rem}.village-no-grid-panel .plan-solution-table:not(.plan-objects-table) th:first-child{width:44%}.village-no-grid-panel .plan-solution-table:not(.plan-objects-table) th:last-child{width:27%}@media(max-width:600px){.village-no-grid-panel .plan-proportion{font-size:1.02rem}.village-no-grid-panel .plan-solution-table:not(.plan-objects-table) td,.village-no-grid-panel .plan-solution-table:not(.plan-objects-table) th{padding:6px 5px}}
 .tariff-solution-svg{background:#fff!important;max-width:760px!important}.tariff-chart-legend i{border:1px solid #87939b}.tariff-solution-panel .plan-solution-table{table-layout:auto;font-variant-numeric:tabular-nums}.tariff-solution-panel .plan-solution-table td:last-child{font-weight:600}.tariff-solution-panel .plan-solution-table th:last-child{width:auto}.tariff-solution-panel .plan-solution-table th:first-child{width:auto}.tariff-solution-panel .plan-proportion{font-size:1.13rem}@media(max-width:600px){.tariff-solution-panel .plan-solution-table{font-size:.86rem}.tariff-solution-panel .plan-solution-table td,.tariff-solution-panel .plan-solution-table th{padding:6px 5px}.tariff-solution-panel .plan-solution-table th:first-child,.tariff-solution-panel .plan-solution-table th:last-child{width:auto}.tariff-solution-panel .plan-proportion{font-size:1.02rem}}
+.tyre-original-picture{display:block;width:100%;height:auto;max-width:410px!important;margin:0 auto;border-radius:8px;background:#fff}.tyre-solution-panel .plan-word-fraction-equation{font-size:1.13rem}.tyre-solution-panel .plan-word-suffix{white-space:nowrap}.tyre-solution-panel .plan-solution-table{table-layout:auto;font-variant-numeric:tabular-nums}.tyre-solution-panel .plan-solution-table th:first-child,.tyre-solution-panel .plan-solution-table th:last-child{width:auto}.tyre-solution-panel .plan-solution-table .flat-best-row{font-weight:750}.tyre-solution-panel .plan-solution-table td:last-child{font-variant-numeric:tabular-nums}@media(max-width:600px){.tyre-solution-panel .plan-word-fraction-equation{font-size:1rem}.tyre-solution-panel .plan-solution-table td,.tyre-solution-panel .plan-solution-table th{padding:7px 5px}.tyre-solution-panel .plan-solution-table th:first-child,.tyre-solution-panel .plan-solution-table th:last-child{width:auto}}
+@media(max-width:600px){.tyre-solution-panel .plan-word-fraction-equation .plan-word-prefix{flex-basis:100%}.tyre-solution-panel .plan-word-fraction-equation{column-gap:8px;row-gap:7px}.tyre-solution-panel .plan-word-fraction{flex-shrink:0;max-width:calc(100% - 65px)}}
+
+
 
 
 
